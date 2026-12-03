@@ -28,6 +28,8 @@ describe('registro en el almacén', () => {
   it('el servicio sale del tipo chino y lleva su coste', () => {
     expect(servicioDe('更换包装')).toEqual({ clave: 'repack', costeCny: 2 });
     expect(servicioDe('多个快递一个YT单')).toEqual({ clave: 'consolidation', costeCny: 5 });
+    expect(servicioDe('REPACKAGING')).toEqual({ clave: 'repack', costeCny: 2 });
+    expect(servicioDe('CONSOLIDATE')).toEqual({ clave: 'consolidation', costeCny: 5 });
     expect(servicioDe('otro')).toBeNull();
     expect(servicioDe(undefined)).toBeNull();
   });

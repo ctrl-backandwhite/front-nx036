@@ -44,7 +44,7 @@ export interface RegistroDeAlmacen {
   readonly estado: EstadoDeRegistro;
   /** El número de la orden en el almacén, cuando ya existe. */
   readonly codigoDeOrden?: string;
-  /** Tal cual lo manda el backend: 更换包装 (un bulto) o 多个快递一个YT单 (consolidación). */
+  /** Tal cual lo manda el backend: REPACKAGING (un bulto) o CONSOLIDATE (consolidación). */
   readonly tipoDeServicio?: string;
   readonly numeroYt?: string;
   readonly numerosNacionales: readonly string[];
@@ -84,10 +84,11 @@ export function servicioDe(tipo: string | undefined): ServicioDeAlmacen | null {
   if (!tipo) {
     return null;
   }
-  if (tipo.includes('更换包装')) {
+  // El backend manda el nombre de su enum (REPACKAGING / CONSOLIDATE); el nombre chino es el del almacén.
+  if (tipo === 'REPACKAGING' || tipo.includes('更换包装')) {
     return { clave: 'repack', costeCny: 2 };
   }
-  if (tipo.includes('多个快递一个YT单')) {
+  if (tipo === 'CONSOLIDATE' || tipo.includes('多个快递一个YT单')) {
     return { clave: 'consolidation', costeCny: 5 };
   }
   return null;
