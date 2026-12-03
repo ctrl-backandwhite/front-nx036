@@ -31,6 +31,7 @@ import {
   MarcaReempaquetado,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
+import { BandejaDeAlmacen } from '../component/bandeja-de-almacen';
 import { TarjetaDeCompra } from '../component/tarjeta-de-compra';
 
 /** Filas por página. En servidor: el tablero no puede cargar la cola entera a volumen alto. */
@@ -49,7 +50,7 @@ const TAMANO_PAGINA = 25;
  */
 @Component({
   selector: 'nx-compras-page',
-  imports: [FaIconComponent, TarjetaDeCompra],
+  imports: [FaIconComponent, TarjetaDeCompra, BandejaDeAlmacen],
   template: `
     <div class="space-y-6">
       <header class="flex flex-wrap items-center justify-between gap-3">
@@ -102,6 +103,8 @@ const TAMANO_PAGINA = 25;
           </ul>
         </details>
       }
+
+      <nx-bandeja-de-almacen [activa]="registroActivo()" (cambia)="recarga()" />
 
       <!-- Filtro por estado: lo que antes eran las columnas del Kanban. Alterna: volver a pulsar el
            activo lo quita. Mobile first: las fichas fluyen a varias líneas en pantalla estrecha. -->
@@ -226,6 +229,8 @@ export class ComprasPage {
 
   protected readonly grupos = computed(() => agrupaPorPedido(this.compras()));
   protected readonly exportables = computed(() => this.avance()?.exportables ?? 0);
+  /** Sin dato del preview se asume encendido: solo un false explícito apaga la bandeja. */
+  protected readonly registroActivo = computed(() => this.avance()?.registroPorApiActivo ?? true);
   protected readonly incidencias = computed(() => this.avance()?.incidencias ?? []);
   protected readonly bloqueados = computed(() => pedidosBloqueados(this.incidencias()));
   protected readonly puedeAnterior = computed(() => this.pagina() > 0);
@@ -255,7 +260,7 @@ export class ComprasPage {
     void this.recarga();
   }
 
-  private async recarga(): Promise<void> {
+  protected async recarga(): Promise<void> {
     const [pagina, avance, riesgo] = await Promise.all([
       this.consulta.cola({
         estado: this.filtroEstado() ?? undefined,

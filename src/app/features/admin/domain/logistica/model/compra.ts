@@ -1,3 +1,5 @@
+import { RegistroDeAlmacen } from './registro-almacen';
+
 /**
  * El tramo chino: qué comprar al proveedor, qué está de camino al almacén y qué falta por registrar en
  * el sistema de re-empaquetado.
@@ -64,6 +66,8 @@ export interface CompraAProveedor {
   readonly exportadoEl?: string;
   readonly diasEnAlmacen?: number;
   readonly servicioSugerido?: string;
+  /** El registro del pedido en Yunfulfillment, si el backend ya lo ha detectado. */
+  readonly registroAlmacen?: RegistroDeAlmacen;
   readonly lineas: readonly LineaDeCompra[];
 }
 
@@ -75,6 +79,8 @@ export interface IncidenciaDeHoja {
 
 export interface AvanceDeHoja {
   readonly exportables: number;
+  /** ¿Está encendido el registro por API en el almacén? Si es false, la bandeja no ofrece botones. */
+  readonly registroPorApiActivo: boolean;
   readonly incidencias: readonly IncidenciaDeHoja[];
 }
 

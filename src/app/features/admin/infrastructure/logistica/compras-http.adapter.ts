@@ -22,6 +22,7 @@ import {
   FiltroDeColaDeCompras,
   HojaDeEmpaquetadoPort,
 } from '../../domain/logistica/port/compras.port';
+import { RegistroDto, aRegistro } from './registro-almacen.dto';
 
 interface LineaDto {
   orderItemId: string;
@@ -50,11 +51,13 @@ interface CompraDto {
   exportedAt?: string;
   daysInWarehouse?: number;
   suggestedServiceType?: string;
+  yunfulfillment?: RegistroDto | null;
   items?: LineaDto[];
 }
 
 interface AvanceDto {
   exportable?: number;
+  apiRegistrationEnabled?: boolean;
   issues?: { orderId: string; orderNumber: string; reason: string }[];
 }
 
@@ -97,6 +100,7 @@ function aCompra(dto: CompraDto): CompraAProveedor {
     exportadoEl: dto.exportedAt,
     diasEnAlmacen: dto.daysInWarehouse,
     servicioSugerido: dto.suggestedServiceType,
+    registroAlmacen: dto.yunfulfillment ? aRegistro(dto.yunfulfillment) : undefined,
     lineas: (dto.items ?? []).map(aLinea),
   };
 }
@@ -187,6 +191,8 @@ export class ComprasHttpAdapter implements ComprasPort, AvanceDeCompraPort, Hoja
     const respuesta = await this.api.get<AvanceDto>('/admin/purchases/pack-sheet/preview');
     return mapea(respuesta, (dto) => ({
       exportables: dto.exportable ?? 0,
+      // Solo un false explícito apaga la bandeja: si el backend aún no manda el campo, no se oculta nada.
+      registroPorApiActivo: dto.apiRegistrationEnabled !== false,
       incidencias: (dto.issues ?? []).map((i) => ({
         pedidoId: i.orderId,
         numeroDePedido: i.orderNumber,

@@ -10,6 +10,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { LupaImagen } from '@ds/component/lupa/lupa-imagen';
+import { InsigniaDeRegistro } from './insignia-de-registro';
 import {
   CompraAProveedor,
   DIAS_DE_AVISO,
@@ -31,7 +32,7 @@ import {
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-tarjeta-de-compra',
-  imports: [FaIconComponent, LupaImagen],
+  imports: [FaIconComponent, LupaImagen, InsigniaDeRegistro],
   template: `
     <article class="p-3 text-sm">
       <div class="mb-2 flex items-center justify-end gap-2">
@@ -45,6 +46,13 @@ import {
           <fa-icon [icon]="iconos.anula" />
         </button>
       </div>
+
+      @if (compra().registroAlmacen; as registro) {
+        <p class="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-600">
+          <span>{{ t('admin.pack.registration') }}</span>
+          <nx-insignia-de-registro [estado]="registro.estado" />
+        </p>
+      }
 
       @if (compra().exportadoEl; as exportado) {
         <div

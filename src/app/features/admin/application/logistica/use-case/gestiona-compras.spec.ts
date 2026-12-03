@@ -123,7 +123,7 @@ describe('cola de compras', () => {
       enRiesgo: vi.fn().mockResolvedValue(exito([])),
     };
     const hoja = {
-      avance: vi.fn().mockResolvedValue(exito({ exportables: 3, incidencias: [] })),
+      avance: vi.fn().mockResolvedValue(exito({ exportables: 3, incidencias: [], registroPorApiActivo: true })),
       descarga: vi.fn(),
     };
     TestBed.configureTestingModule({

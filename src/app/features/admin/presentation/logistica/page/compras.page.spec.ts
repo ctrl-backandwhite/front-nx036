@@ -20,6 +20,12 @@ import {
   MarcaReempaquetado,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
+import {
+  CancelaRegistroDeAlmacen,
+  ConsultaRegistrosDeAlmacen,
+  EnviaRegistroDeAlmacen,
+  RedetectaRegistroDeAlmacen,
+} from '../../../application/logistica/use-case/gestiona-registro-almacen.use-case';
 import { ComprasPage } from './compras.page';
 
 /**
@@ -46,13 +52,14 @@ function compra(parcial: Partial<CompraAProveedor> = {}): CompraAProveedor {
   };
 }
 
-const AVANCE: AvanceDeHoja = { exportables: 3, incidencias: [] };
+const AVANCE: AvanceDeHoja = { exportables: 3, incidencias: [], registroPorApiActivo: true };
 
 interface Opciones {
   compras?: readonly CompraAProveedor[];
   avanzar?: 'falla' | 'desaparecida';
   descargar?: 'falla';
   totalPaginas?: number;
+  registroPorApiActivo?: boolean;
 }
 
 async function monta(opciones: Opciones = {}) {
@@ -80,7 +87,10 @@ async function monta(opciones: Opciones = {}) {
     enRiesgo: vi.fn(
       async (): Promise<Result<readonly CompraAProveedor[], AppError>> => exito([]),
     ),
-    avanceDeLaHoja: vi.fn(async (): Promise<Result<AvanceDeHoja, AppError>> => exito(AVANCE)),
+    avanceDeLaHoja: vi.fn(
+      async (): Promise<Result<AvanceDeHoja, AppError>> =>
+        exito({ ...AVANCE, registroPorApiActivo: opciones.registroPorApiActivo ?? true }),
+    ),
   };
   const pasos = {
     comprada: vi.fn(async (_id: string, _datos: unknown) => respuesta()),
@@ -99,6 +109,29 @@ async function monta(opciones: Opciones = {}) {
     ),
   };
   const portapapeles = { ejecuta: vi.fn(async (_texto?: string) => true) };
+  const bandeja = {
+    bandeja: vi.fn(
+      async () =>
+        exito({
+          items: [
+            {
+              pedidoId: 'o1',
+              numeroDePedido: 'NX-2001',
+              estado: 'PENDING' as const,
+              numerosNacionales: ['SF1'],
+              borrador: false,
+              intentos: 0,
+              requiereAtencion: false,
+            },
+          ],
+          pagina: 0,
+          tamano: 20,
+          total: 1,
+          totalPaginas: 1,
+        }),
+    ),
+  };
+  const noHaceNada = { ejecuta: vi.fn() };
 
   const vista = await render(ComprasPage, {
     deferBlockBehavior: DeferBlockBehavior.Playthrough,
@@ -114,6 +147,10 @@ async function monta(opciones: Opciones = {}) {
       { provide: ReexportaCompra, useValue: { ejecuta: pasos.reexportada } },
       { provide: DescargaHojaDeEmpaquetado, useValue: hoja },
       { provide: CopiaDireccionDeAlmacen, useValue: portapapeles },
+      { provide: ConsultaRegistrosDeAlmacen, useValue: bandeja },
+      { provide: EnviaRegistroDeAlmacen, useValue: noHaceNada },
+      { provide: CancelaRegistroDeAlmacen, useValue: noHaceNada },
+      { provide: RedetectaRegistroDeAlmacen, useValue: noHaceNada },
     ],
   });
   await vista.fixture.whenStable();
@@ -142,6 +179,7 @@ async function monta(opciones: Opciones = {}) {
     pasos,
     hoja,
     portapapeles,
+    bandeja,
     avisos: vista.fixture.debugElement.injector.get(AvisosStore),
     dialogo: vista.fixture.debugElement.injector.get(DialogoStore),
   };
@@ -159,6 +197,59 @@ describe('ComprasPage', () => {
     expect(consulta.avanceDeLaHoja).toHaveBeenCalled();
     expect(consulta.enRiesgo).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Descargar fichero/ })).toBeInTheDocument();
+  });
+
+  describe('bandeja de pendientes del almacén', () => {
+    it('se pinta con su pedido y sus botones cuando el registro por API está encendido', async () => {
+      const { bandeja } = await monta();
+
+      expect(bandeja.bandeja).toHaveBeenCalledWith(expect.objectContaining({ estado: 'PENDING' }));
+      expect(screen.getByText('Pendientes de enviar al almacén')).toBeInTheDocument();
+      expect(screen.getByText('NX-2001')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Enviar' })).toBeInTheDocument();
+    });
+
+    it('si el preview dice apiRegistrationEnabled=false, lo dice y oculta los botones', async () => {
+      await monta({ registroPorApiActivo: false });
+
+      expect(screen.getByText(/registro por API está apagado/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Enviar' })).toBeNull();
+    });
+
+    it('una acción de la bandeja recarga la lista de compras', async () => {
+      const { vista, consulta, asienta } = await monta();
+      consulta.cola.mockClear();
+
+      const bandejaCmp = vista.fixture.nativeElement.querySelector('nx-bandeja-de-almacen');
+      expect(bandejaCmp).not.toBeNull();
+      (vista.fixture.componentInstance as unknown as { recarga: () => Promise<void> })
+        .recarga();
+      await asienta();
+
+      expect(consulta.cola).toHaveBeenCalled();
+    });
+
+    it('cada compra enseña la insignia del estado de su registro', async () => {
+      await monta({
+        compras: [
+          compra({
+            registroAlmacen: {
+              pedidoId: 'o1',
+              estado: 'REGISTERED',
+              numerosNacionales: [],
+              borrador: false,
+              intentos: 1,
+              requiereAtencion: false,
+            },
+          }),
+        ],
+      });
+
+      const insignias = screen
+        .getAllByText('Registrado en el almacén')
+        .filter((e) => e.classList.contains('badge'));
+      expect(insignias).toHaveLength(1);
+    });
   });
 
   describe('avanzar un paso', () => {
