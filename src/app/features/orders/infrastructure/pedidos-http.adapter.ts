@@ -10,6 +10,7 @@ import {
   Pedido,
   ResumenDePedido,
 } from '../domain/model/pedido';
+import { CriterioDePedidos, PaginaDePedidos } from '../domain/model/criterio-de-pedidos';
 import { CancelacionDePedidoPort, PedidosPort } from '../domain/port/pedidos.port';
 
 /** La forma en que el BACKEND habla. Vive aquí y no sale de este fichero. */
@@ -43,6 +44,14 @@ interface ResumenDto {
   totalFormatted?: string;
   itemCount: number;
   placedAt: string;
+}
+
+interface PaginaDto {
+  items?: ResumenDto[] | null;
+  page: number;
+  totalElements: number;
+  totalPages: number;
+  years?: number[] | null;
 }
 
 interface PedidoDto {
@@ -164,9 +173,33 @@ function aPedido(dto: PedidoDto): Pedido {
 export class PedidosHttpAdapter implements PedidosPort, CancelacionDePedidoPort {
   private readonly api = inject(ApiService);
 
-  async lista(): Promise<Result<readonly ResumenDePedido[], AppError>> {
-    const respuesta = await this.api.get<ResumenDto[]>('/me/orders');
-    return mapea(respuesta, (lista) => (lista ?? []).map(aResumen));
+  async pagina(
+    criterio: CriterioDePedidos,
+    pagina: number,
+    tamano: number,
+    zona: string,
+  ): Promise<Result<PaginaDePedidos, AppError>> {
+    // Con `page` el backend pagina y filtra; sin él devolvería la lista entera, que es lo que sigue usando
+    // la app móvil. Los filtros vacíos no viajan: el ApiService descarta los valores en blanco.
+    const respuesta = await this.api.get<PaginaDto>('/me/orders', {
+      page: pagina,
+      size: tamano,
+      q: criterio.texto.trim(),
+      status: criterio.estado,
+      year: criterio.ano,
+      month: criterio.mes,
+      day: criterio.dia,
+      from: criterio.desde,
+      to: criterio.hasta,
+      tz: zona,
+    });
+    return mapea(respuesta, (dto) => ({
+      items: (dto?.items ?? []).map(aResumen),
+      pagina: dto?.page ?? pagina,
+      total: dto?.totalElements ?? 0,
+      totalDePaginas: dto?.totalPages ?? 0,
+      anos: (dto?.years ?? []).map(String),
+    }));
   }
 
   async consulta(id: string, idioma: string): Promise<Result<Pedido, AppError>> {

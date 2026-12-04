@@ -64,28 +64,32 @@ function capitaliza(texto: string): string {
         [opciones]="opcionesDeDia()"
         [marcador]="t('orders.filter.all')"
       />
+      <!-- La fecha va DENTRO de su etiqueta para que nunca se separen al partir la fila, y el ancho con
+           importante: la regla global de styles.css que pone .input a width 100% no vive en ninguna capa
+           y le gana a cualquier utilidad de ancho. Sin esto, la fecha ocupaba la fila entera y «Desde»
+           quedaba suelto entre los filtros. -->
       <label class="flex items-center gap-1.5 text-xs text-ink-500" for="pedidos-desde">
         {{ t('orders.filter.from') }}
+        <input
+          id="pedidos-desde"
+          type="date"
+          class="input input-sm w-35!"
+          [value]="criterio().desde"
+          [max]="criterio().hasta || null"
+          (change)="cambiaFecha('desde', $event)"
+        />
       </label>
-      <input
-        id="pedidos-desde"
-        type="date"
-        class="input input-sm w-35"
-        [value]="criterio().desde"
-        [max]="criterio().hasta || null"
-        (change)="cambiaFecha('desde', $event)"
-      />
       <label class="flex items-center gap-1.5 text-xs text-ink-500" for="pedidos-hasta">
         {{ t('orders.filter.to') }}
+        <input
+          id="pedidos-hasta"
+          type="date"
+          class="input input-sm w-35!"
+          [value]="criterio().hasta"
+          [min]="criterio().desde || null"
+          (change)="cambiaFecha('hasta', $event)"
+        />
       </label>
-      <input
-        id="pedidos-hasta"
-        type="date"
-        class="input input-sm w-35"
-        [value]="criterio().hasta"
-        [min]="criterio().desde || null"
-        (change)="cambiaFecha('hasta', $event)"
-      />
     </nx-barra-filtros>
   `,
 })

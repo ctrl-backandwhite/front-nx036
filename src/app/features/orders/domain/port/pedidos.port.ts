@@ -1,7 +1,8 @@
 import { InjectionToken } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { ArchivoDescargable, Pedido, ResumenDePedido } from '../model/pedido';
+import { ArchivoDescargable, Pedido } from '../model/pedido';
+import { CriterioDePedidos, PaginaDePedidos } from '../model/criterio-de-pedidos';
 import { Seguimiento } from '../model/seguimiento';
 
 /**
@@ -11,7 +12,16 @@ import { Seguimiento } from '../model/seguimiento';
  * emitir facturas, y un doble de prueba del listado no debería verse obligado a fingir las dos cosas.
  */
 export interface PedidosPort {
-  lista(): Promise<Result<readonly ResumenDePedido[], AppError>>;
+  /**
+   * Una página de los pedidos de quien mira, filtrada por el servidor. La zona horaria (IANA) viaja para
+   * que «los del día 3» sean los del día 3 en el reloj de quien compra, no en UTC.
+   */
+  pagina(
+    criterio: CriterioDePedidos,
+    pagina: number,
+    tamano: number,
+    zona: string,
+  ): Promise<Result<PaginaDePedidos, AppError>>;
   /**
    * El idioma viaja a propósito: el backend devuelve el título del producto traducido en vez de la
    * copia en chino que se guardó al comprar.
