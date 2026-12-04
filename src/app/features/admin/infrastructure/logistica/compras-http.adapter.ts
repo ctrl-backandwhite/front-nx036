@@ -52,6 +52,7 @@ interface CompraDto {
   daysInWarehouse?: number | null;
   suggestedServiceType?: string;
   notes?: string;
+  orderStatus?: string | null;
   yunfulfillment?: RegistroDto | null;
   items?: LineaDto[];
 }
@@ -105,6 +106,7 @@ function aCompra(dto: CompraDto): CompraAProveedor {
     servicioSugerido: dto.suggestedServiceType,
     // En el backend, notes solo lo escribe la cancelación: es su motivo.
     motivoDeCancelacion: dto.status === 'CANCELLED' ? dto.notes || undefined : undefined,
+    estadoDelPedido: dto.orderStatus ?? undefined,
     registroAlmacen: dto.yunfulfillment ? aRegistro(dto.yunfulfillment) : undefined,
     lineas: (dto.items ?? []).map(aLinea),
   };

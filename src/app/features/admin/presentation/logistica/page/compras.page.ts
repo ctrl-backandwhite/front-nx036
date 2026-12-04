@@ -423,6 +423,8 @@ export class ComprasPage {
     // obligaba a decidir dos veces lo mismo.
     const datos = await this.dialogo.formulario({
       titulo: this.t('admin.purchases.confirm_cancel'),
+      // Cancelar la compra no toca el pedido: sin decirlo, se cancelaba creyendo que así se reembolsaba.
+      mensaje: this.t('admin.purchases.cancel_scope'),
       variante: 'error',
       etiquetaConfirmar: this.t('admin.purchases.cancel'),
       campos: [{ nombre: 'motivo', etiqueta: this.t('admin.purchases.ask_reason') }],

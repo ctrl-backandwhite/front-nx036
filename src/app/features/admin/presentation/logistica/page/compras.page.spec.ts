@@ -375,6 +375,18 @@ describe('ComprasPage', () => {
       expect(pasos.anulada).toHaveBeenCalledWith('cp1', 'El proveedor no tiene stock');
     });
 
+    it('al anular avisa de que el pedido sigue pagado y no se reembolsa', async () => {
+      // Sin este aviso se cancelaban compras creyendo que así se devolvía el dinero (PRE, 4-dic-2026).
+      const { pantalla, dialogo, asienta } = await monta();
+
+      const enCurso = pantalla['avanza'](compra() as never, 'cancel' as never);
+      await asienta();
+
+      expect(dialogo.actual()?.mensaje).toMatch(/no se le devuelve|not refunded/);
+      dialogo.cierra(null);
+      await enCurso;
+    });
+
     it('un rechazo del servidor se enseña con SU mensaje', async () => {
       const { pantalla, avisos, dialogo, asienta } = await monta({ avanzar: 'falla' });
 

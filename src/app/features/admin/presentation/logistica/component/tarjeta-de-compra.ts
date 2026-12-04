@@ -46,6 +46,10 @@ import {
             {{ t('admin.purchases.cancel_reason') }}:
             {{ compra().motivoDeCancelacion ?? t('admin.purchases.no_reason') }}
           </p>
+          @if (compra().estadoDelPedido === 'PAID') {
+            <!-- Cancelar la compra no reembolsa: el pedido sigue cobrado hasta que se cancele el pedido. -->
+            <p class="mt-1 font-medium">{{ t('admin.purchases.order_still_paid') }}</p>
+          }
         </div>
       } @else {
         <div class="mb-2 flex items-center justify-end gap-2">

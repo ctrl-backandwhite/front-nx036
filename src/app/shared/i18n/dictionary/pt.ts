@@ -1618,6 +1618,8 @@ const diccionario: Record<string, string> = {
   'admin.purchases.ask_reason': 'Motivo do cancelamento',
   'admin.purchases.status.cancelled': 'Cancelada',
   'admin.purchases.cancel_reason': 'Motivo',
+  'admin.purchases.cancel_scope': 'Isto só cancela a compra ao fornecedor. O pedido do cliente continua pago e não é reembolsado: para isso, cancele o pedido em Pedidos.',
+  'admin.purchases.order_still_paid': 'O pedido continua pago: o cliente não recebeu reembolso.',
   'admin.purchases.no_reason': 'sem motivo',
   'admin.purchases.reopen': 'Reabrir compra',
   'admin.purchases.confirm_reopen': 'Reabrir esta compra?',

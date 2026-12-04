@@ -1654,6 +1654,8 @@ const diccionario: Record<string, string> = {
   'admin.purchases.ask_reason': 'Reden voor annulering',
   'admin.purchases.status.cancelled': 'Geannuleerd',
   'admin.purchases.cancel_reason': 'Reden',
+  'admin.purchases.cancel_scope': 'Hiermee wordt alleen de inkoop bij de leverancier geannuleerd. De bestelling van de klant blijft betaald en wordt niet terugbetaald: annuleer daarvoor de bestelling onder Bestellingen.',
+  'admin.purchases.order_still_paid': 'De bestelling is nog betaald: de klant heeft geen terugbetaling ontvangen.',
   'admin.purchases.no_reason': 'geen reden',
   'admin.purchases.reopen': 'Inkoop heropenen',
   'admin.purchases.confirm_reopen': 'Deze inkoop heropenen?',

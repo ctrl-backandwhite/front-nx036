@@ -1654,6 +1654,8 @@ const diccionario: Record<string, string> = {
   'admin.purchases.ask_reason': "Motivo dell'annullamento",
   'admin.purchases.status.cancelled': 'Annullato',
   'admin.purchases.cancel_reason': 'Motivo',
+  'admin.purchases.cancel_scope': 'Questo annulla solo l\'acquisto dal fornitore. L\'ordine del cliente resta pagato e non viene rimborsato: per farlo, annulla l\'ordine in Ordini.',
+  'admin.purchases.order_still_paid': 'L\'ordine risulta ancora pagato: il cliente non è stato rimborsato.',
   'admin.purchases.no_reason': 'nessun motivo',
   'admin.purchases.reopen': "Riapri l'acquisto",
   'admin.purchases.confirm_reopen': 'Riaprire questo acquisto?',
