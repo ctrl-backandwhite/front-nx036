@@ -48,6 +48,7 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
 import { FichaDePedidoPage } from './ficha-de-pedido.page';
@@ -441,6 +442,7 @@ describe('ComprasPage', () => {
         MarcaReempaquetado,
         AnulaCompra,
         ReexportaCompra,
+        ReabreCompra,
         DescargaHojaDeEmpaquetado,
         CopiaDireccionDeAlmacen,
         ConsultaRegistrosDeAlmacen,

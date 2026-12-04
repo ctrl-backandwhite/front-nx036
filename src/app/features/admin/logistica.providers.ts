@@ -86,6 +86,7 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from './application/logistica/use-case/gestiona-compras.use-case';
 import {
@@ -234,6 +235,7 @@ export function proveeAdminLogistica(): EnvironmentProviders {
     MarcaReempaquetado,
     AnulaCompra,
     ReexportaCompra,
+    ReabreCompra,
     ConsultaRegistrosDeAlmacen,
     EnviaRegistroDeAlmacen,
     CancelaRegistroDeAlmacen,

@@ -29,6 +29,7 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
 import { BandejaDeAlmacen } from '../component/bandeja-de-almacen';
@@ -105,6 +106,13 @@ const TAMANO_PAGINA = 25;
       }
 
       <nx-bandeja-de-almacen [activa]="registroActivo()" (cambia)="recarga()" />
+
+      <!-- Título propio: sin él, sus pestañas se confundían con las de la bandeja del almacén, que
+           están justo encima y también tienen un Cancelado. -->
+      <header>
+        <h2 class="text-lg font-semibold">{{ t('admin.purchases.board_title') }}</h2>
+        <p class="text-sm text-ink-500">{{ t('admin.purchases.board_subtitle') }}</p>
+      </header>
 
       <!-- Filtro por estado: lo que antes eran las columnas del Kanban. Alterna: volver a pulsar el
            activo lo quita. Mobile first: las fichas fluyen a varias líneas en pantalla estrecha. -->
@@ -212,6 +220,7 @@ export class ComprasPage {
   private readonly reempaquetada = inject(MarcaReempaquetado);
   private readonly anulacion = inject(AnulaCompra);
   private readonly reexportacion = inject(ReexportaCompra);
+  private readonly reapertura = inject(ReabreCompra);
   private readonly hoja = inject(DescargaHojaDeEmpaquetado);
   private readonly portapapeles = inject(CopiaDireccionDeAlmacen);
   private readonly dialogo = inject(DialogoStore);
@@ -342,6 +351,8 @@ export class ComprasPage {
         return this.pideMotivoDeAnulacion(compra);
       case 'reexport':
         return () => this.reexportacion.ejecuta(compra.id);
+      case 'reopen':
+        return this.confirmaReapertura(compra);
       default:
         return null;
     }
@@ -420,6 +431,26 @@ export class ComprasPage {
       return null;
     }
     return () => this.anulacion.ejecuta(compra.id, datos['motivo'] || undefined);
+  }
+
+  private async confirmaReapertura(compra: CompraAProveedor) {
+    const ok = await this.dialogo.confirma(
+      this.t('admin.purchases.confirm_reopen_msg').replace(
+        '{order}',
+        compra.numeroDePedido ?? compra.pedidoId,
+      ),
+      this.t('admin.purchases.confirm_reopen'),
+    );
+    if (!ok) {
+      return null;
+    }
+    return async () => {
+      const resultado = await this.reapertura.ejecuta(compra.id);
+      if (resultado.ok) {
+        this.avisos.exito(this.t('admin.purchases.reopened'));
+      }
+      return resultado;
+    };
   }
 
   protected async descarga(): Promise<void> {

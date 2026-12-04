@@ -51,6 +51,7 @@ interface CompraDto {
   exportedAt?: string;
   daysInWarehouse?: number;
   suggestedServiceType?: string;
+  notes?: string;
   yunfulfillment?: RegistroDto | null;
   items?: LineaDto[];
 }
@@ -100,6 +101,8 @@ function aCompra(dto: CompraDto): CompraAProveedor {
     exportadoEl: dto.exportedAt,
     diasEnAlmacen: dto.daysInWarehouse,
     servicioSugerido: dto.suggestedServiceType,
+    // En el backend, notes solo lo escribe la cancelación: es su motivo.
+    motivoDeCancelacion: dto.status === 'CANCELLED' ? dto.notes || undefined : undefined,
     registroAlmacen: dto.yunfulfillment ? aRegistro(dto.yunfulfillment) : undefined,
     lineas: (dto.items ?? []).map(aLinea),
   };
@@ -185,6 +188,10 @@ export class ComprasHttpAdapter implements ComprasPort, AvanceDeCompraPort, Hoja
 
   async reexporta(id: string): Promise<Result<void, AppError>> {
     return mapea(await this.api.post<unknown>(`/admin/purchases/${id}/reexport`), () => undefined);
+  }
+
+  async reabre(id: string): Promise<Result<void, AppError>> {
+    return mapea(await this.api.post<unknown>(`/admin/purchases/${id}/reopen`), () => undefined);
   }
 
   async avance(): Promise<Result<AvanceDeHoja, AppError>> {

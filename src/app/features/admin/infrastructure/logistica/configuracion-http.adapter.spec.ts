@@ -354,6 +354,39 @@ describe('ComprasHttpAdapter', () => {
     http.verify();
   });
 
+  it('una cancelada trae su motivo, y una viva no aunque tenga notas', async () => {
+    const { instancia, http } = monta(ComprasHttpAdapter);
+    const promesa = instancia.cola({ estado: 'CANCELLED' });
+
+    http.expectOne('/api/admin/purchases?status=CANCELLED&page=0&size=25').flush({
+      items: [
+        { id: 'c1', orderId: 'p1', status: 'CANCELLED', notes: 'Sin stock' },
+        { id: 'c2', orderId: 'p2', status: 'PENDING', notes: 'nota vieja' },
+      ],
+      page: 0,
+      size: 25,
+      totalElements: 2,
+      totalPages: 1,
+    });
+
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor.items[0].motivoDeCancelacion).toBe('Sin stock');
+    expect(resultado.ok && resultado.valor.items[1].motivoDeCancelacion).toBeUndefined();
+    http.verify();
+  });
+
+  it('reabrir es un POST sin cuerpo a la ruta de la compra', async () => {
+    const { instancia, http } = monta(ComprasHttpAdapter);
+    const promesa = instancia.reabre('c1');
+
+    const peticion = http.expectOne('/api/admin/purchases/c1/reopen');
+    expect(peticion.request.method).toBe('POST');
+    peticion.flush({ id: 'c1', orderId: 'p1', status: 'PENDING' });
+
+    expect((await promesa).ok).toBe(true);
+    http.verify();
+  });
+
   it('los bultos en riesgo se piden a su ruta acotada', async () => {
     const { instancia, http } = monta(ComprasHttpAdapter);
     const promesa = instancia.enRiesgo();

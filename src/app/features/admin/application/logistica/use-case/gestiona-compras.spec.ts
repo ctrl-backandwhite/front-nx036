@@ -19,6 +19,7 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from './gestiona-compras.use-case';
 
@@ -30,6 +31,7 @@ function dobleDeAvance() {
     marcaReempaquetada: vi.fn().mockResolvedValue(exito(undefined)),
     anula: vi.fn().mockResolvedValue(exito(undefined)),
     reexporta: vi.fn().mockResolvedValue(exito(undefined)),
+    reabre: vi.fn().mockResolvedValue(exito(undefined)),
   };
 }
 
@@ -43,6 +45,7 @@ describe('avance de una compra', () => {
         MarcaReempaquetado,
         AnulaCompra,
         ReexportaCompra,
+        ReabreCompra,
         { provide: AVANCE_DE_COMPRA_PORT, useValue: puerto },
       ],
     });
@@ -101,6 +104,17 @@ describe('avance de una compra', () => {
     await TestBed.inject(AnulaCompra).ejecuta('c1');
 
     expect(puerto.anula).toHaveBeenCalledWith('c1', undefined);
+  });
+
+  it('reabrir pasa el id de la compra al puerto y devuelve su resultado', async () => {
+    const puerto = dobleDeAvance();
+    puerto.reabre.mockResolvedValue(fallo(creaError('conflicto', 'pedido cerrado')));
+    monta(puerto);
+
+    const resultado = await TestBed.inject(ReabreCompra).ejecuta('c1');
+
+    expect(puerto.reabre).toHaveBeenCalledWith('c1');
+    expect(resultado.ok).toBe(false);
   });
 
   it('un fallo del backend llega tal cual a quien lo pidió', async () => {

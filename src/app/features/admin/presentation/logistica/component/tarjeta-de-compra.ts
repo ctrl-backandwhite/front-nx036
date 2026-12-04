@@ -16,6 +16,7 @@ import {
   DIAS_DE_AVISO,
   DIAS_HASTA_DESTRUCCION,
   PasoDeCompra,
+  estaCancelada,
   pasoQueToca,
   puedeReexportarse,
 } from '../../../domain/logistica/model/compra';
@@ -35,17 +36,30 @@ import {
   imports: [FaIconComponent, LupaImagen, InsigniaDeRegistro],
   template: `
     <article class="p-3 text-sm">
-      <div class="mb-2 flex items-center justify-end gap-2">
-        <button
-          type="button"
-          (click)="pide.emit('cancel')"
-          [title]="t('admin.purchases.cancel')"
-          [attr.aria-label]="t('admin.purchases.cancel')"
-          class="text-slate-400 hover:text-red-600"
-        >
-          <fa-icon [icon]="iconos.anula" />
-        </button>
-      </div>
+      @if (cancelada()) {
+        <!-- Cancelada: solo cabe reabrirla. Volver a cancelarla no cambiaría nada. -->
+        <div class="mb-2 rounded bg-red-50 px-2 py-1 text-xs text-red-700" role="status">
+          <p class="flex items-center gap-1 font-medium">
+            <fa-icon [icon]="iconos.anula" /> {{ t('admin.purchases.status.cancelled') }}
+          </p>
+          <p class="mt-0.5">
+            {{ t('admin.purchases.cancel_reason') }}:
+            {{ compra().motivoDeCancelacion ?? t('admin.purchases.no_reason') }}
+          </p>
+        </div>
+      } @else {
+        <div class="mb-2 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            (click)="pide.emit('cancel')"
+            [title]="t('admin.purchases.cancel')"
+            [attr.aria-label]="t('admin.purchases.cancel')"
+            class="text-slate-400 hover:text-red-600"
+          >
+            <fa-icon [icon]="iconos.anula" />
+          </button>
+        </div>
+      }
 
       @if (compra().registroAlmacen; as registro) {
         <p class="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-600">
@@ -170,6 +184,17 @@ import {
         </p>
       }
 
+      @if (cancelada()) {
+        <button
+          type="button"
+          (click)="pide.emit('reopen')"
+          [disabled]="ocupado()"
+          class="btn btn-outline btn-sm min-h-11 w-full text-xs md:min-h-8"
+        >
+          <fa-icon [icon]="iconos.reexporta" /> {{ t('admin.purchases.reopen') }}
+        </button>
+      }
+
       @if (paso(); as siguiente) {
         <button
           type="button"
@@ -212,6 +237,7 @@ export class TarjetaDeCompra {
 
   protected readonly paso = computed(() => pasoQueToca(this.compra().estado));
   protected readonly reexportable = computed(() => puedeReexportarse(this.compra()));
+  protected readonly cancelada = computed(() => estaCancelada(this.compra()));
   protected readonly enRiesgo = computed(
     () => (this.compra().diasEnAlmacen ?? 0) >= DIAS_DE_AVISO,
   );

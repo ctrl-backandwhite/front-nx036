@@ -18,11 +18,13 @@ export type EstadoDeCompra =
   | 'CANCELLED';
 
 /**
- * Las columnas del tablero, en el orden del proceso.
+ * Los filtros del tablero, en el orden del proceso.
  *
- * <p>`CANCELLED` no está: una compra anulada no da trabajo y ocupar una columna con ella empujaba las
- * cinco que sí importan a una segunda fila. `PACKED` sí, porque sin su columna las re-empaquetadas
- * desaparecían del tablero en cuanto se marcaban y no había dónde volver a mirarlas.
+ * <p>Ya no son columnas sino botones que fluyen en varias líneas, así que `CANCELLED` cabe sin empujar
+ * nada. Va al final, y es la única forma de llegar a una compra cancelada: sin filtro, el backend no las
+ * devuelve. Hasta el 4-dic-2026 no estaba, y una compra cancelada desaparecía de todas las pestañas sin
+ * poder reabrirse. `PACKED` sigue por el mismo motivo: sin su filtro, las re-empaquetadas no se veían
+ * en cuanto se marcaban.
  */
 export const COLUMNAS_DE_COMPRA: readonly EstadoDeCompra[] = [
   'PENDING',
@@ -30,6 +32,7 @@ export const COLUMNAS_DE_COMPRA: readonly EstadoDeCompra[] = [
   'IN_TRANSIT',
   'AT_WAREHOUSE',
   'PACKED',
+  'CANCELLED',
 ];
 
 /** A los 30 días el almacén destruye el bulto sin compensación; a los 20 ya conviene avisar. */
@@ -66,6 +69,8 @@ export interface CompraAProveedor {
   readonly exportadoEl?: string;
   readonly diasEnAlmacen?: number;
   readonly servicioSugerido?: string;
+  /** El motivo que se escribió al cancelarla. Solo lo tienen las canceladas; al reabrir se borra. */
+  readonly motivoDeCancelacion?: string;
   /** El registro del pedido en Yunfulfillment, si el backend ya lo ha detectado. */
   readonly registroAlmacen?: RegistroDeAlmacen;
   readonly lineas: readonly LineaDeCompra[];
@@ -97,7 +102,14 @@ export interface PaginaDeCompras {
 }
 
 /** Los pasos que se pueden dar sobre una compra. Cada uno es un endpoint distinto. */
-export type PasoDeCompra = 'bought' | 'shipped' | 'received' | 'packed' | 'cancel' | 'reexport';
+export type PasoDeCompra =
+  | 'bought'
+  | 'shipped'
+  | 'received'
+  | 'packed'
+  | 'cancel'
+  | 'reexport'
+  | 'reopen';
 
 /** Qué paso toca ahora según el estado. `null` = no hay nada que hacer desde el tablero. */
 export function pasoQueToca(estado: EstadoDeCompra): PasoDeCompra | null {
@@ -166,7 +178,16 @@ export function pedidosBloqueados(incidencias: readonly IncidenciaDeHoja[]): num
  * duplicada —ya tiene orden en el sistema del almacén— y el fichero seguiría a cero.
  */
 export function puedeReexportarse(compra: CompraAProveedor): boolean {
-  return !!compra.exportadoEl && compra.estado !== 'PACKED';
+  return !!compra.exportadoEl && compra.estado !== 'PACKED' && compra.estado !== 'CANCELLED';
+}
+
+/**
+ * Cancelada, la compra solo admite reabrirse: volver a cancelarla no cambia nada, y el backend no
+ * regenera las compras de un pedido que ya las tiene, así que reabrir es la única forma de deshacer
+ * una cancelación por error.
+ */
+export function estaCancelada(compra: CompraAProveedor): boolean {
+  return compra.estado === 'CANCELLED';
 }
 
 /** Nombre del fichero de re-empaquetado, con marca de tiempo ordenable para saber cuál es el último. */

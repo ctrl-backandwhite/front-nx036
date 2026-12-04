@@ -18,6 +18,7 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
 import {
@@ -99,6 +100,7 @@ async function monta(opciones: Opciones = {}) {
     reempaquetada: vi.fn(async (_id: string, _datos: unknown) => respuesta()),
     anulada: vi.fn(async (_id: string, _motivo?: string) => respuesta()),
     reexportada: vi.fn(async (_id: string) => respuesta()),
+    reabierta: vi.fn(async (_id: string) => respuesta()),
   };
   const hoja = {
     ejecuta: vi.fn(
@@ -145,6 +147,7 @@ async function monta(opciones: Opciones = {}) {
       { provide: MarcaReempaquetado, useValue: { ejecuta: pasos.reempaquetada } },
       { provide: AnulaCompra, useValue: { ejecuta: pasos.anulada } },
       { provide: ReexportaCompra, useValue: { ejecuta: pasos.reexportada } },
+      { provide: ReabreCompra, useValue: { ejecuta: pasos.reabierta } },
       { provide: DescargaHojaDeEmpaquetado, useValue: hoja },
       { provide: CopiaDireccionDeAlmacen, useValue: portapapeles },
       { provide: ConsultaRegistrosDeAlmacen, useValue: bandeja },
@@ -317,6 +320,47 @@ describe('ComprasPage', () => {
       expect(pasos.reexportada).toHaveBeenCalledWith('cp1');
     });
 
+    it('reabrir pide confirmación, llama al endpoint, avisa y recarga', async () => {
+      const { pantalla, pasos, consulta, dialogo, avisos, asienta } = await monta();
+      consulta.cola.mockClear();
+
+      const enCurso = pantalla['avanza'](compra({ estado: 'CANCELLED' }) as never, 'reopen' as never);
+      await asienta();
+      expect(dialogo.actual()?.mensaje).toContain('NX-1024');
+      dialogo.cierra(true);
+      await enCurso;
+
+      expect(pasos.reabierta).toHaveBeenCalledWith('cp1');
+      expect(avisos.avisos().map((a) => a.mensaje)).toContainEqual(
+        expect.stringMatching(/reabierta|reopened/i),
+      );
+      expect(consulta.cola).toHaveBeenCalled();
+    });
+
+    it('reabrir y luego echarse atrás NO reabre nada', async () => {
+      const { pantalla, pasos, dialogo, asienta } = await monta();
+
+      const enCurso = pantalla['avanza'](compra({ estado: 'CANCELLED' }) as never, 'reopen' as never);
+      await asienta();
+      dialogo.cierra(false);
+      await enCurso;
+
+      expect(pasos.reabierta).not.toHaveBeenCalled();
+    });
+
+    it('si el backend rechaza reabrir, se enseña su mensaje y no el de éxito', async () => {
+      const { pantalla, avisos, dialogo, asienta } = await monta({ avanzar: 'falla' });
+
+      const enCurso = pantalla['avanza'](compra({ estado: 'CANCELLED' }) as never, 'reopen' as never);
+      await asienta();
+      dialogo.cierra(true);
+      await enCurso;
+
+      const mensajes = avisos.avisos().map((a) => a.mensaje);
+      expect(mensajes).toContain('El almacén ya la movió');
+      expect(mensajes).not.toContainEqual(expect.stringMatching(/reabierta|reopened/i));
+    });
+
     it('anular pide el motivo en la MISMA ventana que confirma', async () => {
       const { pantalla, pasos, dialogo, asienta } = await monta();
 
@@ -417,6 +461,22 @@ describe('ComprasPage', () => {
 
       expect(consulta.cola).toHaveBeenCalledWith(
         expect.objectContaining({ estado: 'AT_WAREHOUSE', pagina: 0 }),
+      );
+    });
+
+    it('hay pestaña Cancelado y pide al servidor las canceladas', async () => {
+      // Sin ella, una compra cancelada desaparecía de todas las pestañas: el backend no las devuelve
+      // sin filtro, y no había otro sitio donde verla ni reabrirla.
+      const { consulta, asienta } = await monta();
+      consulta.cola.mockClear();
+
+      const pestanas = screen.getAllByRole('button', { name: /^(Cancelado|Cancelled)$/ });
+      // La última es la del tablero de compras; la primera, la de la bandeja del almacén.
+      pestanas[pestanas.length - 1].click();
+      await asienta();
+
+      expect(consulta.cola).toHaveBeenCalledWith(
+        expect.objectContaining({ estado: 'CANCELLED', pagina: 0 }),
       );
     });
 

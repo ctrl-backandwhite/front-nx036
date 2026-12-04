@@ -45,6 +45,45 @@ describe('TarjetaDeCompra', () => {
     document.cookie = 'nx036-locale=es';
   });
 
+  describe('una compra cancelada', () => {
+    /* Cancelada, lo único que cabe es reabrirla: volver a cancelarla no cambia nada, y sin reabrir el
+     * pedido se quedaba cobrado y sin compras, porque el backend no las vuelve a generar. */
+    it('enseña el motivo y no ofrece cancelar ni ningún paso del flujo', async () => {
+      await monta(compra({ estado: 'CANCELLED', motivoDeCancelacion: 'El proveedor no tiene stock' }));
+
+      expect(screen.getByText(/El proveedor no tiene stock/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Cancelar compra' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Marcar|Registrar/ })).toBeNull();
+    });
+
+    it('sin motivo escrito, lo dice en vez de dejar el hueco', async () => {
+      await monta(compra({ estado: 'CANCELLED' }));
+
+      expect(screen.getByText(/sin motivo/)).toBeInTheDocument();
+    });
+
+    it('ofrece Reabrir y lo comunica hacia arriba', async () => {
+      const { pedidos } = await monta(compra({ estado: 'CANCELLED' }));
+
+      await userEvent.click(screen.getByRole('button', { name: /Reabrir compra/ }));
+
+      expect(pedidos).toEqual(['reopen']);
+    });
+
+    it('no ofrece volver a exportar aunque llegara a exportarse', async () => {
+      await monta(compra({ estado: 'CANCELLED', exportadoEl: '2026-12-01' }));
+
+      expect(screen.queryByRole('button', { name: /Volver a exportar/ })).toBeNull();
+    });
+
+    it('una compra viva sí ofrece cancelar y no ofrece reabrir', async () => {
+      await monta(compra({ estado: 'PENDING' }));
+
+      expect(screen.getByRole('button', { name: 'Cancelar compra' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Reabrir compra/ })).toBeNull();
+    });
+  });
+
   describe('el paso que toca', () => {
     /* Cada estado ofrece SU paso, y solo ese: el rótulo cambia porque la acción es distinta —comprar,
      * registrar el envío del proveedor, recibir en almacén, re-empaquetar—. */
