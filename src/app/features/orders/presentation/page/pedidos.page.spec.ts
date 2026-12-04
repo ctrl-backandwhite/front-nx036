@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { exito, fallo } from '@shared/result/result';
 import { creaError } from '@shared/error/app-error';
 import { ResumenDePedido } from '../../domain/model/pedido';
+import { CRITERIO_VACIO, PaginaDePedidos } from '../../domain/model/criterio-de-pedidos';
 import { ListaPedidos } from '../../application/use-case/lista-pedidos.use-case';
 import { CancelacionDePedido } from '../service/cancelacion-de-pedido';
 import { PedidosPage } from './pedidos.page';
@@ -19,6 +20,19 @@ import { PedidosPage } from './pedidos.page';
 function botonesDeCancelar(): Promise<HTMLElement[]> {
   return screen.findAllByRole('button', { name: 'Cancelar pedido' }, { timeout: 3000 });
 }
+
+/** Una página como la que devuelve el servidor, con los pedidos dados. */
+const pagina = (
+  items: readonly ResumenDePedido[],
+  parcial: Partial<PaginaDePedidos> = {},
+): PaginaDePedidos => ({
+  items,
+  pagina: 0,
+  total: items.length,
+  totalDePaginas: items.length ? 1 : 0,
+  anos: ['2026'],
+  ...parcial,
+});
 
 const pedido = (parcial: Partial<ResumenDePedido>): ResumenDePedido => ({
   id: '1',
@@ -59,7 +73,7 @@ describe('PedidosPage', () => {
   });
 
   it('enseña los pedidos con su número y su total ya formateado', async () => {
-    lista.ejecuta.mockResolvedValue(exito([pedido({})]));
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({})])));
 
     await monta();
 
@@ -71,7 +85,7 @@ describe('PedidosPage', () => {
 
   /** «Sin pedidos» y «sin resultados» son dos vacíos distintos y se dicen distinto. */
   it('sin ningún pedido invita al catálogo', async () => {
-    lista.ejecuta.mockResolvedValue(exito([]));
+    lista.ejecuta.mockResolvedValue(exito(pagina([])));
 
     await monta();
 
@@ -87,22 +101,102 @@ describe('PedidosPage', () => {
   });
 
   it('al filtrar por un número que no existe avisa de que no hay resultados', async () => {
-    lista.ejecuta.mockResolvedValue(exito([pedido({}), pedido({ id: '2', numero: 'NX-0002' })]));
+    lista.ejecuta
+      .mockResolvedValueOnce(exito(pagina([pedido({}), pedido({ id: '2', numero: 'NX-0002' })])))
+      .mockResolvedValueOnce(exito(pagina([])));
 
     const vista = await monta();
     await screen.findAllByText('NX-0001');
-    vista.fixture.componentInstance['criterio'].set({
-      texto: 'ZZZ',
-      estado: null,
-      ano: null,
-      mes: null,
-      dia: null,
-      desde: '',
-      hasta: '',
-    });
-    vista.fixture.detectChanges();
+    vista.fixture.componentInstance['cambiaCriterio']({ ...CRITERIO_VACIO, texto: 'ZZZ' });
 
-    expect(await screen.findByText('Ningún pedido coincide con los filtros.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Ningún pedido coincide con los filtros.', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    // «Sin resultados» y no «no tienes pedidos»: hay filtros puestos.
+    expect(screen.queryByRole('link', { name: 'Ver catálogo' })).toBeNull();
+  });
+
+  /* ---------------------------------------------------- paginado y filtros en el servidor */
+
+  it('la primera carga pide la página 0 sin filtros', async () => {
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({})])));
+
+    await monta();
+    await screen.findAllByText('NX-0001');
+
+    expect(lista.ejecuta).toHaveBeenCalledWith(CRITERIO_VACIO, 0);
+  });
+
+  it('un filtro nuevo vuelve a la primera página y pide UNA vez tras la pausa, no por tecla', async () => {
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({})], { total: 120, totalDePaginas: 3 })));
+    const vista = await monta();
+    await screen.findAllByText('NX-0001');
+    const pantalla = vista.fixture.componentInstance;
+    pantalla['cambiaPagina'](2);
+    lista.ejecuta.mockClear();
+
+    vi.useFakeTimers();
+    try {
+      pantalla['cambiaCriterio']({ ...CRITERIO_VACIO, texto: '9' });
+      pantalla['cambiaCriterio']({ ...CRITERIO_VACIO, texto: '93' });
+      pantalla['cambiaCriterio']({ ...CRITERIO_VACIO, texto: '932' });
+      expect(lista.ejecuta).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(300);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(lista.ejecuta).toHaveBeenCalledTimes(1);
+    expect(lista.ejecuta).toHaveBeenCalledWith({ ...CRITERIO_VACIO, texto: '932' }, 0);
+  });
+
+  it('el paginador pide la página siguiente y dice dónde se está', async () => {
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({})], { total: 120, totalDePaginas: 3 })));
+
+    await monta();
+    await screen.findAllByText('NX-0001');
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente|Next/ }));
+
+    expect(lista.ejecuta).toHaveBeenLastCalledWith(CRITERIO_VACIO, 1);
+  });
+
+  it('con una sola página no se enseña el paginador', async () => {
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({})])));
+
+    await monta();
+    await screen.findAllByText('NX-0001');
+
+    expect(screen.queryByRole('button', { name: /Siguiente|Next/ })).toBeNull();
+  });
+
+  it('el contador enseña los de la página sobre el total del servidor', async () => {
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({})], { total: 120, totalDePaginas: 3 })));
+
+    await monta();
+    await screen.findAllByText('NX-0001');
+
+    expect(screen.getByText(/Mostrando/).textContent).toMatch(/1\s*\/\s*120/);
+  });
+
+  it('una respuesta vieja que llega tarde no pisa a la de la última petición', async () => {
+    // Filtrar rápido lanza dos peticiones; si la primera tarda más, no puede quedarse en pantalla.
+    let sueltaLaVieja: (valor: unknown) => void = () => undefined;
+    lista.ejecuta
+      .mockResolvedValueOnce(exito(pagina([pedido({})], { total: 120, totalDePaginas: 3 })))
+      .mockReturnValueOnce(new Promise((resolver) => (sueltaLaVieja = resolver)))
+      .mockResolvedValueOnce(exito(pagina([pedido({ id: '3', numero: 'NX-0003' })])));
+    const vista = await monta();
+    await screen.findAllByText('NX-0001');
+    const pantalla = vista.fixture.componentInstance;
+
+    pantalla['cambiaPagina'](1);
+    pantalla['cambiaPagina'](2);
+    expect(await screen.findAllByText('NX-0003')).not.toHaveLength(0);
+    sueltaLaVieja(exito(pagina([pedido({ id: '9', numero: 'NX-VIEJO' })])));
+    await vista.fixture.whenStable();
+
+    expect(screen.queryByText('NX-VIEJO')).toBeNull();
   });
 
   /**
@@ -110,7 +204,7 @@ describe('PedidosPage', () => {
    * servidor decide además si el pedido pasa a REEMBOLSADO.
    */
   it('tras cancelar con éxito vuelve a leer el listado', async () => {
-    lista.ejecuta.mockResolvedValue(exito([pedido({ cancelable: true })]));
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({ cancelable: true })])));
     cancelacion.pide.mockResolvedValue(true);
 
     await monta();
@@ -121,7 +215,7 @@ describe('PedidosPage', () => {
   });
 
   it('si se arrepiente, no se relee nada', async () => {
-    lista.ejecuta.mockResolvedValue(exito([pedido({ cancelable: true })]));
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({ cancelable: true })])));
     cancelacion.pide.mockResolvedValue(false);
 
     await monta();

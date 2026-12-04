@@ -10,6 +10,7 @@ import {
   SEGUIMIENTO_DE_PEDIDO_PORT,
 } from '../../domain/port/pedidos.port';
 import { ListaPedidos } from './lista-pedidos.use-case';
+import { CRITERIO_VACIO } from '../../domain/model/criterio-de-pedidos';
 import { ConsultaPedido } from './consulta-pedido.use-case';
 import { SiguePedido } from './sigue-pedido.use-case';
 import { CancelaPedido } from './cancela-pedido.use-case';
@@ -23,7 +24,7 @@ const traduccionEn = (idioma: string) => ({
 });
 
 describe('casos de uso de pedidos', () => {
-  const pedidos = { lista: vi.fn(), consulta: vi.fn() };
+  const pedidos = { pagina: vi.fn(), consulta: vi.fn() };
   const cancelacion = { cancela: vi.fn() };
   const seguimiento = { consulta: vi.fn() };
   const factura = { descarga: vi.fn() };
@@ -42,14 +43,22 @@ describe('casos de uso de pedidos', () => {
     });
   });
 
-  it('ListaPedidos entrega lo que devuelve el puerto', async () => {
-    pedidos.lista.mockResolvedValue(exito([]));
-    expect((await TestBed.inject(ListaPedidos).ejecuta()).ok).toBe(true);
+  it('ListaPedidos pide de 50 en 50, con el criterio y la zona horaria de quien mira', async () => {
+    pedidos.pagina.mockResolvedValue(exito({ items: [], pagina: 2, total: 0, totalDePaginas: 0, anos: [] }));
+    const criterio = { ...CRITERIO_VACIO, estado: 'PAID' };
+
+    expect((await TestBed.inject(ListaPedidos).ejecuta(criterio, 2)).ok).toBe(true);
+    expect(pedidos.pagina).toHaveBeenCalledWith(
+      criterio,
+      2,
+      50,
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
   });
 
   it('ListaPedidos deja pasar el fallo sin disfrazarlo', async () => {
-    pedidos.lista.mockResolvedValue(fallo(creaError('sin-conexion')));
-    const resultado = await TestBed.inject(ListaPedidos).ejecuta();
+    pedidos.pagina.mockResolvedValue(fallo(creaError('sin-conexion')));
+    const resultado = await TestBed.inject(ListaPedidos).ejecuta(CRITERIO_VACIO, 0);
     expect(resultado.ok).toBe(false);
   });
 

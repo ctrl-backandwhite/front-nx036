@@ -8,7 +8,7 @@ import { AlternaFavorito } from '../../application/use-case/alterna-favorito.use
 import { ListaHistorial } from '../../application/use-case/lista-guardados.use-case';
 import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
 import { CuadriculaProductos } from '../component/cuadricula-productos';
-import { Paginador } from '../component/paginador';
+import { Paginador } from '@ds/component/paginador/paginador';
 
 /**
  * «Lo que has visto»: las fichas por las que ha pasado el comprador, de la más reciente a la más

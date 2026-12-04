@@ -4,7 +4,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 /**
  * Anterior / siguiente. Nada más.
  *
- * <p>El catálogo grande usa desplazamiento infinito; favoritos e historial son listas cortas y ahí una
+ * <p>El catálogo grande usa desplazamiento infinito; favoritos, historial y «Mis pedidos» paginan y ahí una
  * paginación explícita se entiende mejor —se sabe cuánto queda— y no obliga a bajar sin fin.
  */
 @Component({
