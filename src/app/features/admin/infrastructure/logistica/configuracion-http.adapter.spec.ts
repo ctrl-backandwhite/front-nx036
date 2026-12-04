@@ -360,7 +360,7 @@ describe('ComprasHttpAdapter', () => {
 
     http.expectOne('/api/admin/purchases?status=CANCELLED&page=0&size=25').flush({
       items: [
-        { id: 'c1', orderId: 'p1', status: 'CANCELLED', notes: 'Sin stock' },
+        { id: 'c1', orderId: 'p1', status: 'CANCELLED', notes: 'Sin stock', daysInWarehouse: null },
         { id: 'c2', orderId: 'p2', status: 'PENDING', notes: 'nota vieja' },
       ],
       page: 0,
@@ -372,6 +372,9 @@ describe('ComprasHttpAdapter', () => {
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.items[0].motivoDeCancelacion).toBe('Sin stock');
     expect(resultado.ok && resultado.valor.items[1].motivoDeCancelacion).toBeUndefined();
+    // Sin llegar al almacén el backend manda null: tiene que quedar ausente, o la tarjeta pinta
+    // «/ 30 días» sin cifra.
+    expect(resultado.ok && resultado.valor.items[0].diasEnAlmacen).toBeUndefined();
     http.verify();
   });
 

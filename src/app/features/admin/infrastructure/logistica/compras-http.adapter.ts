@@ -49,7 +49,7 @@ interface CompraDto {
   realMarginPct?: number;
   domesticTracking?: string;
   exportedAt?: string;
-  daysInWarehouse?: number;
+  daysInWarehouse?: number | null;
   suggestedServiceType?: string;
   notes?: string;
   yunfulfillment?: RegistroDto | null;
@@ -99,7 +99,9 @@ function aCompra(dto: CompraDto): CompraAProveedor {
     margenRealPorcentaje: dto.realMarginPct,
     seguimientoDomestico: dto.domesticTracking,
     exportadoEl: dto.exportedAt,
-    diasEnAlmacen: dto.daysInWarehouse,
+    // El backend manda null cuando el bulto aún no ha llegado. Pasado tal cual, la tarjeta pintaba
+    // «/ 30 días» sin cifra, porque solo esconde el dato cuando falta (undefined).
+    diasEnAlmacen: dto.daysInWarehouse ?? undefined,
     servicioSugerido: dto.suggestedServiceType,
     // En el backend, notes solo lo escribe la cancelación: es su motivo.
     motivoDeCancelacion: dto.status === 'CANCELLED' ? dto.notes || undefined : undefined,
