@@ -1654,6 +1654,8 @@ const diccionario: Record<string, string> = {
   'admin.purchases.ask_reason': 'Grund für die Stornierung',
   'admin.purchases.status.cancelled': 'Storniert',
   'admin.purchases.cancel_reason': 'Grund',
+  'admin.purchases.cancel_scope': 'Damit wird nur der Einkauf beim Lieferanten storniert. Die Bestellung des Kunden bleibt bezahlt und wird nicht erstattet: Stornieren Sie dazu die Bestellung unter Bestellungen.',
+  'admin.purchases.order_still_paid': 'Die Bestellung ist weiterhin bezahlt: Der Kunde hat keine Erstattung erhalten.',
   'admin.purchases.no_reason': 'kein Grund',
   'admin.purchases.reopen': 'Einkauf wieder öffnen',
   'admin.purchases.confirm_reopen': 'Diesen Einkauf wieder öffnen?',

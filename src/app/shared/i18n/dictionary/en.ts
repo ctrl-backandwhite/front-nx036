@@ -1220,6 +1220,8 @@ const diccionario: Record<string, string> = {
   'admin.purchases.ask_reason': 'Reason for cancelling',
   'admin.purchases.status.cancelled': 'Cancelled',
   'admin.purchases.cancel_reason': 'Reason',
+  'admin.purchases.cancel_scope': 'This only cancels the supplier purchase. The customer\'s order stays paid and is not refunded: to refund it, cancel the order in Orders.',
+  'admin.purchases.order_still_paid': 'The order is still paid: the customer has not been refunded.',
   'admin.purchases.no_reason': 'no reason',
   'admin.purchases.reopen': 'Reopen purchase',
   'admin.purchases.confirm_reopen': 'Reopen this purchase?',

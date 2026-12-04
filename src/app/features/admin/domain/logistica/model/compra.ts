@@ -71,6 +71,11 @@ export interface CompraAProveedor {
   readonly servicioSugerido?: string;
   /** El motivo que se escribió al cancelarla. Solo lo tienen las canceladas; al reabrir se borra. */
   readonly motivoDeCancelacion?: string;
+  /**
+   * Estado del PEDIDO del cliente (PAID, CANCELLED…), no de la compra. Cancelar una compra no cancela el
+   * pedido ni devuelve el dinero: con esto la tarjeta avisa de una compra cancelada cuyo pedido sigue cobrado.
+   */
+  readonly estadoDelPedido?: string;
   /** El registro del pedido en Yunfulfillment, si el backend ya lo ha detectado. */
   readonly registroAlmacen?: RegistroDeAlmacen;
   readonly lineas: readonly LineaDeCompra[];

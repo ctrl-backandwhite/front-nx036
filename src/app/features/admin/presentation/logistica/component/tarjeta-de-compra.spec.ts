@@ -62,6 +62,20 @@ describe('TarjetaDeCompra', () => {
       expect(screen.getByText(/sin motivo/)).toBeInTheDocument();
     });
 
+    /* Cancelar una compra no cancela el pedido ni devuelve el dinero. En PRE (4-dic-2026) se cancelaron
+     * compras de prueba creyendo que así se reembolsaba, y los pedidos siguieron «Pagado». */
+    it('avisa de que el pedido sigue pagado y sin reembolso', async () => {
+      await monta(compra({ estado: 'CANCELLED', estadoDelPedido: 'PAID' }));
+
+      expect(screen.getByText(/El pedido sigue pagado/)).toBeInTheDocument();
+    });
+
+    it('no avisa cuando el pedido ya está cancelado', async () => {
+      await monta(compra({ estado: 'CANCELLED', estadoDelPedido: 'CANCELLED' }));
+
+      expect(screen.queryByText(/El pedido sigue pagado/)).toBeNull();
+    });
+
     it('ofrece Reabrir y lo comunica hacia arriba', async () => {
       const { pedidos } = await monta(compra({ estado: 'CANCELLED' }));
 

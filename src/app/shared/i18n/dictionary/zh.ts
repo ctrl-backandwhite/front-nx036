@@ -1618,6 +1618,8 @@ const diccionario: Record<string, string> = {
   'admin.purchases.ask_reason': '取消原因',
   'admin.purchases.status.cancelled': '已取消',
   'admin.purchases.cancel_reason': '原因',
+  'admin.purchases.cancel_scope': '这只会取消向供应商的采购。客户的订单仍为已付款，不会退款：如需退款，请在“订单”中取消该订单。',
+  'admin.purchases.order_still_paid': '订单仍为已付款：客户尚未收到退款。',
   'admin.purchases.no_reason': '无原因',
   'admin.purchases.reopen': '重新打开采购',
   'admin.purchases.confirm_reopen': '重新打开此采购？',
