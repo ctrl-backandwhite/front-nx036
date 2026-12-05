@@ -1600,6 +1600,7 @@ const diccionario: Record<string, string> = {
   'admin.purchases.status.at_warehouse': '已到仓',
   'admin.purchases.status.packed': '已重新打包',
   'admin.purchases.open_1688': '在 1688 打开',
+  'admin.purchases.variant_1688': '1688 规格：',
   'admin.purchases.zoom': '放大图片',
   'admin.purchases.copy_address': '复制仓库地址',
   'admin.purchases.copied': '已复制',

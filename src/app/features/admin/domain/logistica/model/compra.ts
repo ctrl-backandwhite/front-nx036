@@ -45,6 +45,10 @@ export interface LineaDeCompra {
   readonly titulo: string;
   readonly tituloZh?: string;
   readonly variante?: string;
+  /** La variante con el texto de 1688, tal cual: es la fila que hay que elegir en la ficha del proveedor. */
+  readonly varianteZh?: string;
+  /** Identificador de la variante en 1688. */
+  readonly skuDelProveedor?: string;
   readonly imagenUrl?: string;
   readonly origenUrl?: string;
   readonly cantidad: number;

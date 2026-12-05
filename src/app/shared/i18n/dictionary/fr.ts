@@ -1637,6 +1637,7 @@ const diccionario: Record<string, string> = {
   'admin.purchases.status.at_warehouse': "À l'entrepôt",
   'admin.purchases.status.packed': 'Réemballé',
   'admin.purchases.open_1688': 'Ouvrir sur 1688',
+  'admin.purchases.variant_1688': 'Sur 1688 :',
   'admin.purchases.zoom': 'Agrandir la photo',
   'admin.purchases.copy_address': "Copier l'adresse de l'entrepôt",
   'admin.purchases.copied': 'Copié',

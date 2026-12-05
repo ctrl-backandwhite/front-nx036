@@ -1186,6 +1186,7 @@ const diccionario: Record<string, string> = {
   'admin.purchases.status.at_warehouse': 'En el almacén',
   'admin.purchases.status.packed': 'Re-empaquetado',
   'admin.purchases.open_1688': 'Abrir en 1688',
+  'admin.purchases.variant_1688': 'En 1688:',
   'admin.purchases.zoom': 'Ampliar foto',
   'admin.purchases.copy_address': 'Copiar dirección del almacén',
   'admin.purchases.copied': 'Copiado',
