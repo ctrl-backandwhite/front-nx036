@@ -47,8 +47,16 @@ import {
             {{ compra().motivoDeCancelacion ?? t('admin.purchases.no_reason') }}
           </p>
           @if (compra().estadoDelPedido === 'PAID') {
-            <!-- Cancelar la compra no reembolsa: el pedido sigue cobrado hasta que se cancele el pedido. -->
+            <!-- Compras canceladas antes del 5-dic-2026: entonces cancelar la compra no tocaba el pedido, que
+                 sigue cobrado. Desde la tarjeta se cierra con el mismo diálogo que cancela y reembolsa. -->
             <p class="mt-1 font-medium">{{ t('admin.purchases.order_still_paid') }}</p>
+            <button
+              type="button"
+              (click)="pide.emit('cancel')"
+              class="btn btn-error btn-xs mt-1"
+            >
+              <fa-icon [icon]="iconos.anula" /> {{ t('admin.purchases.cancel') }}
+            </button>
           }
         </div>
       } @else {

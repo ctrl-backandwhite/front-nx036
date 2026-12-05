@@ -422,8 +422,12 @@ export class ComprasPage {
     // La confirmación y el motivo van JUNTOS: preguntar y luego pedir el motivo en otra ventana
     // obligaba a decidir dos veces lo mismo.
     const datos = await this.dialogo.formulario({
-      titulo: this.t('admin.purchases.confirm_cancel'),
-      // Cancelar la compra no toca el pedido: sin decirlo, se cancelaba creyendo que así se reembolsaba.
+      titulo: this.t('admin.purchases.confirm_cancel').replace(
+        '{order}',
+        compra.numeroDePedido ?? compra.pedidoId,
+      ),
+      // Cancelar la compra es cancelar el PEDIDO y reembolsarlo (regla del titular, 5-dic-2026). Se dice
+      // entero porque no se puede deshacer.
       mensaje: this.t('admin.purchases.cancel_scope'),
       variante: 'error',
       etiquetaConfirmar: this.t('admin.purchases.cancel'),
@@ -432,7 +436,13 @@ export class ComprasPage {
     if (!datos) {
       return null;
     }
-    return () => this.anulacion.ejecuta(compra.id, datos['motivo'] || undefined);
+    return async () => {
+      const resultado = await this.anulacion.ejecuta(compra.id, datos['motivo'] || undefined);
+      if (resultado.ok) {
+        this.avisos.exito(this.t('admin.purchases.order_cancelled'));
+      }
+      return resultado;
+    };
   }
 
   private async confirmaReapertura(compra: CompraAProveedor) {

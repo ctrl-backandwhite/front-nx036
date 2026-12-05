@@ -375,16 +375,32 @@ describe('ComprasPage', () => {
       expect(pasos.anulada).toHaveBeenCalledWith('cp1', 'El proveedor no tiene stock');
     });
 
-    it('al anular avisa de que el pedido sigue pagado y no se reembolsa', async () => {
-      // Sin este aviso se cancelaban compras creyendo que así se devolvía el dinero (PRE, 4-dic-2026).
-      const { pantalla, dialogo, asienta } = await monta();
+    it('al anular dice que se cancela el pedido entero y se reembolsa, con su número', async () => {
+      // Cancelar la compra cancela el pedido y lo reembolsa (regla del titular, 5-dic-2026), y no se
+      // puede deshacer: el diálogo tiene que decirlo antes de confirmar.
+      const { pantalla, pasos, dialogo, asienta } = await monta();
 
       const enCurso = pantalla['avanza'](compra() as never, 'cancel' as never);
       await asienta();
 
-      expect(dialogo.actual()?.mensaje).toMatch(/no se le devuelve|not refunded/);
+      expect(dialogo.actual()?.titulo).toContain('NX-1024');
+      expect(dialogo.actual()?.mensaje).toMatch(/devuelve el dinero|refunded/);
       dialogo.cierra(null);
       await enCurso;
+      expect(pasos.anulada).not.toHaveBeenCalled();
+    });
+
+    it('anulada con éxito, avisa de que el pedido quedó cancelado y reembolsado', async () => {
+      const { pantalla, avisos, dialogo, asienta } = await monta();
+
+      const enCurso = pantalla['avanza'](compra() as never, 'cancel' as never);
+      await asienta();
+      dialogo.cierra({ motivo: 'Prueba' });
+      await enCurso;
+
+      expect(avisos.avisos().map((a) => a.mensaje)).toContainEqual(
+        expect.stringMatching(/Pedido cancelado y reembolsado|Order cancelled and refunded/),
+      );
     });
 
     it('un rechazo del servidor se enseña con SU mensaje', async () => {
