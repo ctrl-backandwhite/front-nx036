@@ -45,6 +45,40 @@ describe('TarjetaDeCompra', () => {
     document.cookie = 'nx036-locale=es';
   });
 
+  describe('la línea a comprar', () => {
+    /* La variante traducida no aparece en la ficha de 1688. En PRE (5-dic-2026) había que adivinar a
+     * mano qué fila china era «Caja de acero, esfera verde»; elegir la de al lado es servir otro artículo. */
+    it('enseña la variante con el texto de 1688 y su SKU, junto a la traducida', async () => {
+      await monta(
+        compra({
+          lineas: [
+            {
+              lineaDePedidoId: 'l1',
+              titulo: 'Reloj de cuarzo',
+              variante: 'Caja de acero, esfera verde',
+              varianteZh: 'A56银刚绿面【仿机械】',
+              skuDelProveedor: '5484012574012',
+              cantidad: 1,
+            },
+          ],
+        }),
+      );
+
+      expect(screen.getByText(/Caja de acero, esfera verde/)).toBeInTheDocument();
+      expect(screen.getByText('A56银刚绿面【仿机械】')).toBeInTheDocument();
+      expect(screen.getByText('5484012574012')).toBeInTheDocument();
+      expect(screen.getByText(/En 1688|On 1688/)).toBeInTheDocument();
+    });
+
+    it('sin datos del proveedor no pinta la fila de 1688 vacía', async () => {
+      await monta(
+        compra({ lineas: [{ lineaDePedidoId: 'l1', titulo: 'Gorro', variante: 'Negro', cantidad: 1 }] }),
+      );
+
+      expect(screen.queryByText(/En 1688|On 1688/)).toBeNull();
+    });
+  });
+
   describe('una compra cancelada', () => {
     /* Cancelada, lo único que cabe es reabrirla: volver a cancelarla no cambia nada, y sin reabrir el
      * pedido se quedaba cobrado y sin compras, porque el backend no las vuelve a generar. */

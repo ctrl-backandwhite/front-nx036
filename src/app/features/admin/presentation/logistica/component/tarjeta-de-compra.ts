@@ -110,6 +110,19 @@ import {
               <p class="truncate text-xs text-slate-500">{{ chino }}</p>
             }
             <p class="text-xs text-slate-500">{{ linea.variante }} × {{ linea.cantidad }}</p>
+            <!-- La variante traducida no aparece en la ficha de 1688: hay que elegir la fila por su texto
+                 chino. Se puede seleccionar con un clic para pegarla en el buscador de la ficha. -->
+            @if (linea.varianteZh || linea.skuDelProveedor) {
+              <p class="text-xs text-slate-500">
+                {{ t('admin.purchases.variant_1688') }}
+                @if (linea.varianteZh; as zh) {
+                  <span class="select-all font-medium text-base-content" lang="zh">{{ zh }}</span>
+                }
+                @if (linea.skuDelProveedor; as sku) {
+                  · SKU <span class="select-all font-mono">{{ sku }}</span>
+                }
+              </p>
+            }
             @if (linea.origenUrl; as origen) {
               <a
                 [href]="origen"

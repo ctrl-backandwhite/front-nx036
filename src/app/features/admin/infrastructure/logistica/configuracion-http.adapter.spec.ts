@@ -325,7 +325,17 @@ describe('ComprasHttpAdapter', () => {
           orderId: 'p1',
           orderNumber: 'NX-1',
           status: 'PENDING',
-          items: [{ orderItemId: 'l1', title: 'Gorro', titleZh: '帽子', quantity: 2 }],
+          items: [
+            {
+              orderItemId: 'l1',
+              title: 'Gorro',
+              titleZh: '帽子',
+              variantName: 'Negro',
+              variantNameZh: '黑色',
+              supplierSkuId: '5484012574012',
+              quantity: 2,
+            },
+          ],
         },
       ],
       page: 0,
@@ -336,6 +346,8 @@ describe('ComprasHttpAdapter', () => {
 
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.items[0].lineas[0].tituloZh).toBe('帽子');
+    expect(resultado.ok && resultado.valor.items[0].lineas[0].varianteZh).toBe('黑色');
+    expect(resultado.ok && resultado.valor.items[0].lineas[0].skuDelProveedor).toBe('5484012574012');
     expect(resultado.ok && resultado.valor.total).toBe(1);
     http.verify();
   });

@@ -29,6 +29,8 @@ interface LineaDto {
   title?: string;
   titleZh?: string;
   variantName?: string;
+  variantNameZh?: string;
+  supplierSkuId?: string;
   imageUrl?: string;
   sourceUrl?: string;
   quantity?: number;
@@ -78,6 +80,8 @@ function aLinea(dto: LineaDto): LineaDeCompra {
     titulo: dto.title ?? '',
     tituloZh: dto.titleZh,
     variante: dto.variantName,
+    varianteZh: dto.variantNameZh ?? undefined,
+    skuDelProveedor: dto.supplierSkuId ?? undefined,
     imagenUrl: dto.imageUrl,
     origenUrl: dto.sourceUrl,
     cantidad: dto.quantity ?? 0,
