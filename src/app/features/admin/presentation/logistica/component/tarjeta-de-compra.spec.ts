@@ -86,7 +86,7 @@ describe('TarjetaDeCompra', () => {
       await monta(compra({ estado: 'CANCELLED', motivoDeCancelacion: 'El proveedor no tiene stock' }));
 
       expect(screen.getByText(/El proveedor no tiene stock/)).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Cancelar compra' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Cancelar pedido y reembolsar|Cancel order and refund/ })).toBeNull();
       expect(screen.queryByRole('button', { name: /Marcar|Registrar/ })).toBeNull();
     });
 
@@ -96,18 +96,22 @@ describe('TarjetaDeCompra', () => {
       expect(screen.getByText(/sin motivo/)).toBeInTheDocument();
     });
 
-    /* Cancelar una compra no cancela el pedido ni devuelve el dinero. En PRE (4-dic-2026) se cancelaron
-     * compras de prueba creyendo que así se reembolsaba, y los pedidos siguieron «Pagado». */
-    it('avisa de que el pedido sigue pagado y sin reembolso', async () => {
-      await monta(compra({ estado: 'CANCELLED', estadoDelPedido: 'PAID' }));
+    /* Hasta el 5-dic-2026 cancelar una compra no tocaba el pedido, y quedaron pedidos cobrados con su
+     * compra cancelada (PRE, 4-dic). La tarjeta lo avisa y ofrece cerrarlos con el mismo diálogo. */
+    it('con el pedido aún pagado lo avisa y ofrece cancelarlo y reembolsarlo', async () => {
+      const { pedidos } = await monta(compra({ estado: 'CANCELLED', estadoDelPedido: 'PAID' }));
 
       expect(screen.getByText(/El pedido sigue pagado/)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: /Cancelar pedido y reembolsar|Cancel order and refund/ }));
+
+      expect(pedidos).toEqual(['cancel']);
     });
 
-    it('no avisa cuando el pedido ya está cancelado', async () => {
+    it('con el pedido ya cancelado no avisa ni ofrece cancelarlo otra vez', async () => {
       await monta(compra({ estado: 'CANCELLED', estadoDelPedido: 'CANCELLED' }));
 
       expect(screen.queryByText(/El pedido sigue pagado/)).toBeNull();
+      expect(screen.queryByRole('button', { name: /Cancelar pedido y reembolsar|Cancel order and refund/ })).toBeNull();
     });
 
     it('ofrece Reabrir y lo comunica hacia arriba', async () => {
@@ -127,7 +131,7 @@ describe('TarjetaDeCompra', () => {
     it('una compra viva sí ofrece cancelar y no ofrece reabrir', async () => {
       await monta(compra({ estado: 'PENDING' }));
 
-      expect(screen.getByRole('button', { name: 'Cancelar compra' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Cancelar pedido y reembolsar|Cancel order and refund/ })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Reabrir compra/ })).toBeNull();
     });
   });
@@ -172,7 +176,7 @@ describe('TarjetaDeCompra', () => {
   it('cancelar la compra se comunica hacia arriba', async () => {
     const { pedidos } = await monta(compra());
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancelar compra' }));
+    await userEvent.click(screen.getByRole('button', { name: /Cancelar pedido y reembolsar|Cancel order and refund/ }));
 
     expect(pedidos).toEqual(['cancel']);
   });
