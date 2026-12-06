@@ -1735,6 +1735,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': 'Registrierung storniert.',
   'admin.pack.reset_done': 'Die Bestellung wird erneut als ausstehend erkannt.',
   'admin.pack.empty': 'Keine Lageraufträge in diesem Status. Stornierte Einkäufe stehen weiter unten unter Einkäufe bei Lieferanten → Storniert.',
+  'admin.pack.load_error': 'Die Lagerwarteschlange konnte nicht geladen werden. Seite neu laden; wenn es bleibt, melden.',
   'admin.pack.error': 'Der Vorgang mit dem Lager konnte nicht abgeschlossen werden.',
   'admin.pack.error_pack_order_api_disabled': 'Die Registrierung per API ist ausgeschaltet.',
   'admin.pack.error_pack_order_not_ready': 'Die Bestellung ist noch nicht bereit zur Registrierung.',

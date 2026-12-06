@@ -1736,6 +1736,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': 'Enregistrement annulé.',
   'admin.pack.reset_done': 'La commande sera à nouveau détectée comme en attente.',
   'admin.pack.empty': "Aucune commande d'entrepôt dans ce statut. Les achats annulés sont plus bas, dans Achats fournisseurs → Annulé.",
+  'admin.pack.load_error': "Impossible de charger la file de l'entrepôt. Rechargez la page ; si le problème persiste, signalez-le.",
   'admin.pack.error': "L'opération avec l'entrepôt n'a pas pu aboutir.",
   'admin.pack.error_pack_order_api_disabled': "L'enregistrement par API est désactivé.",
   'admin.pack.error_pack_order_not_ready': "La commande n'est pas encore prête à être enregistrée.",

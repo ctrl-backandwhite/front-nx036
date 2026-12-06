@@ -150,8 +150,15 @@ const TAMANO_PAGINA = 20;
             </tr>
           } @empty {
             <tr class="block md:table-row">
-              <td colspan="8" class="block py-6 text-center text-sm text-ink-400 md:table-cell">
-                {{ t('admin.pack.empty') }}
+              <!-- Un fallo al cargar NO es una bandeja vacía: en PRE (6-dic-2026) un 500 se pintaba como
+                   «No hay pedidos» con un pedido real esperando a que alguien pulsara Enviar. -->
+              <td
+                colspan="8"
+                class="block py-6 text-center text-sm md:table-cell"
+                [class.text-ink-400]="!falloAlCargar()"
+                [class.text-red-600]="falloAlCargar()"
+              >
+                {{ t(falloAlCargar() ? 'admin.pack.load_error' : 'admin.pack.empty') }}
               </td>
             </tr>
           }
@@ -204,6 +211,7 @@ export class BandejaDeAlmacen {
   protected readonly pagina = signal(0);
   protected readonly totalPaginas = signal(0);
   protected readonly registros = signal<readonly RegistroDeLaBandeja[]>([]);
+  protected readonly falloAlCargar = signal(false);
   protected readonly ocupado = signal<string | null>(null);
 
   protected readonly acciones = (registro: RegistroDeLaBandeja) =>
@@ -237,9 +245,13 @@ export class BandejaDeAlmacen {
       pagina: this.pagina(),
       tamano: TAMANO_PAGINA,
     });
+    this.falloAlCargar.set(!respuesta.ok);
     if (respuesta.ok) {
       this.registros.set(respuesta.valor.items);
       this.totalPaginas.set(respuesta.valor.totalPaginas);
+    } else {
+      this.registros.set([]);
+      this.avisos.error(respuesta.error.mensaje || this.t('admin.pack.load_error'));
     }
   }
 

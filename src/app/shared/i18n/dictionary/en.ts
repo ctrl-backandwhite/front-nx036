@@ -1301,6 +1301,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': 'Registration cancelled.',
   'admin.pack.reset_done': 'The order will be detected as pending again.',
   'admin.pack.empty': 'No warehouse orders in this status. Cancelled purchases are further down, under Supplier purchases → Cancelled.',
+  'admin.pack.load_error': 'Could not load the warehouse queue. Reload the page; if it persists, report it.',
   'admin.pack.error': 'The warehouse operation could not be completed.',
   'admin.pack.error_pack_order_api_disabled': 'API registration is turned off.',
   'admin.pack.error_pack_order_not_ready': 'The order is not ready to be registered yet.',

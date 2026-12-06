@@ -1735,6 +1735,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': 'Registratie geannuleerd.',
   'admin.pack.reset_done': 'De bestelling wordt opnieuw als in afwachting gedetecteerd.',
   'admin.pack.empty': 'Geen magazijnorders met deze status. Geannuleerde inkopen staan verderop, onder Inkopen bij leveranciers → Geannuleerd.',
+  'admin.pack.load_error': 'De magazijnwachtrij kon niet worden geladen. Herlaad de pagina; meld het als het blijft.',
   'admin.pack.error': 'De bewerking met het magazijn kon niet worden voltooid.',
   'admin.pack.error_pack_order_api_disabled': 'Registratie via API staat uit.',
   'admin.pack.error_pack_order_not_ready': 'De bestelling is nog niet klaar om geregistreerd te worden.',
