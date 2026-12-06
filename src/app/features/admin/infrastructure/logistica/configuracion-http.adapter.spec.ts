@@ -325,6 +325,11 @@ describe('ComprasHttpAdapter', () => {
           orderId: 'p1',
           orderNumber: 'NX-1',
           status: 'PENDING',
+          purchaseRef: '3316615862170045179',
+          costCnyFormatted: '¥13.00',
+          shippingCnyFormatted: '¥5.00',
+          purchasedAt: '2026-12-05T23:31:49Z',
+          domesticCarrier: null,
           items: [
             {
               orderItemId: 'l1',
@@ -348,6 +353,13 @@ describe('ComprasHttpAdapter', () => {
     expect(resultado.ok && resultado.valor.items[0].lineas[0].tituloZh).toBe('帽子');
     expect(resultado.ok && resultado.valor.items[0].lineas[0].varianteZh).toBe('黑色');
     expect(resultado.ok && resultado.valor.items[0].lineas[0].skuDelProveedor).toBe('5484012574012');
+    const compra = resultado.ok ? resultado.valor.items[0] : undefined;
+    expect(compra?.numeroEn1688).toBe('3316615862170045179');
+    expect(compra?.mercanciaFormateada).toBe('¥13.00');
+    expect(compra?.envioNacionalFormateado).toBe('¥5.00');
+    expect(compra?.compradaEl).toBe('2026-12-05T23:31:49Z');
+    // El backend manda null en lo que aún no existe; el dominio lo trata como ausente.
+    expect(compra?.mensajeriaNacional).toBeUndefined();
     expect(resultado.ok && resultado.valor.total).toBe(1);
     http.verify();
   });

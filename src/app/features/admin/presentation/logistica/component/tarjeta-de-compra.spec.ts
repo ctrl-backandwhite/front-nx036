@@ -79,6 +79,60 @@ describe('TarjetaDeCompra', () => {
     });
   });
 
+  describe('los datos de la compra', () => {
+    /* El titular registraba la compra y la tarjeta solo enseñaba catálogo, total y un «+¥3,00» que parecía
+     * un sobrecoste: no se veía el pedido de 1688, ni la mercancía y el envío por separado (PRE, 6-dic-2026). */
+    it('enseña el pedido de 1688, la mercancía, el envío, el total y la diferencia', async () => {
+      await monta(
+        compra({
+          estado: 'PURCHASED',
+          numeroEn1688: '3316615862170045179',
+          compradaEl: '2026-12-05T23:31:49Z',
+          mercanciaFormateada: '¥13.00',
+          costeEsperadoFormateado: '¥15.00',
+          desviacionFormateada: '−¥2.00',
+          fueraDePresupuesto: false,
+          envioNacionalFormateado: '¥5.00',
+          costeRealFormateado: '¥18.00',
+          margenRealFormateado: '$1.95',
+          margenRealPorcentaje: 42,
+        }),
+      );
+
+      expect(screen.getByText('3316615862170045179')).toBeInTheDocument();
+      expect(screen.getByText(/¥13\.00/)).toBeInTheDocument();
+      expect(screen.getByText(/¥15\.00/)).toBeInTheDocument();
+      expect(screen.getByText(/−¥2\.00/)).toHaveClass('text-emerald-600');
+      expect(screen.getByText('¥5.00')).toBeInTheDocument();
+      expect(screen.getByText('¥18.00')).toBeInTheDocument();
+      expect(screen.getByText(/Comprado|Purchased/)).toBeInTheDocument();
+      const enlace = screen.getByRole('link', { name: /Abrir el pedido en 1688|Open the order on 1688/ });
+      expect(enlace.getAttribute('href')).toContain('orderId=3316615862170045179');
+    });
+
+    it('una compra sin nada registrado no pinta un bloque vacío', async () => {
+      await monta(compra({ estado: 'PENDING' }));
+
+      expect(screen.queryByText(/Datos de la compra|Purchase details/)).toBeNull();
+    });
+
+    it('con el envío del proveedor enseña la mensajería y el número de seguimiento', async () => {
+      await monta(
+        compra({
+          estado: 'IN_TRANSIT',
+          numeroEn1688: '3316615862170045179',
+          seguimientoDomestico: 'YT1234567890',
+          mensajeriaNacional: '中通',
+          enviadaEl: '2026-12-06T10:00:00Z',
+        }),
+      );
+
+      expect(screen.getByText('YT1234567890')).toBeInTheDocument();
+      expect(screen.getByText('中通')).toBeInTheDocument();
+      expect(screen.getByText(/Seguimiento nacional|Domestic tracking/)).toBeInTheDocument();
+    });
+  });
+
   describe('una compra cancelada', () => {
     /* Cancelada, lo único que cabe es reabrirla: volver a cancelarla no cambia nada, y sin reabrir el
      * pedido se quedaba cobrado y sin compras, porque el backend no las vuelve a generar. */
@@ -246,16 +300,20 @@ describe('TarjetaDeCompra', () => {
   it('enseña los importes que manda el servidor, sin recomponerlos', async () => {
     await monta(
       compra({
+        mercanciaFormateada: '125,00 €',
         costeEsperadoFormateado: '123,00 €',
+        envioNacionalFormateado: '5,00 €',
         costeRealFormateado: '130,00 €',
-        desviacionFormateada: '+7,00 €',
+        desviacionFormateada: '+2,00 €',
         fueraDePresupuesto: true,
       }),
     );
 
     /* Se enseñan los del servidor para que coincidan exactamente con lo que se liquida. */
-    expect(screen.getByText('123,00 €')).toBeInTheDocument();
+    expect(screen.getByText(/125,00 €/)).toBeInTheDocument();
+    expect(screen.getByText(/123,00 €/)).toBeInTheDocument();
     expect(screen.getByText('130,00 €')).toBeInTheDocument();
-    expect(screen.getByText('+7,00 €')).toBeInTheDocument();
+    /* Pagar de más se pinta en ámbar: es lo que hay que mirar. */
+    expect(screen.getByText(/\+2,00 €/)).toHaveClass('text-amber-600');
   });
 });

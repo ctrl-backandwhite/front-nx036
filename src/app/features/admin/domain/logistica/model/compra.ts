@@ -62,13 +62,29 @@ export interface CompraAProveedor {
   readonly proveedor?: string;
   /** Dirección china completa con el código de cliente, lista para pegar en 1688. */
   readonly direccionDeAlmacen?: string;
+  /** Número del pedido en 1688, el que se apuntó al marcarla comprada. */
+  readonly numeroEn1688?: string;
+  /** Mercancía según el catálogo. */
   readonly costeEsperadoFormateado?: string;
+  /** Mercancía pagada al proveedor. */
+  readonly mercanciaFormateada?: string;
+  /** Envío nacional pagado. */
+  readonly envioNacionalFormateado?: string;
+  /** Total pagado: mercancía más envío nacional. */
   readonly costeRealFormateado?: string;
   readonly desviacionFormateada?: string;
   readonly fueraDePresupuesto?: boolean;
   readonly margenRealFormateado?: string;
   readonly margenRealPorcentaje?: number;
   readonly seguimientoDomestico?: string;
+  readonly mensajeriaNacional?: string;
+  /** Fechas en ISO, tal como llegan; la tarjeta las pinta en el idioma de quien mira. */
+  readonly compradaEl?: string;
+  readonly enviadaEl?: string;
+  readonly recibidaEl?: string;
+  /** Orden de re-empaquetado en el almacén y su servicio, cuando ya está registrada. */
+  readonly ordenDeAlmacen?: string;
+  readonly servicioDeAlmacen?: string;
   /** Ausente = pendiente de exportar al fichero que se sube al sistema del almacén. */
   readonly exportadoEl?: string;
   readonly diasEnAlmacen?: number;
