@@ -1699,6 +1699,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': '登记已取消。',
   'admin.pack.reset_done': '订单将重新被检测为待发送。',
   'admin.pack.empty': '此状态下没有仓库订单。已取消的采购在下方：供应商采购 → 已取消。',
+  'admin.pack.load_error': '无法加载仓库队列。请刷新页面；如仍失败，请反馈。',
   'admin.pack.error': '无法完成与仓库的操作。',
   'admin.pack.error_pack_order_api_disabled': 'API 登记已关闭。',
   'admin.pack.error_pack_order_not_ready': '订单尚未准备好登记。',

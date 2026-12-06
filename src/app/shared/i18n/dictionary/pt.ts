@@ -1699,6 +1699,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': 'Registro cancelado.',
   'admin.pack.reset_done': 'O pedido voltará a ser detetado como pendente.',
   'admin.pack.empty': 'Não há pedidos do armazém neste estado. As compras canceladas estão mais abaixo, em Compras a fornecedores → Cancelada.',
+  'admin.pack.load_error': 'Não foi possível carregar a fila do armazém. Recarregue a página; se continuar, avise.',
   'admin.pack.error': 'Não foi possível concluir a operação com o armazém.',
   'admin.pack.error_pack_order_api_disabled': 'O registro por API está desligado.',
   'admin.pack.error_pack_order_not_ready': 'O pedido ainda não está pronto para ser registrado.',

@@ -1285,6 +1285,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': 'Registro cancelado.',
   'admin.pack.reset_done': 'El pedido volverá a detectarse como pendiente.',
   'admin.pack.empty': 'No hay pedidos del almacén en este estado. Las compras canceladas están más abajo, en Compras a proveedor → Cancelado.',
+  'admin.pack.load_error': 'No se pudo cargar la bandeja del almacén. Recarga la página; si sigue, avisa.',
   'admin.pack.error': 'No se pudo completar la operación con el almacén.',
   'admin.pack.error_pack_order_api_disabled': 'El registro por API está apagado.',
   'admin.pack.error_pack_order_not_ready': 'El pedido aún no está listo para registrarse.',

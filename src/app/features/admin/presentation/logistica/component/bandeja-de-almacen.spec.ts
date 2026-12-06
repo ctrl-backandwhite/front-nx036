@@ -35,6 +35,8 @@ function registro(parcial: Partial<RegistroDeLaBandeja> = {}): RegistroDeLaBande
 
 interface Opciones {
   registros?: readonly RegistroDeLaBandeja[];
+  /** Respuesta de la carga; si falta, la bandeja carga `registros`. */
+  carga?: Result<PaginaDeRegistros, AppError>;
   activa?: boolean;
   envio?: Result<RegistroDeAlmacen, AppError>;
   cancelacion?: Result<RegistroDeAlmacen, AppError>;
@@ -43,6 +45,9 @@ interface Opciones {
 async function monta(opciones: Opciones = {}) {
   const consulta = {
     bandeja: vi.fn(async (): Promise<Result<PaginaDeRegistros, AppError>> => {
+      if (opciones.carga) {
+        return opciones.carga;
+      }
       const items = opciones.registros ?? [registro()];
       return exito({ items, pagina: 0, tamano: 20, total: items.length, totalPaginas: 1 });
     }),
@@ -109,6 +114,16 @@ describe('BandejaDeAlmacen', () => {
     expect(screen.getByText(/Un bulto \(reempaquetado\) · 2 CNY/)).toBeInTheDocument();
     expect(screen.getByText('YT123')).toBeInTheDocument();
     expect(screen.getByText('SF1, SF2')).toBeInTheDocument();
+  });
+
+  /* En PRE (6-dic-2026) la API respondía 500 y la bandeja se pintaba vacía, «No hay pedidos del almacén en
+   * este estado», con el primer pedido real esperando a que alguien pulsara Enviar. Un fallo no es vacío. */
+  it('si la carga falla lo dice, en vez de aparentar que no hay pedidos', async () => {
+    const { avisos } = await monta({ carga: fallo(creaError('error-del-servidor', 'Error interno')) });
+
+    expect(avisos.avisos().at(-1)).toMatchObject({ tipo: 'error' });
+    expect(screen.queryByText(/No hay pedidos del almacén en este estado/)).toBeNull();
+    expect(screen.getByText(/No se pudo cargar|Could not load/)).toBeInTheDocument();
   });
 
   it('la consolidación cuesta 5 CNY', async () => {

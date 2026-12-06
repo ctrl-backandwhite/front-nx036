@@ -1735,6 +1735,7 @@ const diccionario: Record<string, string> = {
   'admin.pack.cancelled': 'Registrazione annullata.',
   'admin.pack.reset_done': "L'ordine verrà rilevato di nuovo come in attesa.",
   'admin.pack.empty': 'Nessun ordine di magazzino in questo stato. Gli acquisti annullati sono più in basso, in Acquisti dai fornitori → Annullato.',
+  'admin.pack.load_error': 'Impossibile caricare la coda del magazzino. Ricarica la pagina; se continua, segnalalo.',
   'admin.pack.error': "Non è stato possibile completare l'operazione con il magazzino.",
   'admin.pack.error_pack_order_api_disabled': 'La registrazione via API è disattivata.',
   'admin.pack.error_pack_order_not_ready': "L'ordine non è ancora pronto per essere registrato.",
