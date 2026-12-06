@@ -43,13 +43,22 @@ interface CompraDto {
   status: string;
   supplierName?: string;
   warehouseAddress?: string;
+  purchaseRef?: string | null;
   expectedCostCnyFormatted?: string;
+  costCnyFormatted?: string | null;
+  shippingCnyFormatted?: string | null;
   realCostCnyFormatted?: string;
   costVarianceCnyFormatted?: string;
   overBudget?: boolean;
   realMarginFormatted?: string;
   realMarginPct?: number;
   domesticTracking?: string;
+  domesticCarrier?: string | null;
+  purchasedAt?: string | null;
+  shippedAt?: string | null;
+  receivedAt?: string | null;
+  packOrderNo?: string | null;
+  packServiceType?: string | null;
   exportedAt?: string;
   daysInWarehouse?: number | null;
   suggestedServiceType?: string;
@@ -88,6 +97,24 @@ function aLinea(dto: LineaDto): LineaDeCompra {
   };
 }
 
+/**
+ * Lo que el admin fue registrando en la compra (pedido de 1688, importes, envío, fechas, orden del almacén).
+ * El backend manda null en lo que aún no existe; el dominio lo trata como ausente.
+ */
+function aDetalleRegistrado(dto: CompraDto): Partial<CompraAProveedor> {
+  return {
+    numeroEn1688: dto.purchaseRef ?? undefined,
+    mercanciaFormateada: dto.costCnyFormatted ?? undefined,
+    envioNacionalFormateado: dto.shippingCnyFormatted ?? undefined,
+    mensajeriaNacional: dto.domesticCarrier ?? undefined,
+    compradaEl: dto.purchasedAt ?? undefined,
+    enviadaEl: dto.shippedAt ?? undefined,
+    recibidaEl: dto.receivedAt ?? undefined,
+    ordenDeAlmacen: dto.packOrderNo ?? undefined,
+    servicioDeAlmacen: dto.packServiceType ?? undefined,
+  };
+}
+
 function aCompra(dto: CompraDto): CompraAProveedor {
   return {
     id: dto.id,
@@ -103,6 +130,7 @@ function aCompra(dto: CompraDto): CompraAProveedor {
     margenRealFormateado: dto.realMarginFormatted,
     margenRealPorcentaje: dto.realMarginPct,
     seguimientoDomestico: dto.domesticTracking,
+    ...aDetalleRegistrado(dto),
     exportadoEl: dto.exportedAt,
     // El backend manda null cuando el bulto aún no ha llegado. Pasado tal cual, la tarjeta pintaba
     // «/ 30 días» sin cifra, porque solo esconde el dato cuando falta (undefined).
