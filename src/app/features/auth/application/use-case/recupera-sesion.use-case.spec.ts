@@ -60,6 +60,7 @@ describe('RecuperaSesion como recuperador del núcleo', () => {
       id: 'u-1',
       rol: 'OPERATOR',
       nombreVisible: 'Ana',
+      email: 'ana@ejemplo.com',
       pais: 'ES',
     });
     expect(nucleo.esPersonalInterno()).toBe(true);

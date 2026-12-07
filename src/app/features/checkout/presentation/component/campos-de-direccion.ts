@@ -1,5 +1,12 @@
 import { Component, computed, inject, input, model } from '@angular/core';
-import { FieldTree, FormField, form, maxLength, required } from '@angular/forms/signals';
+import {
+  FieldTree,
+  FormField,
+  email as validaCorreo,
+  form,
+  maxLength,
+  required,
+} from '@angular/forms/signals';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { SelectorPais } from '@ds/component/pais/selector-pais';
 import { Provincia, SelectorProvincia } from '@ds/component/provincia/selector-provincia';
@@ -73,6 +80,21 @@ export type DireccionEditable = Required<DireccionDeEnvio>;
           [formField]="formulario.linea1"
         />
         @if (falloDe(formulario.linea1); as fallo) {
+          <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
+        }
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="text-xs text-ink-500" [attr.for]="id('numero')">{{
+          t('checkout.house_number')
+        }}</label>
+        <input
+          [id]="id('numero')"
+          class="input mt-1 w-full"
+          autocomplete="off"
+          [formField]="formulario.numero"
+        />
+        @if (falloDe(formulario.numero); as fallo) {
           <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
         }
       </div>
@@ -162,6 +184,22 @@ export type DireccionEditable = Required<DireccionDeEnvio>;
           [formField]="formulario.telefono"
         />
       </div>
+
+      <div class="sm:col-span-2">
+        <label class="text-xs text-ink-500" [attr.for]="id('email')">{{
+          t('checkout.email')
+        }}</label>
+        <input
+          [id]="id('email')"
+          type="email"
+          class="input mt-1 w-full"
+          autocomplete="email"
+          [formField]="formulario.email"
+        />
+        @if (falloDe(formulario.email); as fallo) {
+          <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
+        }
+      </div>
     </div>
   `,
 })
@@ -186,6 +224,9 @@ export class CamposDeDireccion {
     maxLength(ruta.nombreCompleto, 120, { message: () => this.t('dialog.field.maxlength') });
     required(ruta.linea1, { message: () => this.t('dialog.field.required') });
     maxLength(ruta.linea1, 200, { message: () => this.t('dialog.field.maxlength') });
+    maxLength(ruta.numero, 50, { message: () => this.t('dialog.field.maxlength') });
+    validaCorreo(ruta.email, { message: () => this.t('dialog.field.email') });
+    maxLength(ruta.email, 100, { message: () => this.t('dialog.field.maxlength') });
     required(ruta.ciudad, { message: () => this.t('dialog.field.required') });
     maxLength(ruta.ciudad, 120, { message: () => this.t('dialog.field.maxlength') });
     required(ruta.pais, { message: () => this.t('dialog.field.required') });

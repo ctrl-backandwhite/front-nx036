@@ -8,7 +8,7 @@ import { AlternaFavorito } from '../../application/use-case/alterna-favorito.use
 import { ListaFavoritos } from '../../application/use-case/lista-guardados.use-case';
 import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
 import { CuadriculaProductos } from '../component/cuadricula-productos';
-import { Paginador } from '../component/paginador';
+import { Paginador } from '@ds/component/paginador/paginador';
 
 /**
  * «Mis favoritos»: lo que el comprador ha marcado con el corazón.

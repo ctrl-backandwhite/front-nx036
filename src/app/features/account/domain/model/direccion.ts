@@ -14,7 +14,10 @@ export interface Direccion {
   readonly etiqueta?: string;
   readonly nombreCompleto: string;
   readonly telefono?: string;
+  readonly email?: string;
   readonly linea1: string;
+  /** Número de la calle, aparte de la calle. Opcional. */
+  readonly numero?: string;
   readonly linea2?: string;
   readonly ciudad: string;
   /** Código de la subdivisión («CA», «ON», «SP»): es lo que el backend usa para el impuesto por estado. */
@@ -30,7 +33,9 @@ export interface DatosDeDireccion {
   etiqueta: string;
   nombreCompleto: string;
   telefono: string;
+  email: string;
   linea1: string;
+  numero: string;
   linea2: string;
   ciudad: string;
   provincia: string;
@@ -43,7 +48,9 @@ export const DIRECCION_VACIA: DatosDeDireccion = {
   etiqueta: '',
   nombreCompleto: '',
   telefono: '',
+  email: '',
   linea1: '',
+  numero: '',
   linea2: '',
   ciudad: '',
   provincia: '',
@@ -58,7 +65,9 @@ export function aDatosDeDireccion(direccion: Direccion): DatosDeDireccion {
     etiqueta: direccion.etiqueta ?? '',
     nombreCompleto: direccion.nombreCompleto,
     telefono: direccion.telefono ?? '',
+    email: direccion.email ?? '',
     linea1: direccion.linea1,
+    numero: direccion.numero ?? '',
     linea2: direccion.linea2 ?? '',
     ciudad: direccion.ciudad,
     provincia: direccion.provincia ?? '',
@@ -79,8 +88,15 @@ export function direccionCompleta(datos: DatosDeDireccion): boolean {
     datos.nombreCompleto.trim() !== '' &&
     datos.linea1.trim() !== '' &&
     datos.ciudad.trim() !== '' &&
-    datos.pais.trim() !== ''
+    datos.pais.trim() !== '' &&
+    correoOpcionalValido(datos.email)
   );
+}
+
+/** El correo es opcional: vacío vale; si hay algo, tiene que tener forma de correo. */
+export function correoOpcionalValido(correo: string): boolean {
+  const limpio = correo.trim();
+  return limpio === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio);
 }
 
 /** Qué código postal espera un país. Lo dicta el servidor: aquí no se copia su tabla de formatos. */

@@ -193,6 +193,34 @@ describe('DireccionesHttpAdapter', () => {
     });
   });
 
+  it('el número de la calle y el correo viajan en los dos sentidos', async () => {
+    const lista = adaptador.lista();
+    http.expectOne(`${API}/me/addresses`).flush([
+      { id: 'd', fullName: 'Ana', line1: 'Calle', houseNumber: '12B', email: 'a@b.es', city: 'M', country: 'ES', default: false, createdAt: '' },
+      { id: 'e', fullName: 'Ana', line1: 'Calle', houseNumber: null, email: null, city: 'M', country: 'ES', default: false, createdAt: '' },
+    ]);
+    const direcciones = await lista;
+    expect(direcciones.ok && direcciones.valor[0]).toMatchObject({ numero: '12B', email: 'a@b.es' });
+    expect(direcciones.ok && direcciones.valor[1].numero).toBeUndefined();
+    expect(direcciones.ok && direcciones.valor[1].email).toBeUndefined();
+
+    const crea = adaptador.crea({ ...DIRECCION_VACIA, nombreCompleto: 'Ana', numero: ' 12B ', email: 'a@b.es' });
+    const peticion = http.expectOne(`${API}/me/addresses`);
+    expect(peticion.request.body.houseNumber).toBe('12B');
+    expect(peticion.request.body.email).toBe('a@b.es');
+    peticion.flush({ id: 'd', fullName: 'Ana', line1: '', city: '', country: 'ES', default: false, createdAt: '' });
+    await crea;
+  });
+
+  it('un número y un correo vacíos no se mandan', async () => {
+    const crea = adaptador.crea({ ...DIRECCION_VACIA, nombreCompleto: 'Ana', numero: '  ', email: '' });
+    const peticion = http.expectOne(`${API}/me/addresses`);
+    expect(peticion.request.body.houseNumber).toBeUndefined();
+    expect(peticion.request.body.email).toBeUndefined();
+    peticion.flush({ id: 'd', fullName: 'Ana', line1: '', city: '', country: 'ES', default: false, createdAt: '' });
+    await crea;
+  });
+
   it('al crear traduce en la dirección contraria', async () => {
     const promesa = adaptador.crea({ ...DIRECCION_VACIA, nombreCompleto: 'Ana', pais: 'ES', porDefecto: true });
 

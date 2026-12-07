@@ -50,6 +50,7 @@ interface BultoDto {
 interface DireccionDto {
   fullName?: string;
   line1?: string;
+  houseNumber?: string | null;
   line2?: string;
   city?: string;
   region?: string;
@@ -153,6 +154,7 @@ function aDireccion(dto: DireccionDto): DireccionDeEnvio {
   return {
     nombreCompleto: dto.fullName ?? '',
     linea1: dto.line1 ?? '',
+    numero: dto.houseNumber ?? undefined,
     linea2: dto.line2,
     ciudad: dto.city ?? '',
     provincia: dto.region,
@@ -196,15 +198,21 @@ export function aFicha(dto: FichaDePedidoDto): FichaDePedido {
     // El nombre visible si el servidor lo manda; si no, el identificador, que al menos se reconoce.
     nombreDelTransportista: dto.shippingCarrierName ?? dto.shippingCarrier,
     nombreDelCanal: dto.shippingChannelName,
-    tipoDeLinea: dto.shippingLineType ? (TIPOS_DE_LINEA[dto.shippingLineType] ?? 'desconocida') : undefined,
+    tipoDeLinea: dto.shippingLineType
+      ? (TIPOS_DE_LINEA[dto.shippingLineType] ?? 'desconocida')
+      : undefined,
     detalleDelCanal: dto.canalDetalle,
     bultos: (dto.shipments ?? []).map(aBulto),
     direccionDeEnvio: dto.shippingAddress ? aDireccion(dto.shippingAddress) : undefined,
     subtotalFormateado: importeLegible(dto.subtotalFormatted, dto.subtotalCents, moneda),
     // Envío e impuestos quedan SIN VALOR mientras no se hayan cotizado: un «0,00 €» de envío se lee
     // como envío gratis, que es una promesa distinta de «por calcular».
-    envioFormateado: dto.shippingFormatted ?? (dto.shippingCents ? importeLegible(undefined, dto.shippingCents, moneda) : undefined),
-    impuestosFormateado: dto.taxFormatted ?? (dto.taxCents ? importeLegible(undefined, dto.taxCents, moneda) : undefined),
+    envioFormateado:
+      dto.shippingFormatted ??
+      (dto.shippingCents ? importeLegible(undefined, dto.shippingCents, moneda) : undefined),
+    impuestosFormateado:
+      dto.taxFormatted ??
+      (dto.taxCents ? importeLegible(undefined, dto.taxCents, moneda) : undefined),
     lineas: (dto.items ?? []).map((linea) => aLinea(linea, moneda)),
   };
 }

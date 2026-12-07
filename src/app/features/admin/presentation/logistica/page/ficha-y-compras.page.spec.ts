@@ -48,9 +48,17 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
 import { FichaDePedidoPage } from './ficha-de-pedido.page';
+import { REGISTRO_ALMACEN_PORT } from '../../../domain/logistica/port/registro-almacen.port';
+import {
+  CancelaRegistroDeAlmacen,
+  ConsultaRegistrosDeAlmacen,
+  EnviaRegistroDeAlmacen,
+  RedetectaRegistroDeAlmacen,
+} from '../../../application/logistica/use-case/gestiona-registro-almacen.use-case';
 import { ComprasPage } from './compras.page';
 
 /**
@@ -415,7 +423,7 @@ describe('ComprasPage', () => {
         reexporta: vi.fn().mockResolvedValue(exito(undefined)),
       },
       hoja: {
-        avance: vi.fn().mockResolvedValue(exito({ exportables, incidencias: [] })),
+        avance: vi.fn().mockResolvedValue(exito({ exportables, incidencias: [], registroPorApiActivo: true })),
         descarga: vi.fn().mockResolvedValue(exito(new Blob(['xls']))),
       },
       ficheros: { guarda: vi.fn() },
@@ -434,8 +442,21 @@ describe('ComprasPage', () => {
         MarcaReempaquetado,
         AnulaCompra,
         ReexportaCompra,
+        ReabreCompra,
         DescargaHojaDeEmpaquetado,
         CopiaDireccionDeAlmacen,
+        ConsultaRegistrosDeAlmacen,
+        EnviaRegistroDeAlmacen,
+        CancelaRegistroDeAlmacen,
+        RedetectaRegistroDeAlmacen,
+        {
+          provide: REGISTRO_ALMACEN_PORT,
+          useValue: {
+            bandeja: vi.fn().mockResolvedValue(
+              exito({ items: [], pagina: 0, tamano: 20, total: 0, totalPaginas: 0 }),
+            ),
+          },
+        },
         { provide: COMPRAS_PORT, useValue: puertos.cola },
         { provide: AVANCE_DE_COMPRA_PORT, useValue: puertos.avance },
         { provide: HOJA_DE_EMPAQUETADO_PORT, useValue: puertos.hoja },

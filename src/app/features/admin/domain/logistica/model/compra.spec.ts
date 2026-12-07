@@ -1,6 +1,8 @@
 import {
+  COLUMNAS_DE_COMPRA,
   agrupaPorPedido,
   enRiesgo,
+  estaCancelada,
   nombreDeHoja,
   pasoQueToca,
   pedidosBloqueados,
@@ -90,6 +92,24 @@ describe('pedidos bloqueados para exportar', () => {
 
   it('sin incidencias no hay bloqueados', () => {
     expect(pedidosBloqueados([])).toBe(0);
+  });
+});
+
+describe('compras canceladas', () => {
+  /* Sin su filtro, una compra cancelada desaparecía de todas las pestañas: el backend no las devuelve
+   * en la vista por defecto. */
+  it('el tablero tiene filtro de canceladas, al final del proceso', () => {
+    expect(COLUMNAS_DE_COMPRA.at(-1)).toBe('CANCELLED');
+    expect(COLUMNAS_DE_COMPRA).toContain('PACKED');
+  });
+
+  it('solo una cancelada se reconoce como tal', () => {
+    expect(estaCancelada(compra({ estado: 'CANCELLED' }))).toBe(true);
+    expect(estaCancelada(compra({ estado: 'PENDING' }))).toBe(false);
+  });
+
+  it('una cancelada no se re-exporta aunque se hubiera exportado', () => {
+    expect(puedeReexportarse(compra({ exportadoEl: '2026-09-01', estado: 'CANCELLED' }))).toBe(false);
   });
 });
 

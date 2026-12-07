@@ -50,6 +50,8 @@ export interface AvanceDeCompraPort {
   anula(id: string, motivo?: string): Promise<Result<void, AppError>>;
   /** Devuelve una compra a la cola de exportación tras una descarga que no llegó a subirse. */
   reexporta(id: string): Promise<Result<void, AppError>>;
+  /** Devuelve una compra cancelada a «Por comprar». El backend rechaza si el pedido está cerrado. */
+  reabre(id: string): Promise<Result<void, AppError>>;
 }
 
 export const AVANCE_DE_COMPRA_PORT = new InjectionToken<AvanceDeCompraPort>('AvanceDeCompraPort');

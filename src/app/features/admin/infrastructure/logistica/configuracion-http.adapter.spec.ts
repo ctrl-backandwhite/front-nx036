@@ -325,7 +325,22 @@ describe('ComprasHttpAdapter', () => {
           orderId: 'p1',
           orderNumber: 'NX-1',
           status: 'PENDING',
-          items: [{ orderItemId: 'l1', title: 'Gorro', titleZh: '帽子', quantity: 2 }],
+          purchaseRef: '3316615862170045179',
+          costCnyFormatted: '¥13.00',
+          shippingCnyFormatted: '¥5.00',
+          purchasedAt: '2026-12-05T23:31:49Z',
+          domesticCarrier: null,
+          items: [
+            {
+              orderItemId: 'l1',
+              title: 'Gorro',
+              titleZh: '帽子',
+              variantName: 'Negro',
+              variantNameZh: '黑色',
+              supplierSkuId: '5484012574012',
+              quantity: 2,
+            },
+          ],
         },
       ],
       page: 0,
@@ -336,6 +351,15 @@ describe('ComprasHttpAdapter', () => {
 
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.items[0].lineas[0].tituloZh).toBe('帽子');
+    expect(resultado.ok && resultado.valor.items[0].lineas[0].varianteZh).toBe('黑色');
+    expect(resultado.ok && resultado.valor.items[0].lineas[0].skuDelProveedor).toBe('5484012574012');
+    const compra = resultado.ok ? resultado.valor.items[0] : undefined;
+    expect(compra?.numeroEn1688).toBe('3316615862170045179');
+    expect(compra?.mercanciaFormateada).toBe('¥13.00');
+    expect(compra?.envioNacionalFormateado).toBe('¥5.00');
+    expect(compra?.compradaEl).toBe('2026-12-05T23:31:49Z');
+    // El backend manda null en lo que aún no existe; el dominio lo trata como ausente.
+    expect(compra?.mensajeriaNacional).toBeUndefined();
     expect(resultado.ok && resultado.valor.total).toBe(1);
     http.verify();
   });
@@ -351,6 +375,52 @@ describe('ComprasHttpAdapter', () => {
 
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.totalPaginas).toBe(3);
+    http.verify();
+  });
+
+  it('una cancelada trae su motivo, y una viva no aunque tenga notas', async () => {
+    const { instancia, http } = monta(ComprasHttpAdapter);
+    const promesa = instancia.cola({ estado: 'CANCELLED' });
+
+    http.expectOne('/api/admin/purchases?status=CANCELLED&page=0&size=25').flush({
+      items: [
+        {
+          id: 'c1',
+          orderId: 'p1',
+          status: 'CANCELLED',
+          notes: 'Sin stock',
+          daysInWarehouse: null,
+          orderStatus: 'PAID',
+        },
+        { id: 'c2', orderId: 'p2', status: 'PENDING', notes: 'nota vieja', orderStatus: null },
+      ],
+      page: 0,
+      size: 25,
+      totalElements: 2,
+      totalPages: 1,
+    });
+
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor.items[0].motivoDeCancelacion).toBe('Sin stock');
+    expect(resultado.ok && resultado.valor.items[1].motivoDeCancelacion).toBeUndefined();
+    // Sin llegar al almacén el backend manda null: tiene que quedar ausente, o la tarjeta pinta
+    // «/ 30 días» sin cifra.
+    expect(resultado.ok && resultado.valor.items[0].diasEnAlmacen).toBeUndefined();
+    // El estado del PEDIDO, no el de la compra: con él la tarjeta avisa de que sigue cobrado.
+    expect(resultado.ok && resultado.valor.items[0].estadoDelPedido).toBe('PAID');
+    expect(resultado.ok && resultado.valor.items[1].estadoDelPedido).toBeUndefined();
+    http.verify();
+  });
+
+  it('reabrir es un POST sin cuerpo a la ruta de la compra', async () => {
+    const { instancia, http } = monta(ComprasHttpAdapter);
+    const promesa = instancia.reabre('c1');
+
+    const peticion = http.expectOne('/api/admin/purchases/c1/reopen');
+    expect(peticion.request.method).toBe('POST');
+    peticion.flush({ id: 'c1', orderId: 'p1', status: 'PENDING' });
+
+    expect((await promesa).ok).toBe(true);
     http.verify();
   });
 

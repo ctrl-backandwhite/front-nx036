@@ -22,12 +22,15 @@ import {
   FiltroDeColaDeCompras,
   HojaDeEmpaquetadoPort,
 } from '../../domain/logistica/port/compras.port';
+import { RegistroDto, aRegistro } from './registro-almacen.dto';
 
 interface LineaDto {
   orderItemId: string;
   title?: string;
   titleZh?: string;
   variantName?: string;
+  variantNameZh?: string;
+  supplierSkuId?: string;
   imageUrl?: string;
   sourceUrl?: string;
   quantity?: number;
@@ -40,21 +43,34 @@ interface CompraDto {
   status: string;
   supplierName?: string;
   warehouseAddress?: string;
+  purchaseRef?: string | null;
   expectedCostCnyFormatted?: string;
+  costCnyFormatted?: string | null;
+  shippingCnyFormatted?: string | null;
   realCostCnyFormatted?: string;
   costVarianceCnyFormatted?: string;
   overBudget?: boolean;
   realMarginFormatted?: string;
   realMarginPct?: number;
   domesticTracking?: string;
+  domesticCarrier?: string | null;
+  purchasedAt?: string | null;
+  shippedAt?: string | null;
+  receivedAt?: string | null;
+  packOrderNo?: string | null;
+  packServiceType?: string | null;
   exportedAt?: string;
-  daysInWarehouse?: number;
+  daysInWarehouse?: number | null;
   suggestedServiceType?: string;
+  notes?: string;
+  orderStatus?: string | null;
+  yunfulfillment?: RegistroDto | null;
   items?: LineaDto[];
 }
 
 interface AvanceDto {
   exportable?: number;
+  apiRegistrationEnabled?: boolean;
   issues?: { orderId: string; orderNumber: string; reason: string }[];
 }
 
@@ -73,9 +89,29 @@ function aLinea(dto: LineaDto): LineaDeCompra {
     titulo: dto.title ?? '',
     tituloZh: dto.titleZh,
     variante: dto.variantName,
+    varianteZh: dto.variantNameZh ?? undefined,
+    skuDelProveedor: dto.supplierSkuId ?? undefined,
     imagenUrl: dto.imageUrl,
     origenUrl: dto.sourceUrl,
     cantidad: dto.quantity ?? 0,
+  };
+}
+
+/**
+ * Lo que el admin fue registrando en la compra (pedido de 1688, importes, envío, fechas, orden del almacén).
+ * El backend manda null en lo que aún no existe; el dominio lo trata como ausente.
+ */
+function aDetalleRegistrado(dto: CompraDto): Partial<CompraAProveedor> {
+  return {
+    numeroEn1688: dto.purchaseRef ?? undefined,
+    mercanciaFormateada: dto.costCnyFormatted ?? undefined,
+    envioNacionalFormateado: dto.shippingCnyFormatted ?? undefined,
+    mensajeriaNacional: dto.domesticCarrier ?? undefined,
+    compradaEl: dto.purchasedAt ?? undefined,
+    enviadaEl: dto.shippedAt ?? undefined,
+    recibidaEl: dto.receivedAt ?? undefined,
+    ordenDeAlmacen: dto.packOrderNo ?? undefined,
+    servicioDeAlmacen: dto.packServiceType ?? undefined,
   };
 }
 
@@ -94,9 +130,16 @@ function aCompra(dto: CompraDto): CompraAProveedor {
     margenRealFormateado: dto.realMarginFormatted,
     margenRealPorcentaje: dto.realMarginPct,
     seguimientoDomestico: dto.domesticTracking,
+    ...aDetalleRegistrado(dto),
     exportadoEl: dto.exportedAt,
-    diasEnAlmacen: dto.daysInWarehouse,
+    // El backend manda null cuando el bulto aún no ha llegado. Pasado tal cual, la tarjeta pintaba
+    // «/ 30 días» sin cifra, porque solo esconde el dato cuando falta (undefined).
+    diasEnAlmacen: dto.daysInWarehouse ?? undefined,
     servicioSugerido: dto.suggestedServiceType,
+    // En el backend, notes solo lo escribe la cancelación: es su motivo.
+    motivoDeCancelacion: dto.status === 'CANCELLED' ? dto.notes || undefined : undefined,
+    estadoDelPedido: dto.orderStatus ?? undefined,
+    registroAlmacen: dto.yunfulfillment ? aRegistro(dto.yunfulfillment) : undefined,
     lineas: (dto.items ?? []).map(aLinea),
   };
 }
@@ -183,10 +226,16 @@ export class ComprasHttpAdapter implements ComprasPort, AvanceDeCompraPort, Hoja
     return mapea(await this.api.post<unknown>(`/admin/purchases/${id}/reexport`), () => undefined);
   }
 
+  async reabre(id: string): Promise<Result<void, AppError>> {
+    return mapea(await this.api.post<unknown>(`/admin/purchases/${id}/reopen`), () => undefined);
+  }
+
   async avance(): Promise<Result<AvanceDeHoja, AppError>> {
     const respuesta = await this.api.get<AvanceDto>('/admin/purchases/pack-sheet/preview');
     return mapea(respuesta, (dto) => ({
       exportables: dto.exportable ?? 0,
+      // Solo un false explícito apaga la bandeja: si el backend aún no manda el campo, no se oculta nada.
+      registroPorApiActivo: dto.apiRegistrationEnabled !== false,
       incidencias: (dto.issues ?? []).map((i) => ({
         pedidoId: i.orderId,
         numeroDePedido: i.orderNumber,

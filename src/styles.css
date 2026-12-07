@@ -2309,3 +2309,23 @@ video.video-sin-sonido::-webkit-media-controls-volume-slider-container {
 html {
   scrollbar-gutter: stable;
 }
+
+/* Celda de una tabla que en móvil se apila como tarjeta: lleva su etiqueta (data-label) encima y
+ * desde md vuelve a ser una celda normal con la cabecera de la tabla. Mobile first. */
+@utility celda-etiquetada {
+  display: block;
+  padding-block: 0.25rem;
+  &::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-ink-500);
+  }
+  @media (min-width: 48rem) {
+    display: table-cell;
+    padding-block: 0.5rem;
+    &::before {
+      display: none;
+    }
+  }
+}

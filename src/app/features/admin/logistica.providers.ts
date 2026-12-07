@@ -37,6 +37,8 @@ import { PedidosAdminHttpAdapter } from './infrastructure/logistica/pedidos-admi
 import { SeguimientoHttpAdapter } from './infrastructure/logistica/seguimiento-http.adapter';
 import { IncidenciasDeEnvioHttpAdapter } from './infrastructure/logistica/incidencias-de-envio-http.adapter';
 import { ComprasHttpAdapter } from './infrastructure/logistica/compras-http.adapter';
+import { RegistroAlmacenHttpAdapter } from './infrastructure/logistica/registro-almacen-http.adapter';
+import { REGISTRO_ALMACEN_PORT } from './domain/logistica/port/registro-almacen.port';
 import { CoberturaTransportistaHttpAdapter } from './infrastructure/logistica/cobertura-transportista-http.adapter';
 import { LimitesTransportistaHttpAdapter } from './infrastructure/logistica/limites-transportista-http.adapter';
 import { TarifasTransportistaHttpAdapter } from './infrastructure/logistica/tarifas-transportista-http.adapter';
@@ -84,8 +86,15 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from './application/logistica/use-case/gestiona-compras.use-case';
+import {
+  CancelaRegistroDeAlmacen,
+  ConsultaRegistrosDeAlmacen,
+  EnviaRegistroDeAlmacen,
+  RedetectaRegistroDeAlmacen,
+} from './application/logistica/use-case/gestiona-registro-almacen.use-case';
 import {
   AlternaCoberturaDeTransportista,
   AlternaLimiteDeTransportista,
@@ -157,6 +166,8 @@ export function proveeAdminLogistica(): EnvironmentProviders {
     { provide: COMPRAS_PORT, useFactory: () => inject(ComprasHttpAdapter) },
     { provide: AVANCE_DE_COMPRA_PORT, useFactory: () => inject(ComprasHttpAdapter) },
     { provide: HOJA_DE_EMPAQUETADO_PORT, useFactory: () => inject(ComprasHttpAdapter) },
+    RegistroAlmacenHttpAdapter,
+    { provide: REGISTRO_ALMACEN_PORT, useFactory: () => inject(RegistroAlmacenHttpAdapter) },
 
     CoberturaTransportistaHttpAdapter,
     {
@@ -224,6 +235,11 @@ export function proveeAdminLogistica(): EnvironmentProviders {
     MarcaReempaquetado,
     AnulaCompra,
     ReexportaCompra,
+    ReabreCompra,
+    ConsultaRegistrosDeAlmacen,
+    EnviaRegistroDeAlmacen,
+    CancelaRegistroDeAlmacen,
+    RedetectaRegistroDeAlmacen,
     DescargaHojaDeEmpaquetado,
     CopiaDireccionDeAlmacen,
     ConsultaCoberturaDeTransportista,

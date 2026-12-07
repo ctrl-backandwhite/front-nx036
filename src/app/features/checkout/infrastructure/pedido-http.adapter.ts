@@ -15,7 +15,9 @@ interface DireccionDto {
   label?: string;
   fullName: string;
   phone?: string;
+  email?: string | null;
   line1: string;
+  houseNumber?: string | null;
   line2?: string;
   city: string;
   state?: string;
@@ -30,7 +32,9 @@ function aDireccion(dto: DireccionDto): DireccionGuardada {
     etiqueta: dto.label,
     nombreCompleto: dto.fullName,
     telefono: dto.phone,
+    email: dto.email ?? undefined,
     linea1: dto.line1,
+    numero: dto.houseNumber ?? undefined,
     linea2: dto.line2,
     ciudad: dto.city,
     provincia: dto.state,
@@ -44,7 +48,9 @@ function aDireccionDto(direccion: DireccionDeEnvio): Record<string, unknown> {
   return {
     fullName: direccion.nombreCompleto,
     phone: direccion.telefono,
+    email: direccion.email?.trim() || undefined,
     line1: direccion.linea1,
+    houseNumber: direccion.numero?.trim() || undefined,
     line2: direccion.linea2,
     city: direccion.ciudad,
     state: direccion.provincia,
@@ -58,7 +64,10 @@ function aDireccionDto(direccion: DireccionDeEnvio): Record<string, unknown> {
 export class PedidoHttpAdapter implements PedidoPort {
   private readonly api = inject(ApiService);
 
-  async crea(solicitud: SolicitudDePedido, claveDeIntento: string): Promise<Result<PedidoCreado, AppError>> {
+  async crea(
+    solicitud: SolicitudDePedido,
+    claveDeIntento: string,
+  ): Promise<Result<PedidoCreado, AppError>> {
     const respuesta = await this.api.post<{ id: string; orderNumber?: string }>(
       '/me/orders/checkout',
       {

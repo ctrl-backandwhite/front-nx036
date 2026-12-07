@@ -1,3 +1,5 @@
+import { RegistroDeAlmacen } from './registro-almacen';
+
 /**
  * El tramo chino: qué comprar al proveedor, qué está de camino al almacén y qué falta por registrar en
  * el sistema de re-empaquetado.
@@ -16,11 +18,13 @@ export type EstadoDeCompra =
   | 'CANCELLED';
 
 /**
- * Las columnas del tablero, en el orden del proceso.
+ * Los filtros del tablero, en el orden del proceso.
  *
- * <p>`CANCELLED` no está: una compra anulada no da trabajo y ocupar una columna con ella empujaba las
- * cinco que sí importan a una segunda fila. `PACKED` sí, porque sin su columna las re-empaquetadas
- * desaparecían del tablero en cuanto se marcaban y no había dónde volver a mirarlas.
+ * <p>Ya no son columnas sino botones que fluyen en varias líneas, así que `CANCELLED` cabe sin empujar
+ * nada. Va al final, y es la única forma de llegar a una compra cancelada: sin filtro, el backend no las
+ * devuelve. Hasta el 4-dic-2026 no estaba, y una compra cancelada desaparecía de todas las pestañas sin
+ * poder reabrirse. `PACKED` sigue por el mismo motivo: sin su filtro, las re-empaquetadas no se veían
+ * en cuanto se marcaban.
  */
 export const COLUMNAS_DE_COMPRA: readonly EstadoDeCompra[] = [
   'PENDING',
@@ -28,6 +32,7 @@ export const COLUMNAS_DE_COMPRA: readonly EstadoDeCompra[] = [
   'IN_TRANSIT',
   'AT_WAREHOUSE',
   'PACKED',
+  'CANCELLED',
 ];
 
 /** A los 30 días el almacén destruye el bulto sin compensación; a los 20 ya conviene avisar. */
@@ -40,6 +45,10 @@ export interface LineaDeCompra {
   readonly titulo: string;
   readonly tituloZh?: string;
   readonly variante?: string;
+  /** La variante con el texto de 1688, tal cual: es la fila que hay que elegir en la ficha del proveedor. */
+  readonly varianteZh?: string;
+  /** Identificador de la variante en 1688. */
+  readonly skuDelProveedor?: string;
   readonly imagenUrl?: string;
   readonly origenUrl?: string;
   readonly cantidad: number;
@@ -53,17 +62,42 @@ export interface CompraAProveedor {
   readonly proveedor?: string;
   /** Dirección china completa con el código de cliente, lista para pegar en 1688. */
   readonly direccionDeAlmacen?: string;
+  /** Número del pedido en 1688, el que se apuntó al marcarla comprada. */
+  readonly numeroEn1688?: string;
+  /** Mercancía según el catálogo. */
   readonly costeEsperadoFormateado?: string;
+  /** Mercancía pagada al proveedor. */
+  readonly mercanciaFormateada?: string;
+  /** Envío nacional pagado. */
+  readonly envioNacionalFormateado?: string;
+  /** Total pagado: mercancía más envío nacional. */
   readonly costeRealFormateado?: string;
   readonly desviacionFormateada?: string;
   readonly fueraDePresupuesto?: boolean;
   readonly margenRealFormateado?: string;
   readonly margenRealPorcentaje?: number;
   readonly seguimientoDomestico?: string;
+  readonly mensajeriaNacional?: string;
+  /** Fechas en ISO, tal como llegan; la tarjeta las pinta en el idioma de quien mira. */
+  readonly compradaEl?: string;
+  readonly enviadaEl?: string;
+  readonly recibidaEl?: string;
+  /** Orden de re-empaquetado en el almacén y su servicio, cuando ya está registrada. */
+  readonly ordenDeAlmacen?: string;
+  readonly servicioDeAlmacen?: string;
   /** Ausente = pendiente de exportar al fichero que se sube al sistema del almacén. */
   readonly exportadoEl?: string;
   readonly diasEnAlmacen?: number;
   readonly servicioSugerido?: string;
+  /** El motivo que se escribió al cancelarla. Solo lo tienen las canceladas; al reabrir se borra. */
+  readonly motivoDeCancelacion?: string;
+  /**
+   * Estado del PEDIDO del cliente (PAID, CANCELLED…), no de la compra. Cancelar una compra no cancela el
+   * pedido ni devuelve el dinero: con esto la tarjeta avisa de una compra cancelada cuyo pedido sigue cobrado.
+   */
+  readonly estadoDelPedido?: string;
+  /** El registro del pedido en Yunfulfillment, si el backend ya lo ha detectado. */
+  readonly registroAlmacen?: RegistroDeAlmacen;
   readonly lineas: readonly LineaDeCompra[];
 }
 
@@ -75,6 +109,8 @@ export interface IncidenciaDeHoja {
 
 export interface AvanceDeHoja {
   readonly exportables: number;
+  /** ¿Está encendido el registro por API en el almacén? Si es false, la bandeja no ofrece botones. */
+  readonly registroPorApiActivo: boolean;
   readonly incidencias: readonly IncidenciaDeHoja[];
 }
 
@@ -91,7 +127,14 @@ export interface PaginaDeCompras {
 }
 
 /** Los pasos que se pueden dar sobre una compra. Cada uno es un endpoint distinto. */
-export type PasoDeCompra = 'bought' | 'shipped' | 'received' | 'packed' | 'cancel' | 'reexport';
+export type PasoDeCompra =
+  | 'bought'
+  | 'shipped'
+  | 'received'
+  | 'packed'
+  | 'cancel'
+  | 'reexport'
+  | 'reopen';
 
 /** Qué paso toca ahora según el estado. `null` = no hay nada que hacer desde el tablero. */
 export function pasoQueToca(estado: EstadoDeCompra): PasoDeCompra | null {
@@ -160,7 +203,16 @@ export function pedidosBloqueados(incidencias: readonly IncidenciaDeHoja[]): num
  * duplicada —ya tiene orden en el sistema del almacén— y el fichero seguiría a cero.
  */
 export function puedeReexportarse(compra: CompraAProveedor): boolean {
-  return !!compra.exportadoEl && compra.estado !== 'PACKED';
+  return !!compra.exportadoEl && compra.estado !== 'PACKED' && compra.estado !== 'CANCELLED';
+}
+
+/**
+ * Cancelada, la compra solo admite reabrirse: volver a cancelarla no cambia nada, y el backend no
+ * regenera las compras de un pedido que ya las tiene, así que reabrir es la única forma de deshacer
+ * una cancelación por error.
+ */
+export function estaCancelada(compra: CompraAProveedor): boolean {
+  return compra.estado === 'CANCELLED';
 }
 
 /** Nombre del fichero de re-empaquetado, con marca de tiempo ordenable para saber cuál es el último. */

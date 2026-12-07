@@ -18,8 +18,15 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
+import {
+  CancelaRegistroDeAlmacen,
+  ConsultaRegistrosDeAlmacen,
+  EnviaRegistroDeAlmacen,
+  RedetectaRegistroDeAlmacen,
+} from '../../../application/logistica/use-case/gestiona-registro-almacen.use-case';
 import { ComprasPage } from './compras.page';
 
 /**
@@ -46,13 +53,14 @@ function compra(parcial: Partial<CompraAProveedor> = {}): CompraAProveedor {
   };
 }
 
-const AVANCE: AvanceDeHoja = { exportables: 3, incidencias: [] };
+const AVANCE: AvanceDeHoja = { exportables: 3, incidencias: [], registroPorApiActivo: true };
 
 interface Opciones {
   compras?: readonly CompraAProveedor[];
   avanzar?: 'falla' | 'desaparecida';
   descargar?: 'falla';
   totalPaginas?: number;
+  registroPorApiActivo?: boolean;
 }
 
 async function monta(opciones: Opciones = {}) {
@@ -80,7 +88,10 @@ async function monta(opciones: Opciones = {}) {
     enRiesgo: vi.fn(
       async (): Promise<Result<readonly CompraAProveedor[], AppError>> => exito([]),
     ),
-    avanceDeLaHoja: vi.fn(async (): Promise<Result<AvanceDeHoja, AppError>> => exito(AVANCE)),
+    avanceDeLaHoja: vi.fn(
+      async (): Promise<Result<AvanceDeHoja, AppError>> =>
+        exito({ ...AVANCE, registroPorApiActivo: opciones.registroPorApiActivo ?? true }),
+    ),
   };
   const pasos = {
     comprada: vi.fn(async (_id: string, _datos: unknown) => respuesta()),
@@ -89,6 +100,7 @@ async function monta(opciones: Opciones = {}) {
     reempaquetada: vi.fn(async (_id: string, _datos: unknown) => respuesta()),
     anulada: vi.fn(async (_id: string, _motivo?: string) => respuesta()),
     reexportada: vi.fn(async (_id: string) => respuesta()),
+    reabierta: vi.fn(async (_id: string) => respuesta()),
   };
   const hoja = {
     ejecuta: vi.fn(
@@ -99,6 +111,29 @@ async function monta(opciones: Opciones = {}) {
     ),
   };
   const portapapeles = { ejecuta: vi.fn(async (_texto?: string) => true) };
+  const bandeja = {
+    bandeja: vi.fn(
+      async () =>
+        exito({
+          items: [
+            {
+              pedidoId: 'o1',
+              numeroDePedido: 'NX-2001',
+              estado: 'PENDING' as const,
+              numerosNacionales: ['SF1'],
+              borrador: false,
+              intentos: 0,
+              requiereAtencion: false,
+            },
+          ],
+          pagina: 0,
+          tamano: 20,
+          total: 1,
+          totalPaginas: 1,
+        }),
+    ),
+  };
+  const noHaceNada = { ejecuta: vi.fn() };
 
   const vista = await render(ComprasPage, {
     deferBlockBehavior: DeferBlockBehavior.Playthrough,
@@ -112,8 +147,13 @@ async function monta(opciones: Opciones = {}) {
       { provide: MarcaReempaquetado, useValue: { ejecuta: pasos.reempaquetada } },
       { provide: AnulaCompra, useValue: { ejecuta: pasos.anulada } },
       { provide: ReexportaCompra, useValue: { ejecuta: pasos.reexportada } },
+      { provide: ReabreCompra, useValue: { ejecuta: pasos.reabierta } },
       { provide: DescargaHojaDeEmpaquetado, useValue: hoja },
       { provide: CopiaDireccionDeAlmacen, useValue: portapapeles },
+      { provide: ConsultaRegistrosDeAlmacen, useValue: bandeja },
+      { provide: EnviaRegistroDeAlmacen, useValue: noHaceNada },
+      { provide: CancelaRegistroDeAlmacen, useValue: noHaceNada },
+      { provide: RedetectaRegistroDeAlmacen, useValue: noHaceNada },
     ],
   });
   await vista.fixture.whenStable();
@@ -142,6 +182,7 @@ async function monta(opciones: Opciones = {}) {
     pasos,
     hoja,
     portapapeles,
+    bandeja,
     avisos: vista.fixture.debugElement.injector.get(AvisosStore),
     dialogo: vista.fixture.debugElement.injector.get(DialogoStore),
   };
@@ -159,6 +200,59 @@ describe('ComprasPage', () => {
     expect(consulta.avanceDeLaHoja).toHaveBeenCalled();
     expect(consulta.enRiesgo).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Descargar fichero/ })).toBeInTheDocument();
+  });
+
+  describe('bandeja de pendientes del almacén', () => {
+    it('se pinta con su pedido y sus botones cuando el registro por API está encendido', async () => {
+      const { bandeja } = await monta();
+
+      expect(bandeja.bandeja).toHaveBeenCalledWith(expect.objectContaining({ estado: 'PENDING' }));
+      expect(screen.getByText('Pendientes de enviar al almacén')).toBeInTheDocument();
+      expect(screen.getByText('NX-2001')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Enviar' })).toBeInTheDocument();
+    });
+
+    it('si el preview dice apiRegistrationEnabled=false, lo dice y oculta los botones', async () => {
+      await monta({ registroPorApiActivo: false });
+
+      expect(screen.getByText(/registro por API está apagado/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Enviar' })).toBeNull();
+    });
+
+    it('una acción de la bandeja recarga la lista de compras', async () => {
+      const { vista, consulta, asienta } = await monta();
+      consulta.cola.mockClear();
+
+      const bandejaCmp = vista.fixture.nativeElement.querySelector('nx-bandeja-de-almacen');
+      expect(bandejaCmp).not.toBeNull();
+      (vista.fixture.componentInstance as unknown as { recarga: () => Promise<void> })
+        .recarga();
+      await asienta();
+
+      expect(consulta.cola).toHaveBeenCalled();
+    });
+
+    it('cada compra enseña la insignia del estado de su registro', async () => {
+      await monta({
+        compras: [
+          compra({
+            registroAlmacen: {
+              pedidoId: 'o1',
+              estado: 'REGISTERED',
+              numerosNacionales: [],
+              borrador: false,
+              intentos: 1,
+              requiereAtencion: false,
+            },
+          }),
+        ],
+      });
+
+      const insignias = screen
+        .getAllByText('Registrado en el almacén')
+        .filter((e) => e.classList.contains('badge'));
+      expect(insignias).toHaveLength(1);
+    });
   });
 
   describe('avanzar un paso', () => {
@@ -226,6 +320,47 @@ describe('ComprasPage', () => {
       expect(pasos.reexportada).toHaveBeenCalledWith('cp1');
     });
 
+    it('reabrir pide confirmación, llama al endpoint, avisa y recarga', async () => {
+      const { pantalla, pasos, consulta, dialogo, avisos, asienta } = await monta();
+      consulta.cola.mockClear();
+
+      const enCurso = pantalla['avanza'](compra({ estado: 'CANCELLED' }) as never, 'reopen' as never);
+      await asienta();
+      expect(dialogo.actual()?.mensaje).toContain('NX-1024');
+      dialogo.cierra(true);
+      await enCurso;
+
+      expect(pasos.reabierta).toHaveBeenCalledWith('cp1');
+      expect(avisos.avisos().map((a) => a.mensaje)).toContainEqual(
+        expect.stringMatching(/reabierta|reopened/i),
+      );
+      expect(consulta.cola).toHaveBeenCalled();
+    });
+
+    it('reabrir y luego echarse atrás NO reabre nada', async () => {
+      const { pantalla, pasos, dialogo, asienta } = await monta();
+
+      const enCurso = pantalla['avanza'](compra({ estado: 'CANCELLED' }) as never, 'reopen' as never);
+      await asienta();
+      dialogo.cierra(false);
+      await enCurso;
+
+      expect(pasos.reabierta).not.toHaveBeenCalled();
+    });
+
+    it('si el backend rechaza reabrir, se enseña su mensaje y no el de éxito', async () => {
+      const { pantalla, avisos, dialogo, asienta } = await monta({ avanzar: 'falla' });
+
+      const enCurso = pantalla['avanza'](compra({ estado: 'CANCELLED' }) as never, 'reopen' as never);
+      await asienta();
+      dialogo.cierra(true);
+      await enCurso;
+
+      const mensajes = avisos.avisos().map((a) => a.mensaje);
+      expect(mensajes).toContain('El almacén ya la movió');
+      expect(mensajes).not.toContainEqual(expect.stringMatching(/reabierta|reopened/i));
+    });
+
     it('anular pide el motivo en la MISMA ventana que confirma', async () => {
       const { pantalla, pasos, dialogo, asienta } = await monta();
 
@@ -238,6 +373,34 @@ describe('ComprasPage', () => {
       await enCurso;
 
       expect(pasos.anulada).toHaveBeenCalledWith('cp1', 'El proveedor no tiene stock');
+    });
+
+    it('al anular dice que se cancela el pedido entero y se reembolsa, con su número', async () => {
+      // Cancelar la compra cancela el pedido y lo reembolsa (regla del titular, 5-dic-2026), y no se
+      // puede deshacer: el diálogo tiene que decirlo antes de confirmar.
+      const { pantalla, pasos, dialogo, asienta } = await monta();
+
+      const enCurso = pantalla['avanza'](compra() as never, 'cancel' as never);
+      await asienta();
+
+      expect(dialogo.actual()?.titulo).toContain('NX-1024');
+      expect(dialogo.actual()?.mensaje).toMatch(/devuelve el dinero|refunded/);
+      dialogo.cierra(null);
+      await enCurso;
+      expect(pasos.anulada).not.toHaveBeenCalled();
+    });
+
+    it('anulada con éxito, avisa de que el pedido quedó cancelado y reembolsado', async () => {
+      const { pantalla, avisos, dialogo, asienta } = await monta();
+
+      const enCurso = pantalla['avanza'](compra() as never, 'cancel' as never);
+      await asienta();
+      dialogo.cierra({ motivo: 'Prueba' });
+      await enCurso;
+
+      expect(avisos.avisos().map((a) => a.mensaje)).toContainEqual(
+        expect.stringMatching(/Pedido cancelado y reembolsado|Order cancelled and refunded/),
+      );
     });
 
     it('un rechazo del servidor se enseña con SU mensaje', async () => {
@@ -326,6 +489,22 @@ describe('ComprasPage', () => {
 
       expect(consulta.cola).toHaveBeenCalledWith(
         expect.objectContaining({ estado: 'AT_WAREHOUSE', pagina: 0 }),
+      );
+    });
+
+    it('hay pestaña Cancelado y pide al servidor las canceladas', async () => {
+      // Sin ella, una compra cancelada desaparecía de todas las pestañas: el backend no las devuelve
+      // sin filtro, y no había otro sitio donde verla ni reabrirla.
+      const { consulta, asienta } = await monta();
+      consulta.cola.mockClear();
+
+      const pestanas = screen.getAllByRole('button', { name: /^(Cancelado|Cancelled)$/ });
+      // La última es la del tablero de compras; la primera, la de la bandeja del almacén.
+      pestanas[pestanas.length - 1].click();
+      await asienta();
+
+      expect(consulta.cola).toHaveBeenCalledWith(
+        expect.objectContaining({ estado: 'CANCELLED', pagina: 0 }),
       );
     });
 

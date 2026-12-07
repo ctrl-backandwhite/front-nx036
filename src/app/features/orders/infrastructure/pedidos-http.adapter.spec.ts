@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PedidosHttpAdapter } from './pedidos-http.adapter';
+import { CRITERIO_VACIO } from '../domain/model/criterio-de-pedidos';
 
 describe('PedidosHttpAdapter', () => {
   let adaptador: PedidosHttpAdapter;
@@ -18,10 +19,22 @@ describe('PedidosHttpAdapter', () => {
 
   afterEach(() => red.verify());
 
-  it('traduce el listado al vocabulario del dominio', async () => {
-    const promesa = adaptador.lista();
+  /** La primera página sin filtros: los parámetros vacíos no viajan. */
+  const primeraPagina = () => adaptador.pagina(CRITERIO_VACIO, 0, 50, 'America/Bogota');
+  const URL_PRIMERA = '/api/me/orders?page=0&size=50&tz=America/Bogota';
+  const paginaDto = (items: unknown) => ({
+    items,
+    page: 0,
+    size: 50,
+    totalElements: 1,
+    totalPages: 1,
+    years: [2026, 2025],
+  });
 
-    red.expectOne('/api/me/orders').flush([
+  it('traduce el listado al vocabulario del dominio', async () => {
+    const promesa = primeraPagina();
+
+    red.expectOne(URL_PRIMERA).flush(paginaDto([
       {
         id: 'o1',
         orderNumber: 'NX-1',
@@ -32,12 +45,15 @@ describe('PedidosHttpAdapter', () => {
         itemCount: 3,
         placedAt: '2026-09-01T10:00:00Z',
       },
-    ]);
+    ]));
 
     const resultado = await promesa;
     expect(resultado.ok).toBe(true);
     if (resultado.ok) {
-      expect(resultado.valor[0]).toEqual({
+      expect(resultado.valor.total).toBe(1);
+      expect(resultado.valor.totalDePaginas).toBe(1);
+      expect(resultado.valor.anos).toEqual(['2026', '2025']);
+      expect(resultado.valor.items[0]).toEqual({
         id: 'o1',
         numero: 'NX-1',
         estado: 'PAID',
@@ -51,11 +67,44 @@ describe('PedidosHttpAdapter', () => {
   });
 
   it('un listado vacío no revienta', async () => {
-    const promesa = adaptador.lista();
-    red.expectOne('/api/me/orders').flush(null);
+    const promesa = primeraPagina();
+    red.expectOne(URL_PRIMERA).flush(null);
 
     const resultado = await promesa;
-    expect(resultado.ok && resultado.valor).toEqual([]);
+    expect(resultado.ok && resultado.valor.items).toEqual([]);
+    expect(resultado.ok && resultado.valor.total).toBe(0);
+  });
+
+  it('cada filtro puesto viaja con su nombre del contrato, y el texto sin espacios', async () => {
+    const promesa = adaptador.pagina(
+      {
+        texto: ' 9325 ',
+        estado: 'CANCELLED',
+        ano: '2026',
+        mes: '11',
+        dia: '19',
+        desde: '2026-11-01',
+        hasta: '2026-11-30',
+      },
+      3,
+      50,
+      'Europe/Madrid',
+    );
+
+    const peticion = red.expectOne((r) => r.url === '/api/me/orders');
+    const p = peticion.request.params;
+    expect(p.get('page')).toBe('3');
+    expect(p.get('size')).toBe('50');
+    expect(p.get('q')).toBe('9325');
+    expect(p.get('status')).toBe('CANCELLED');
+    expect(p.get('year')).toBe('2026');
+    expect(p.get('month')).toBe('11');
+    expect(p.get('day')).toBe('19');
+    expect(p.get('from')).toBe('2026-11-01');
+    expect(p.get('to')).toBe('2026-11-30');
+    expect(p.get('tz')).toBe('Europe/Madrid');
+    peticion.flush(paginaDto([]));
+    expect((await promesa).ok).toBe(true);
   });
 
   it('pide la ficha con el idioma, para que el título no llegue en chino', async () => {
@@ -90,6 +139,19 @@ describe('PedidosHttpAdapter', () => {
       expect(resultado.valor.direccionDeEnvio?.nombreCompleto).toBe('Ana');
       expect(resultado.valor.cancelable).toBe(false);
     }
+  });
+
+  it('traduce el número de la calle de la dirección de envío', async () => {
+    const promesa = adaptador.consulta('o1', 'es');
+    red.expectOne((r) => r.url === '/api/me/orders/o1').flush({
+      id: 'o1',
+      orderNumber: 'NX-1',
+      status: 'PAID',
+      items: [],
+      shippingAddress: { fullName: 'Ana', line1: 'Calle', houseNumber: '12B', city: 'Madrid', country: 'ES' },
+    });
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor.direccionDeEnvio?.numero).toBe('12B');
   });
 
   /**
@@ -173,13 +235,13 @@ describe('PedidosHttpAdapter', () => {
    * navegador, y un número compuesto aquí no coincidiría con lo cobrado.
    */
   it('sin importe formateado no compone ninguna cifra', async () => {
-    const promesa = adaptador.lista();
-    red.expectOne('/api/me/orders').flush([
-      { id: 'o1', orderNumber: 'NX-1', status: 'PAID', itemCount: 1, placedAt: '2026-09-01' },
-    ]);
+    const promesa = primeraPagina();
+    red.expectOne(URL_PRIMERA).flush(
+      paginaDto([{ id: 'o1', orderNumber: 'NX-1', status: 'PAID', itemCount: 1, placedAt: '2026-09-01' }]),
+    );
 
     const resultado = await promesa;
-    expect(resultado.ok && resultado.valor[0].totalFormateado).toBe('');
+    expect(resultado.ok && resultado.valor.items[0].totalFormateado).toBe('');
   });
 
   it('cancela diciendo solo el idioma: el reembolso no lleva destino', async () => {
@@ -193,8 +255,8 @@ describe('PedidosHttpAdapter', () => {
   });
 
   it('traduce el fallo del servidor a un error de la aplicación', async () => {
-    const promesa = adaptador.lista();
-    red.expectOne('/api/me/orders').flush(
+    const promesa = primeraPagina();
+    red.expectOne(URL_PRIMERA).flush(
       { message: 'Sesión caducada' },
       { status: 401, statusText: 'Unauthorized' },
     );

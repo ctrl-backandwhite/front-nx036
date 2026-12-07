@@ -11,7 +11,9 @@ const GUARDADA: Direccion = {
   etiqueta: 'Casa',
   nombreCompleto: 'Ana Pérez',
   telefono: '+34600123456',
-  linea1: 'Calle Mayor 1',
+  linea1: 'Calle Mayor',
+  numero: '1',
+  email: 'ana@ejemplo.com',
   linea2: '3º B',
   ciudad: 'Madrid',
   provincia: 'M',
@@ -21,6 +23,21 @@ const GUARDADA: Direccion = {
   creadaEl: '2026-01-01T00:00:00Z',
 };
 
+describe('número y correo opcionales', () => {
+  it('sin número ni correo quedan como cadenas vacías', () => {
+    const datos = aDatosDeDireccion({ ...GUARDADA, numero: undefined, email: undefined });
+    expect(datos.numero).toBe('');
+    expect(datos.email).toBe('');
+  });
+
+  it('el correo vacío no invalida la dirección, uno mal escrito sí', () => {
+    const completa = { ...aDatosDeDireccion(GUARDADA) };
+    expect(direccionCompleta({ ...completa, email: '' })).toBe(true);
+    expect(direccionCompleta({ ...completa, email: 'a@b.es' })).toBe(true);
+    expect(direccionCompleta({ ...completa, email: 'mal' })).toBe(false);
+  });
+});
+
 describe('aDatosDeDireccion', () => {
   it('devuelve solo los campos editables, sin identificador ni fecha', () => {
     const datos = aDatosDeDireccion(GUARDADA);
@@ -29,7 +46,9 @@ describe('aDatosDeDireccion', () => {
       etiqueta: 'Casa',
       nombreCompleto: 'Ana Pérez',
       telefono: '+34600123456',
-      linea1: 'Calle Mayor 1',
+      email: 'ana@ejemplo.com',
+      linea1: 'Calle Mayor',
+      numero: '1',
       linea2: '3º B',
       ciudad: 'Madrid',
       provincia: 'M',

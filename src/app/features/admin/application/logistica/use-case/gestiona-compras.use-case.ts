@@ -112,6 +112,22 @@ export class ReexportaCompra {
 }
 
 /**
+ * Reabre una compra cancelada: vuelve a «Por comprar».
+ *
+ * <p>Es la única forma de deshacer una cancelación por error. El backend no regenera las compras de un
+ * pedido que ya las tiene, aunque estén todas canceladas, y sin esto el pedido se quedaba cobrado y sin
+ * forma de comprarse.
+ */
+@Injectable()
+export class ReabreCompra {
+  private readonly avance = inject(AVANCE_DE_COMPRA_PORT);
+
+  ejecuta(id: string): Promise<Result<void, AppError>> {
+    return this.avance.reabre(id);
+  }
+}
+
+/**
  * Descarga la hoja que se sube al sistema del almacén.
  *
  * <p>Descargarla es una ESCRITURA: marca las compras como exportadas, así que quien la llama tiene que

@@ -35,6 +35,7 @@ export interface DireccionDePedido {
   readonly nombreCompleto: string;
   readonly telefono?: string;
   readonly linea1: string;
+  readonly numero?: string;
   readonly linea2?: string;
   readonly ciudad: string;
   readonly provincia?: string;
@@ -110,13 +111,7 @@ export interface ArchivoDescargable {
 }
 
 /** Los pasos que recorre un pedido en la línea de tiempo de la ficha, en orden. */
-export const PASOS_DEL_PEDIDO = [
-  'placed',
-  'paid',
-  'forwarded',
-  'shipped',
-  'delivered',
-] as const;
+export const PASOS_DEL_PEDIDO = ['placed', 'paid', 'forwarded', 'shipped', 'delivered'] as const;
 
 export type PasoDelPedido = (typeof PASOS_DEL_PEDIDO)[number];
 

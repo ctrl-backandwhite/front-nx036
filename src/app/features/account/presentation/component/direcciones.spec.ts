@@ -47,6 +47,14 @@ describe('TarjetaDeDireccion', () => {
     expect(screen.getByText('Madrid, M 28001')).toBeInTheDocument();
   });
 
+  /* En PRE (7-dic-2026) la dirección se guardaba con su número y la tarjeta enseñaba solo la calle: no
+   * había forma de ver, sin abrir la edición, que el número estaba puesto. */
+  it('pinta el número de la casa pegado a la calle', async () => {
+    await render(TarjetaDeDireccion, { inputs: { direccion: { ...CASA, linea1: 'Calle Mayor', numero: '12B' } } });
+
+    expect(screen.getByText('Calle Mayor 12B, 3º B')).toBeInTheDocument();
+  });
+
   it('sin etiqueta se encabeza con el nombre de quien recibe', async () => {
     await render(TarjetaDeDireccion, { inputs: { direccion: { ...CASA, etiqueta: undefined } } });
 
@@ -106,7 +114,9 @@ describe('CamposDeDireccion', () => {
     etiqueta: '',
     nombreCompleto: '',
     telefono: '',
+    email: '',
     linea1: '',
+    numero: '',
     linea2: '',
     ciudad: '',
     provincia: '',
@@ -180,6 +190,45 @@ describe('CamposDeDireccion', () => {
     await usuario.tab();
 
     expect(screen.getByRole('alert')).toHaveTextContent(t('dialog.field.required'));
+  });
+
+  it('pide el número de la calle aparte y lo emite al escribirlo', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    const cambios: DatosDeDireccion[] = [];
+    const vista = await render(CamposDeDireccion, {
+      inputs: { datos: VACIA },
+      providers: [
+        ...APLICACION_DE_ACCOUNT,
+        { provide: AYUDA_DE_DIRECCION_PORT, useValue: ayudaDoble() },
+      ],
+    });
+    vista.fixture.componentRef.instance.datos.subscribe((d) => cambios.push(d));
+    const t = TestBed.inject(TraduccionService).t;
+
+    await usuario.type(screen.getByRole('textbox', { name: t('checkout.house_number') }), '12B');
+
+    expect(cambios.at(-1)?.numero).toBe('12B');
+  });
+
+  it('un correo sin forma de correo avisa; vacío es válido (es opcional)', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    await render(CamposDeDireccion, {
+      inputs: { datos: VACIA },
+      providers: [
+        ...APLICACION_DE_ACCOUNT,
+        { provide: AYUDA_DE_DIRECCION_PORT, useValue: ayudaDoble() },
+      ],
+    });
+    const t = TestBed.inject(TraduccionService).t;
+    const campo = screen.getByRole('textbox', { name: t('checkout.email') });
+
+    await usuario.click(campo);
+    await usuario.tab();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    await usuario.type(campo, 'no-es-un-correo');
+    await usuario.tab();
+    expect(screen.getByRole('alert')).toHaveTextContent(t('dialog.field.email'));
   });
 
   /** Arrastrar el texto libre del país anterior como si fuera código dejaría el impuesto mal calculado. */

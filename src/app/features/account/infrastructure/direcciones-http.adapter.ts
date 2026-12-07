@@ -3,18 +3,16 @@ import { ApiService } from '@core/http/api.service';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { DatosDeDireccion, Direccion, FormatoPostal } from '../domain/model/direccion';
-import {
-  AyudaDeDireccionPort,
-  DireccionesPort,
-  Provincia,
-} from '../domain/port/direcciones.port';
+import { AyudaDeDireccionPort, DireccionesPort, Provincia } from '../domain/port/direcciones.port';
 
 interface DireccionDto {
   id: string;
   label?: string;
   fullName: string;
   phone?: string;
+  email?: string | null;
   line1: string;
+  houseNumber?: string | null;
   line2?: string;
   city: string;
   state?: string;
@@ -48,7 +46,9 @@ function aDireccion(dto: DireccionDto): Direccion {
     etiqueta: dto.label,
     nombreCompleto: dto.fullName,
     telefono: dto.phone,
+    email: dto.email ?? undefined,
     linea1: dto.line1,
+    numero: dto.houseNumber ?? undefined,
     linea2: dto.line2,
     ciudad: dto.city,
     provincia: dto.state,
@@ -64,7 +64,9 @@ function aCuerpo(datos: DatosDeDireccion): Record<string, unknown> {
     label: datos.etiqueta,
     fullName: datos.nombreCompleto,
     phone: datos.telefono,
+    email: datos.email.trim() || undefined,
     line1: datos.linea1,
+    houseNumber: datos.numero.trim() || undefined,
     line2: datos.linea2,
     city: datos.ciudad,
     state: datos.provincia,

@@ -29,8 +29,10 @@ import {
   MarcaEnvioDelProveedor,
   MarcaRecepcionEnAlmacen,
   MarcaReempaquetado,
+  ReabreCompra,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
+import { BandejaDeAlmacen } from '../component/bandeja-de-almacen';
 import { TarjetaDeCompra } from '../component/tarjeta-de-compra';
 
 /** Filas por página. En servidor: el tablero no puede cargar la cola entera a volumen alto. */
@@ -49,7 +51,7 @@ const TAMANO_PAGINA = 25;
  */
 @Component({
   selector: 'nx-compras-page',
-  imports: [FaIconComponent, TarjetaDeCompra],
+  imports: [FaIconComponent, TarjetaDeCompra, BandejaDeAlmacen],
   template: `
     <div class="space-y-6">
       <header class="flex flex-wrap items-center justify-between gap-3">
@@ -102,6 +104,15 @@ const TAMANO_PAGINA = 25;
           </ul>
         </details>
       }
+
+      <nx-bandeja-de-almacen [activa]="registroActivo()" (cambia)="recarga()" />
+
+      <!-- Título propio: sin él, sus pestañas se confundían con las de la bandeja del almacén, que
+           están justo encima y también tienen un Cancelado. -->
+      <header>
+        <h2 class="text-lg font-semibold">{{ t('admin.purchases.board_title') }}</h2>
+        <p class="text-sm text-ink-500">{{ t('admin.purchases.board_subtitle') }}</p>
+      </header>
 
       <!-- Filtro por estado: lo que antes eran las columnas del Kanban. Alterna: volver a pulsar el
            activo lo quita. Mobile first: las fichas fluyen a varias líneas en pantalla estrecha. -->
@@ -209,6 +220,7 @@ export class ComprasPage {
   private readonly reempaquetada = inject(MarcaReempaquetado);
   private readonly anulacion = inject(AnulaCompra);
   private readonly reexportacion = inject(ReexportaCompra);
+  private readonly reapertura = inject(ReabreCompra);
   private readonly hoja = inject(DescargaHojaDeEmpaquetado);
   private readonly portapapeles = inject(CopiaDireccionDeAlmacen);
   private readonly dialogo = inject(DialogoStore);
@@ -226,6 +238,8 @@ export class ComprasPage {
 
   protected readonly grupos = computed(() => agrupaPorPedido(this.compras()));
   protected readonly exportables = computed(() => this.avance()?.exportables ?? 0);
+  /** Sin dato del preview se asume encendido: solo un false explícito apaga la bandeja. */
+  protected readonly registroActivo = computed(() => this.avance()?.registroPorApiActivo ?? true);
   protected readonly incidencias = computed(() => this.avance()?.incidencias ?? []);
   protected readonly bloqueados = computed(() => pedidosBloqueados(this.incidencias()));
   protected readonly puedeAnterior = computed(() => this.pagina() > 0);
@@ -255,7 +269,7 @@ export class ComprasPage {
     void this.recarga();
   }
 
-  private async recarga(): Promise<void> {
+  protected async recarga(): Promise<void> {
     const [pagina, avance, riesgo] = await Promise.all([
       this.consulta.cola({
         estado: this.filtroEstado() ?? undefined,
@@ -337,6 +351,8 @@ export class ComprasPage {
         return this.pideMotivoDeAnulacion(compra);
       case 'reexport':
         return () => this.reexportacion.ejecuta(compra.id);
+      case 'reopen':
+        return this.confirmaReapertura(compra);
       default:
         return null;
     }
@@ -406,7 +422,13 @@ export class ComprasPage {
     // La confirmación y el motivo van JUNTOS: preguntar y luego pedir el motivo en otra ventana
     // obligaba a decidir dos veces lo mismo.
     const datos = await this.dialogo.formulario({
-      titulo: this.t('admin.purchases.confirm_cancel'),
+      titulo: this.t('admin.purchases.confirm_cancel').replace(
+        '{order}',
+        compra.numeroDePedido ?? compra.pedidoId,
+      ),
+      // Cancelar la compra es cancelar el PEDIDO y reembolsarlo (regla del titular, 5-dic-2026). Se dice
+      // entero porque no se puede deshacer.
+      mensaje: this.t('admin.purchases.cancel_scope'),
       variante: 'error',
       etiquetaConfirmar: this.t('admin.purchases.cancel'),
       campos: [{ nombre: 'motivo', etiqueta: this.t('admin.purchases.ask_reason') }],
@@ -414,7 +436,33 @@ export class ComprasPage {
     if (!datos) {
       return null;
     }
-    return () => this.anulacion.ejecuta(compra.id, datos['motivo'] || undefined);
+    return async () => {
+      const resultado = await this.anulacion.ejecuta(compra.id, datos['motivo'] || undefined);
+      if (resultado.ok) {
+        this.avisos.exito(this.t('admin.purchases.order_cancelled'));
+      }
+      return resultado;
+    };
+  }
+
+  private async confirmaReapertura(compra: CompraAProveedor) {
+    const ok = await this.dialogo.confirma(
+      this.t('admin.purchases.confirm_reopen_msg').replace(
+        '{order}',
+        compra.numeroDePedido ?? compra.pedidoId,
+      ),
+      this.t('admin.purchases.confirm_reopen'),
+    );
+    if (!ok) {
+      return null;
+    }
+    return async () => {
+      const resultado = await this.reapertura.ejecuta(compra.id);
+      if (resultado.ok) {
+        this.avisos.exito(this.t('admin.purchases.reopened'));
+      }
+      return resultado;
+    };
   }
 
   protected async descarga(): Promise<void> {

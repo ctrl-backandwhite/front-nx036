@@ -179,6 +179,19 @@ describe('PedidosAdminHttpAdapter', () => {
     expect(resultado.ok && resultado.valor.direccionDeEnvio?.ciudad).toBe('Madrid');
   });
 
+  it('la ficha trae el número de la calle', async () => {
+    const promesa = adaptador.ficha('p1', 'es');
+    http.expectOne((r) => r.url === '/api/admin/orders/p1').flush({
+      id: 'p1',
+      orderNumber: 'NX-1',
+      status: 'PAID',
+      shippingAddress: { fullName: 'Ana', line1: 'Mayor', houseNumber: '12B', city: 'M', country: 'ES' },
+      items: [],
+    });
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor.direccionDeEnvio?.numero).toBe('12B');
+  });
+
   it('un origen desconocido se trata como plataforma propia', async () => {
     const promesa = adaptador.ficha('p1', 'es');
 
@@ -254,6 +267,21 @@ describe('PedidosAdminHttpAdapter', () => {
     expect((await promesa).ok).toBe(true);
   });
 
+  it('el alta manda houseNumber y, vacío, no lo manda', async () => {
+    const base = { nombreCompleto: 'Ana', linea1: 'Mayor', ciudad: 'Madrid', pais: 'ES' };
+    const con = adaptador.crea({ direccionDeEnvio: { ...base, numero: '12B' }, lineas: [{ productoId: 'x', cantidad: 1 }] });
+    const p1 = http.expectOne('/api/admin/orders');
+    expect(p1.request.body.shippingAddress.houseNumber).toBe('12B');
+    p1.flush({});
+    await con;
+
+    const sin = adaptador.crea({ direccionDeEnvio: { ...base, numero: ' ' }, lineas: [{ productoId: 'x', cantidad: 1 }] });
+    const p2 = http.expectOne('/api/admin/orders');
+    expect(p2.request.body.shippingAddress.houseNumber).toBeUndefined();
+    p2.flush({});
+    await sin;
+  });
+
   it('la importación envuelve los pedidos y traduce el parte', async () => {
     const promesa = adaptador.importa([
       {
@@ -316,6 +344,13 @@ describe('lectura del volcado pegado', () => {
 
     expect(resultado.ok && resultado.valor[0].direccionDeEnvio.nombreCompleto).toBe('Ana');
     expect(resultado.ok && resultado.valor[0].lineas[0].cantidad).toBe(3);
+  });
+
+  it('lee houseNumber del volcado pegado', () => {
+    const resultado = adaptador.interpreta(
+      JSON.stringify([{ shippingAddress: { line1: 'Mayor', houseNumber: '5' }, items: [] }]),
+    );
+    expect(resultado.ok && resultado.valor[0].direccionDeEnvio.numero).toBe('5');
   });
 
   it('un JSON roto se rechaza como problema de formato', () => {
