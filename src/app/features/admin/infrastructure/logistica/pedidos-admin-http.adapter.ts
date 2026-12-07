@@ -57,7 +57,11 @@ const RUTA_DE_ACCION: Readonly<Record<AccionSobrePedido, string>> = {
  */
 @Injectable()
 export class PedidosAdminHttpAdapter
-  implements PedidosAdminPort, TransicionesDePedidoPort, AltaDePedidosPort, LectorDePedidosPegadosPort
+  implements
+    PedidosAdminPort,
+    TransicionesDePedidoPort,
+    AltaDePedidosPort,
+    LectorDePedidosPegadosPort
 {
   private readonly api = inject(ApiService);
 
@@ -106,10 +110,9 @@ export class PedidosAdminHttpAdapter
     ids: readonly string[],
     accion: AccionSobrePedido,
   ): Promise<Result<ResultadoEnLote, AppError>> {
-    const respuesta = await this.api.post<LoteDto>(
-      `/admin/orders/bulk-${RUTA_DE_ACCION[accion]}`,
-      [...ids],
-    );
+    const respuesta = await this.api.post<LoteDto>(`/admin/orders/bulk-${RUTA_DE_ACCION[accion]}`, [
+      ...ids,
+    ]);
     return mapea(respuesta, (dto) => ({
       correctas: dto.succeeded ?? 0,
       fallidas: dto.failed ?? 0,
@@ -175,6 +178,7 @@ function aPedidoDto(pedido: PedidoNuevo): Record<string, unknown> {
       phone: direccion.telefono,
       email: direccion.email,
       line1: direccion.linea1,
+      houseNumber: direccion.numero?.trim() || undefined,
       line2: direccion.linea2,
       city: direccion.ciudad,
       state: direccion.provincia,
@@ -195,6 +199,7 @@ interface DireccionPegada {
   phone?: string;
   email?: string;
   line1?: string;
+  houseNumber?: string;
   line2?: string;
   city?: string;
   state?: string;
@@ -221,6 +226,7 @@ function aPedidoNuevo(bruto: unknown): PedidoNuevo {
       telefono: direccion.phone,
       email: direccion.email,
       linea1: direccion.line1 ?? '',
+      numero: direccion.houseNumber,
       linea2: direccion.line2,
       ciudad: direccion.city ?? '',
       provincia: direccion.state,

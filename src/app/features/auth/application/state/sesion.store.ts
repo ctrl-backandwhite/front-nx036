@@ -55,6 +55,7 @@ export class SesionStore {
             id: usuario.id,
             rol: usuario.rol,
             nombreVisible: nombreParaSaludar(usuario),
+            email: usuario.email,
             pais: usuario.pais ?? '',
             ...(usuario.avatarUrl ? { avatarUrl: usuario.avatarUrl } : {}),
           }

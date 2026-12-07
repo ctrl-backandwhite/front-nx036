@@ -311,6 +311,40 @@ describe('PedidoHttpAdapter', () => {
   });
 });
 
+describe('número de la calle y correo en el checkout', () => {
+  it('la dirección suelta manda houseNumber y email, y los vacíos no', async () => {
+    const http = monta();
+    const pedido = (direccionSuelta: object) =>
+      TestBed.inject(PedidoHttpAdapter).crea(
+        { items: [{ productId: 'p1', cantidad: 1 }], metodoDePago: 'CARD', direccionSuelta } as never,
+        'k',
+      );
+
+    const con = pedido({ nombreCompleto: 'Ana', linea1: 'Mayor', numero: '7', email: 'a@b.es', ciudad: 'M', pais: 'ES' });
+    const p1 = http.expectOne((r) => r.url.endsWith('/api/me/orders/checkout'));
+    expect(p1.request.body.shippingAddressInline).toMatchObject({ houseNumber: '7', email: 'a@b.es' });
+    p1.flush({ id: 'o1' });
+    await con;
+
+    const sin = pedido({ nombreCompleto: 'Ana', linea1: 'Mayor', numero: '', email: '', ciudad: 'M', pais: 'ES' });
+    const p2 = http.expectOne((r) => r.url.endsWith('/api/me/orders/checkout'));
+    expect(p2.request.body.shippingAddressInline.houseNumber).toBeUndefined();
+    expect(p2.request.body.shippingAddressInline.email).toBeUndefined();
+    p2.flush({ id: 'o2' });
+    await sin;
+  });
+
+  it('las direcciones guardadas traen su número y su correo', async () => {
+    const http = monta();
+    const promesa = TestBed.inject(DireccionesDeEnvioHttpAdapter).lista();
+    http.expectOne((r) => r.url.endsWith('/api/me/addresses')).flush([
+      { id: 'd1', fullName: 'Ana', line1: 'Mayor', houseNumber: '7', email: 'a@b.es', city: 'M', country: 'ES', default: true },
+    ]);
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor[0]).toMatchObject({ numero: '7', email: 'a@b.es' });
+  });
+});
+
 describe('DireccionesDeEnvioHttpAdapter', () => {
   it('traduce la lista de direcciones', async () => {
     const http = monta();

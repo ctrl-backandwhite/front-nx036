@@ -228,6 +228,14 @@ describe('traducción del pedido', () => {
       });
     });
 
+    it('traduce el número de la calle', () => {
+      const ficha = aFicha({
+        ...BASE,
+        shippingAddress: { fullName: 'Ana', line1: 'Mayor', houseNumber: '12B', city: 'M', country: 'ES' },
+      });
+      expect(ficha.direccionDeEnvio?.numero).toBe('12B');
+    });
+
     it('sin dirección no se inventa una vacía: se deja sin ella', () => {
       expect(aFicha(BASE).direccionDeEnvio).toBeUndefined();
     });

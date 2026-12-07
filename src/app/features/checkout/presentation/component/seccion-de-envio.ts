@@ -67,10 +67,12 @@ export const OPCION_NUEVA = 'NUEVA';
                   </div>
                   <div class="text-xs text-ink-500 mt-1">
                     {{ direccion.nombreCompleto }} · {{ direccion.linea1
+                    }}{{ direccion.numero ? ' ' + direccion.numero : ''
                     }}{{ direccion.linea2 ? ', ' + direccion.linea2 : '' }}
                   </div>
                   <div class="text-xs text-ink-500">
-                    {{ direccion.ciudad }}{{ direccion.provincia ? ', ' + direccion.provincia : '' }}
+                    {{ direccion.ciudad
+                    }}{{ direccion.provincia ? ', ' + direccion.provincia : '' }}
                     {{ direccion.codigoPostal }} · {{ direccion.pais }}
                   </div>
                   @if (direccion.telefono) {
@@ -109,11 +111,7 @@ export const OPCION_NUEVA = 'NUEVA';
             (valorChange)="escribe.emit($event)"
           />
           <label class="text-xs text-ink-600 flex items-center gap-2">
-            <input
-              type="checkbox"
-              [checked]="guardar()"
-              (change)="cambiaGuardar($event)"
-            />
+            <input type="checkbox" [checked]="guardar()" (change)="cambiaGuardar($event)" />
             {{ t('checkout.save_address') }}
           </label>
         </div>
@@ -153,12 +151,14 @@ export class SeccionDeEnvio {
     return {
       nombreCompleto: direccion.nombreCompleto,
       linea1: direccion.linea1,
+      numero: direccion.numero ?? '',
       linea2: direccion.linea2 ?? '',
       ciudad: direccion.ciudad,
       provincia: direccion.provincia ?? '',
       codigoPostal: direccion.codigoPostal ?? '',
       pais: direccion.pais,
       telefono: direccion.telefono ?? '',
+      email: direccion.email ?? '',
     };
   });
 

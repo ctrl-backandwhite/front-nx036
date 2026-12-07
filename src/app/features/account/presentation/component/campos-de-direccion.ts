@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, model, signal } from '@angu
 import {
   FieldTree,
   FormField,
+  email as validaCorreo,
   form,
   maxLength,
   required,
@@ -23,6 +24,8 @@ import { AYUDA_DE_DIRECCION_PORT, Provincia } from '../../domain/port/direccione
 const LARGO_DEL_NOMBRE = 120;
 const LARGO_DE_LA_LINEA = 200;
 const LARGO_DE_LA_CIUDAD = 120;
+const LARGO_DEL_NUMERO = 50;
+const LARGO_DEL_CORREO = 100;
 
 /**
  * El formulario de una dirección, sin el botón de guardar.
@@ -95,6 +98,20 @@ const LARGO_DE_LA_CIUDAD = 120;
         País de ENTREGA. No es el país de la cuenta: ese es el de registro, fija el margen y solo se
         toca desde los datos personales. Cambiar aquí de país cambia adónde se envía, nunca el precio.
       -->
+      <div class="sm:col-span-2">
+        <input
+          type="email"
+          [class]="claseCampo()"
+          [placeholder]="t('checkout.email')"
+          [attr.aria-label]="t('checkout.email')"
+          autocomplete="email"
+          [formField]="formulario.email"
+        />
+        @if (falloDe(formulario.email); as fallo) {
+          <span role="alert" class="text-[12px] text-error mt-1 block">{{ fallo }}</span>
+        }
+      </div>
+
       <nx-selector-pais
         [valor]="formulario.pais().value()"
         (valorChange)="cambiaPais($event)"
@@ -111,6 +128,19 @@ const LARGO_DE_LA_CIUDAD = 120;
           [formField]="formulario.linea1"
         />
         @if (falloDe(formulario.linea1); as fallo) {
+          <span role="alert" class="text-[12px] text-error mt-1 block">{{ fallo }}</span>
+        }
+      </div>
+
+      <div class="sm:col-span-2">
+        <input
+          [class]="claseCampo()"
+          [placeholder]="t('checkout.house_number')"
+          [attr.aria-label]="t('checkout.house_number')"
+          autocomplete="off"
+          [formField]="formulario.numero"
+        />
+        @if (falloDe(formulario.numero); as fallo) {
           <span role="alert" class="text-[12px] text-error mt-1 block">{{ fallo }}</span>
         }
       </div>
@@ -223,9 +253,14 @@ export class CamposDeDireccion {
    */
   protected readonly formulario = form(this.datos, (ruta) => {
     required(ruta.nombreCompleto, { message: () => this.t('dialog.field.required') });
-    maxLength(ruta.nombreCompleto, LARGO_DEL_NOMBRE, { message: () => this.t('dialog.field.maxlength') });
+    maxLength(ruta.nombreCompleto, LARGO_DEL_NOMBRE, {
+      message: () => this.t('dialog.field.maxlength'),
+    });
     required(ruta.linea1, { message: () => this.t('dialog.field.required') });
     maxLength(ruta.linea1, LARGO_DE_LA_LINEA, { message: () => this.t('dialog.field.maxlength') });
+    maxLength(ruta.numero, LARGO_DEL_NUMERO, { message: () => this.t('dialog.field.maxlength') });
+    validaCorreo(ruta.email, { message: () => this.t('dialog.field.email') });
+    maxLength(ruta.email, LARGO_DEL_CORREO, { message: () => this.t('dialog.field.maxlength') });
     maxLength(ruta.linea2, LARGO_DE_LA_LINEA, { message: () => this.t('dialog.field.maxlength') });
     required(ruta.ciudad, { message: () => this.t('dialog.field.required') });
     maxLength(ruta.ciudad, LARGO_DE_LA_CIUDAD, { message: () => this.t('dialog.field.maxlength') });

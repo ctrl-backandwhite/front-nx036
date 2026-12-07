@@ -131,12 +131,14 @@ describe('CamposDeDireccion', () => {
   const VACIA = {
     nombreCompleto: '',
     linea1: '',
+    numero: '',
     linea2: '',
     ciudad: '',
     provincia: '',
     codigoPostal: '',
     pais: '',
     telefono: '',
+    email: '',
   };
 
   /** Sin etiqueta asociada se oyen siete «cuadro de texto» seguidos y no se puede rellenar nada. */
@@ -179,6 +181,29 @@ describe('CamposDeDireccion', () => {
     });
 
     expect(vista.fixture.componentInstance.completa()).toBe(true);
+  });
+
+  it('el número de la calle es un campo aparte y opcional que se emite', async () => {
+    const vista = await render(CamposDeDireccion, {
+      inputs: { valor: { ...VACIA, nombreCompleto: 'Ana', linea1: 'Calle', ciudad: 'Madrid', pais: 'ES' } },
+    });
+    const emitidas: { numero?: string }[] = [];
+    vista.fixture.componentInstance.valor.subscribe((d: { numero?: string }) => emitidas.push(d));
+
+    expect(vista.fixture.componentInstance.completa()).toBe(true);
+    await userEvent.type(screen.getByLabelText('Número'), '7');
+
+    expect(emitidas.at(-1)?.numero).toBe('7');
+  });
+
+  it('un correo mal escrito invalida la dirección; vacío no', async () => {
+    const vista = await render(CamposDeDireccion, {
+      inputs: { valor: { ...VACIA, nombreCompleto: 'Ana', linea1: 'Calle', ciudad: 'Madrid', pais: 'ES' } },
+    });
+
+    await userEvent.type(screen.getByLabelText('Correo electrónico'), 'mal');
+
+    expect(vista.fixture.componentInstance.completa()).toBe(false);
   });
 });
 

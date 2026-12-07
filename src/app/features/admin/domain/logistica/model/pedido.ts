@@ -83,6 +83,7 @@ export function importeLegible(
 export interface DireccionDeEnvio {
   readonly nombreCompleto: string;
   readonly linea1: string;
+  readonly numero?: string;
   readonly linea2?: string;
   readonly ciudad: string;
   readonly provincia?: string;

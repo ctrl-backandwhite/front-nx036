@@ -12,7 +12,10 @@ export type MetodoDePago = 'WALLET' | 'CARD' | 'PAYPAL' | 'USDT';
 export interface DireccionDeEnvio {
   readonly nombreCompleto: string;
   readonly telefono?: string;
+  readonly email?: string;
   readonly linea1: string;
+  /** Número de la calle, aparte de la calle. Opcional. */
+  readonly numero?: string;
   readonly linea2?: string;
   readonly ciudad: string;
   readonly provincia?: string;
@@ -55,6 +58,12 @@ export interface PedidoCreado {
   readonly numero?: string;
 }
 
+/** El correo es opcional: vacío vale; si hay algo, tiene que tener forma de correo. */
+export function correoOpcionalValido(correo: string): boolean {
+  const limpio = correo.trim();
+  return limpio === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio);
+}
+
 /**
  * ¿Está la dirección lo bastante completa para poder cotizar y cobrar?
  *
@@ -67,7 +76,8 @@ export function direccionUtilizable(direccion: DireccionDeEnvio): boolean {
     direccion.nombreCompleto.trim() !== '' &&
     direccion.linea1.trim() !== '' &&
     direccion.ciudad.trim() !== '' &&
-    direccion.pais.trim() !== ''
+    direccion.pais.trim() !== '' &&
+    correoOpcionalValido(direccion.email ?? '')
   );
 }
 

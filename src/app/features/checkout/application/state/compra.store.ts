@@ -9,12 +9,14 @@ export const DIRECCION_NUEVA = 'NUEVA';
 export const DIRECCION_VACIA: DireccionDeEnvio = {
   nombreCompleto: '',
   linea1: '',
+  numero: '',
   linea2: '',
   ciudad: '',
   provincia: '',
   codigoPostal: '',
   pais: '',
   telefono: '',
+  email: '',
 };
 
 /**

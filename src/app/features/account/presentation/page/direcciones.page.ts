@@ -26,6 +26,7 @@ import {
 } from '../../application/use-case/direcciones.use-case';
 import { CamposDeDireccion } from '../component/campos-de-direccion';
 import { TarjetaDeDireccion } from '../component/tarjeta-de-direccion';
+import { CuentaStore } from '../../application/state/cuenta.store';
 import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-case';
 
 /**
@@ -49,7 +50,10 @@ import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-c
     <div class="max-w-4xl mx-auto space-y-5">
       <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <a routerLink="/profile" class="text-xs text-ink-500 hover:underline inline-flex items-center gap-1">
+          <a
+            routerLink="/profile"
+            class="text-xs text-ink-500 hover:underline inline-flex items-center gap-1"
+          >
             <fa-icon [icon]="iconos.atras" /> {{ t('addresses.back_to_profile') }}
           </a>
           <h1 class="display-title mt-1 flex items-center gap-2">
@@ -65,13 +69,19 @@ import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-c
       </header>
 
       @if (guardado()) {
-        <div role="status" class="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-3 py-2 flex items-center gap-2">
+        <div
+          role="status"
+          class="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-3 py-2 flex items-center gap-2"
+        >
           <fa-icon [icon]="iconos.bien" /> {{ t('profile.saved') }}
         </div>
       }
 
       @if (error(); as mensaje) {
-        <p role="alert" class="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 flex items-center gap-2">
+        <p
+          role="alert"
+          class="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 flex items-center gap-2"
+        >
           <fa-icon [icon]="iconos.aviso" /> {{ mensaje }}
         </p>
       }
@@ -111,10 +121,12 @@ import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-c
             El campo solo llevaba texto de ejemplo, que desaparece al escribir: para quien navega con
             lector de pantalla era un «campo de texto» indistinguible del resto.
           -->
-          <input class="input w-full"
-                 [attr.aria-label]="t('profile.label_placeholder')"
-                 [placeholder]="t('profile.label_placeholder')"
-                 [formField]="formulario.etiqueta" />
+          <input
+            class="input w-full"
+            [attr.aria-label]="t('profile.label_placeholder')"
+            [placeholder]="t('profile.label_placeholder')"
+            [formField]="formulario.etiqueta"
+          />
 
           <nx-campos-de-direccion [(datos)]="datos" />
 
@@ -125,9 +137,17 @@ import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-c
 
           <div class="flex gap-2">
             <button type="submit" class="btn btn-primary" [disabled]="!valido() || guardando()">
-              {{ guardando() ? t('common.saving') : (enEdicion() ? t('profile.update') : t('profile.save_address')) }}
+              {{
+                guardando()
+                  ? t('common.saving')
+                  : enEdicion()
+                    ? t('profile.update')
+                    : t('profile.save_address')
+              }}
             </button>
-            <button type="button" class="btn btn-ghost" (click)="cierra()">{{ t('common.cancel') }}</button>
+            <button type="button" class="btn btn-ghost" (click)="cierra()">
+              {{ t('common.cancel') }}
+            </button>
           </div>
         </form>
       }
@@ -135,8 +155,8 @@ import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-c
   `,
 })
 export class DireccionesPage {
-
   private readonly recuperaLaCuenta = inject(RecuperaCuenta);
+  private readonly cuenta = inject(CuentaStore);
   private readonly traduccion = inject(TraduccionService);
   private readonly dialogo = inject(DialogoStore);
   private readonly carga = inject(CargaDirecciones);
@@ -184,7 +204,12 @@ export class DireccionesPage {
 
   protected abreAlta(): void {
     this.enEdicion.set(null);
-    this.datos.set({ ...DIRECCION_VACIA, porDefecto: this.almacen.seraLaPrimera() });
+    // El correo de una dirección nueva parte del de la cuenta; se puede cambiar.
+    this.datos.set({
+      ...DIRECCION_VACIA,
+      email: this.cuenta.titular()?.email ?? '',
+      porDefecto: this.almacen.seraLaPrimera(),
+    });
     // Con los datos se reinicia el «tocado»: un formulario recién abierto no puede heredar los avisos
     // en rojo de la dirección que se estuviera editando antes.
     this.formulario().reset();
@@ -235,7 +260,11 @@ export class DireccionesPage {
       return;
     }
     // Sin este aviso la tarjeta seguía ahí y parecía que el toque no se había registrado.
-    await this.dialogo.alerta(resultado.error.mensaje || this.t('common.error'), undefined, 'error');
+    await this.dialogo.alerta(
+      resultado.error.mensaje || this.t('common.error'),
+      undefined,
+      'error',
+    );
   }
 
   /** El «guardado» se retira solo a los 2,5 s: es una confirmación, no un rótulo permanente. */

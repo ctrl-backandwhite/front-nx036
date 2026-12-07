@@ -18,7 +18,8 @@ const EJEMPLO = JSON.stringify(
         fullName: 'Juan Pérez',
         phone: '+34600000000',
         email: 'cliente@ejemplo.com',
-        line1: 'C/ Mayor 1',
+        line1: 'C/ Mayor',
+        houseNumber: '1',
         city: 'Madrid',
         state: 'M',
         postalCode: '28001',
@@ -157,9 +158,7 @@ export class ModalImportaPedidos {
     if (!leido.ok) {
       this.avisos.error(
         this.t(
-          leido.error === 'formato'
-            ? 'admin.orders.import.bad_json'
-            : 'admin.orders.import.empty',
+          leido.error === 'formato' ? 'admin.orders.import.bad_json' : 'admin.orders.import.empty',
         ),
       );
       return;
