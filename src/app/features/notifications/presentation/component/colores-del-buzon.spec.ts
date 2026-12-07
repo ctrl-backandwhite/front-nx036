@@ -6,7 +6,12 @@ import fr from '@shared/i18n/dictionary/fr';
 import de from '@shared/i18n/dictionary/de';
 import italiano from '@shared/i18n/dictionary/it';
 import nl from '@shared/i18n/dictionary/nl';
-import { COLOR_DE_CATEGORIA, COLOR_DE_ESTADO, claveDeEstado, nombreDelSuceso } from './colores-del-buzon';
+import {
+  COLOR_DE_CATEGORIA,
+  COLOR_DE_ESTADO,
+  claveDeEstado,
+  nombreDelSuceso,
+} from './colores-del-buzon';
 import { Categoria } from '../../domain/model/aviso';
 
 /**
@@ -55,6 +60,21 @@ describe('colores y nombres del buzón', () => {
     const traduce = (clave: string) =>
       clave === 'notif.type.ORDER_SHIPPED' ? 'Pedido enviado' : clave;
 
+    it('reconoce los avisos del camino al almacén', () => {
+      expect(
+        nombreDelSuceso(
+          (c) => (c === 'notif.type.ORDER_TO_WAREHOUSE' ? 'Camino del almacén' : c),
+          'ORDER_TO_WAREHOUSE',
+        ),
+      ).toBe('Camino del almacén');
+      expect(
+        nombreDelSuceso(
+          (c) => (c === 'notif.type.ORDER_AT_WAREHOUSE' ? 'Llegada al almacén' : c),
+          'ORDER_AT_WAREHOUSE',
+        ),
+      ).toBe('Llegada al almacén');
+    });
+
     it('usa la traducción cuando la hay', () => {
       expect(nombreDelSuceso(traduce, 'ORDER_SHIPPED')).toBe('Pedido enviado');
     });
@@ -83,7 +103,16 @@ describe('colores y nombres del buzón', () => {
       'ORDER_SHIPMENT_INCIDENT',
       'ORDER_RETURNED',
     ];
-    const diccionarios: Record<string, Record<string, string>> = { es, en, pt, zh, fr, de, it: italiano, nl };
+    const diccionarios: Record<string, Record<string, string>> = {
+      es,
+      en,
+      pt,
+      zh,
+      fr,
+      de,
+      it: italiano,
+      nl,
+    };
     for (const [idioma, diccionario] of Object.entries(diccionarios)) {
       for (const suceso of sucesos) {
         expect(diccionario['notif.type.' + suceso], `${idioma} sin ${suceso}`).toBeTruthy();
