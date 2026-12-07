@@ -34,18 +34,20 @@ describe('PedidosHttpAdapter', () => {
   it('traduce el listado al vocabulario del dominio', async () => {
     const promesa = primeraPagina();
 
-    red.expectOne(URL_PRIMERA).flush(paginaDto([
-      {
-        id: 'o1',
-        orderNumber: 'NX-1',
-        status: 'PAID',
-        paymentMethod: 'CARD',
-        cancellable: true,
-        totalFormatted: '12,00 €',
-        itemCount: 3,
-        placedAt: '2026-09-01T10:00:00Z',
-      },
-    ]));
+    red.expectOne(URL_PRIMERA).flush(
+      paginaDto([
+        {
+          id: 'o1',
+          orderNumber: 'NX-1',
+          status: 'PAID',
+          paymentMethod: 'CARD',
+          cancellable: true,
+          totalFormatted: '12,00 €',
+          itemCount: 3,
+          placedAt: '2026-09-01T10:00:00Z',
+        },
+      ]),
+    );
 
     const resultado = await promesa;
     expect(resultado.ok).toBe(true);
@@ -143,13 +145,21 @@ describe('PedidosHttpAdapter', () => {
 
   it('traduce el número de la calle de la dirección de envío', async () => {
     const promesa = adaptador.consulta('o1', 'es');
-    red.expectOne((r) => r.url === '/api/me/orders/o1').flush({
-      id: 'o1',
-      orderNumber: 'NX-1',
-      status: 'PAID',
-      items: [],
-      shippingAddress: { fullName: 'Ana', line1: 'Calle', houseNumber: '12B', city: 'Madrid', country: 'ES' },
-    });
+    red
+      .expectOne((r) => r.url === '/api/me/orders/o1')
+      .flush({
+        id: 'o1',
+        orderNumber: 'NX-1',
+        status: 'PAID',
+        items: [],
+        shippingAddress: {
+          fullName: 'Ana',
+          line1: 'Calle',
+          houseNumber: '12B',
+          city: 'Madrid',
+          country: 'ES',
+        },
+      });
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.direccionDeEnvio?.numero).toBe('12B');
   });
@@ -183,7 +193,14 @@ describe('PedidosHttpAdapter', () => {
     const promesa = adaptador.consulta('o1', 'es');
     red
       .expectOne((r) => r.url === '/api/me/orders/o1')
-      .flush({ id: 'o1', orderNumber: 'NX-1', status: 'PAID', customsDuty: '5.00', customsDutyFormatted: '5,00 €', items: [] });
+      .flush({
+        id: 'o1',
+        orderNumber: 'NX-1',
+        status: 'PAID',
+        customsDuty: '5.00',
+        customsDutyFormatted: '5,00 €',
+        items: [],
+      });
 
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.arancelFormateado).toBe('5,00 €');
@@ -193,21 +210,58 @@ describe('PedidosHttpAdapter', () => {
     const con = adaptador.consulta('o1', 'es');
     red
       .expectOne((r) => r.url === '/api/me/orders/o1')
-      .flush({ id: 'o1', orderNumber: 'NX-1', status: 'CANCELLED', invoiceAvailable: true, items: [] });
+      .flush({
+        id: 'o1',
+        orderNumber: 'NX-1',
+        status: 'CANCELLED',
+        invoiceAvailable: true,
+        items: [],
+      });
     const resultadoCon = await con;
     expect(resultadoCon.ok && resultadoCon.valor.conFactura).toBe(true);
 
     const sin = adaptador.consulta('o1', 'es');
-    red.expectOne((r) => r.url === '/api/me/orders/o1').flush({ id: 'o1', orderNumber: 'NX-1', status: 'PAID', items: [] });
+    red
+      .expectOne((r) => r.url === '/api/me/orders/o1')
+      .flush({ id: 'o1', orderNumber: 'NX-1', status: 'PAID', items: [] });
     const resultadoSin = await sin;
     expect(resultadoSin.ok && resultadoSin.valor.conFactura).toBeUndefined();
+  });
+
+  it('lee la etapa de la compra, y sin el dato queda sin decidir', async () => {
+    const con = adaptador.consulta('o1', 'es');
+    red
+      .expectOne((r) => r.url === '/api/me/orders/o1')
+      .flush({
+        id: 'o1',
+        orderNumber: 'NX-1',
+        status: 'FORWARDED',
+        sourcingStage: 'TO_WAREHOUSE',
+        items: [],
+      });
+    const resultadoCon = await con;
+    expect(resultadoCon.ok && resultadoCon.valor.etapaDeCompra).toBe('TO_WAREHOUSE');
+
+    const sin = adaptador.consulta('o1', 'es');
+    red
+      .expectOne((r) => r.url === '/api/me/orders/o1')
+      .flush({ id: 'o1', orderNumber: 'NX-1', status: 'FORWARDED', items: [] });
+    const resultadoSin = await sin;
+    expect(resultadoSin.ok && resultadoSin.valor.etapaDeCompra).toBeUndefined();
   });
 
   it('sin arancel no enseña una fila a cero', async () => {
     const promesa = adaptador.consulta('o1', 'es');
     red
       .expectOne((r) => r.url === '/api/me/orders/o1')
-      .flush({ id: 'o1', orderNumber: 'NX-1', status: 'PAID', customsDuty: '0', customsDutyFormatted: '0,00 €', items: [] });
+      .flush({
+        id: 'o1',
+        orderNumber: 'NX-1',
+        status: 'PAID',
+        customsDuty: '0',
+        customsDutyFormatted: '0,00 €',
+        items: [],
+      });
 
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.arancelFormateado).toBe('');
@@ -236,9 +290,13 @@ describe('PedidosHttpAdapter', () => {
    */
   it('sin importe formateado no compone ninguna cifra', async () => {
     const promesa = primeraPagina();
-    red.expectOne(URL_PRIMERA).flush(
-      paginaDto([{ id: 'o1', orderNumber: 'NX-1', status: 'PAID', itemCount: 1, placedAt: '2026-09-01' }]),
-    );
+    red
+      .expectOne(URL_PRIMERA)
+      .flush(
+        paginaDto([
+          { id: 'o1', orderNumber: 'NX-1', status: 'PAID', itemCount: 1, placedAt: '2026-09-01' },
+        ]),
+      );
 
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor.items[0].totalFormateado).toBe('');
@@ -256,10 +314,9 @@ describe('PedidosHttpAdapter', () => {
 
   it('traduce el fallo del servidor a un error de la aplicación', async () => {
     const promesa = primeraPagina();
-    red.expectOne(URL_PRIMERA).flush(
-      { message: 'Sesión caducada' },
-      { status: 401, statusText: 'Unauthorized' },
-    );
+    red
+      .expectOne(URL_PRIMERA)
+      .flush({ message: 'Sesión caducada' }, { status: 401, statusText: 'Unauthorized' });
 
     const resultado = await promesa;
     expect(resultado.ok).toBe(false);

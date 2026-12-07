@@ -71,6 +71,9 @@ export interface ResumenDePedido {
   readonly realizadoEl?: string;
 }
 
+/** Etapa de la compra al proveedor, que afina el paso del estado FORWARDED. */
+export type EtapaDeCompra = 'PENDING' | 'PURCHASED' | 'TO_WAREHOUSE' | 'AT_WAREHOUSE';
+
 export interface Pedido {
   readonly id: string;
   readonly numero: string;
@@ -82,6 +85,11 @@ export interface Pedido {
    * {@link tieneFactura}, la regla por estado.
    */
   readonly conFactura?: boolean;
+  /**
+   * Por dónde va la compra al proveedor. Ausente en un backend antiguo: entonces el pedido reenviado se
+   * queda en el paso «pedido al proveedor», como antes.
+   */
+  readonly etapaDeCompra?: EtapaDeCompra | null;
   readonly subtotalFormateado: string;
   readonly envioFormateado: string;
   /**
@@ -111,7 +119,15 @@ export interface ArchivoDescargable {
 }
 
 /** Los pasos que recorre un pedido en la línea de tiempo de la ficha, en orden. */
-export const PASOS_DEL_PEDIDO = ['placed', 'paid', 'forwarded', 'shipped', 'delivered'] as const;
+export const PASOS_DEL_PEDIDO = [
+  'placed',
+  'paid',
+  'forwarded',
+  'toWarehouse',
+  'atWarehouse',
+  'shipped',
+  'delivered',
+] as const;
 
 export type PasoDelPedido = (typeof PASOS_DEL_PEDIDO)[number];
 
@@ -127,20 +143,31 @@ export function estaCancelado(estado: EstadoDePedido): boolean {
  * estado todavía no se haya movido, y al revés. Enseñar el camión parado cuando el paquete ya está en
  * casa es el tipo de detalle que hace desconfiar del resto del seguimiento.
  */
-export function pasoActivo(pedido: Pick<Pedido, 'estado' | 'enviadoEl' | 'entregadoEl'>): number {
+export function pasoActivo(
+  pedido: Pick<Pedido, 'estado' | 'enviadoEl' | 'entregadoEl' | 'etapaDeCompra'>,
+): number {
   if (estaCancelado(pedido.estado)) {
     return -1;
   }
+  return PASOS_DEL_PEDIDO.indexOf(pasoDe(pedido));
+}
+
+function pasoDe(
+  pedido: Pick<Pedido, 'estado' | 'enviadoEl' | 'entregadoEl' | 'etapaDeCompra'>,
+): PasoDelPedido {
   if (pedido.entregadoEl || pedido.estado === 'DELIVERED') {
-    return 4;
+    return 'delivered';
   }
   if (pedido.enviadoEl || pedido.estado === 'SHIPPED') {
-    return 3;
+    return 'shipped';
   }
   if (pedido.estado === 'FORWARDED') {
-    return 2;
+    if (pedido.etapaDeCompra === 'AT_WAREHOUSE') {
+      return 'atWarehouse';
+    }
+    return pedido.etapaDeCompra === 'TO_WAREHOUSE' ? 'toWarehouse' : 'forwarded';
   }
-  return pedido.estado === 'PAID' ? 1 : 0;
+  return pedido.estado === 'PAID' ? 'paid' : 'placed';
 }
 
 /** Estados con actividad de envío: son los que merecen el acceso directo al seguimiento. */

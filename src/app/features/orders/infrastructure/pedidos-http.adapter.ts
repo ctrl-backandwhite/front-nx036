@@ -5,6 +5,7 @@ import { AppError } from '@shared/error/app-error';
 import {
   DireccionDePedido,
   EstadoDePedido,
+  EtapaDeCompra,
   LineaDePedido,
   MetodoDePago,
   Pedido,
@@ -63,6 +64,8 @@ interface PedidoDto {
   cancellable?: boolean;
   /** Si el pedido tiene factura (también la de un pedido cancelado que se llegó a cobrar). Ausente en backends antiguos. */
   invoiceAvailable?: boolean;
+  /** Etapa de la compra al proveedor. Ausente en backends antiguos. */
+  sourcingStage?: EtapaDeCompra | null;
   subtotalFormatted?: string;
   shippingFormatted?: string;
   taxFormatted?: string;
@@ -142,6 +145,7 @@ function aPedido(dto: PedidoDto): Pedido {
     metodoDePago: dto.paymentMethod,
     cancelable: !!dto.cancellable,
     conFactura: dto.invoiceAvailable,
+    etapaDeCompra: dto.sourcingStage,
     subtotalFormateado: importe(dto.subtotalFormatted),
     envioFormateado: importe(dto.shippingFormatted),
     // Igual que el descuento: el backend manda «0» cuando no hay arancel (todo destino fuera de la UE),
