@@ -76,9 +76,11 @@ export class TarjetaDeDireccion {
     () => this.direccion().etiqueta || this.direccion().nombreCompleto,
   );
 
+  /** «Calle número, piso»: el número va pegado a la calle, como se escribe una dirección. */
   protected readonly calle = computed(() => {
     const direccion = this.direccion();
-    return direccion.linea2 ? `${direccion.linea1}, ${direccion.linea2}` : direccion.linea1;
+    const conNumero = direccion.numero ? `${direccion.linea1} ${direccion.numero}` : direccion.linea1;
+    return direccion.linea2 ? `${conNumero}, ${direccion.linea2}` : conNumero;
   });
 
   protected readonly localidad = computed(() => {

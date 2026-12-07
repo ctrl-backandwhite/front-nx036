@@ -47,6 +47,14 @@ describe('TarjetaDeDireccion', () => {
     expect(screen.getByText('Madrid, M 28001')).toBeInTheDocument();
   });
 
+  /* En PRE (7-dic-2026) la dirección se guardaba con su número y la tarjeta enseñaba solo la calle: no
+   * había forma de ver, sin abrir la edición, que el número estaba puesto. */
+  it('pinta el número de la casa pegado a la calle', async () => {
+    await render(TarjetaDeDireccion, { inputs: { direccion: { ...CASA, linea1: 'Calle Mayor', numero: '12B' } } });
+
+    expect(screen.getByText('Calle Mayor 12B, 3º B')).toBeInTheDocument();
+  });
+
   it('sin etiqueta se encabeza con el nombre de quien recibe', async () => {
     await render(TarjetaDeDireccion, { inputs: { direccion: { ...CASA, etiqueta: undefined } } });
 
