@@ -22,6 +22,8 @@ export interface DatosDeSesion {
   readonly id: string;
   readonly rol: RolDeSesion;
   readonly nombreVisible: string;
+  /** Correo de la cuenta: es lo que precarga el correo de una dirección nueva. */
+  readonly email?: string;
   /** País de REGISTRO: el que decide el margen. Nunca el de la dirección de envío. */
   readonly pais: string;
   readonly avatarUrl?: string;

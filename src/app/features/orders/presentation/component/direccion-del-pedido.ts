@@ -16,10 +16,19 @@ import { DireccionDePedido } from '../../domain/model/pedido';
         <div class="text-sm mt-2 space-y-0.5">
           <div class="font-medium">{{ destino.nombreCompleto }}</div>
           <div class="text-ink-600">
-            {{ destino.linea1 }}@if (destino.linea2) {, {{ destino.linea2 }}}
+            {{ destino.linea1 }}
+            @if (destino.numero) {
+              {{ destino.numero }}
+            }
+            @if (destino.linea2) {
+              , {{ destino.linea2 }}
+            }
           </div>
           <div class="text-ink-600">
-            {{ destino.ciudad }}@if (destino.provincia) {, {{ destino.provincia }}}
+            {{ destino.ciudad }}
+            @if (destino.provincia) {
+              , {{ destino.provincia }}
+            }
             {{ destino.codigoPostal }}
           </div>
           <div class="text-ink-600">{{ pais(destino.pais) }}</div>

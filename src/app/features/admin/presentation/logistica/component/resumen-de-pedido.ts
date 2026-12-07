@@ -82,7 +82,12 @@ import { FichaDePedido } from '../../../domain/logistica/model/pedido';
         @if (pedido().direccionDeEnvio; as direccion) {
           <address class="text-sm leading-relaxed not-italic">
             <span class="font-medium block">{{ direccion.nombreCompleto }}</span>
-            <span class="text-ink-700 block">{{ direccion.linea1 }}</span>
+            <span class="text-ink-700 block"
+              >{{ direccion.linea1 }}
+              @if (direccion.numero) {
+                {{ direccion.numero }}
+              }
+            </span>
             @if (direccion.linea2) {
               <span class="text-ink-700 block">{{ direccion.linea2 }}</span>
             }

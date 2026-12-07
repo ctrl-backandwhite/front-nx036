@@ -20,6 +20,7 @@ import {
   aDatosDeDireccion,
   direccionCompleta,
 } from '../../domain/model/direccion';
+import { CuentaStore } from '../../application/state/cuenta.store';
 import { GuardaDireccion } from '../../application/use-case/direcciones.use-case';
 import { CamposDeDireccion } from './campos-de-direccion';
 import { VentanaModal } from './ventana-modal';
@@ -83,6 +84,7 @@ export class FormularioDeDireccion {
 
   private readonly traduccion = inject(TraduccionService);
   private readonly guarda = inject(GuardaDireccion);
+  private readonly cuenta = inject(CuentaStore);
 
   protected readonly t = this.traduccion.t;
   protected readonly iconoTitulo = faLocationDot;
@@ -105,7 +107,12 @@ export class FormularioDeDireccion {
     computation: (direccion) =>
       direccion
         ? aDatosDeDireccion(direccion)
-        : { ...DIRECCION_VACIA, porDefecto: this.seraLaPrimera() },
+        : {
+            ...DIRECCION_VACIA,
+            // El correo de una dirección nueva parte del de la cuenta; se puede cambiar.
+            email: untracked(() => this.cuenta.titular()?.email ?? ''),
+            porDefecto: this.seraLaPrimera(),
+          },
   });
 
   /**

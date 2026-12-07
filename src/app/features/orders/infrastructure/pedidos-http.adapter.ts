@@ -18,6 +18,7 @@ interface DireccionDto {
   fullName: string;
   phone?: string;
   line1: string;
+  houseNumber?: string | null;
   line2?: string;
   city: string;
   state?: string;
@@ -99,6 +100,7 @@ function aDireccion(dto: DireccionDto): DireccionDePedido {
     nombreCompleto: dto.fullName,
     telefono: dto.phone,
     linea1: dto.line1,
+    numero: dto.houseNumber ?? undefined,
     linea2: dto.line2,
     ciudad: dto.city,
     provincia: dto.state,

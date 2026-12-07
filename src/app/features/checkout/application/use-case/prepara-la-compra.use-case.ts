@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { SesionActual } from '@core/auth/sesion-actual';
 import { CARTERA_PORT } from '../../domain/port/cartera.port';
 import { METODOS_DE_PAGO_PORT } from '../../domain/port/pago.port';
 import { DIRECCIONES_DE_ENVIO_PORT } from '../../domain/port/pedido.port';
@@ -25,6 +26,7 @@ export class PreparaLaCompra {
   private readonly cartera = inject(CARTERA_PORT);
   private readonly metodos = inject(METODOS_DE_PAGO_PORT);
   private readonly estado = inject(CompraStore);
+  private readonly sesion = inject(SesionActual);
 
   async ejecuta(): Promise<void> {
     const [direcciones, saldo, guardados, configuracion] = await Promise.all([
@@ -39,6 +41,7 @@ export class PreparaLaCompra {
     // pagar permanecía apagado sin decir por qué.
     this.estado.fijaDirecciones(direcciones.ok ? direcciones.valor : []);
     this.eligeLaDireccionDeSalida();
+    this.precargaElCorreo();
 
     this.estado.fijaSaldo(saldo.ok ? saldo.valor : null);
     this.estado.fijaMetodosGuardados(guardados.ok ? guardados.valor : []);
@@ -48,6 +51,19 @@ export class PreparaLaCompra {
     // elige pagar con tarjeta. El guion es un fichero externo pesado y quien paga con saldo no lo usa.
     if (configuracion.ok && configuracion.valor.clavePublica) {
       this.estado.fijaClaveDePasarela(configuracion.valor.clavePublica);
+    }
+  }
+
+  /**
+   * El correo de una dirección escrita a mano parte del de la cuenta: casi siempre es el mismo y es
+   * lo que más se teclea mal. Solo si el campo sigue vacío, para no pisar lo que ya se escribió, y se
+   * puede cambiar.
+   */
+  private precargaElCorreo(): void {
+    const correo = this.sesion.datos()?.email;
+    const nueva = this.estado.direccionNueva();
+    if (correo && !nueva.email) {
+      this.estado.escribeDireccion({ ...nueva, email: correo });
     }
   }
 

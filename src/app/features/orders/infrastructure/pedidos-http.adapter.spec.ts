@@ -141,6 +141,19 @@ describe('PedidosHttpAdapter', () => {
     }
   });
 
+  it('traduce el número de la calle de la dirección de envío', async () => {
+    const promesa = adaptador.consulta('o1', 'es');
+    red.expectOne((r) => r.url === '/api/me/orders/o1').flush({
+      id: 'o1',
+      orderNumber: 'NX-1',
+      status: 'PAID',
+      items: [],
+      shippingAddress: { fullName: 'Ana', line1: 'Calle', houseNumber: '12B', city: 'Madrid', country: 'ES' },
+    });
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor.direccionDeEnvio?.numero).toBe('12B');
+  });
+
   /**
    * El backend manda «0» cuando no hubo descuento. Una línea «Descuento −0,00 €» hace pensar que se
    * perdió una promoción por el camino.

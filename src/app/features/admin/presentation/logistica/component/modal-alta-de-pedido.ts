@@ -55,6 +55,7 @@ function direccionVacia(): BorradorDeDireccion {
     telefono: '',
     email: '',
     linea1: '',
+    numero: '',
     linea2: '',
     ciudad: '',
     provincia: '',
@@ -283,6 +284,7 @@ export class ModalAltaDePedido {
     apply(ruta.direccion.ciudad, TEXTO_CON_CONTENIDO);
     apply(ruta.direccion.pais, TEXTO_CON_CONTENIDO);
     maxLength(ruta.direccion.pais, 2);
+    maxLength(ruta.direccion.numero, 50);
     maxLength(ruta.notas, 500);
     // Una línea siempre vale al menos una unidad ENTERA: con 0 o con media el almacén no sabe qué
     // preparar. Declararlo aquí devuelve al campo el tope que antes ponía el marcado.
@@ -301,6 +303,7 @@ export class ModalAltaDePedido {
     { clave: 'telefono', etiqueta: 'admin.orders.create.phone', obligatorio: false },
     { clave: 'email', etiqueta: 'admin.orders.create.email', obligatorio: false },
     { clave: 'linea1', etiqueta: 'admin.orders.create.line1', obligatorio: true },
+    { clave: 'numero', etiqueta: 'admin.orders.create.house_number', obligatorio: false },
     { clave: 'linea2', etiqueta: 'admin.orders.create.line2', obligatorio: false },
     { clave: 'ciudad', etiqueta: 'admin.orders.create.city', obligatorio: true },
     { clave: 'provincia', etiqueta: 'admin.orders.create.state', obligatorio: false },
