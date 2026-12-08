@@ -34,7 +34,7 @@ import {
               <fa-icon [icon]="iconoFicha" class="text-brand-600" />
               {{ t('admin.orders.declaration.title') }}
               <span class="text-[11px] text-ink-500">
-                {{ t('admin.orders.declaration.parcel') }} {{ declaracion.secuencia }}
+                {{ tCon('admin.orders.declaration.parcel', { n: declaracion.secuencia }) }}
                 @if (declaracion.numeroDeGuia; as guia) {
                   · {{ guia }}
                 }
@@ -136,6 +136,7 @@ export class DeclaracionesDelTransportista {
 
   protected readonly iconoFicha = faFileLines;
   protected readonly t = inject(TraduccionService).t;
+  protected readonly tCon = inject(TraduccionService).tCon;
 
   /**
    * Cada declaración con su destinatario ya resuelto.

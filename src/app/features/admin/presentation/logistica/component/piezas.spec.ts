@@ -260,6 +260,76 @@ describe('RastroDelEnvio', () => {
     expect(screen.getByText('YT1')).toBeInTheDocument();
     expect(screen.getByText('YT2')).toBeInTheDocument();
   });
+
+  /** La entrega prevista llega como instante ISO y se leía tal cual: «2026-12-24T13:20:42Z». */
+  it('la entrega prevista se lee como una fecha, no como un instante técnico', async () => {
+    await render(RastroDelEnvio, {
+      inputs: {
+        envio: { ...vacio, numeroDeSeguimiento: 'YT1', entregaPrevistaEl: '2026-12-24T13:20:42Z' },
+      },
+    });
+
+    const linea = screen.getByText(/Entrega estimada/);
+    expect(linea).toHaveTextContent('24/12/26');
+    expect(linea.textContent).not.toContain('T13:20');
+  });
+
+  /**
+   * El envío guarda el nombre de cara al cliente, «Standard Shipping», a propósito para no enseñar la
+   * marca. En el panel eso no dice quién lleva el paquete: manda el transportista real del pedido.
+   */
+  it('en el panel enseña el transportista real del pedido, no el nombre genérico', async () => {
+    await render(RastroDelEnvio, {
+      inputs: {
+        transportistaDelPedido: 'YunExpress',
+        envio: {
+          ...vacio,
+          numeroDeSeguimiento: 'YT1',
+          transportista: 'Standard Shipping',
+          bultos: [
+            {
+              secuencia: 1,
+              numeroDeSeguimiento: 'YT1',
+              transportista: 'Standard Shipping',
+              pesoGramos: 500,
+              eventos: [],
+              articulos: [],
+            },
+          ],
+        },
+      },
+    });
+
+    expect(screen.queryByText('Standard Shipping')).toBeNull();
+    expect(screen.getAllByText('YunExpress').length).toBe(2);
+  });
+
+  /** Un bulto reemitido por otro transportista tiene que seguir viéndose distinto. */
+  it('un bulto con su propio transportista lo conserva aunque el pedido diga otro', async () => {
+    await render(RastroDelEnvio, {
+      inputs: {
+        transportistaDelPedido: 'YunExpress',
+        envio: {
+          ...vacio,
+          bultos: [
+            { secuencia: 1, numeroDeSeguimiento: 'W2', transportista: '4PX', pesoGramos: 400, eventos: [], articulos: [] },
+          ],
+        },
+      },
+    });
+
+    // La cabecera es del pedido y dice YunExpress; el bulto conserva el suyo.
+    expect(screen.getByText('4PX')).toBeInTheDocument();
+    expect(screen.getAllByText('YunExpress')).toHaveLength(1);
+  });
+
+  it('sin transportista real conocido se queda con el que trae el envío', async () => {
+    await render(RastroDelEnvio, {
+      inputs: { envio: { ...vacio, numeroDeSeguimiento: 'YT1', transportista: '4PX' } },
+    });
+
+    expect(screen.getByText('4PX')).toBeInTheDocument();
+  });
 });
 
 describe('DeclaracionesDelTransportista', () => {
@@ -302,6 +372,16 @@ describe('DeclaracionesDelTransportista', () => {
     expect(screen.getByText('Ana Ruiz')).toBeInTheDocument();
     expect(screen.getByText('650500')).toBeInTheDocument();
     expect(screen.getByText('3 USD')).toBeInTheDocument();
+  });
+
+  /** El rótulo es «Bulto {n}» y se pintaba con el hueco sin rellenar: «Bulto {n} 1». */
+  it('numera el bulto rellenando el marcador del rótulo', async () => {
+    await render(DeclaracionesDelTransportista, {
+      inputs: { declaraciones: [{ secuencia: 1, numeroDeGuia: 'YT1', lineas: [] }] },
+    });
+
+    const resumen = screen.getByText(/Bulto 1/);
+    expect(resumen.textContent).not.toContain('{n}');
   });
 
   it('una declaración sin líneas lo dice, en vez de dejar una tabla fantasma', async () => {

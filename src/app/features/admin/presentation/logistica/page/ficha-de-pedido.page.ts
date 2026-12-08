@@ -117,6 +117,7 @@ const SUFIJO_DE_AVISO: Readonly<Record<AccionSobrePedido, string>> = {
         @if (envio(); as rastro) {
           <nx-rastro-del-envio
             [envio]="rastro"
+            [transportistaDelPedido]="p.nombreDelTransportista"
             (descargaEtiqueta)="descargaEtiqueta($event)"
             (anulaGuia)="anulaGuia($event)"
           />
