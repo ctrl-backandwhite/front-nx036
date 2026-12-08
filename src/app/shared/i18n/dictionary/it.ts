@@ -1790,7 +1790,7 @@ const diccionario: Record<string, string> = {
   'admin.orders.detail.number': 'Ordine n.',
   'admin.orders.detail.product': 'Prodotto',
   'admin.orders.detail.qty': 'Q.tà',
-  'admin.orders.detail.shipping': 'spedizione',
+  'admin.orders.detail.shipping': 'Spedizione',
   'admin.orders.detail.shipping_address': 'Indirizzo di spedizione',
   'admin.orders.detail.sku': 'SKU',
   'admin.orders.detail.subtotal': 'Subtotale',
