@@ -85,25 +85,25 @@ import { InsigniaEstado } from './insignia-estado';
                 <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-ink-500">
                   @if (transportista(bultoDelEnvio.transportista); as transportista) {
                     <div>
-                      <dt class="inline">{{ t('tracking.carrier') }}:</dt>
+                      <dt class="inline">{{ t('tracking.carrier') }}: </dt>
                       <dd class="inline font-medium text-ink-700">{{ transportista }}</dd>
                     </div>
                   }
                   @if (bultoDelEnvio.ultimaConsultaEl; as consulta) {
                     <div>
-                      <dt class="inline">{{ t('admin.shipment.last_tracked') }}:</dt>
+                      <dt class="inline">{{ t('admin.shipment.last_tracked') }}: </dt>
                       <dd class="inline">{{ fechaYHora(consulta) }}</dd>
                     </div>
                   }
                   @if (bultoDelEnvio.incidenciasAbiertas; as abiertas) {
                     <div data-incidencias-abiertas>
-                      <dt class="inline">{{ t('admin.shipment.open_incidents') }}:</dt>
+                      <dt class="inline">{{ t('admin.shipment.open_incidents') }}: </dt>
                       <dd class="inline badge badge-warning badge-sm">{{ abiertas }}</dd>
                     </div>
                   }
                   @if (bultoDelEnvio.costeReal; as costeReal) {
                     <div data-coste-real>
-                      <dt class="inline">{{ t('admin.shipment.actual_freight') }}:</dt>
+                      <dt class="inline">{{ t('admin.shipment.actual_freight') }}: </dt>
                       <dd class="inline font-medium text-ink-700">{{ coste(costeReal) }}</dd>
                     </div>
                   }

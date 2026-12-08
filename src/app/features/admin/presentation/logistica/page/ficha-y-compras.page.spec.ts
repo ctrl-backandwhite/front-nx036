@@ -150,6 +150,22 @@ describe('FichaDePedidoPage', () => {
     expect(puertos.lectura.ficha).toHaveBeenCalledWith('p1', 'es');
   });
 
+  /** El backend manda el instante en ISO y la cabecera lo pintaba tal cual: «2026-12-05T23:04:44.442991Z». */
+  it('la fecha del pedido se lee como fecha, no como un instante técnico', async () => {
+    await monta(ficha({ realizadoEl: '2026-12-05T23:04:44.442991Z' }));
+
+    await screen.findByText('9,54 €');
+    expect(document.body.textContent).not.toContain('2026-12-05T23');
+    expect(document.body.textContent).toMatch(/0[56]\/12\/2026/);
+  });
+
+  /** Era la única fila del desglose en minúscula: «Subtotal · envío · Impuestos». */
+  it('la fila del envío del desglose empieza en mayúscula como las demás', async () => {
+    await monta(ficha());
+
+    expect(await screen.findByText('Envío')).toBeInTheDocument();
+  });
+
   it('pinta el importe que manda el backend, sin reconvertirlo', async () => {
     await monta(ficha());
 
@@ -247,6 +263,8 @@ describe('FichaDePedidoPage', () => {
       expect(await screen.findByText('En aduana')).toBeInTheDocument();
       expect(screen.getByText('4PX')).toBeInTheDocument();
       expect(screen.getByText(/Última consulta/)).toBeInTheDocument();
+      // Angular se come el espacio entre el rótulo y el valor: se leía «Transportista:4PX».
+      expect(screen.getByText('4PX').closest('div')?.textContent).toMatch(/Transportista: 4PX/);
       expect(document.querySelector('[data-incidencias-abiertas]')).toHaveTextContent('3');
       expect(document.querySelector('[data-coste-real]')).toHaveTextContent('12.50 EUR');
       expect(screen.getByRole('link', { name: 'Seguir en la web del transportista' })).toHaveAttribute(
