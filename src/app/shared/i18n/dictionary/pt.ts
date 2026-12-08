@@ -2195,7 +2195,7 @@ const diccionario: Record<string, string> = {
   'admin.orders.toast.cancelled': 'Pedido cancelado.',
   'admin.orders.toast.demo_created': 'Pedido demo criado.',
   'admin.orders.detail.subtotal': 'Subtotal',
-  'admin.orders.detail.shipping': 'frete',
+  'admin.orders.detail.shipping': 'Frete',
   'admin.orders.detail.customer': 'Cliente',
   'admin.orders.detail.email': 'Email',
   'admin.orders.detail.notes': 'Notas',

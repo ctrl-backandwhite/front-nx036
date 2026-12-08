@@ -5,6 +5,7 @@ import {
   guiaAnulable,
   nombreDeclarado,
   pasosDelEnvio,
+  transportistaEnElPanel,
   valorDeclarado,
 } from './seguimiento';
 
@@ -142,5 +143,29 @@ describe('fase, enlace, coste y anulación del bulto', () => {
     expect(guiaAnulable({ numeroDeSeguimiento: 'X', fase: 'ENTREGADO' })).toBe(false);
     expect(guiaAnulable({ numeroDeSeguimiento: 'X', fase: 'DEVUELTO' })).toBe(false);
     expect(guiaAnulable({ fase: 'EN_TRANSITO' })).toBe(false);
+  });
+});
+
+describe('transportista que se enseña en el panel', () => {
+  /** El envío de YunExpress guarda el nombre genérico del comprador; en el panel no dice quién lo lleva. */
+  it('el nombre genérico se sustituye por el transportista del pedido', () => {
+    expect(transportistaEnElPanel('Standard Shipping', 'YunExpress')).toBe('YunExpress');
+  });
+
+  it('un transportista con nombre propio se conserva aunque el pedido diga otro', () => {
+    expect(transportistaEnElPanel('4PX', 'YunExpress')).toBe('4PX');
+  });
+
+  it('sin nombre guardado manda el del pedido', () => {
+    expect(transportistaEnElPanel(undefined, 'YunExpress')).toBe('YunExpress');
+    expect(transportistaEnElPanel('', 'YunExpress')).toBe('YunExpress');
+  });
+
+  it('sin transportista del pedido se queda el guardado, aunque sea el genérico', () => {
+    expect(transportistaEnElPanel('Standard Shipping', undefined)).toBe('Standard Shipping');
+  });
+
+  it('sin ningún dato no inventa nada', () => {
+    expect(transportistaEnElPanel(null, null)).toBeUndefined();
   });
 });

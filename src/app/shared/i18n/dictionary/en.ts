@@ -1813,7 +1813,7 @@ const diccionario: Record<string, string> = {
   'admin.orders.toast.cancelled': 'Order cancelled.',
   'admin.orders.toast.demo_created': 'Demo order created.',
   'admin.orders.detail.subtotal': 'Subtotal',
-  'admin.orders.detail.shipping': 'shipping',
+  'admin.orders.detail.shipping': 'Shipping',
   'admin.orders.detail.customer': 'Customer',
   'admin.orders.detail.email': 'Email',
   'admin.orders.detail.notes': 'Notes',

@@ -8,6 +8,7 @@ import {
   FaseDeEnvio,
   Seguimiento,
   enlaceSeguro,
+  transportistaEnElPanel,
   formateaCosteReal,
   guiaAnulable,
   pasosDelEnvio,
@@ -48,7 +49,7 @@ import { InsigniaEstado } from './insignia-estado';
               {{ rotuloDeFase(fase) }}
             </span>
           }
-          @if (envio().transportista; as transportista) {
+          @if (transportista(envio().transportista); as transportista) {
             <span class="text-[12px] text-ink-500">{{ transportista }}</span>
           }
           @if (enlace(envio().urlDeSeguimiento); as url) {
@@ -59,7 +60,7 @@ import { InsigniaEstado } from './insignia-estado';
         </header>
 
         @if (envio().entregaPrevistaEl; as prevista) {
-          <p class="text-[12px] text-ink-500">{{ t('tracking.eta') }}: {{ prevista }}</p>
+          <p class="text-[12px] text-ink-500">{{ t('tracking.eta') }}: {{ soloFecha(prevista) }}</p>
         }
 
         @if (bultos().length > 0) {
@@ -82,27 +83,27 @@ import { InsigniaEstado } from './insignia-estado';
                   }
                 </div>
                 <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-ink-500">
-                  @if (bultoDelEnvio.transportista; as transportista) {
+                  @if (transportista(bultoDelEnvio.transportista); as transportista) {
                     <div>
-                      <dt class="inline">{{ t('tracking.carrier') }}:</dt>
+                      <dt class="inline">{{ t('tracking.carrier') }}: </dt>
                       <dd class="inline font-medium text-ink-700">{{ transportista }}</dd>
                     </div>
                   }
                   @if (bultoDelEnvio.ultimaConsultaEl; as consulta) {
                     <div>
-                      <dt class="inline">{{ t('admin.shipment.last_tracked') }}:</dt>
+                      <dt class="inline">{{ t('admin.shipment.last_tracked') }}: </dt>
                       <dd class="inline">{{ fechaYHora(consulta) }}</dd>
                     </div>
                   }
                   @if (bultoDelEnvio.incidenciasAbiertas; as abiertas) {
                     <div data-incidencias-abiertas>
-                      <dt class="inline">{{ t('admin.shipment.open_incidents') }}:</dt>
+                      <dt class="inline">{{ t('admin.shipment.open_incidents') }}: </dt>
                       <dd class="inline badge badge-warning badge-sm">{{ abiertas }}</dd>
                     </div>
                   }
                   @if (bultoDelEnvio.costeReal; as costeReal) {
                     <div data-coste-real>
-                      <dt class="inline">{{ t('admin.shipment.actual_freight') }}:</dt>
+                      <dt class="inline">{{ t('admin.shipment.actual_freight') }}: </dt>
                       <dd class="inline font-medium text-ink-700">{{ coste(costeReal) }}</dd>
                     </div>
                   }
@@ -180,6 +181,8 @@ import { InsigniaEstado } from './insignia-estado';
 })
 export class RastroDelEnvio {
   readonly envio = input.required<Seguimiento>();
+  /** El transportista del pedido: sustituye al nombre genérico que el envío guarda para el comprador. */
+  readonly transportistaDelPedido = input<string | undefined>();
   /** El número de bulto cuya etiqueta se quiere. La pantalla es la que habla con el backend. */
   readonly descargaEtiqueta = output<number>();
   /** El número de bulto cuya guía se quiere anular. La confirmación la pide la pantalla. */
@@ -193,6 +196,10 @@ export class RastroDelEnvio {
 
   protected rotuloDeFase(fase: FaseDeEnvio): string {
     return this.t('tracking.phase.' + fase);
+  }
+
+  protected transportista(guardado?: string): string | undefined {
+    return transportistaEnElPanel(guardado, this.transportistaDelPedido());
   }
 
   protected enlace(url?: string): string | undefined {
@@ -209,6 +216,11 @@ export class RastroDelEnvio {
 
   protected fechaYHora(valor: string): string {
     return this.fechas.fechaYHora(valor);
+  }
+
+  /** La entrega prevista llega como instante ISO; sin formatear se leía «2026-12-24T13:20:42Z». */
+  protected soloFecha(valor: string): string {
+    return this.fechas.soloFecha(valor) || valor;
   }
 
   /**

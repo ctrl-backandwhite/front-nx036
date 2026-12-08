@@ -8,6 +8,7 @@ import {
   hayBultoPorOtroCanal,
   problemaDeCanal,
 } from '../../../domain/logistica/model/pedido';
+import { transportistaEnElPanel } from '../../../domain/logistica/model/seguimiento';
 
 /** La clave de traducción de cada clase de línea. La desconocida se dice: en el panel no se esconde. */
 const CLAVE_DE_LINEA: Readonly<Record<string, string>> = {
@@ -121,7 +122,7 @@ function claveDeMotivo(motivo: MotivoDelCanal): string {
                 @for (bulto of pedido().bultos; track bulto.numero) {
                   <tr class="border-t border-ink-100">
                     <td class="px-3 py-2">{{ bulto.numero }}</td>
-                    <td class="px-3 py-2">{{ bulto.transportista || '—' }}</td>
+                    <td class="px-3 py-2">{{ transportista(bulto.transportista) || '—' }}</td>
                     <td class="px-3 py-2 font-mono">{{ bulto.canalEmitido || '—' }}</td>
                     <td class="px-3 py-2 font-mono text-[11px]">
                       {{ bulto.numeroDeSeguimiento || bulto.numeroDeGuia || '—' }}
@@ -155,6 +156,10 @@ export class CanalDelPedido {
   protected readonly iconos = { camion: faTruck, aviso: faTriangleExclamation };
   protected readonly t = inject(TraduccionService).t;
   protected readonly claveDeMotivo = claveDeMotivo;
+
+  protected transportista(guardado?: string): string | undefined {
+    return transportistaEnElPanel(guardado, this.pedido().nombreDelTransportista);
+  }
 
   protected readonly motivo = computed(() => problemaDeCanal(this.pedido()));
   protected readonly otroCanal = computed(() => hayBultoPorOtroCanal(this.pedido()));

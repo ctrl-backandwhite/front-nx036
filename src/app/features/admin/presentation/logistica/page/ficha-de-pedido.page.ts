@@ -21,6 +21,7 @@ import {
   FichaDePedido,
   accionesPermitidas,
   admiteSeguimiento,
+  fechaDelPedido,
   tieneFactura,
 } from '../../../domain/logistica/model/pedido';
 import { Seguimiento } from '../../../domain/logistica/model/seguimiento';
@@ -117,6 +118,7 @@ const SUFIJO_DE_AVISO: Readonly<Record<AccionSobrePedido, string>> = {
         @if (envio(); as rastro) {
           <nx-rastro-del-envio
             [envio]="rastro"
+            [transportistaDelPedido]="p.nombreDelTransportista"
             (descargaEtiqueta)="descargaEtiqueta($event)"
             (anulaGuia)="anulaGuia($event)"
           />
@@ -142,7 +144,7 @@ const SUFIJO_DE_AVISO: Readonly<Record<AccionSobrePedido, string>> = {
             }
           </div>
           <div class="text-[12px] text-ink-500 mt-1">
-            {{ p.realizadoEl || '—' }}
+            {{ fechaLegible(p.realizadoEl) || '—' }}
             @if (p.emailCliente) {
               · {{ p.emailCliente }}
             }
@@ -244,6 +246,11 @@ export class FichaDePedidoPage {
   private readonly traduccion = inject(TraduccionService);
   protected readonly t = this.traduccion.t;
   private readonly tCon = this.traduccion.tCon;
+
+  /** El backend manda un instante ISO con microsegundos; se escribe en el idioma del panel. */
+  protected fechaLegible(iso?: string): string {
+    return fechaDelPedido(iso, this.traduccion.idioma());
+  }
   private readonly consulta = inject(ConsultaPedido);
   private readonly cambia = inject(CambiaEstadoDePedido);
   private readonly rastro = inject(ConsultaSeguimiento);
