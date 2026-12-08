@@ -116,6 +116,24 @@ describe('CanalDelPedido', () => {
     expect(screen.getByTestId('canal-bulto-distinto')).toBeInTheDocument();
   });
 
+  /** El envío de YunExpress se anota como «Standard Shipping», que en el panel no dice quién lo lleva. */
+  it('tabla de bultos: el nombre genérico del envío se lee como el transportista del pedido', async () => {
+    await render(CanalDelPedido, {
+      inputs: {
+        pedido: ficha({
+          ...EN_REGLA,
+          bultos: [
+            { numero: 1, transportista: 'Standard Shipping', canalEmitido: 'FZZXR', coincideConElCanal: true },
+          ],
+        }),
+      },
+    });
+
+    const tabla = screen.getByTestId('canal-bultos');
+    expect(within(tabla).queryByText('Standard Shipping')).toBeNull();
+    expect(within(tabla).getByText('YunExpress')).toBeInTheDocument();
+  });
+
   it('sin bultos no hay tabla, y con todos coincidentes no hay aviso de bulto distinto', async () => {
     await render(CanalDelPedido, { inputs: { pedido: ficha(EN_REGLA) } });
     expect(screen.queryByTestId('canal-bultos')).toBeNull();

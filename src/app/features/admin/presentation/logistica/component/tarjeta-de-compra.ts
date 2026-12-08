@@ -191,7 +191,7 @@ import {
                     <span
                       [class.text-amber-600]="compra().fueraDePresupuesto"
                       [class.text-emerald-600]="!compra().fueraDePresupuesto"
-                      >· {{ desviacion }}</span
+                      > · {{ desviacion }}</span
                     >
                   }
                   <span class="text-slate-500">)</span>

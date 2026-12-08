@@ -27,6 +27,30 @@ export function faseConocida(valor?: string | null): FaseDeEnvio | undefined {
     : undefined;
 }
 
+/**
+ * El nombre genérico con el que YunExpress deja anotado el envío. Es el de cara al COMPRADOR, elegido a
+ * propósito para no enseñarle la marca del transportista (backend, YunExpressFulfillmentService).
+ */
+const TRANSPORTISTA_GENERICO = 'Standard Shipping';
+
+/**
+ * Quién lleva el paquete, tal como lo necesita quien opera.
+ *
+ * <p>El envío guarda el nombre que ve el comprador, y para YunExpress ese nombre es el genérico: en el panel
+ * se leía «Standard Shipping», que no dice si lo lleva YunExpress o 4PX. Si el guardado es el genérico, manda
+ * el transportista del pedido; si no, el del propio bulto, porque un bulto reemitido por otro transportista
+ * tiene que seguir viéndose distinto.
+ */
+export function transportistaEnElPanel(
+  guardado: string | null | undefined,
+  delPedido: string | null | undefined,
+): string | undefined {
+  if (!guardado || guardado.trim() === TRANSPORTISTA_GENERICO) {
+    return delPedido || guardado || undefined;
+  }
+  return guardado;
+}
+
 /** Solo se abren direcciones http(s): el enlace viene del transportista y un `javascript:` no debe pasar. */
 export function enlaceSeguro(url?: string | null): string | undefined {
   if (!url) {

@@ -316,4 +316,23 @@ describe('TarjetaDeCompra', () => {
     /* Pagar de más se pinta en ámbar: es lo que hay que mirar. */
     expect(screen.getByText(/\+2,00 €/)).toHaveClass('text-amber-600');
   });
+
+  /**
+   * El «·» de la desviación iba pegado al importe del catálogo: «(Catálogo 123,00 €· +2,00 €)». Angular
+   * se come el salto de línea entre las dos etiquetas, así que el espacio tiene que estar DENTRO del texto.
+   */
+  it('la desviación va separada del importe del catálogo por un espacio antes del punto', async () => {
+    await monta(
+      compra({
+        mercanciaFormateada: '125,00 €',
+        costeEsperadoFormateado: '123,00 €',
+        envioNacionalFormateado: '5,00 €',
+        costeRealFormateado: '130,00 €',
+        desviacionFormateada: '+2,00 €',
+      }),
+    );
+
+    const importe = screen.getByText(/125,00 €/).closest('dd');
+    expect(importe?.textContent?.replace(/\s+/g, ' ')).toContain('123,00 € · +2,00 €');
+  });
 });
