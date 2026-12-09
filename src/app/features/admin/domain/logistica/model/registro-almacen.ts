@@ -26,6 +26,28 @@ export const ESTADOS_DE_REGISTRO: readonly EstadoDeRegistro[] = [
   'CANCELLED',
 ];
 
+/**
+ * El estado de la mercancía DENTRO del almacén, que el backend consulta solo cada 20 minutos.
+ * Es independiente del estado del registro (PENDING, REGISTERED…): aquel dice si la orden existe; este,
+ * dónde está el paquete.
+ */
+export type EstadoDeAlmacen =
+  | 'EN_REVISION'
+  | 'PENDIENTE_DE_ENVIO'
+  | 'ENVIO_PARCIAL'
+  | 'ENVIADA'
+  | 'INCIDENCIA'
+  | 'ANULADA';
+
+export const ESTADOS_DE_ALMACEN: readonly EstadoDeAlmacen[] = [
+  'EN_REVISION',
+  'PENDIENTE_DE_ENVIO',
+  'ENVIO_PARCIAL',
+  'ENVIADA',
+  'INCIDENCIA',
+  'ANULADA',
+];
+
 /** Lo que se puede hacer con un registro según su estado. */
 export type AccionDeRegistro = 'send' | 'cancel' | 'reset';
 
@@ -59,6 +81,20 @@ export interface RegistroDeAlmacen {
   readonly requiereAtencion: boolean;
   readonly diasPendiente?: number;
   readonly motivoDeCancelacion?: string;
+  /** Lo que el cron consulta al almacén. Todo es opcional: los pedidos viejos no traen nada. */
+  readonly estadoDeAlmacen?: EstadoDeAlmacen;
+  readonly llegados?: number;
+  readonly esperados?: number;
+  readonly reempaquetadoEl?: string;
+  readonly salioDelAlmacenEl?: string;
+  /** La incidencia que cuenta el almacén, tal cual. */
+  readonly incidencia?: string;
+  /** Coste del servicio en céntimos de CNY. */
+  readonly costeDelAlmacenCentimosCny?: number;
+  readonly consultadoEl?: string;
+  /** Desde cuándo falla la consulta al almacén; si existe, el estado mostrado puede estar desfasado. */
+  readonly sinRespuestaDesde?: string;
+  readonly errorDeConsulta?: string;
 }
 
 /** El número de pedido visible, cuando el backend lo manda junto al registro de la bandeja. */

@@ -411,4 +411,29 @@ describe('BandejaDeAlmacen', () => {
 
     expect(consulta.bandeja).toHaveBeenCalledWith(expect.objectContaining({ pagina: 1 }));
   });
+
+  describe('el estado del almacén en la bandeja', () => {
+    it('cada fila enseña lo que el almacén dice, con el aviso de sin respuesta', async () => {
+      await monta({
+        registros: [
+          registro({
+            estado: 'REGISTERED',
+            estadoDeAlmacen: 'PENDIENTE_DE_ENVIO',
+            llegados: 1,
+            esperados: 2,
+            sinRespuestaDesde: '2026-12-09T07:00:00Z',
+            errorDeConsulta: 'timeout',
+          }),
+        ],
+      });
+      expect(screen.getByText('Pendiente de envío')).toBeInTheDocument();
+      expect(screen.getByText('Llegados 1/2')).toBeInTheDocument();
+      expect(screen.getByText(/Almacén sin respuesta desde/).getAttribute('title')).toBe('timeout');
+    });
+
+    it('una fila sin datos del almacén no pinta el bloque', async () => {
+      await monta({ registros: [registro()] });
+      expect(screen.queryByTestId('estado-del-almacen')).toBeNull();
+    });
+  });
 });
