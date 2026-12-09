@@ -335,4 +335,26 @@ describe('TarjetaDeCompra', () => {
     const importe = screen.getByText(/125,00 €/).closest('dd');
     expect(importe?.textContent?.replace(/\s+/g, ' ')).toContain('123,00 € · +2,00 €');
   });
+
+  describe('el estado del almacén', () => {
+    const registro = {
+      pedidoId: 'o1',
+      estado: 'REGISTERED' as const,
+      numerosNacionales: [],
+      borrador: false,
+      intentos: 0,
+      requiereAtencion: false,
+    };
+
+    it('se ve bajo el registro cuando el backend lo manda', async () => {
+      await monta(compra({ registroAlmacen: { ...registro, estadoDeAlmacen: 'ENVIADA', llegados: 3, esperados: 3 } }));
+      expect(screen.getByText('Enviada')).toBeInTheDocument();
+      expect(screen.getByText('Llegados 3/3')).toBeInTheDocument();
+    });
+
+    it('un registro viejo no pinta bloque de almacén', async () => {
+      await monta(compra({ registroAlmacen: registro }));
+      expect(screen.queryByTestId('estado-del-almacen')).toBeNull();
+    });
+  });
 });

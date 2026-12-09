@@ -10,6 +10,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { LupaImagen } from '@ds/component/lupa/lupa-imagen';
+import { EstadoDelAlmacen } from './estado-del-almacen';
 import { InsigniaDeRegistro } from './insignia-de-registro';
 import {
   CompraAProveedor,
@@ -33,7 +34,7 @@ import {
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-tarjeta-de-compra',
-  imports: [FaIconComponent, LupaImagen, InsigniaDeRegistro],
+  imports: [FaIconComponent, LupaImagen, InsigniaDeRegistro, EstadoDelAlmacen],
   template: `
     <article class="p-3 text-sm">
       @if (cancelada()) {
@@ -78,6 +79,7 @@ import {
           <span>{{ t('admin.pack.registration') }}</span>
           <nx-insignia-de-registro [estado]="registro.estado" />
         </p>
+        <nx-estado-del-almacen [registro]="registro" />
       }
 
       @if (compra().exportadoEl; as exportado) {

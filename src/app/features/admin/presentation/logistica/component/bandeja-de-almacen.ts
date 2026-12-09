@@ -22,6 +22,7 @@ import {
   EnviaRegistroDeAlmacen,
   RedetectaRegistroDeAlmacen,
 } from '../../../application/logistica/use-case/gestiona-registro-almacen.use-case';
+import { EstadoDelAlmacen } from './estado-del-almacen';
 import { InsigniaDeRegistro } from './insignia-de-registro';
 
 const TAMANO_PAGINA = 20;
@@ -36,7 +37,7 @@ const TAMANO_PAGINA = 20;
 @Component({
   selector: 'nx-bandeja-de-almacen',
   host: { class: 'block' },
-  imports: [FaIconComponent, InsigniaDeRegistro],
+  imports: [FaIconComponent, InsigniaDeRegistro, EstadoDelAlmacen],
   template: `
     <section class="rounded-xl border border-ink-200 p-3 md:p-4" [attr.aria-label]="t('admin.pack.title')">
       <header class="mb-3">
@@ -126,6 +127,7 @@ const TAMANO_PAGINA = 20;
                 <span class="text-xs" [class.text-error]="!!registro.error">
                   {{ registro.error ?? registro.motivoDeCancelacion ?? '—' }}
                 </span>
+                <nx-estado-del-almacen class="mt-1" [registro]="registro" />
               </td>
               <td class="celda-etiquetada" [attr.data-label]="t('admin.pack.col_actions')">
                 @if (acciones(registro).length) {

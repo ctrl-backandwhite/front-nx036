@@ -145,3 +145,51 @@ describe('aRegistro', () => {
     });
   });
 });
+
+describe('aRegistro: estado del almacén consultado por el cron', () => {
+  it('traduce todos los campos presentes', () => {
+    const r = aRegistro({
+      orderId: 'o',
+      status: 'REGISTERED',
+      warehouseStatus: 'ENVIO_PARCIAL',
+      arrivedCount: 2,
+      expectedCount: 5,
+      packedAt: '2026-12-01T10:00:00Z',
+      outboundAt: '2026-12-03T10:00:00Z',
+      exceptionInfo: 'Bulto dañado',
+      warehouseFeeCnyCents: 700,
+      checkedAt: '2026-12-09T08:20:00Z',
+      checkFailingSince: '2026-12-09T07:00:00Z',
+      checkError: 'timeout',
+    });
+    expect(r).toMatchObject({
+      estadoDeAlmacen: 'ENVIO_PARCIAL',
+      llegados: 2,
+      esperados: 5,
+      reempaquetadoEl: '2026-12-01T10:00:00Z',
+      salioDelAlmacenEl: '2026-12-03T10:00:00Z',
+      incidencia: 'Bulto dañado',
+      costeDelAlmacenCentimosCny: 700,
+      consultadoEl: '2026-12-09T08:20:00Z',
+      sinRespuestaDesde: '2026-12-09T07:00:00Z',
+      errorDeConsulta: 'timeout',
+    });
+  });
+
+  it('en un pedido viejo todo queda sin definir', () => {
+    const r = aRegistro({ orderId: 'o', status: 'PENDING', warehouseStatus: null, arrivedCount: null, warehouseFeeCnyCents: null });
+    expect(r.estadoDeAlmacen).toBeUndefined();
+    expect(r.llegados).toBeUndefined();
+    expect(r.costeDelAlmacenCentimosCny).toBeUndefined();
+  });
+
+  it('un cero es un dato, no una ausencia', () => {
+    const r = aRegistro({ orderId: 'o', status: 'PENDING', arrivedCount: 0, expectedCount: 3, warehouseFeeCnyCents: 0 });
+    expect(r.llegados).toBe(0);
+    expect(r.costeDelAlmacenCentimosCny).toBe(0);
+  });
+
+  it('un estado desconocido se descarta en vez de pintar su clave', () => {
+    expect(aRegistro({ orderId: 'o', status: 'PENDING', warehouseStatus: 'RARO' }).estadoDeAlmacen).toBeUndefined();
+  });
+});
