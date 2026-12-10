@@ -2300,6 +2300,8 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Linea abbigliamento',
   'checkout.shipping_line.general': 'Merce generale',
   'checkout.shipping_line.con_bateria': 'Merce con batteria',
+  'checkout.shipping_carrier.a': 'Corriere A',
+  'checkout.shipping_carrier.b': 'Corriere B',
   'checkout.ship_blocked.no_customs_code': 'Uno dei prodotti nel carrello non ha ancora un codice doganale e non possiamo calcolarne la spedizione. Rimuovilo dal carrello o contattaci.',
   'checkout.ship_blocked.no_channel': 'Nessun corriere può portare questo ordine a quella destinazione con la merce che contiene. Prova a dividere il carrello o a cambiare destinazione.',
   'checkout.customs_threshold': 'Questo ordine supera il limite di importazione del paese di destinazione e richiede uno sdoganamento formale. Le spese di spedizione mostrate lo coprono già.',

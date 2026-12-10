@@ -1303,6 +1303,8 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': '服装专线',
   'checkout.shipping_line.general': '普通货物',
   'checkout.shipping_line.con_bateria': '带电货物',
+  'checkout.shipping_carrier.a': '承运商A',
+  'checkout.shipping_carrier.b': '承运商B',
   'checkout.ship_blocked.no_customs_code': '您购物车中有商品尚无海关税则编码，我们无法计算其运费。请将其移出购物车或联系我们。',
   'checkout.ship_blocked.no_channel': '没有承运商能将此订单所含的货物运送到该目的地。请尝试拆分购物车或更换目的地。',
   'checkout.customs_threshold': '本订单超过目的国的进口限额，需要正式清关。所示运费已包含该费用。',

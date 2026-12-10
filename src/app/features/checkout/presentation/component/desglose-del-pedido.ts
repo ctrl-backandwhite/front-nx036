@@ -3,6 +3,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 import { GuiaPuntos } from '@ds/component/guia-puntos/guia-puntos';
 import { esImporteCero } from '@shared/data/importe-cero';
 import { CotizacionDeEnvio, OpcionDeEnvio } from '../../domain/model/cotizacion-de-envio';
+import { DistintivoDeTransportista } from './distintivo-de-transportista';
 import { InfoDeAranceles } from './info-de-aranceles';
 import { rotuloDelCanal } from './rotulo-del-canal';
 
@@ -24,7 +25,7 @@ import { rotuloDelCanal } from './rotulo-del-canal';
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-desglose-del-pedido',
-  imports: [GuiaPuntos, InfoDeAranceles],
+  imports: [GuiaPuntos, InfoDeAranceles, DistintivoDeTransportista],
   template: `
     <div class="text-sm space-y-1.5">
       <div class="flex items-baseline">
@@ -49,6 +50,10 @@ import { rotuloDelCanal } from './rotulo-del-canal';
           {{ t('order.detail.shipping') }}
           @if (cubierto()) {
             <span class="block text-xs opacity-70">
+              <nx-distintivo-de-transportista
+                class="mr-1"
+                [idDeTransportista]="opcionCotizada()?.idDeTransportista"
+              />
               {{ rotuloDelEnvio() }} · {{ plazo() }} {{ t('checkout.ship_days') }}
             </span>
           }
@@ -157,7 +162,7 @@ export class DesgloseDelPedido {
     return this.cubierto() && (this.cotizacion()?.recargoDeAduanaCentimos ?? 0) > 0;
   }
 
-  /** La línea y el transportista de la opción cotizada; «Envío estándar» solo si el servidor no los dijo. */
+  /** La línea de la opción cotizada; «Envío estándar» si el servidor no la dijo. */
   protected rotuloDelEnvio(): string {
     return rotuloDelCanal(this.opcionCotizada(), this.t) ?? this.t('tracking.carrier_default');
   }

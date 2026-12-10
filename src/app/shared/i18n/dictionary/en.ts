@@ -732,6 +732,8 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Clothing line',
   'checkout.shipping_line.general': 'General cargo',
   'checkout.shipping_line.con_bateria': 'Cargo with battery',
+  'checkout.shipping_carrier.a': 'Carrier A',
+  'checkout.shipping_carrier.b': 'Carrier B',
   'checkout.ship_blocked.no_customs_code': 'One of the products in your basket has no customs tariff code yet, so we cannot work out its shipping. Remove it from the basket or contact us.',
   'checkout.ship_blocked.no_channel': 'No carrier can take this order to that destination with the goods it contains. Try splitting the basket or choosing another destination.',
   'checkout.customs_threshold': 'This order exceeds the import limit for the destination country, so it requires formal customs clearance. The shipping cost shown already covers it.',

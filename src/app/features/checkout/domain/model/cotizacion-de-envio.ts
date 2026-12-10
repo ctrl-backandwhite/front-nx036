@@ -18,7 +18,7 @@
  */
 /**
  * Qué clase de mercancía lleva el canal. `desconocida` no debería llegar a pantalla: significa que el
- * servidor no pudo clasificar la regla del canal, y entonces solo se nombra al transportista.
+ * servidor no pudo clasificar la regla del canal, y entonces no se nombra.
  */
 export type TipoDeLinea = 'ropa' | 'general' | 'con-bateria' | 'desconocida';
 
@@ -27,7 +27,7 @@ export interface OpcionDeEnvio {
   /**
    * El transportista como IDENTIFICADOR («YUNEXPRESS», «FOURPX»), no como nombre. Viaja de vuelta junto
    * al código porque dos transportistas pueden usar el mismo código de canal, y casar solo por código
-   * puede dar la opción del otro. Ausente en cotizaciones de un servidor que aún no lo manda.
+   * puede dar la opción del otro. En pantalla se pinta como un icono, nunca con su nombre. Ausente en cotizaciones de un servidor que aún no lo manda.
    */
   readonly idDeTransportista?: string;
   /** La clase de línea del canal. Es lo que le dice a quien compra qué admite su paquete. */
@@ -39,8 +39,6 @@ export interface OpcionDeEnvio {
   readonly importeParaComparar: number;
   /** Lo que se PAGA por esta opción, con la bolsa de envío ya descontada: el mismo importe del resumen. */
   readonly importeFormateado: string;
-  /** Con qué empresa viaja, con el nombre ya presentable que compone el backend. */
-  readonly transportista?: string;
   readonly diasMinimos: number;
   readonly diasMaximos: number;
 }
