@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { DistintivoDeTransportista } from '@ds/component/transportista/distintivo-de-transportista';
 import { esImporteCero } from '@shared/data/importe-cero';
 import {
   EleccionDeEnvio,
@@ -11,7 +12,6 @@ import {
   laMasBarata,
   laMasRapida,
 } from '../../domain/model/cotizacion-de-envio';
-import { DistintivoDeTransportista } from './distintivo-de-transportista';
 import { rotuloDelCanal } from './rotulo-del-canal';
 
 /**
