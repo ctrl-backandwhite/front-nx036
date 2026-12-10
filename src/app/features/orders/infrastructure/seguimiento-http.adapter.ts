@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
+import { identificaTransportista } from '@shared/data/transportistas';
 import {
   Bulto,
   ContenidoDeBulto,
@@ -72,7 +73,7 @@ function aContenido(dto: ContenidoDto): ContenidoDeBulto {
 function aBulto(dto: BultoDto): Bulto {
   return {
     secuencia: dto.sequenceNo,
-    transportista: dto.carrier,
+    idDeTransportista: identificaTransportista(dto.carrier),
     numeroDeSeguimiento: dto.trackingNumber,
     pesoGramos: dto.weightGrams,
     entregaEstimadaEl: dto.estimatedDeliveryAt,
@@ -101,7 +102,7 @@ export class SeguimientoHttpAdapter implements SeguimientoDePedidoPort {
   async consulta(id: string): Promise<Result<Seguimiento, AppError>> {
     const respuesta = await this.api.get<SeguimientoDto>(`/me/orders/${id}/tracking`);
     return mapea(respuesta, (dto) => ({
-      transportista: dto.carrier,
+      idDeTransportista: identificaTransportista(dto.carrier),
       numeroDeSeguimiento: dto.trackingNumber,
       entregaEstimadaEl: dto.estimatedDeliveryAt,
       fase: faseConocida(dto.phase),

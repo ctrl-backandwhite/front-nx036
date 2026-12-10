@@ -3,6 +3,7 @@ import { FormatoDeFecha } from '@core/i18n/formato-de-fecha';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTruckFast } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { DistintivoDeTransportista } from '@ds/component/transportista/distintivo-de-transportista';
 import { Seguimiento, enlaceSeguro, tieneAlgoQueContar } from '../../domain/model/seguimiento';
 import { BultoDeEnvio } from './bulto-de-envio';
 import { FaseDelEnvio } from './fase-del-envio';
@@ -22,7 +23,7 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-linea-de-tiempo-de-seguimiento',
-  imports: [FaIconComponent, BultoDeEnvio, FaseDelEnvio, PasosDeSeguimiento],
+  imports: [FaIconComponent, DistintivoDeTransportista, BultoDeEnvio, FaseDelEnvio, PasosDeSeguimiento],
   template: `
     @if (seguimiento(); as datos) {
       @if (hayQueContar()) {
@@ -36,10 +37,16 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
 
           @if (datos.bultos.length === 0 && datos.numeroDeSeguimiento) {
             <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span class="text-xs font-mono bg-base-200 rounded px-2 py-1">
-                {{ datos.transportista || t('tracking.carrier_default') }} ·
-                {{ datos.numeroDeSeguimiento }}
-              </span>
+              @if (datos.idDeTransportista) {
+                <nx-distintivo-de-transportista [idDeTransportista]="datos.idDeTransportista" />
+                <span class="text-xs font-mono bg-base-200 rounded px-2 py-1">{{
+                  datos.numeroDeSeguimiento
+                }}</span>
+              } @else {
+                <span class="text-xs font-mono bg-base-200 rounded px-2 py-1">
+                  {{ t('tracking.carrier_default') }} · {{ datos.numeroDeSeguimiento }}
+                </span>
+              }
               @if (enlace(); as url) {
                 <a
                   [href]="url"
@@ -54,11 +61,12 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
             </div>
           }
 
-          @if (datos.bultos.length > 0 && (datos.transportista || enlace())) {
+          @if (datos.bultos.length > 0 && (datos.idDeTransportista || enlace())) {
             <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              @if (datos.transportista) {
+              @if (datos.idDeTransportista) {
                 <span class="text-ink-500">
-                  {{ t('tracking.carrier') }}: <strong>{{ datos.transportista }}</strong>
+                  {{ t('tracking.carrier') }}:
+                  <nx-distintivo-de-transportista [idDeTransportista]="datos.idDeTransportista" />
                 </span>
               }
               @if (enlace(); as url) {

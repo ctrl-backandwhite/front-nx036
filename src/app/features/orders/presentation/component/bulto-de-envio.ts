@@ -3,6 +3,7 @@ import { FormatoDeFecha } from '@core/i18n/formato-de-fecha';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBoxOpen } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { DistintivoDeTransportista } from '@ds/component/transportista/distintivo-de-transportista';
 import { Bulto, enlaceSeguro } from '../../domain/model/seguimiento';
 import { FaseDelEnvio } from './fase-del-envio';
 import { PasosDeSeguimiento } from './pasos-de-seguimiento';
@@ -18,7 +19,7 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-bulto-de-envio',
-  imports: [FaIconComponent, FaseDelEnvio, PasosDeSeguimiento],
+  imports: [FaIconComponent, DistintivoDeTransportista, FaseDelEnvio, PasosDeSeguimiento],
   template: `
     <div class="rounded-lg border border-base-300 p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -32,11 +33,12 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
         <nx-fase-del-envio [fase]="bulto().fase" />
       </div>
 
-      @if (bulto().transportista || bulto().numeroDeSeguimiento) {
+      @if (bulto().idDeTransportista || bulto().numeroDeSeguimiento) {
         <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          @if (bulto().transportista) {
+          @if (bulto().idDeTransportista) {
             <span class="text-ink-500">
-              {{ t('tracking.carrier') }}: <strong>{{ bulto().transportista }}</strong>
+              {{ t('tracking.carrier') }}:
+              <nx-distintivo-de-transportista [idDeTransportista]="bulto().idDeTransportista" />
             </span>
           }
           @if (bulto().numeroDeSeguimiento) {

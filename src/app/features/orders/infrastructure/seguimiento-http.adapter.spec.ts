@@ -29,6 +29,7 @@ describe('SeguimientoHttpAdapter (comprador)', () => {
       shipments: [
         {
           sequenceNo: 1,
+          carrier: 'Standard Shipping',
           weightGrams: 300,
           phase: 'ENTREGADO',
           trackingUrl: 'https://track.example/1',
@@ -42,6 +43,10 @@ describe('SeguimientoHttpAdapter (comprador)', () => {
     expect(resultado.ok).toBe(true);
     if (!resultado.ok) return;
     expect(resultado.valor.fase).toBe('EN_ADUANA');
+    // El nombre de la empresa de envíos se queda en el adaptador: de aquí sale solo su identificador.
+    expect(resultado.valor.idDeTransportista).toBe('FOURPX');
+    expect(resultado.valor.bultos[0].idDeTransportista).toBe('YUNEXPRESS');
+    expect(JSON.stringify(resultado.valor)).not.toContain('4PX');
     expect(resultado.valor.urlDeSeguimiento).toBe('https://track.example/FPX1');
     expect(resultado.valor.impuestosAlRecibir).toBe(true);
     expect(resultado.valor.hitos[0].fase).toBe('EN_ADUANA');

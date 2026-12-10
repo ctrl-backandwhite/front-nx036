@@ -78,7 +78,8 @@ export interface ContenidoDeBulto {
  */
 export interface Bulto {
   readonly secuencia: number;
-  readonly transportista?: string;
+  /** El identificador del transportista; en pantalla es un icono, nunca su nombre. */
+  readonly idDeTransportista?: string;
   readonly numeroDeSeguimiento?: string;
   readonly pesoGramos: number;
   readonly entregaEstimadaEl?: string;
@@ -92,7 +93,8 @@ export interface Bulto {
 }
 
 export interface Seguimiento {
-  readonly transportista?: string;
+  /** El identificador del transportista; en pantalla es un icono, nunca su nombre. */
+  readonly idDeTransportista?: string;
   readonly numeroDeSeguimiento?: string;
   readonly entregaEstimadaEl?: string;
   /** La del bulto menos avanzado. */

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
+import { identificaTransportista } from '@shared/data/transportistas';
 import {
   DireccionDePedido,
   EstadoDePedido,
@@ -158,7 +159,7 @@ function aPedido(dto: PedidoDto): Pedido {
     totalFormateado: importe(dto.totalFormatted),
     direccionDeEnvio: dto.shippingAddress ? aDireccion(dto.shippingAddress) : undefined,
     notas: dto.notes,
-    transportista: dto.trackingCarrier,
+    idDeTransportista: identificaTransportista(dto.trackingCarrier),
     numeroDeSeguimiento: dto.trackingNumber,
     realizadoEl: dto.placedAt,
     enviadoEl: dto.shippedAt,

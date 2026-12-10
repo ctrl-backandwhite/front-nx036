@@ -1,9 +1,9 @@
 import { Component, inject, input } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { GuiaPuntos } from '@ds/component/guia-puntos/guia-puntos';
+import { DistintivoDeTransportista } from '@ds/component/transportista/distintivo-de-transportista';
 import { esImporteCero } from '@shared/data/importe-cero';
 import { CotizacionDeEnvio, OpcionDeEnvio } from '../../domain/model/cotizacion-de-envio';
-import { DistintivoDeTransportista } from './distintivo-de-transportista';
 import { InfoDeAranceles } from './info-de-aranceles';
 import { rotuloDelCanal } from './rotulo-del-canal';
 

@@ -34,12 +34,14 @@ describe('LineaDeTiempoDeSeguimiento', () => {
     expect(screen.queryByText('Seguimiento del envío')).toBeNull();
   });
 
-  it('con guía y sin pasos enseña el transportista y avisa de que no hay eventos', async () => {
+  it('con guía y sin pasos distingue al transportista con un icono y avisa de que no hay eventos', async () => {
     await render(LineaDeTiempoDeSeguimiento, {
-      inputs: { seguimiento: seguimiento({ numeroDeSeguimiento: 'LP123', transportista: 'YunExpress' }) },
+      inputs: { seguimiento: seguimiento({ numeroDeSeguimiento: 'LP123', idDeTransportista: 'YUNEXPRESS' }) },
     });
 
-    expect(screen.getByText(/YunExpress · LP123/)).toBeInTheDocument();
+    expect(screen.getByText('LP123')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Transportista A' })).toBeInTheDocument();
+    expect(document.body.innerHTML).not.toMatch(/yunexpress/i);
     expect(screen.getByText('Aún no hay eventos de seguimiento.')).toBeInTheDocument();
   });
 
@@ -124,7 +126,7 @@ describe('LineaDeTiempoDeSeguimiento', () => {
         inputs: {
           seguimiento: seguimiento({
             numeroDeSeguimiento: 'LP1',
-            transportista: '4PX',
+            idDeTransportista: 'FOURPX',
             urlDeSeguimiento: 'https://track.example/LP1',
           }),
         },
@@ -199,15 +201,15 @@ describe('LineaDeTiempoDeSeguimiento', () => {
       expect(screen.queryByText(/orders\.status/)).toBeNull();
     });
 
-    it('con varios bultos enseña el transportista y el enlace de cada uno, y la prueba de entrega', async () => {
+    it('con varios bultos distingue al transportista con un icono y enseña el enlace de cada uno, y la prueba de entrega', async () => {
       await render(LineaDeTiempoDeSeguimiento, {
         inputs: {
           seguimiento: seguimiento({
-            transportista: '4PX',
+            idDeTransportista: 'FOURPX',
             bultos: [
               {
                 secuencia: 1,
-                transportista: '4PX',
+                idDeTransportista: 'FOURPX',
                 numeroDeSeguimiento: 'LP1',
                 pesoGramos: 500,
                 fase: 'ENTREGADO',
@@ -239,7 +241,8 @@ describe('LineaDeTiempoDeSeguimiento', () => {
       expect(screen.getAllByRole('link', { name: 'Seguir en la web del transportista' })).toHaveLength(1);
       expect(screen.getByText('Entregado')).toBeInTheDocument();
       expect(screen.getByText('Incidencia en el envío')).toBeInTheDocument();
-      expect(screen.getAllByText('4PX', { selector: 'strong' })).toHaveLength(2);
+      expect(screen.getAllByRole('img', { name: 'Transportista B' })).toHaveLength(2);
+      expect(document.body.innerHTML).not.toMatch(/4px|fourpx/i);
     });
   });
 });
