@@ -1,6 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { GuiaPuntos } from '@ds/component/guia-puntos/guia-puntos';
+import { esImporteCero } from '@shared/data/importe-cero';
 import { CotizacionDeEnvio, OpcionDeEnvio } from '../../domain/model/cotizacion-de-envio';
 import { InfoDeAranceles } from './info-de-aranceles';
 import { rotuloDelCanal } from './rotulo-del-canal';
@@ -168,7 +169,7 @@ export class DesgloseDelPedido {
     return `${minimo}–${maximo}`;
   }
 
-  /** Sin país no hay tarifa; con país no cubierto se dice, y mientras viaja se espera. */
+  /** Sin país no hay tarifa; con país no cubierto se dice, mientras viaja se espera y a cero es gratis. */
   protected importeDelEnvio(): string {
     if (!this.hayPais()) {
       return '—';
@@ -177,9 +178,11 @@ export class DesgloseDelPedido {
     if (!cotizacion) {
       return '…';
     }
-    return cotizacion.cubierto
-      ? (cotizacion.envioNetoFormateado ?? cotizacion.envioFormateado ?? '…')
-      : this.t('checkout.ship_unsupported_short');
+    if (!cotizacion.cubierto) {
+      return this.t('checkout.ship_unsupported_short');
+    }
+    const importe = cotizacion.envioNetoFormateado ?? cotizacion.envioFormateado ?? '…';
+    return esImporteCero(importe) ? this.t('catalog.product.free_ship') : importe;
   }
 
   /** Lo que se paga de arancel; el íntegro solo si el servidor no mandó el neto. */

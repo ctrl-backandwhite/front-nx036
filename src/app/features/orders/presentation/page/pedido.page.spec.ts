@@ -92,6 +92,22 @@ describe('PedidoPage', () => {
     expect(fila).toHaveTextContent('5,00 €');
   });
 
+  it('un envío a cero sale como «Envío gratis»', async () => {
+    consulta.ejecuta.mockResolvedValue(exito(pedido({ envioFormateado: '0,00 €' })));
+
+    await monta();
+
+    expect(await screen.findByTestId('pedido-envio')).toHaveTextContent('Envío gratis');
+  });
+
+  it('un envío con precio enseña su precio', async () => {
+    consulta.ejecuta.mockResolvedValue(exito(pedido()));
+
+    await monta();
+
+    expect(await screen.findByTestId('pedido-envio')).toHaveTextContent('2,00 €');
+  });
+
   it('sin arancel no pinta su fila', async () => {
     consulta.ejecuta.mockResolvedValue(exito(pedido()));
 

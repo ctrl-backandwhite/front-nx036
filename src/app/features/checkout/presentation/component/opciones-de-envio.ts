@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { esImporteCero } from '@shared/data/importe-cero';
 import {
   EleccionDeEnvio,
   OpcionDeEnvio,
@@ -90,7 +91,7 @@ const VISIBLES_POR_DEFECTO = 3;
                 <span class="font-medium">{{
                   t('checkout.shipping_option.' + categoria(opcion))
                 }}</span>
-                <span class="font-semibold whitespace-nowrap">{{ opcion.importeFormateado }}</span>
+                <span class="font-semibold whitespace-nowrap">{{ precio(opcion) }}</span>
               </div>
               <div class="text-xs text-ink-500 mt-0.5">
                 <!-- Con quién viaja el paquete. El nombre llega ya presentable del backend para que se
@@ -187,6 +188,13 @@ export class OpcionesDeEnvio {
   /** «Línea de ropa · YunExpress»; el código del canal no se enseña. */
   protected rotulo(opcion: OpcionDeEnvio): string | undefined {
     return rotuloDelCanal(opcion, this.t);
+  }
+
+  /** Lo que se paga por la opción; a cero se anuncia como gratis. */
+  protected precio(opcion: OpcionDeEnvio): string {
+    return esImporteCero(opcion.importeFormateado)
+      ? this.t('catalog.product.free_ship')
+      : opcion.importeFormateado;
   }
 
   protected categoria(opcion: OpcionDeEnvio): string {

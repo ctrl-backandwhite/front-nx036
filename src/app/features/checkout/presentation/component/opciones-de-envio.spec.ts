@@ -30,6 +30,18 @@ describe('OpcionesDeEnvio', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
 
+  /** Decisión del titular (10-dic-2026): a cero, «Envío gratis»; con precio, el precio. */
+  it('la opción a cero dice «Envío gratis» y la que cuesta enseña su precio', async () => {
+    await monta([
+      { ...opcion('A', 705), importeFormateado: '0,00 €' },
+      { ...opcion('B', 900), importeFormateado: '5,14 €' },
+    ]);
+
+    expect(screen.getAllByText(/env[íi]o gratis|free shipping/i)).toHaveLength(1);
+    expect(screen.queryByText('0,00 €')).toBeNull();
+    expect(screen.getByText('5,14 €')).toBeInTheDocument();
+  });
+
   /** «FZZXR» no le dice nada a nadie: se elige por plazo y precio. */
   it('NO enseña el código del canal del transportista', async () => {
     await monta([opcion('FZZXR', 705), opcion('OTRO', 900)]);
