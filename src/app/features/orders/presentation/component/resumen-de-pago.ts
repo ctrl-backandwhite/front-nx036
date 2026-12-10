@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { esImporteCero } from '@shared/data/importe-cero';
 import { Pedido } from '../../domain/model/pedido';
 
 /**
@@ -30,7 +31,7 @@ import { Pedido } from '../../domain/model/pedido';
         }
         <div class="flex justify-between">
           <dt class="text-ink-500">{{ t('order.detail.shipping') }}</dt>
-          <dd>{{ pedido().envioFormateado || '—' }}</dd>
+          <dd data-testid="pedido-envio">{{ envio() }}</dd>
         </div>
         @if (pedido().arancelFormateado) {
           <div class="flex justify-between" data-testid="pedido-arancel">
@@ -59,4 +60,10 @@ export class ResumenDePago {
   readonly pedido = input.required<Pedido>();
 
   protected readonly t = inject(TraduccionService).t;
+
+  /** Un envío a cero se anuncia como gratis, igual que en el checkout. */
+  protected envio(): string {
+    const importe = this.pedido().envioFormateado;
+    return esImporteCero(importe) ? this.t('catalog.product.free_ship') : importe || '—';
+  }
 }
