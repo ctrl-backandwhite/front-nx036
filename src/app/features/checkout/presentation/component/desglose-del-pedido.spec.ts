@@ -154,7 +154,7 @@ describe('DesgloseDelPedido', () => {
     expect(screen.getByText('2,95 €')).toBeInTheDocument();
   });
 
-  it('la linea de envio dice la clase de linea y el transportista de la opcion cotizada', async () => {
+  it('la linea de envio dice la clase de linea y distingue al transportista con un icono, sin nombrarlo', async () => {
     const vista = await render(DesgloseDelPedido, {
       inputs: {
         cotizacion: cotizacion(),
@@ -164,7 +164,7 @@ describe('DesgloseDelPedido', () => {
           codigo: 'S1427',
           importeParaComparar: 900,
           importeFormateado: '9 €',
-          transportista: '4PX',
+          idDeTransportista: 'FOURPX',
           tipoDeLinea: 'general',
           diasMinimos: 6,
           diasMaximos: 12,
@@ -173,7 +173,9 @@ describe('DesgloseDelPedido', () => {
     });
 
     const envio = vista.container.querySelector('[data-testid="desglose-envio"]')?.textContent ?? '';
-    expect(envio).toContain('Mercancía general · 4PX');
+    expect(envio).toContain('Mercancía general');
+    expect(screen.getByRole('img', { name: 'Transportista B' })).toBeInTheDocument();
+    expect(vista.container.innerHTML).not.toMatch(/4px|fourpx|cainiao/i);
     expect(envio).not.toMatch(/estándar/i);
   });
 

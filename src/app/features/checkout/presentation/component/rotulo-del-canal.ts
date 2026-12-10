@@ -8,22 +8,16 @@ const CLAVE_DE_LINEA: Readonly<Record<string, string>> = {
 };
 
 /**
- * Cómo se nombra un canal a quien compra: «Línea de ropa · YunExpress».
+ * Cómo se nombra un canal a quien compra: «Línea de ropa».
  *
- * <p>El CÓDIGO interno del canal no se enseña nunca. La clase `desconocida` no debería llegar; si llega,
- * se nombra solo al transportista en vez de inventar una clase. Sin transportista tampoco se inventa:
- * se devuelve lo que haya, o nada, y quien pinta decide el respaldo.
+ * <p>Ni el código interno del canal ni el nombre de la empresa de envíos se enseñan nunca; a la empresa
+ * la distingue el icono de `DistintivoDeTransportista`. La clase `desconocida` no debería llegar; si
+ * llega, se devuelve nada en vez de inventar una clase, y quien pinta decide el respaldo.
  */
 export function rotuloDelCanal(
-  opcion: Pick<OpcionDeEnvio, 'tipoDeLinea' | 'transportista'> | undefined,
+  opcion: Pick<OpcionDeEnvio, 'tipoDeLinea'> | undefined,
   t: (clave: string) => string,
 ): string | undefined {
-  if (!opcion) {
-    return undefined;
-  }
-  const clave = opcion.tipoDeLinea ? CLAVE_DE_LINEA[opcion.tipoDeLinea] : undefined;
-  const partes = [clave ? t(clave) : undefined, opcion.transportista].filter(
-    (parte): parte is string => !!parte,
-  );
-  return partes.length > 0 ? partes.join(' · ') : undefined;
+  const clave = opcion?.tipoDeLinea ? CLAVE_DE_LINEA[opcion.tipoDeLinea] : undefined;
+  return clave ? t(clave) : undefined;
 }

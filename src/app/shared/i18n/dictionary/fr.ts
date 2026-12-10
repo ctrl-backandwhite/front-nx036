@@ -2301,6 +2301,8 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Ligne vêtements',
   'checkout.shipping_line.general': 'Marchandise générale',
   'checkout.shipping_line.con_bateria': 'Marchandise avec batterie',
+  'checkout.shipping_carrier.a': 'Transporteur A',
+  'checkout.shipping_carrier.b': 'Transporteur B',
   'checkout.ship_blocked.no_customs_code': 'L\'un des produits de votre panier n\'a pas encore de code douanier et nous ne pouvons pas calculer son envoi. Retirez-le du panier ou contactez-nous.',
   'checkout.ship_blocked.no_channel': 'Aucun transporteur ne peut acheminer cette commande vers cette destination avec les marchandises qu\'elle contient. Essayez de scinder le panier ou de changer de destination.',
   'checkout.customs_threshold': "Cette commande dépasse la limite d'importation du pays de destination et nécessite un dédouanement formel. Les frais de port affichés le couvrent déjà.",

@@ -11,6 +11,7 @@ import {
   laMasBarata,
   laMasRapida,
 } from '../../domain/model/cotizacion-de-envio';
+import { DistintivoDeTransportista } from './distintivo-de-transportista';
 import { rotuloDelCanal } from './rotulo-del-canal';
 
 /**
@@ -37,7 +38,7 @@ const VISIBLES_POR_DEFECTO = 3;
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-opciones-de-envio',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, DistintivoDeTransportista],
   template: `
     <section class="space-y-2" role="radiogroup" [attr.aria-label]="t('checkout.shipping_option.title')">
       <div class="text-xs font-medium opacity-70">{{ t('checkout.shipping_option.title') }}</div>
@@ -94,8 +95,11 @@ const VISIBLES_POR_DEFECTO = 3;
                 <span class="font-semibold whitespace-nowrap">{{ precio(opcion) }}</span>
               </div>
               <div class="text-xs text-ink-500 mt-0.5">
-                <!-- Con quién viaja el paquete. El nombre llega ya presentable del backend para que se
-                     llame igual aquí, en la ficha del pedido y en los correos. -->
+                <!-- Con quién viaja el paquete: un icono que distingue a la empresa, sin nombrarla. -->
+                <nx-distintivo-de-transportista
+                  class="mr-1"
+                  [idDeTransportista]="opcion.idDeTransportista"
+                />
                 @if (rotulo(opcion); as rotulo) {
                   <span class="font-medium" data-testid="opcion-canal">{{ rotulo }}</span>
                   <span> · </span>
@@ -134,8 +138,8 @@ export class OpcionesDeEnvio {
    *
    * <p>Hasta el 11-nov-2026 la página ni montaba este componente con una opción: «una lista de un
    * elemento solo estorba». Era cierto con un transportista. Con dos, esa fila es el único sitio donde
-   * el comprador ve QUIÉN lleva su paquete — y el transportista decide si los impuestos van incluidos
-   * o se pagan en la puerta. Medido en Serbia, que solo cubre 4PX: el nombre no salía en ninguna parte.
+   * el comprador ve qué línea lleva su paquete, y de ella depende que los impuestos vayan incluidos o se
+   * paguen en la puerta.
    *
    * <p>Por eso se pinta, pero sin botón que elegir ni insignias de «más barata» y «más rápida», que
    * con una sola fila no comparan con nada.
@@ -185,7 +189,7 @@ export class OpcionesDeEnvio {
     return esLaElegida(opcion, this.seleccionada(), this.transportistaSeleccionado());
   }
 
-  /** «Línea de ropa · YunExpress»; el código del canal no se enseña. */
+  /** «Línea de ropa»; ni el código del canal ni el nombre del transportista se enseñan. */
   protected rotulo(opcion: OpcionDeEnvio): string | undefined {
     return rotuloDelCanal(opcion, this.t);
   }
