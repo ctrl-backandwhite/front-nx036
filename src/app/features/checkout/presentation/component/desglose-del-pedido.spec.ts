@@ -86,10 +86,18 @@ describe('DesgloseDelPedido', () => {
     expect(vista.fixture.nativeElement.textContent).not.toMatch(/subsid|a pagar por|to pay/i);
   });
 
-  it('con el envío cubierto entero la línea dice cero, igual que la tarjeta de la opción', async () => {
+  /** Decisión del titular (10-dic-2026): un envío a cero se anuncia como gratis, no como «0,00 €». */
+  it('con el envío cubierto entero la línea dice «Envío gratis», igual que la tarjeta de la opción', async () => {
     await monta({ cotizacion: cotizacion({ envioNetoFormateado: '0,00 €' }) });
 
-    expect(screen.getByTestId('desglose-envio')).toHaveTextContent('0,00 €');
+    expect(screen.getByTestId('desglose-envio')).toHaveTextContent(/env[íi]o gratis|free shipping/i);
+    expect(screen.getByTestId('desglose-envio')).not.toHaveTextContent('0,00');
+  });
+
+  it('sin cobertura no se anuncia un envío gratis', async () => {
+    await monta({ cotizacion: cotizacion({ cubierto: false, envioNetoFormateado: '0,00 €' }) });
+
+    expect(screen.getByTestId('desglose-envio')).not.toHaveTextContent(/gratis|free/i);
   });
 
   it('si el servidor no manda el neto, pinta el envío que sí manda', async () => {
