@@ -721,6 +721,8 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Línea de ropa',
   'checkout.shipping_line.general': 'Mercancía general',
   'checkout.shipping_line.con_bateria': 'Mercancía con batería',
+  'checkout.shipping_carrier.a': 'Transportista A',
+  'checkout.shipping_carrier.b': 'Transportista B',
   'checkout.ship_blocked.no_customs_code': 'Alguno de los productos de tu cesta no tiene todavía partida arancelaria y no podemos calcular su envío. Quítalo de la cesta o escríbenos.',
   'checkout.ship_blocked.no_channel': 'Ningún transportista puede llevar este pedido a ese destino con la mercancía que contiene. Prueba a dividir la cesta o a cambiar de destino.',
   'checkout.customs_threshold': 'Este pedido supera el límite de importación del país de destino, por lo que necesita despacho formal de aduana. El coste de envío mostrado ya lo cubre.',

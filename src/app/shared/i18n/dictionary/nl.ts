@@ -2300,6 +2300,8 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Kledinglijn',
   'checkout.shipping_line.general': 'Algemene goederen',
   'checkout.shipping_line.con_bateria': 'Goederen met batterij',
+  'checkout.shipping_carrier.a': 'Vervoerder A',
+  'checkout.shipping_carrier.b': 'Vervoerder B',
   'checkout.ship_blocked.no_customs_code': 'Een van de producten in je winkelmand heeft nog geen douanecode, dus we kunnen de verzending niet berekenen. Haal het uit de winkelmand of neem contact met ons op.',
   'checkout.ship_blocked.no_channel': 'Geen enkele vervoerder kan deze bestelling met de bijbehorende goederen naar die bestemming brengen. Splits de winkelmand of kies een andere bestemming.',
   'checkout.customs_threshold': 'Deze bestelling overschrijdt de invoerlimiet van het land van bestemming en vereist formele douaneafhandeling. De getoonde verzendkosten dekken dit al.',

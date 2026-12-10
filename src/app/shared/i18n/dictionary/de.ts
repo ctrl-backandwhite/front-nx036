@@ -2300,6 +2300,8 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Bekleidungslinie',
   'checkout.shipping_line.general': 'Allgemeine Ware',
   'checkout.shipping_line.con_bateria': 'Ware mit Akku',
+  'checkout.shipping_carrier.a': 'Versanddienst A',
+  'checkout.shipping_carrier.b': 'Versanddienst B',
   'checkout.ship_blocked.no_customs_code': 'Eines der Produkte in deinem Warenkorb hat noch keinen Zolltarifcode, daher können wir den Versand nicht berechnen. Entferne es aus dem Warenkorb oder kontaktiere uns.',
   'checkout.ship_blocked.no_channel': 'Kein Versanddienstleister kann diese Bestellung mit der enthaltenen Ware an dieses Ziel liefern. Teile den Warenkorb auf oder wähle ein anderes Ziel.',
   'checkout.customs_threshold': 'Diese Bestellung überschreitet die Einfuhrgrenze des Ziellandes und erfordert eine förmliche Zollabfertigung. Die angezeigten Versandkosten decken das bereits ab.',

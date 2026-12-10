@@ -8,7 +8,7 @@ function opcion(codigo: string, importe: number, diasMaximos = 15): OpcionDeEnvi
     codigo,
     importeParaComparar: importe,
     importeFormateado: `${(importe / 100).toFixed(2)} €`,
-    transportista: 'YunExpress',
+    idDeTransportista: 'YUNEXPRESS',
     diasMinimos: 5,
     diasMaximos,
   };
@@ -47,7 +47,6 @@ describe('OpcionesDeEnvio', () => {
     await monta([opcion('FZZXR', 705), opcion('OTRO', 900)]);
 
     expect(screen.queryByText(/FZZXR/)).toBeNull();
-    expect(screen.getAllByText(/YunExpress/).length).toBe(2);
   });
 
   it('marca la más barata y la más rápida con su insignia', async () => {
@@ -100,21 +99,27 @@ describe('OpcionesDeEnvio', () => {
     expect(b.checked).toBe(true);
   });
 
-  it('dice la clase de linea y el transportista, sin el codigo del canal', async () => {
+  /** Decisión del titular (10-dic-2026): la empresa de envíos no se nombra; la distingue un icono. */
+  it('distingue al transportista con un icono y no dice su nombre ni el código del canal', async () => {
     await monta([
       { ...opcion('FZZXR', 705), tipoDeLinea: 'ropa' },
-      { ...opcion('QC', 900), tipoDeLinea: 'general', transportista: '4PX' },
+      { ...opcion('QC', 900), tipoDeLinea: 'general', idDeTransportista: 'FOURPX' },
     ]);
 
     const rotulos = screen.getAllByTestId('opcion-canal').map((e) => e.textContent?.trim());
-    expect(rotulos).toEqual(['Línea de ropa · YunExpress', 'Mercancía general · 4PX']);
+    expect(rotulos).toEqual(['Línea de ropa', 'Mercancía general']);
+    expect(screen.getByRole('img', { name: 'Transportista A' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Transportista B' })).toBeInTheDocument();
+    // Ni en el texto ni en un atributo: el rótulo emergente también lo lee quien compra.
+    expect(document.body.innerHTML).not.toMatch(/yunexpress|4px|fourpx|cainiao/i);
     expect(screen.queryByText(/FZZXR|QC/)).toBeNull();
   });
 
-  it('una linea desconocida se calla y deja solo al transportista', async () => {
+  it('una linea desconocida se calla y deja solo el icono del transportista', async () => {
     await monta([{ ...opcion('A', 705), tipoDeLinea: 'desconocida' }]);
 
-    expect(screen.getByTestId('opcion-canal').textContent?.trim()).toBe('YunExpress');
+    expect(screen.queryByTestId('opcion-canal')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Transportista A' })).toBeInTheDocument();
   });
 
   /** Cinco tarjetas abiertas empujan el botón de pagar fuera de la pantalla en un móvil. */
@@ -157,21 +162,21 @@ describe('OpcionesDeEnvio', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
-  it('con una sola opción SÍ se ve quién lleva el paquete', async () => {
-    // Lo que se rompía: en un destino que solo cubre un transportista —Serbia con 4PX— el comprador
-    // no veía su nombre en ninguna parte, y el transportista decide si los impuestos van incluidos.
-    await monta([{ ...opcion('QC', 1819), transportista: '4PX' }]);
+  it('con una sola opción también se distingue quién lleva el paquete', async () => {
+    // El transportista decide si los impuestos van incluidos, así que la fila única tampoco se lo calla.
+    await monta([{ ...opcion('QC', 1819), idDeTransportista: 'FOURPX' }]);
 
-    expect(screen.getByText('4PX')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Transportista B' })).toBeInTheDocument();
   });
 
-  it('sin transportista la fila se pinta igual, sin un hueco raro', async () => {
+  it('sin transportista, o con uno que no se conoce, la fila se pinta igual y sin icono', async () => {
     await monta([
-      { ...opcion('A', 705), transportista: undefined },
-      { ...opcion('B', 800), transportista: undefined },
+      { ...opcion('A', 705), idDeTransportista: undefined },
+      { ...opcion('B', 800), idDeTransportista: 'OTRO' },
     ]);
 
-    expect(screen.queryByText(/YunExpress/)).toBeNull();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(document.body.innerHTML).not.toContain('OTRO');
     // Dos opciones, para que haya botón: con una sola la fila es informativa y no lo lleva.
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });

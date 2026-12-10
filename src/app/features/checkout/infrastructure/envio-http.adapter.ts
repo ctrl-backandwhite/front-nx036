@@ -18,7 +18,6 @@ interface OpcionDto {
   amountFormatted: string;
   /** Lo que se paga por la opción. Ausente en un servidor anterior al 19-nov-2026. */
   netAmountFormatted?: string;
-  carrierName?: string;
   carrier?: string;
   lineType?: string;
   etaMinDays: number;
@@ -71,7 +70,6 @@ function aOpcion(dto: OpcionDto): OpcionDeEnvio {
     tipoDeLinea: dto.lineType ? TIPOS_DE_LINEA[dto.lineType] : undefined,
     importeParaComparar: dto.amountUsdCents,
     importeFormateado: dto.netAmountFormatted ?? dto.amountFormatted,
-    transportista: dto.carrierName,
     diasMinimos: dto.etaMinDays,
     diasMaximos: dto.etaMaxDays,
   };

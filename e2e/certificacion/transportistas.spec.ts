@@ -302,15 +302,16 @@ test.describe('Cada transportista cumple lo contratado en cada línea', () => {
     expect(con4px.taxRateBps).toBe(0)
   })
 
-  test('Reino Unido · en el checkout cada opción dice quién la lleva', async () => {
+  test('Reino Unido · en el checkout un icono distingue quién lleva cada opción', async () => {
     await preparaElCheckout('GB', [['bolso', 1]])
 
     const c = await abreElCheckout()
     await page.getByTestId('desglose-envio').waitFor({ state: 'visible', timeout: 60_000 })
 
     expect(new Set(c.options.map((o) => o.carrierName)).size, 'compiten los dos').toBe(2)
-    await expect(page.getByText('YunExpress').first()).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByText('4PX').first()).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Transportista A' }).first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('img', { name: 'Transportista B' }).first()).toBeVisible()
+    await expect(page.getByText(/YunExpress|4PX/)).toHaveCount(0)
     await page.screenshot({ path: 'test-results/transportistas-reino-unido.png', fullPage: true })
   })
 })

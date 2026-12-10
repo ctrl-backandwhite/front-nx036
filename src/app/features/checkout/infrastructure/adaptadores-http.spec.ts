@@ -82,7 +82,7 @@ describe('EnvioHttpAdapter', () => {
         // envío del resumen, para que la tarjeta de la opción y el resumen no digan dos precios.
         importeParaComparar: 705,
         importeFormateado: '0,93 €',
-        transportista: 'YunExpress',
+        // El nombre de la empresa de envíos se queda en el adaptador: ninguna pantalla lo necesita.
         diasMinimos: 8,
         diasMaximos: 15,
       });

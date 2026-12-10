@@ -91,7 +91,7 @@ test.describe('Ningún pedido sale por un canal que no admite su mercancía', ()
     console.log(`ES ropa: ${c.options.map((o) => `${o.carrier}/${o.code}/${o.lineType}`).join(', ')}`)
   })
 
-  test('el comprador ve la clase de línea y el transportista en el checkout', async () => {
+  test('el comprador ve la clase de línea y no el nombre del transportista en el checkout', async () => {
     await api.delete(`${BASE}/api/me/cart`, { headers: cabeceras() })
     const cesta = await api.put(`${BASE}/api/me/cart`, {
       headers: cabeceras(),
@@ -99,7 +99,9 @@ test.describe('Ningún pedido sale por un canal que no admite su mercancía', ()
     })
     expect(cesta.ok()).toBe(true)
     await cotizacionDelCheckout<Cotizacion>(page)
-    await expect(page.getByText(/Línea de ropa · YunExpress/).first()).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByText(/Línea de ropa/).first()).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('img', { name: 'Transportista A' }).first()).toBeVisible()
+    await expect(page.getByText(/YunExpress|4PX/)).toHaveCount(0)
     await page.screenshot({ path: 'e2e/resultados/canal-admisible-checkout.png', fullPage: true })
   })
 
