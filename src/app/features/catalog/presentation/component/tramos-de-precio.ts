@@ -20,13 +20,12 @@ interface Escalon {
 /**
  * Los precios por cantidad, como los publica el proveedor.
  *
- * <p>Se retiraron en su día por una razón buena —enseñar cuatro cifras distintas para el mismo
- * producto obliga a quien compra a averiguar cuál le toca— y vuelven por otra igual de buena: quien
- * compra aquí es un revendedor, y saber que a partir de cincuenta unidades el precio baja es
- * justamente lo que decide el tamaño del pedido. Sin la tabla, esa rebaja existe pero es invisible.
+ * <p>Desde el 11-dic-2026 solo los ve quien administra (`PanelDeCompra` no los pinta para nadie más):
+ * se empieza vendiendo por unidad y enseñar varias cifras para el mismo producto despista a quien
+ * compra. Antes los veía todo el mundo, porque al revendedor le decidían el tamaño del pedido.
  *
- * <p>Lo que resuelve la objeción de entonces es marcar cuál se está aplicando AHORA: el escalón
- * activo va resaltado, así que no hay que adivinar nada. Con un solo tramo no se pinta nada: una
+ * <p>Se marca cuál se está aplicando AHORA: el escalón activo va resaltado, así que no hay que
+ * adivinar nada. Con un solo tramo no se pinta nada: una
  * tabla de una fila no informa de ningún salto.
  */
 @Component({
