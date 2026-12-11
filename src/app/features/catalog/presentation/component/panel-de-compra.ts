@@ -126,14 +126,16 @@ import { DesgloseEditable } from './admin/desglose-editable';
 
       <div class="order-2 lg:order-0" data-bloque="precio">
         <nx-bloque-precio [destacado]="seleccion.precioDestacado()" [moq]="ficha().moq">
-          <!-- Los precios por cantidad, justo debajo del precio: es donde se buscan, y así se ve de
-               un golpe cuál se está pagando y cuánto falta para el siguiente escalón. -->
-          <nx-tramos-de-precio
-            [tramos]="ficha().tramosDePrecio"
-            [unidades]="seleccion.unidadesElegidas()"
-            [puedeEditar]="sesion.esAdministrador()"
-            (cambiaRecargo)="cambiaRecargoDeTramo.emit($event)"
-          />
+          <!-- Los precios por cantidad, SOLO para quien administra: se empieza vendiendo por unidad
+               (decisión del titular, 11-dic-2026). Quien compra ve un precio y nada más. -->
+          @if (sesion.esAdministrador()) {
+            <nx-tramos-de-precio
+              [tramos]="ficha().tramosDePrecio"
+              [unidades]="seleccion.unidadesElegidas()"
+              [puedeEditar]="true"
+              (cambiaRecargo)="cambiaRecargoDeTramo.emit($event)"
+            />
+          }
           <!--
             El desglose de conceptos es SOLO del administrador y se carga aparte.
 
