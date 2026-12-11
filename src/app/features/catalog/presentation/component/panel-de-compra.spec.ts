@@ -250,6 +250,30 @@ describe('PanelDeCompra', () => {
   });
 
   /** El código externo y el enlace al proveedor no pueden llegar a quien compra. */
+  /** Decisión del titular (11-dic-2026): se empieza vendiendo por unidad. */
+  describe('los precios por cantidad', () => {
+    const conTramos = () =>
+      ficha({
+        tramosDePrecio: [
+          { cantidadMinima: 1, cantidadMaxima: 39, precioUnitario: 26.42, divisa: 'EUR', precioUnitarioFormateado: '26,42 €' },
+          { cantidadMinima: 40, precioUnitario: 26.14, divisa: 'EUR', precioUnitarioFormateado: '26,14 €' },
+        ],
+      });
+
+    it.each([undefined, 'USER', 'OPERATOR', 'REVIEWER'] as const)('quien no administra (%s) no los ve', async (rol) => {
+      const { vista } = await monta(conTramos(), rol);
+
+      expect(vista.container.querySelector('nx-tramos-de-precio')).toBeNull();
+      expect(screen.queryByText('26,14 €')).toBeNull();
+    });
+
+    it('el administrador los sigue viendo', async () => {
+      await monta(conTramos(), 'ADMIN');
+
+      expect(screen.getByText('26,14 €')).toBeInTheDocument();
+    });
+  });
+
   it('el bloque de administración solo existe para el administrador', async () => {
     const sinAdmin = await monta(ficha());
     expect(sinAdmin.vista.container.textContent).not.toContain('EXT');
