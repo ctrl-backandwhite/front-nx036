@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { DistintivoDeTransportista } from '@ds/component/transportista/distintivo-de-transportista';
 import { DialogoStore } from '@ds/component/dialogo/dialogo.store';
 import { Pedido, tieneFactura } from '../../domain/model/pedido';
 import { Seguimiento, estaEntregado } from '../../domain/model/seguimiento';
@@ -37,6 +38,7 @@ const REFRESCO_DEL_SEGUIMIENTO_MS = 30_000;
     DireccionDelPedido,
     ResumenDePago,
     ProductosDelPedido,
+    DistintivoDeTransportista,
   ],
   template: `
     @if (cargando()) {
@@ -102,9 +104,10 @@ const REFRESCO_DEL_SEGUIMIENTO_MS = 30_000;
             <div class="mt-4 text-sm border-t border-ink-100 pt-3">
               {{ t('order.detail.tracking') }}:
               <span class="font-mono">{{ datos.numeroDeSeguimiento }}</span>
-              @if (datos.transportista) {
-                <span> · {{ datos.transportista }}</span>
-              }
+              <nx-distintivo-de-transportista
+                class="ml-1"
+                [idDeTransportista]="datos.idDeTransportista"
+              />
             </div>
           }
         </section>

@@ -103,7 +103,8 @@ export interface Pedido {
   readonly totalFormateado: string;
   readonly direccionDeEnvio?: DireccionDePedido;
   readonly notas?: string;
-  readonly transportista?: string;
+  /** El identificador del transportista; en pantalla es un icono, nunca su nombre. */
+  readonly idDeTransportista?: string;
   readonly numeroDeSeguimiento?: string;
   readonly realizadoEl?: string;
   readonly enviadoEl?: string;
