@@ -2597,7 +2597,6 @@ const diccionario: Record<string, string> = {
   'catalog.view.grid': 'Grid',
   'catalog.view.list': 'List',
   'catalog.filters.more': 'More filters',
-  'catalog.filters.ship_from': 'Ships from',
   'catalog.filters.free_shipping': 'Free shipping',
   'catalog.filters.shipping_subsidy': 'Subsidised shipping',
   'catalog.filters.self_pickup': 'Self pickup',

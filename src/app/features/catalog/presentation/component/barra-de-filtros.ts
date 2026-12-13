@@ -20,8 +20,6 @@ import { FiltroDesplegable, OpcionDeFiltro } from '@ds/component/filtros/filtro-
 import { FiltroInterruptor } from './filtro-interruptor';
 import { RangoNumerico, RangoPublicado } from '@ds/component/filtros/rango-numerico';
 
-/** Países de origen que se ofrecen. Son los almacenes desde los que sale mercancía hoy. */
-const ORIGENES = ['CN', 'HK', 'US', 'ES', 'MX'];
 /** Certificaciones que el catálogo sabe filtrar. */
 const CERTIFICACIONES = ['CE', 'FCC', 'RoHS', 'FDA', 'EN71'];
 const ORDENES: readonly OrdenDelCatalogo[] = [
@@ -146,13 +144,6 @@ const ORDENES: readonly OrdenDelCatalogo[] = [
             />
           }
           <nx-filtro-desplegable
-            [etiqueta]="t('catalog.filters.ship_from')"
-            [marcador]="t('filters.all')"
-            [opciones]="opcionesDeOrigen"
-            [valor]="criterio().enviaDesde ?? null"
-            (valorChange)="cambia({ enviaDesde: $event ?? undefined })"
-          />
-          <nx-filtro-desplegable
             [etiqueta]="t('catalog.filters.certification')"
             [marcador]="t('filters.all')"
             [opciones]="opcionesDeCertificacion"
@@ -268,10 +259,6 @@ export class BarraDeFiltros {
    */
   protected readonly abierto = signal(false);
 
-  protected readonly opcionesDeOrigen: readonly OpcionDeFiltro[] = ORIGENES.map((c) => ({
-    valor: c,
-    etiqueta: c,
-  }));
   protected readonly opcionesDeCertificacion: readonly OpcionDeFiltro[] = CERTIFICACIONES.map((c) => ({
     valor: c,
     etiqueta: c,

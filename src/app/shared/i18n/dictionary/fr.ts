@@ -2170,7 +2170,6 @@ const diccionario: Record<string, string> = {
   'catalog.filters.shipping_subsidy': 'Livraison subventionnée',
   'catalog.filters.has_video': 'Avec vidéo',
   'catalog.filters.min_rating': 'Note min',
-  'catalog.filters.ship_from': 'Expédié depuis',
   'catalog.home.hot_categories': 'Catégories en vogue',
   'catalog.home.see_all': 'Tout voir',
   'catalog.image_search.drop': 'Déposez une image ici ou cliquez pour parcourir',
