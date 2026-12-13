@@ -14,7 +14,7 @@ interface FormularioDeSubvencion {
 }
 
 /**
- * Las dos bolsas de subvención por producto, en yuanes.
+ * Las dos bolsas de subvención por producto: la del porte en yuanes y la del arancel en euros fijos.
  *
  * <p>Son BOLSAS ESTANCAS: la primera se descuenta del envío del pedido y la segunda del arancel, y lo
  * que sobre de una no cubre la otra. Por eso hay dos campos y no uno, y por eso el que se deja vacío no
@@ -41,7 +41,7 @@ interface FormularioDeSubvencion {
         <p class="text-[11px] text-error mt-0.5">{{ texto }}</p>
       }
       <label for="subvencion-arancel" class="text-xs text-ink-500 mt-2 block">
-        {{ t('admin.catalog.fields.dutyUserCny') }}
+        {{ t('admin.catalog.fields.dutyUserEur') }}
       </label>
       <input
         id="subvencion-arancel"
@@ -128,7 +128,7 @@ export class DialogoSubvencion {
     const valores = this.modelo();
     this.confirma.emit({
       envioCny: valores.envio ?? undefined,
-      arancelCny: valores.arancel ?? undefined,
+      arancelEur: valores.arancel ?? undefined,
       productoIds: valores.ambito === 'seleccion' ? this.seleccion() : undefined,
       categoriaId: valores.ambito === 'categoria' ? (this.categoriaId() ?? undefined) : undefined,
     });

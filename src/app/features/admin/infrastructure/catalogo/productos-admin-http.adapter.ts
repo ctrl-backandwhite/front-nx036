@@ -208,8 +208,8 @@ export class ProductosAdminHttpAdapter
     if (peticion.envioCny !== undefined) {
       cuerpo['shippingUserCny'] = peticion.envioCny;
     }
-    if (peticion.arancelCny !== undefined) {
-      cuerpo['dutyUserCny'] = peticion.arancelCny;
+    if (peticion.arancelEur !== undefined) {
+      cuerpo['dutyUserEur'] = peticion.arancelEur;
     }
     if (peticion.productoIds) {
       cuerpo['productIds'] = peticion.productoIds;

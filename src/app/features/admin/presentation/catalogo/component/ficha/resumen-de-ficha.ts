@@ -52,7 +52,7 @@ import { FilaDeYuanes } from './fila-de-yuanes';
       <nx-fila-de-yuanes
         campo="subvencionDeArancel"
         [etiqueta]="t('admin.catalog.detail.duty_user')"
-        [etiquetaDelCampo]="t('admin.catalog.fields.dutyUserCny')"
+        [etiquetaDelCampo]="t('admin.catalog.fields.dutyUserEur')"
         [ayuda]="t('admin.catalog.detail.duty_user_dbl')"
         [formateado]="ficha().yuanesFormateados.subvencionDeArancel"
         [crudo]="ficha().yuanes.subvencionDeArancel"

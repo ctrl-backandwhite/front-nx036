@@ -233,7 +233,7 @@ describe('DesgloseEditable', () => {
         CESTA_DE_OTRO_CONTEXTO,
         {
           provide: EDICION_DE_FICHA_PORT,
-          useValue: { guardaImporteEnYuanes: guarda, heredaServicioDeAlmacen: hereda },
+          useValue: { guardaImporte: guarda, heredaServicioDeAlmacen: hereda },
         },
       ],
     });

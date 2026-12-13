@@ -229,7 +229,7 @@ export interface DesgloseDePrecio {
   readonly subsidioDeEnvioFormateado?: string;
   readonly subsidioDeEnvioCny?: number | null;
   readonly subsidioDeArancelFormateado?: string;
-  readonly subsidioDeArancelCny?: number | null;
+  readonly subsidioDeArancelEur?: number | null;
   /**
    * Servicios de almacén (etiquetado y reempaquetado), en CNY por unidad. El `Cny` es el valor PROPIO
    * del producto: nulo significa que hereda el global. El formateado es el importe aplicado, sea

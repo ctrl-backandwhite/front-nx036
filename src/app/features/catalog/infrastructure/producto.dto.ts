@@ -101,7 +101,7 @@ export interface FichaDto extends ResumenDto {
   precioBaseFormatted?: string | null;
   surchargeFormatted?: string;
   shippingUserCny?: number | null;
-  dutyUserCny?: number | null;
+  dutyUserEur?: number | null;
   shippingUserFormatted?: string;
   dutyUserFormatted?: string;
   etiquetadoCny?: number | null;
@@ -297,7 +297,7 @@ function aDesgloseDeVariante(
     subsidioDeEnvioFormateado: desglose.shippingUserFormatted,
     subsidioDeEnvioCny: dto.shippingUserCny,
     subsidioDeArancelFormateado: desglose.dutyUserFormatted,
-    subsidioDeArancelCny: dto.dutyUserCny,
+    subsidioDeArancelEur: dto.dutyUserEur,
     etiquetadoFormateado: desglose.etiquetadoFormatted ?? dto.etiquetadoFormatted ?? undefined,
     etiquetadoCny: dto.etiquetadoCny,
     reempaquetadoFormateado: desglose.reempaquetadoFormatted ?? dto.reempaquetadoFormatted ?? undefined,
@@ -398,7 +398,7 @@ function aDesglose(dto: FichaDto): DesgloseDePrecio | undefined {
     subsidioDeEnvioFormateado: dto.shippingUserFormatted,
     subsidioDeEnvioCny: dto.shippingUserCny,
     subsidioDeArancelFormateado: dto.dutyUserFormatted,
-    subsidioDeArancelCny: dto.dutyUserCny,
+    subsidioDeArancelEur: dto.dutyUserEur,
     etiquetadoFormateado: dto.etiquetadoFormatted ?? undefined,
     etiquetadoCny: dto.etiquetadoCny,
     reempaquetadoFormateado: dto.reempaquetadoFormatted ?? undefined,

@@ -80,7 +80,7 @@ export interface FichaDto {
   videoUrl?: string;
   surchargePct?: number | null;
   shippingUserCny?: number | null;
-  dutyUserCny?: number | null;
+  dutyUserEur?: number | null;
   surchargeFormatted?: string;
   shippingUserFormatted?: string;
   dutyUserFormatted?: string;

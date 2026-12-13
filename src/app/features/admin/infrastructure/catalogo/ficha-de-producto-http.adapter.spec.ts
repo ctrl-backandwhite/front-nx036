@@ -44,7 +44,7 @@ describe('adaptadores de la ficha de producto', () => {
       surchargePct: 3,
       surchargeFormatted: '0,41 €',
       shippingUserCny: 1,
-      dutyUserCny: 0,
+      dutyUserEur: 0,
       images: [{ id: 'i1', sourceUrl: 'https://o.jpg', position: 0, role: 'GALLERY' }],
       variantOptions: [
         { id: 'e1', nameZh: '颜色', name: 'Color', position: 0, values: [{ id: 'v1', valueZh: '白色', position: 0 }] },
