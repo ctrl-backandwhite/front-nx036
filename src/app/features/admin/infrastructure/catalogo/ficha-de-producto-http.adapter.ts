@@ -18,7 +18,7 @@ import { aVariante } from './variantes-http.adapter';
 const NOMBRE_EN_BACKEND: Readonly<Record<ImporteEnYuanes, string>> = {
   recargo: 'surchargePct',
   subvencionDeEnvio: 'shippingUserCny',
-  subvencionDeArancel: 'dutyUserCny',
+  subvencionDeArancel: 'dutyUserEur',
   etiquetado: 'etiquetadoCny',
   reempaquetado: 'reempaquetadoCny',
 };
@@ -101,7 +101,7 @@ function yuanesDe(dto: FichaDto) {
     yuanes: {
       recargo: dto.surchargePct,
       subvencionDeEnvio: dto.shippingUserCny,
-      subvencionDeArancel: dto.dutyUserCny,
+      subvencionDeArancel: dto.dutyUserEur,
       etiquetado: dto.etiquetadoCny,
       reempaquetado: dto.reempaquetadoCny,
     },

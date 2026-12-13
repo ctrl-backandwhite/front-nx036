@@ -19,7 +19,7 @@ const EJEMPLO_DE_PRODUCTOS = `[
     "margenInternoPct": 50.00,
     "surchargePct": 0.00,
     "shippingUserCny": 0.00,
-    "dutyUserCny": 0.00,
+    "dutyUserEur": 0.00,
     "moq": 1,
     "imageUrls": ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800"]
   }
@@ -59,7 +59,7 @@ const PLANTILLA_DE_PRODUCTOS = `[
     "margenInternoPct": 50.00,
     "surchargePct": 0.00,
     "shippingUserCny": 0.00,
-    "dutyUserCny": 0.00,
+    "dutyUserEur": 0.00,
     "etiquetadoCny": 0.50,
     "reempaquetadoCny": 2.00,
     "moq": 1,

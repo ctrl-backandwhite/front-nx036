@@ -171,7 +171,7 @@ describe('casos de uso del catálogo', () => {
     });
 
     it('rechaza un importe negativo', async () => {
-      const resultado = await TestBed.inject(AplicaSubvencion).ejecuta({ arancelCny: -3 });
+      const resultado = await TestBed.inject(AplicaSubvencion).ejecuta({ arancelEur: -3 });
       expect(resultado.ok).toBe(false);
     });
   });

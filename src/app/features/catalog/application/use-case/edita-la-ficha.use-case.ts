@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { CampoEnYuanes, EDICION_DE_FICHA_PORT, ServicioDeAlmacen } from '../../domain/port/edicion-de-ficha.port';
+import { CampoDeImporte, EDICION_DE_FICHA_PORT, ServicioDeAlmacen } from '../../domain/port/edicion-de-ficha.port';
 import { FichaDeProducto } from '../../domain/model/producto';
 
 /**
@@ -34,12 +34,12 @@ export class EditaLaFicha {
     return this.puerto.guardaUrlDeOrigen(idDelProducto, url);
   }
 
-  guardaImporteEnYuanes(
+  guardaImporte(
     idDelProducto: string,
-    campo: CampoEnYuanes,
+    campo: CampoDeImporte,
     valor: number,
   ): Promise<Result<FichaDeProducto, AppError>> {
-    return this.puerto.guardaImporteEnYuanes(idDelProducto, campo, valor);
+    return this.puerto.guardaImporte(idDelProducto, campo, valor);
   }
 
   /** El producto deja de llevar valor propio y hereda el global del servicio de almacén. */
@@ -53,7 +53,7 @@ export class EditaLaFicha {
   /** Los tres importes de una vez: un solo viaje y una sola ficha de vuelta. */
   guardaImportesEnYuanes(
     idDelProducto: string,
-    importes: Partial<Record<CampoEnYuanes, number>>,
+    importes: Partial<Record<CampoDeImporte, number>>,
   ): Promise<Result<FichaDeProducto, AppError>> {
     return this.puerto.guardaImportesEnYuanes(idDelProducto, importes);
   }

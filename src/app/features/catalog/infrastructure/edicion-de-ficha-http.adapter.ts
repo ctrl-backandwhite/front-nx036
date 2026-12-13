@@ -3,7 +3,7 @@ import { ApiService } from '@core/http/api.service';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { CampoEnYuanes, EdicionDeFichaPort, ServicioDeAlmacen } from '../domain/port/edicion-de-ficha.port';
+import { CampoDeImporte, EdicionDeFichaPort, ServicioDeAlmacen } from '../domain/port/edicion-de-ficha.port';
 import { FichaDeProducto } from '../domain/model/producto';
 import { FichaDto, aFicha } from './producto.dto';
 
@@ -46,7 +46,7 @@ export class EdicionDeFichaHttpAdapter implements EdicionDeFichaPort {
   }
 
   /**
-   * Guarda UN importe en yuanes por su nombre de campo.
+   * Guarda UN importe por su nombre de campo.
    *
    * <p>Se manda solo el que se toca. Enviar los tres pisaría las bolsas de subsidio que no se estaban
    * editando, y esas dos bolsas son estancas por diseño: una cubre el envío y la otra el arancel.
@@ -66,9 +66,9 @@ export class EdicionDeFichaHttpAdapter implements EdicionDeFichaPort {
     );
   }
 
-  guardaImporteEnYuanes(
+  guardaImporte(
     idDelProducto: string,
-    campo: CampoEnYuanes,
+    campo: CampoDeImporte,
     valor: number,
   ): Promise<Result<FichaDeProducto, AppError>> {
     return this.guardaImportesEnYuanes(idDelProducto, { [campo]: valor });
@@ -102,7 +102,7 @@ export class EdicionDeFichaHttpAdapter implements EdicionDeFichaPort {
    */
   async guardaImportesEnYuanes(
     idDelProducto: string,
-    importes: Partial<Record<CampoEnYuanes, number>>,
+    importes: Partial<Record<CampoDeImporte, number>>,
   ): Promise<Result<FichaDeProducto, AppError>> {
     return mapea(
       await this.api.put<FichaDto>(

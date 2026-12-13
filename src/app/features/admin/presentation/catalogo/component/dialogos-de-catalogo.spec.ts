@@ -130,7 +130,7 @@ describe('DialogoSubvencion', () => {
     await userEvent.type(screen.getByLabelText(t('admin.catalog.fields.shippingUserCny')), '2');
     await userEvent.click(screen.getByRole('button', { name: t('actions.save') }));
 
-    expect(peticiones[0]).toMatchObject({ envioCny: 2, arancelCny: undefined });
+    expect(peticiones[0]).toMatchObject({ envioCny: 2, arancelEur: undefined });
   });
 
   /** Sin categoría en el filtro no hay a qué aplicarlo. */

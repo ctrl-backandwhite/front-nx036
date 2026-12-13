@@ -11,22 +11,23 @@ import { FichaDeProducto } from '../model/producto';
  * carga en diferido —solo se descarga si quien mira es administrador—. Que sea otro puerto es lo que
  * permite que ese código ni siquiera viaje al navegador de quien compra.
  *
- * <p>Los importes en yuanes se guardan POR NOMBRE DE CAMPO: se manda solo el que se toca y el que no
+ * <p>Los importes se guardan POR NOMBRE DE CAMPO: se manda solo el que se toca y el que no
  * viaja se queda como estaba, que es justo lo que permite cambiar una bolsa de subsidio sin pisar la
  * otra.
  */
 /**
  * Lo que el administrador retoca a mano desde la ficha.
  *
- * <p>Casi todos son importes en YUANES. La excepción es `margenInternoPct`, que es un PORCENTAJE:
+ * <p>Casi todos son importes en YUANES. Hay dos excepciones. `dutyUserEur` va en EUROS fijos
+ * (13-dic-2026), porque cubre el cargo de 5 € por partida de la UE. `margenInternoPct` es un PORCENTAJE:
  * ocupa el hueco donde hasta el 25-sep-2026 había un importe llamado «IVA» que nunca fue el IVA de
  * China —ese es el 13 %— sino el 50 % exacto de la base, o sea margen nuestro con otro nombre.
  * Guardado en porcentaje sigue al coste del proveedor sin que nadie lo recalcule.
  */
-export type CampoEnYuanes =
+export type CampoDeImporte =
   | 'surchargePct'
   | 'shippingUserCny'
-  | 'dutyUserCny'
+  | 'dutyUserEur'
   | 'margenInternoPct'
   | 'etiquetadoCny'
   | 'reempaquetadoCny';
@@ -46,14 +47,14 @@ export interface EdicionDeFichaPort {
   /** Igual que la anterior: el enlace de origen se guarda y vuelve la ficha, no un simple «vale». */
   guardaUrlDeOrigen(idDelProducto: string, url: string): Promise<Result<FichaDeProducto, AppError>>;
   /**
-   * Guarda uno o VARIOS importes en yuanes y devuelve la ficha ya recalculada.
+   * Guarda uno o VARIOS importes (en la unidad de cada campo) y devuelve la ficha ya recalculada.
    *
    * <p>Devolverla es lo que permite pintar el cambio sin volver a pedir la ficha entera. El backend ya
    * la contestaba —su retoque rápido responde con el producto completo— y aquí se descartaba.
    */
-  guardaImporteEnYuanes(
+  guardaImporte(
     idDelProducto: string,
-    campo: CampoEnYuanes,
+    campo: CampoDeImporte,
     valor: number,
   ): Promise<Result<FichaDeProducto, AppError>>;
 
@@ -66,7 +67,7 @@ export interface EdicionDeFichaPort {
    */
   guardaImportesEnYuanes(
     idDelProducto: string,
-    importes: Partial<Record<CampoEnYuanes, number>>,
+    importes: Partial<Record<CampoDeImporte, number>>,
   ): Promise<Result<FichaDeProducto, AppError>>;
   /**
    * Borra el valor PROPIO de un servicio de almacén: el producto vuelve a heredar el global.

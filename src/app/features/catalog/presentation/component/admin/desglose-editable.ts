@@ -7,11 +7,11 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 import { GuiaPuntos } from '@ds/component/guia-puntos/guia-puntos';
 import { AvisosStore } from '@ds/component/avisos/avisos.store';
 import { DesgloseDePrecio, FichaDeProducto } from '../../../domain/model/producto';
-import { CampoEnYuanes, ServicioDeAlmacen } from '../../../domain/port/edicion-de-ficha.port';
+import { CampoDeImporte, ServicioDeAlmacen } from '../../../domain/port/edicion-de-ficha.port';
 import { EditaLaFicha } from '../../../application/use-case/edita-la-ficha.use-case';
 
 interface FilaEditable {
-  readonly campo: CampoEnYuanes;
+  readonly campo: CampoDeImporte;
   readonly clave: string;
   readonly claveDeAyuda: string;
   readonly mostrado: string;
@@ -208,7 +208,7 @@ export class DesgloseEditable {
 
   protected readonly iconoDeLapiz = faPencil;
 
-  protected readonly editando = signal<CampoEnYuanes | null>(null);
+  protected readonly editando = signal<CampoDeImporte | null>(null);
 
   /** Lo que se está tecleando. En yuanes y como NÚMERO: es un campo numérico, no un texto. */
   private readonly borrador = signal<{ importe: number | null }>({ importe: 0 });
@@ -284,11 +284,13 @@ export class DesgloseEditable {
         crudo: desglose.subsidioDeEnvioCny ?? null,
       },
       {
-        campo: 'dutyUserCny',
+        // SUBSIDIO DE ARANCEL, en EUROS fijos (13-dic-2026): cubre el cargo de 5 € por partida de la UE.
+        campo: 'dutyUserEur',
         clave: 'product.price.duty_user',
         claveDeAyuda: 'product.price.duty_user_dbl',
+        sufijo: '€',
         mostrado: desglose.subsidioDeArancelFormateado ?? '',
-        crudo: desglose.subsidioDeArancelCny ?? null,
+        crudo: desglose.subsidioDeArancelEur ?? null,
       },
       filaDeServicio('etiquetado', desglose.etiquetadoFormateado, desglose.etiquetadoCny),
       filaDeServicio('reempaquetado', desglose.reempaquetadoFormateado, desglose.reempaquetadoCny),
@@ -311,14 +313,14 @@ export class DesgloseEditable {
     this.cambiado.emit(resultado.valor);
   }
 
-  protected async guarda(campo: CampoEnYuanes): Promise<void> {
+  protected async guarda(campo: CampoDeImporte): Promise<void> {
     const valor = this.borrador().importe;
     this.editando.set(null);
     // Un único sitio al que preguntar si el importe vale, en vez de repetir aquí la regla.
     if (this.formulario().invalid() || valor === null) {
       return;
     }
-    const resultado = await this.editor.guardaImporteEnYuanes(this.idDelProducto(), campo, valor);
+    const resultado = await this.editor.guardaImporte(this.idDelProducto(), campo, valor);
     if (!resultado.ok) {
       this.avisos.error(resultado.error.mensaje || this.t('admin.catalog.edit.error'));
       return;
