@@ -2169,7 +2169,6 @@ const diccionario: Record<string, string> = {
   'catalog.filters.shipping_subsidy': 'Gesubsidieerde verzending',
   'catalog.filters.has_video': 'Met video',
   'catalog.filters.min_rating': 'Min. beoordeling',
-  'catalog.filters.ship_from': 'Verzonden vanuit',
   'catalog.home.hot_categories': 'Populaire categorieën',
   'catalog.home.see_all': 'Alles bekijken',
   'catalog.image_search.drop': 'Sleep een afbeelding hierheen of klik om te bladeren',

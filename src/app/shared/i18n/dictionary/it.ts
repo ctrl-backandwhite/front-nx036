@@ -2169,7 +2169,6 @@ const diccionario: Record<string, string> = {
   'catalog.filters.shipping_subsidy': 'Spedizione sovvenzionata',
   'catalog.filters.has_video': 'Con video',
   'catalog.filters.min_rating': 'Valutazione min',
-  'catalog.filters.ship_from': 'Spedito da',
   'catalog.home.hot_categories': 'Categorie in evidenza',
   'catalog.home.see_all': 'Vedi tutto',
   'catalog.image_search.drop': 'Trascina qui un\'immagine o clicca per sfogliare',

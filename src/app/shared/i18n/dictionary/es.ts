@@ -2571,7 +2571,6 @@ const diccionario: Record<string, string> = {
   'catalog.view.grid': 'Cuadrícula',
   'catalog.view.list': 'Lista',
   'catalog.filters.more': 'Más filtros',
-  'catalog.filters.ship_from': 'Origen del envío',
   'catalog.filters.free_shipping': 'Envío gratis',
   'catalog.filters.shipping_subsidy': 'Envío subvencionado',
   'catalog.filters.self_pickup': 'Recogida en sitio',

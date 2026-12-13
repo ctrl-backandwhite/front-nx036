@@ -49,7 +49,6 @@ export interface CriterioDeBusqueda {
   readonly proveedor?: string;
   readonly precioMinimo?: string;
   readonly precioMaximo?: string;
-  readonly enviaDesde?: string;
   readonly conSubsidioEnvio: boolean;
   readonly conVideo: boolean;
   readonly valoracionMinima?: string;
@@ -101,7 +100,6 @@ const PARAMETROS_DE_TEXTO = {
   supplierId: 'proveedor',
   minPrice: 'precioMinimo',
   maxPrice: 'precioMaximo',
-  shipFrom: 'enviaDesde',
   minRating: 'valoracionMinima',
   certification: 'certificacion',
   promotionId: 'promocion',
@@ -158,7 +156,6 @@ export function cuantosFiltros(criterio: CriterioDeBusqueda): number {
     criterio.proveedor,
     criterio.precioMinimo,
     criterio.precioMaximo,
-    criterio.enviaDesde,
     criterio.conSubsidioEnvio || undefined,
     criterio.conVideo || undefined,
     criterio.valoracionMinima,

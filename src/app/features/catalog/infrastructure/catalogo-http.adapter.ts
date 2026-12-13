@@ -158,7 +158,6 @@ export class CatalogoHttpAdapter implements CatalogoPort, TaxonomiaPort, Portada
       supplierId: criterio.proveedor,
       minPrice: criterio.precioMinimo,
       maxPrice: criterio.precioMaximo,
-      shipFrom: criterio.enviaDesde,
       shippingSubsidy: criterio.conSubsidioEnvio || undefined,
       hasVideo: criterio.conVideo || undefined,
       minRating: criterio.valoracionMinima,
