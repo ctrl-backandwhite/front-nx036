@@ -288,11 +288,18 @@ describe('BarraDeFiltros', () => {
    * Cada control devuelve el criterio ENTERO con su campo cambiado. Se recorren todos porque el fallo
    * típico es que uno se quede sin conectar: no se ve, sencillamente ese filtro no filtra.
    */
+  it('no ofrece filtrar por el origen del envío', async () => {
+    // Se quitó el 13-dic-2026: ofrecía países (CN, HK, US, ES, MX) y el producto guarda la CIUDAD del
+    // proveedor («Guangzhou, Guangdong»), así que devolvía siempre cero. Y hoy todo sale de China.
+    const { vista } = await monta(true);
+    expect(vista.queryByText(/origen del envío|ship from|ships from/i)).toBeNull();
+  });
+
   it('cada control escribe su parte del criterio', async () => {
     const { vista } = await monta(true);
     const desplegables = chips(vista);
     // Posición dentro del panel: la 1 es la primera opción de verdad; el orden `price_asc` es la 8.
-    const posiciones = [1, 1, 1, 1, 1, 1, 8];
+    const posiciones = [1, 1, 1, 1, 1, 8];
     for (const [i, posicion] of posiciones.entries()) {
       await elige(desplegables[i], posicion);
       vista.fixture.detectChanges();
@@ -300,7 +307,6 @@ describe('BarraDeFiltros', () => {
     const criterio = vista.fixture.componentInstance.criterio();
     expect(criterio.categoria).toBe('c1');
     expect(criterio.proveedor).toBe('s1');
-    expect(criterio.enviaDesde).toBe('CN');
     expect(criterio.certificacion).toBe('CE');
     expect(criterio.verificado).toBe('true');
     expect(criterio.valoracionMinima).toBe('4');
