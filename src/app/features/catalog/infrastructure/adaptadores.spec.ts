@@ -163,7 +163,7 @@ describe('CatalogoHttpAdapter', () => {
       source: '1688',
       externalId: '1',
       shippingUserCny: 12,
-      dutyUserCny: 3,
+      dutyUserEur: 3,
       variants: [
         {
           id: 'v1',
@@ -184,7 +184,7 @@ describe('CatalogoHttpAdapter', () => {
     expect(variante?.desglose?.envioFormateado).toBe('1,80 €');
     expect(variante?.desglose?.gananciaFormateada).toBe('2,40 €');
     expect(variante?.desglose?.subsidioDeEnvioCny).toBe(12);
-    expect(variante?.desglose?.subsidioDeArancelCny).toBe(3);
+    expect(variante?.desglose?.subsidioDeArancelEur).toBe(3);
   });
 
   it('el desglose de la ficha trae los servicios de almacén, propios o heredados', async () => {
@@ -388,9 +388,9 @@ describe('EdicionDeFichaHttpAdapter', () => {
    * él volvería en el idioma por defecto y el título cambiaría solo al guardar un importe.
    */
   it('guarda SOLO el importe que se toca', async () => {
-    void TestBed.inject(EdicionDeFichaHttpAdapter).guardaImporteEnYuanes('p1', 'dutyUserCny', 12.5);
+    void TestBed.inject(EdicionDeFichaHttpAdapter).guardaImporte('p1', 'dutyUserEur', 12.5);
     const peticion = http.expectOne((r) => r.url.startsWith(`${BASE}/api/admin/catalog/products/p1`));
-    expect(peticion.request.body).toEqual({ dutyUserCny: 12.5 });
+    expect(peticion.request.body).toEqual({ dutyUserEur: 12.5 });
     peticion.flush({ id: 'p1', slug: 'p1', title: 'Gorro' });
   });
 

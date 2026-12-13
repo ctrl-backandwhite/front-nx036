@@ -29,7 +29,7 @@ describe('EditaLaFicha', () => {
   const puerto = {
     marcaVerificado: vi.fn().mockResolvedValue(exito(undefined)),
     guardaUrlDeOrigen: vi.fn().mockResolvedValue(exito(undefined)),
-    guardaImporteEnYuanes: vi.fn().mockResolvedValue(exito(undefined)),
+    guardaImporte: vi.fn().mockResolvedValue(exito(undefined)),
     borraImagen: vi.fn().mockResolvedValue(exito(undefined)),
     anadeImagen: vi.fn().mockResolvedValue(exito(undefined)),
     reordenaImagenes: vi.fn().mockResolvedValue(exito(undefined)),
@@ -52,7 +52,7 @@ describe('EditaLaFicha', () => {
   it('cada gesto llega a su método del puerto', async () => {
     await editor.marcaVerificado('p1', true);
     await editor.guardaUrlDeOrigen('p1', 'https://detail.1688.com/offer/1.html');
-    await editor.guardaImporteEnYuanes('p1', 'shippingUserCny', 4);
+    await editor.guardaImporte('p1', 'shippingUserCny', 4);
     await editor.borraImagen('i1');
     await editor.anadeImagen('p1', 'foto.jpg');
     await editor.reordenaImagenes('p1', ['b', 'a']);
@@ -65,7 +65,7 @@ describe('EditaLaFicha', () => {
       'p1',
       'https://detail.1688.com/offer/1.html',
     );
-    expect(puerto.guardaImporteEnYuanes).toHaveBeenCalledWith('p1', 'shippingUserCny', 4);
+    expect(puerto.guardaImporte).toHaveBeenCalledWith('p1', 'shippingUserCny', 4);
     expect(puerto.borraImagen).toHaveBeenCalledWith('i1');
     expect(puerto.anadeImagen).toHaveBeenCalledWith('p1', 'foto.jpg');
     expect(puerto.reordenaImagenes).toHaveBeenCalledWith('p1', ['b', 'a']);

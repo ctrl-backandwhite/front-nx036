@@ -23,8 +23,8 @@ export class AplicaSubvencion {
   private readonly masivos = inject(PRODUCTOS_MASIVOS_PORT);
 
   ejecuta(peticion: PeticionDeSubvencion): Promise<Result<number, AppError>> {
-    const sinImportes = peticion.envioCny === undefined && peticion.arancelCny === undefined;
-    if (sinImportes || invalido(peticion.envioCny) || invalido(peticion.arancelCny)) {
+    const sinImportes = peticion.envioCny === undefined && peticion.arancelEur === undefined;
+    if (sinImportes || invalido(peticion.envioCny) || invalido(peticion.arancelEur)) {
       return Promise.resolve(fallo(creaError('peticion-invalida')));
     }
     return this.masivos.fijaSubvencion(peticion);

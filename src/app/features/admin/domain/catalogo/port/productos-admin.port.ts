@@ -37,7 +37,7 @@ export interface PeticionDeRecargo extends AmbitoMasivo {
 }
 
 /**
- * Las dos bolsas de subvención, en yuanes.
+ * Las dos bolsas de subvención: la del porte en yuanes y la del arancel en euros fijos (13-dic-2026).
  *
  * <p>Cada una cubre UNA sola cosa —la primera se descuenta del envío y la segunda del arancel— y lo que
  * sobre de una no cubre la otra. El importe ausente deja esa bolsa como estaba, para poder tocar una
@@ -45,7 +45,7 @@ export interface PeticionDeRecargo extends AmbitoMasivo {
  */
 export interface PeticionDeSubvencion extends AmbitoMasivo {
   readonly envioCny?: number;
-  readonly arancelCny?: number;
+  readonly arancelEur?: number;
 }
 
 /** Las acciones que se aplican a muchos productos de una vez. */
