@@ -38,7 +38,6 @@ const diccionario: Record<string, string> = {
   'reset.back_login': 'Back to sign in',
   'reset.sending': 'Sending…',
   'reset.saving': 'Saving…',
-  'reset.request_ok': 'If that address has an account, you’ll get an email with the link',
   'reset.request_error': 'The link could not be sent',
   'reset.confirm_ok': 'Password updated',
   'reset.confirm_error': 'The password could not be updated',
@@ -240,6 +239,7 @@ const diccionario: Record<string, string> = {
   'promo.banner.daysLeft': '{n} days left',
   'footer.link.notice': 'Legal notice',
   'footer.link.withdrawal': 'Returns and withdrawal',
+  'footer.link.account_deletion': 'Delete my account',
   'footer.link.cookie_prefs': 'Cookie preferences',
   'cookies.table.title': 'Cookies we use',
   'cookies.table.name': 'Name',
@@ -3282,6 +3282,8 @@ const diccionario: Record<string, string> = {
   'seo.register.desc': 'Create your NX036 account and buy cross-border bestsellers by the unit, at a settled price and with tracking on every order.',
   'seo.status.title': 'Service status',
   'seo.status.desc': 'Real-time availability of the NX036 platform and its services.',
+  'seo.account_deletion.title': 'Delete your NX036 account',
+  'seo.account_deletion.desc': 'How to delete your NX036 account from the app or the website, which data is erased and which is kept by law.',
 
   // Comisión POR AFILIADO (25-sep-2026). Distinta de la configuración general del programa: subirle el
   // porcentaje a uno no se lo sube al resto, que es la regla del titular.

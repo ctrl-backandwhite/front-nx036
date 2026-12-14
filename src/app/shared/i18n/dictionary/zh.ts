@@ -38,7 +38,6 @@ const diccionario: Record<string, string> = {
   'reset.back_login': '返回登录',
   'reset.sending': '发送中…',
   'reset.saving': '保存中…',
-  'reset.request_ok': '如果该邮箱已注册，您将收到含链接的邮件',
   'reset.request_error': '无法发送链接',
   'reset.confirm_ok': '密码已更新',
   'reset.confirm_error': '无法更新密码',
@@ -662,6 +661,7 @@ const diccionario: Record<string, string> = {
   'promo.banner.daysLeft': '还剩 {n} 天',
   'footer.link.notice': '法律声明',
   'footer.link.withdrawal': '退货与撤销权',
+  'footer.link.account_deletion': '删除我的账户',
   'footer.link.cookie_prefs': 'Cookie 偏好设置',
   'cookies.table.title': '我们使用的 Cookie',
   'cookies.table.name': '名称',
@@ -3245,6 +3245,8 @@ const diccionario: Record<string, string> = {
   'seo.register.desc': '注册 NX036 账户,按件购买跨境爆款,价格透明,每笔订单均可跟踪。',
   'seo.status.title': '服务状态',
   'seo.status.desc': 'NX036 平台及其服务的实时可用性。',
+  'seo.account_deletion.title': '删除您的 NX036 账户',
+  'seo.account_deletion.desc': '如何在应用或网站中删除 NX036 账户,哪些数据会被删除,哪些依法保留。',
 
   // Comisión POR AFILIADO (25-sep-2026). Distinta de la configuración general del programa: subirle el
   // porcentaje a uno no se lo sube al resto, que es la regla del titular.

@@ -38,7 +38,6 @@ const diccionario: Record<string, string> = {
   'reset.back_login': 'Volver al inicio de sesión',
   'reset.sending': 'Enviando…',
   'reset.saving': 'Guardando…',
-  'reset.request_ok': 'Si esa dirección tiene cuenta, recibirás un correo con el enlace',
   'reset.request_error': 'No se ha podido enviar el enlace',
   'reset.confirm_ok': 'Contraseña actualizada',
   'reset.confirm_error': 'No se ha podido actualizar la contraseña',
@@ -240,6 +239,7 @@ const diccionario: Record<string, string> = {
   'promo.banner.daysLeft': 'Quedan {n} días',
   'footer.link.notice': 'Aviso legal',
   'footer.link.withdrawal': 'Devoluciones y desistimiento',
+  'footer.link.account_deletion': 'Eliminar mi cuenta',
   'footer.link.cookie_prefs': 'Preferencias de cookies',
   'cookies.table.title': 'Cookies que utilizamos',
   'cookies.table.name': 'Nombre',
@@ -3255,6 +3255,8 @@ const diccionario: Record<string, string> = {
   'seo.register.desc': 'Crea tu cuenta en NX036 y compra bestsellers transfronterizos por unidades, con el precio cerrado y seguimiento de cada pedido.',
   'seo.status.title': 'Estado del servicio',
   'seo.status.desc': 'Disponibilidad en tiempo real de la plataforma NX036 y de sus servicios.',
+  'seo.account_deletion.title': 'Eliminar tu cuenta de NX036',
+  'seo.account_deletion.desc': 'Cómo eliminar tu cuenta de NX036 desde la app o la web, qué datos se borran y cuáles se conservan por ley.',
 
   // Comisión POR AFILIADO (25-sep-2026). Distinta de la configuración general del programa: subirle el
   // porcentaje a uno no se lo sube al resto, que es la regla del titular.

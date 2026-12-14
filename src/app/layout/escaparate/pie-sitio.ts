@@ -33,6 +33,7 @@ const COLUMNAS = [
       { texto: 'footer.link.cookies', destino: '/legal/cookies' },
       { texto: 'footer.link.notice', destino: '/legal/notice' },
       { texto: 'footer.link.withdrawal', destino: '/legal/withdrawal' },
+      { texto: 'footer.link.account_deletion', destino: '/legal/account-deletion' },
       { texto: 'footer.link.contact', destino: '/contact' },
     ],
   },

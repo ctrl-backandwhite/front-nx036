@@ -38,7 +38,6 @@ const diccionario: Record<string, string> = {
   'reset.back_login': 'Terug naar inloggen',
   'reset.sending': 'Versturen…',
   'reset.saving': 'Opslaan…',
-  'reset.request_ok': 'Als dat adres een account heeft, ontvang je een e-mail met de link',
   'reset.request_error': 'De link kon niet worden verstuurd',
   'reset.confirm_ok': 'Wachtwoord bijgewerkt',
   'reset.confirm_error': 'Het wachtwoord kon niet worden bijgewerkt',
@@ -961,6 +960,7 @@ const diccionario: Record<string, string> = {
   'promo.banner.daysLeft': 'Nog {n} dagen',
   'footer.link.notice': 'Juridische kennisgeving',
   'footer.link.withdrawal': 'Retouren en herroeping',
+  'footer.link.account_deletion': 'Mijn account verwijderen',
   'footer.link.cookie_prefs': 'Cookievoorkeuren',
   'cookies.table.title': 'Cookies die we gebruiken',
   'cookies.table.name': 'Naam',
@@ -3245,6 +3245,8 @@ const diccionario: Record<string, string> = {
   'seo.register.desc': 'Maak je NX036-account aan en koop grensoverschrijdende bestsellers per stuk, tegen een vaste prijs en met tracking op elke bestelling.',
   'seo.status.title': 'Servicestatus',
   'seo.status.desc': 'Realtime beschikbaarheid van het NX036-platform en zijn diensten.',
+  'seo.account_deletion.title': 'Je NX036-account verwijderen',
+  'seo.account_deletion.desc': 'Hoe je je NX036-account via de app of de website verwijdert, welke gegevens worden gewist en welke wettelijk worden bewaard.',
 
   // Comisión POR AFILIADO (25-sep-2026). Distinta de la configuración general del programa: subirle el
   // porcentaje a uno no se lo sube al resto, que es la regla del titular.
