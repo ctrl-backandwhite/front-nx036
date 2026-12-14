@@ -34,8 +34,8 @@ describe('DenunciasHttpAdapter', () => {
     peticion.flush({
       items: [
         {
-          id: 'd1', reviewId: 'r1', productId: 'p1', productTitle: 'Zapatillas', reviewText: 'Texto',
-          reviewAuthor: 'Ana', reason: 'SPAM', comment: 'es publicidad', reportCount: 3,
+          id: 'd1', reviewId: 'r1', productId: 'p1', productTitle: 'Zapatillas', reviewTitle: 'Mala',
+          reviewBody: 'Texto', authorName: 'Ana', reason: 'SPAM', comment: 'es publicidad', reportCount: 3,
           status: 'OPEN', createdAt: '2026-12-14T10:00:00Z',
         },
       ],
@@ -49,7 +49,7 @@ describe('DenunciasHttpAdapter', () => {
       expect(resultado.valor.paginas).toBe(3);
       expect(resultado.valor.elementos[0]).toEqual({
         id: 'd1', idDeResena: 'r1', idDeProducto: 'p1', producto: 'Zapatillas',
-        textoDeLaResena: 'Texto', autorDeLaResena: 'Ana', motivo: 'SPAM', comentario: 'es publicidad',
+        textoDeLaResena: 'Mala — Texto', autorDeLaResena: 'Ana', motivo: 'SPAM', comentario: 'es publicidad',
         numeroDeDenuncias: 3, estado: 'OPEN', creadaEl: '2026-12-14T10:00:00Z',
       });
     }
@@ -60,7 +60,7 @@ describe('DenunciasHttpAdapter', () => {
 
     const enCurso = adaptador.busca(undefined, 0, 20);
     const peticion = red.expectOne((p) => p.url === '/api/admin/reviews/reports');
-    // Sin estado no se manda el parámetro (el cliente HTTP descarta los vacíos): el backend lista todas.
+    // Sin estado no se manda el parámetro: el backend entiende OPEN.
     expect(peticion.request.params.get('status')).toBeNull();
     peticion.flush({ items: [{ id: 'd2', productSlug: 'zapatillas-rojas' }] });
 

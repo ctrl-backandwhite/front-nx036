@@ -10,8 +10,8 @@ import { cifra } from './cifra';
 import { sinCuerpo } from './sin-cuerpo';
 
 /**
- * El contrato acordado con el backend. Si un nombre de campo cambia, se cambia SOLO aquí.
- * `productTitle` puede llegar como `productSlug` mientras el backend no cierre el contrato.
+ * `ReportView` del backend (`GET /api/admin/reviews/reports`). Si un nombre de campo cambia, se cambia SOLO
+ * aquí. El título del producto puede faltar; entonces se enseña su slug.
  */
 interface DenunciaDto {
   id: string;
@@ -19,8 +19,9 @@ interface DenunciaDto {
   productId?: string;
   productTitle?: string;
   productSlug?: string;
-  reviewText?: string;
-  reviewAuthor?: string;
+  reviewTitle?: string;
+  reviewBody?: string;
+  authorName?: string;
   reason?: string;
   comment?: string;
   reportCount?: number;
@@ -34,8 +35,8 @@ function aDenuncia(dto: DenunciaDto): DenunciaDeResena {
     idDeResena: dto.reviewId ?? '',
     idDeProducto: dto.productId ?? '',
     producto: dto.productTitle ?? dto.productSlug ?? '',
-    textoDeLaResena: dto.reviewText ?? '',
-    autorDeLaResena: dto.reviewAuthor ?? '',
+    textoDeLaResena: [dto.reviewTitle, dto.reviewBody].filter((t) => t && t.trim()).join(' — '),
+    autorDeLaResena: dto.authorName ?? '',
     motivo: dto.reason ?? 'OTHER',
     comentario: dto.comment ?? '',
     numeroDeDenuncias: Math.max(1, cifra(dto.reportCount)),
@@ -54,8 +55,9 @@ export class DenunciasHttpAdapter implements DenunciasPort {
     pagina: number,
     tamano: number,
   ): Promise<Result<Pagina<DenunciaDeResena>, AppError>> {
+    // Sin estado no se manda el parámetro: el backend entiende OPEN, y un `status=` vacío no es un estado.
     const respuesta = await this.api.get<PaginaDto<DenunciaDto>>('/admin/reviews/reports', {
-      status: estado ?? '',
+      ...(estado ? { status: estado } : {}),
       page: pagina,
       size: tamano,
     });
