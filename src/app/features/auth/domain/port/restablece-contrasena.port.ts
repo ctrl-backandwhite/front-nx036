@@ -16,6 +16,15 @@ export interface RestableceContrasenaPort {
   solicita(email: string): Promise<Result<void, AppError>>;
   /** Fija la contraseña nueva con el testigo que viajaba en el enlace del correo. */
   confirma(testigo: string, contrasenaNueva: string): Promise<Result<void, AppError>>;
+  /**
+   * Fija la contraseña nueva con el CÓDIGO de 6 cifras que llega en el mismo correo que el enlace. Es la
+   * vía de quien lee el correo en el móvil y no puede abrir el enlace en el navegador de la web.
+   */
+  confirmaConCodigo(
+    email: string,
+    codigo: string,
+    contrasenaNueva: string,
+  ): Promise<Result<void, AppError>>;
 }
 
 export const RESTABLECE_CONTRASENA_PORT = new InjectionToken<RestableceContrasenaPort>(
