@@ -21,6 +21,7 @@ import {
   faKey,
   faLanguage,
   faLayerGroup,
+  faFlag,
   faLifeRing,
   faMagnifyingGlassDollar,
   faPalette,
@@ -172,6 +173,7 @@ export const SECCIONES_ADMIN: readonly SeccionAdmin[] = [
       { destino: '/admin/partners', clave: 'admin.nav.partners', icono: faKey },
       { destino: '/admin/notifications', clave: 'platform.notifications', icono: faBell },
       { destino: '/admin/support', clave: 'platform.support', icono: faLifeRing },
+      { destino: '/admin/review-reports', clave: 'admin.nav.review_reports', icono: faFlag },
     ],
   },
   {

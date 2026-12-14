@@ -50,6 +50,9 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
               @for (parrafo of seccion.p; track parrafo) {
                 <p class="text-[14px] text-ink-600 leading-relaxed mb-2">{{ parrafo }}</p>
               }
+              @for (enlace of seccion.links ?? []; track enlace.href) {
+                <a [routerLink]="enlace.href" class="link link-primary text-[14px] inline-block min-h-11 leading-[44px] mr-4">{{ enlace.t }}</a>
+              }
             </section>
           }
         </div>

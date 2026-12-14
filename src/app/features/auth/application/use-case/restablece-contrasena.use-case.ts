@@ -20,4 +20,13 @@ export class RestableceContrasena {
   fijaLaNueva(testigo: string, contrasenaNueva: string): Promise<Result<void, AppError>> {
     return this.puerto.confirma(testigo, contrasenaNueva);
   }
+
+  /** El código se limpia de espacios: se suele copiar del correo con uno al principio o al final. */
+  fijaLaNuevaConCodigo(
+    email: string,
+    codigo: string,
+    contrasenaNueva: string,
+  ): Promise<Result<void, AppError>> {
+    return this.puerto.confirmaConCodigo(email.trim(), codigo.trim(), contrasenaNueva);
+  }
 }

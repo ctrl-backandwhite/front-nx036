@@ -11,6 +11,7 @@ import { SOCIOS_PORT } from './domain/gestion/port/socios.port';
 import { BOLETIN_PORT, CURSOS_PORT, MENTORES_PORT } from './domain/gestion/port/contenido.port';
 import { SOPORTE_PORT } from './domain/gestion/port/soporte.port';
 import { IDIOMAS_PORT, MONEDAS_PORT } from './domain/gestion/port/sistema.port';
+import { DENUNCIAS_PORT } from './domain/gestion/port/denuncias.port';
 import { LEGAL_PORT } from './domain/gestion/port/legal.port';
 import { PERFIL_PORT, SEGUNDO_FACTOR_PORT, SESIONES_PORT } from './domain/gestion/port/perfil.port';
 
@@ -34,6 +35,7 @@ import {
 } from './infrastructure/gestion/contenido-http.adapter';
 import { SoporteHttpAdapter } from './infrastructure/gestion/soporte-http.adapter';
 import { IdiomasHttpAdapter, MonedasHttpAdapter } from './infrastructure/gestion/sistema-http.adapter';
+import { DenunciasHttpAdapter } from './infrastructure/gestion/denuncias-http.adapter';
 import { LegalHttpAdapter } from './infrastructure/gestion/legal-http.adapter';
 import {
   PerfilHttpAdapter, SegundoFactorHttpAdapter, SesionesHttpAdapter,
@@ -51,6 +53,7 @@ import * as socios from './application/gestion/use-case/socios.use-case';
 import * as contenido from './application/gestion/use-case/contenido.use-case';
 import * as soporte from './application/gestion/use-case/soporte.use-case';
 import * as sistema from './application/gestion/use-case/sistema.use-case';
+import * as denuncias from './application/gestion/use-case/denuncias.use-case';
 import * as legal from './application/gestion/use-case/legal.use-case';
 import * as perfil from './application/gestion/use-case/perfil.use-case';
 
@@ -108,6 +111,8 @@ export function proveeAdminGestion(): EnvironmentProviders {
     { provide: IDIOMAS_PORT, useFactory: () => inject(IdiomasHttpAdapter) },
     MonedasHttpAdapter,
     { provide: MONEDAS_PORT, useFactory: () => inject(MonedasHttpAdapter) },
+    DenunciasHttpAdapter,
+    { provide: DENUNCIAS_PORT, useFactory: () => inject(DenunciasHttpAdapter) },
     LegalHttpAdapter,
     { provide: LEGAL_PORT, useFactory: () => inject(LegalHttpAdapter) },
     PerfilHttpAdapter,
@@ -158,6 +163,8 @@ export function proveeAdminGestion(): EnvironmentProviders {
 
     soporte.ConsultaTickets, soporte.ConsultaElHilo, soporte.RespondeAlTicket,
     soporte.ResuelveElTicket,
+
+    denuncias.BuscaDenuncias, denuncias.ResuelveDenuncia,
 
     sistema.ConsultaIdiomas, sistema.GuardaElIdioma, sistema.BorraElIdioma,
     sistema.ActivaIdiomasEnLote, sistema.ConsultaDivisas, sistema.SincronizaLasTasas,

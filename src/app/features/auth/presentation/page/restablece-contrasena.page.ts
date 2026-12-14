@@ -1,5 +1,8 @@
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import {
+  FieldTree, FormField, email, form, maxLength, pattern, required, validate,
+} from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faCircleCheck,
@@ -15,17 +18,20 @@ import { RestableceContrasena } from '../../application/use-case/restablece-cont
 const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
 
 /**
- * Restablecer la contraseña. UNA dirección con dos modos:
+ * Restablecer la contraseña. UNA dirección con tres modos:
  * <ul>
  *   <li>Sin testigo → se pide el correo y se manda el enlace. La respuesta es NEUTRA: no dice si la
- *       dirección existe, porque decirlo sería una forma de averiguar quién está registrado.</li>
+ *       dirección existe, porque decirlo sería una forma de averiguar quién está registrado. Dice que
+ *       el correo trae un enlace Y un código, y ofrece ir a escribir el código.</li>
+ *   <li>Sin testigo, con «ya tengo un código» → correo + código de 6 cifras + contraseña nueva (Signal
+ *       Forms). Es la vía de la app móvil, que no abre el enlace del correo en el navegador.</li>
  *   <li>Con `?token=…` (el enlace del correo) → contraseña nueva, repetición y la lista de requisitos
  *       que se va marcando, la misma que aplica el servidor.</li>
  * </ul>
  */
 @Component({
   selector: 'nx-restablece-contrasena',
-  imports: [RouterLink, FaIconComponent, RequisitosContrasena],
+  imports: [RouterLink, FaIconComponent, RequisitosContrasena, FormField],
   template: `
     <div class="escaparate min-h-screen flex items-center justify-center px-4 bg-base-200">
       <div class="w-full max-w-md">
@@ -37,10 +43,10 @@ const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
         <div class="card bg-base-100 shadow-xl border border-base-200">
           <div class="card-body">
             <h1 class="text-2xl font-semibold">
-              {{ t(token() ? 'reset.new_title' : 'reset.title') }}
+              {{ t(token() ? 'reset.new_title' : modoCodigo() ? 'reset.code_title' : 'reset.title') }}
             </h1>
             <p class="text-sm opacity-70 mt-1">
-              {{ t(token() ? 'reset.new_subtitle' : 'reset.subtitle') }}
+              {{ t(token() ? 'reset.new_subtitle' : modoCodigo() ? 'reset.code_subtitle' : 'reset.subtitle') }}
             </p>
 
             @if (mensaje(); as texto) {
@@ -56,7 +62,13 @@ const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
               }
             }
 
-            @if (!token() && estado() !== 'ok') {
+            @if (!token() && !modoCodigo() && estado() === 'ok') {
+              <button type="button" class="btn btn-outline w-full mt-4 min-h-11" (click)="vaAlCodigo()">
+                {{ t('reset.enter_code') }}
+              </button>
+            }
+
+            @if (!token() && !modoCodigo() && estado() !== 'ok') {
               <form (submit)="pideElEnlace($event)" class="mt-5 space-y-4">
                 <div>
                   <label for="reset-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }}</label>
@@ -66,6 +78,53 @@ const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
                 </div>
                 <button type="submit" class="btn btn-primary w-full" [disabled]="estado() === 'enviando'">
                   {{ t(estado() === 'enviando' ? 'reset.sending' : 'reset.send_link') }}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm w-full min-h-11" (click)="vaAlCodigo()">
+                  {{ t('reset.have_code') }}
+                </button>
+              </form>
+            }
+
+            @if (!token() && modoCodigo() && estado() !== 'ok') {
+              <form (submit)="fijaConCodigo($event)" class="mt-5 space-y-3" novalidate>
+                <div>
+                  <label for="reset-codigo-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }}</label>
+                  <input id="reset-codigo-email" type="email" autocomplete="email"
+                         class="input input-bordered w-full" [placeholder]="t('login.email_placeholder')"
+                         [formField]="formularioCodigo.email" />
+                  @if (falloDe(formularioCodigo.email); as fallo) {
+                    <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
+                  }
+                </div>
+                <div>
+                  <label for="reset-codigo" class="text-sm opacity-80 mb-1 block">{{ t('reset.code_label') }}</label>
+                  <input id="reset-codigo" inputmode="numeric" autocomplete="one-time-code"
+                         placeholder="••••••" class="input input-bordered w-full tracking-[0.4em] text-center"
+                         [formField]="formularioCodigo.codigo" />
+                  @if (falloDe(formularioCodigo.codigo); as fallo) {
+                    <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
+                  }
+                </div>
+                <div>
+                  <label for="reset-codigo-nueva" class="text-sm opacity-80 mb-1 block">{{ t('profile.new_password') }}</label>
+                  <input id="reset-codigo-nueva" type="password" autocomplete="new-password"
+                         class="input input-bordered w-full" [formField]="formularioCodigo.nueva" />
+                </div>
+                <div>
+                  <label for="reset-codigo-repite" class="text-sm opacity-80 mb-1 block">{{ t('profile.confirm_password') }}</label>
+                  <input id="reset-codigo-repite" type="password" autocomplete="new-password"
+                         class="input input-bordered w-full" [formField]="formularioCodigo.repite" />
+                  @if (falloDe(formularioCodigo.repite); as fallo) {
+                    <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
+                  }
+                </div>
+                <nx-requisitos-contrasena [contrasena]="modeloCodigo().nueva" />
+                <button type="submit" class="btn btn-primary w-full min-h-11"
+                        [disabled]="estado() === 'enviando' || formularioCodigo().invalid()">
+                  {{ t(estado() === 'enviando' ? 'reset.saving' : 'profile.change_password') }}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm w-full min-h-11" (click)="vuelveAlEnlace()">
+                  {{ t('reset.back_request') }}
                 </button>
               </form>
             }
@@ -122,6 +181,28 @@ export class RestableceContrasenaPage {
   protected readonly estado = signal<'inicial' | 'enviando' | 'ok' | 'error'>('inicial');
   protected readonly mensaje = signal<string | null>(null);
 
+  /** ¿Se está escribiendo el código de 6 cifras en lugar de pedir el enlace? */
+  protected readonly modoCodigo = signal(false);
+
+  /**
+   * El formulario del código, con Signal Forms. El código son exactamente seis cifras: el servidor
+   * decide si es el correcto, pero un código de otra forma no merece ni la petición.
+   */
+  protected readonly modeloCodigo = signal({ email: '', codigo: '', nueva: '', repite: '' });
+  protected readonly formularioCodigo = form(this.modeloCodigo, (ruta) => {
+    required(ruta.email, { message: () => this.t('dialog.field.required') });
+    email(ruta.email, { message: () => this.t('login.error.bad_data') });
+    required(ruta.codigo, { message: () => this.t('dialog.field.required') });
+    maxLength(ruta.codigo, 6, { message: () => this.t('reset.code_invalid') });
+    pattern(ruta.codigo, /^\d{6}$/, { message: () => this.t('reset.code_invalid') });
+    validate(ruta.nueva, ({ value }) =>
+      contrasenaValida(value()) ? undefined : { kind: 'password' },
+    );
+    validate(ruta.repite, ({ value, valueOf }) =>
+      value() === valueOf(ruta.nueva) ? undefined : { kind: 'mismatch', message: this.t('profile.passwords_mismatch') },
+    );
+  });
+
   protected readonly noCoinciden = computed(
     () => this.repite().length > 0 && this.nueva() !== this.repite(),
   );
@@ -168,6 +249,49 @@ export class RestableceContrasenaPage {
     }
     this.estado.set('error');
     this.mensaje.set(resultado.error.mensaje || this.t('reset.request_error'));
+  }
+
+  /** Pasa al formulario del código, con el correo ya escrito si se acababa de pedir el enlace. */
+  protected vaAlCodigo(): void {
+    this.modeloCodigo.update((m) => ({ ...m, email: m.email || this.correo().trim() }));
+    this.estado.set('inicial');
+    this.mensaje.set(null);
+    this.modoCodigo.set(true);
+  }
+
+  protected vuelveAlEnlace(): void {
+    this.estado.set('inicial');
+    this.mensaje.set(null);
+    this.modoCodigo.set(false);
+  }
+
+  /** El mensaje bajo un campo, solo cuando ya se ha tocado: no se acusa a quien aún no ha escrito. */
+  protected falloDe<T>(campo: FieldTree<T>): string | null {
+    const estado = campo();
+    return estado.touched() ? (estado.errors()[0]?.message ?? null) : null;
+  }
+
+  protected async fijaConCodigo(evento: Event): Promise<void> {
+    evento.preventDefault();
+    this.formularioCodigo().markAsTouched();
+    if (this.formularioCodigo().invalid()) {
+      return;
+    }
+    const { email: correo, codigo, nueva } = this.modeloCodigo();
+    this.estado.set('enviando');
+    this.mensaje.set(null);
+    const resultado = await this.restablece.fijaLaNuevaConCodigo(correo, codigo, nueva);
+    if (resultado.ok) {
+      this.estado.set('ok');
+      this.mensaje.set(this.t('reset.confirm_ok'));
+      this.salto = setTimeout(
+        () => void this.router.navigateByUrl('/login'),
+        ESPERA_ANTES_DEL_ACCESO_MS,
+      );
+      return;
+    }
+    this.estado.set('error');
+    this.mensaje.set(resultado.error.mensaje || this.t('reset.confirm_error'));
   }
 
   protected async fijaLaNueva(evento: Event): Promise<void> {

@@ -31,4 +31,20 @@ export class RestableceContrasenaHttpAdapter implements RestableceContrasenaPort
       () => undefined,
     );
   }
+
+  /** Mismo endpoint, otra forma del cuerpo: el correo y el código en lugar del testigo del enlace. */
+  async confirmaConCodigo(
+    email: string,
+    codigo: string,
+    contrasenaNueva: string,
+  ): Promise<Result<void, AppError>> {
+    return mapea(
+      await this.api.post<void>('/auth/password-reset/confirm', {
+        email,
+        code: codigo,
+        newPassword: contrasenaNueva,
+      }),
+      () => undefined,
+    );
+  }
 }

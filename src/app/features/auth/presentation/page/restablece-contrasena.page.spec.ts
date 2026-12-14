@@ -23,6 +23,7 @@ interface Opciones {
   token?: string;
   enlace?: Awaited<ReturnType<RestableceContrasena['solicitaElEnlace']>>;
   guardado?: Awaited<ReturnType<RestableceContrasena['fijaLaNueva']>>;
+  conCodigo?: Awaited<ReturnType<RestableceContrasena['fijaLaNuevaConCodigo']>>;
 }
 
 async function monta(opciones: Opciones = {}) {
@@ -30,6 +31,9 @@ async function monta(opciones: Opciones = {}) {
     solicitaElEnlace: vi.fn(async (_email: string) => opciones.enlace ?? exito(undefined)),
     fijaLaNueva: vi.fn(
       async (_testigo: string, _nueva: string) => opciones.guardado ?? exito(undefined),
+    ),
+    fijaLaNuevaConCodigo: vi.fn(
+      async (_email: string, _codigo: string, _nueva: string) => opciones.conCodigo ?? exito(undefined),
     ),
   };
 
@@ -87,6 +91,96 @@ describe('RestableceContrasenaPage', () => {
       await vista.fixture.whenStable();
 
       expect(screen.getByText(/Si esa dirección tiene cuenta/)).toBeInTheDocument();
+    });
+  });
+
+  describe('sin testigo: el código de 6 cifras', () => {
+    async function abreElCodigo(opciones: Opciones = {}) {
+      const montado = await monta(opciones);
+      await userEvent.click(screen.getByRole('button', { name: 'Ya tengo un código' }));
+      return montado;
+    }
+
+    it('tras pedir el enlace dice que llegan enlace y código, y ofrece escribir el código', async () => {
+      const { vista } = await monta();
+
+      await userEvent.type(document.querySelector('#reset-email')!, 'ana@nx036.com');
+      await userEvent.click(screen.getByRole('button', { name: 'Enviar enlace' }));
+      await vista.fixture.whenStable();
+
+      expect(screen.getByText(/un enlace y un código de 6 cifras/)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Introducir el código' }));
+      // El correo que se acababa de escribir pasa al formulario del código.
+      expect((document.querySelector('#reset-codigo-email') as HTMLInputElement).value).toBe('ana@nx036.com');
+    });
+
+    it('muestra el formulario de correo, código y contraseña en vez de un error', async () => {
+      await abreElCodigo();
+
+      expect(document.querySelector('#reset-codigo-email')).not.toBeNull();
+      expect(document.querySelector('#reset-codigo')).not.toBeNull();
+      expect(document.querySelector('#reset-codigo-nueva')).not.toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('un código que no son seis cifras no se envía', async () => {
+      const { restablece } = await abreElCodigo();
+
+      await userEvent.type(document.querySelector('#reset-codigo-email')!, 'ana@nx036.com');
+      await userEvent.type(document.querySelector('#reset-codigo')!, '12ab');
+      await userEvent.type(document.querySelector('#reset-codigo-nueva')!, VALIDA);
+      await userEvent.type(document.querySelector('#reset-codigo-repite')!, VALIDA);
+      await userEvent.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+
+      expect(restablece.fijaLaNuevaConCodigo).not.toHaveBeenCalled();
+      expect(screen.getByText('El código tiene 6 cifras.')).toBeInTheDocument();
+    });
+
+    it('con todo en regla manda correo, código y contraseña', async () => {
+      const { restablece } = await abreElCodigo();
+
+      await userEvent.type(document.querySelector('#reset-codigo-email')!, 'ana@nx036.com');
+      await userEvent.type(document.querySelector('#reset-codigo')!, '123456');
+      await userEvent.type(document.querySelector('#reset-codigo-nueva')!, VALIDA);
+      await userEvent.type(document.querySelector('#reset-codigo-repite')!, VALIDA);
+      await userEvent.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+
+      expect(restablece.fijaLaNuevaConCodigo).toHaveBeenCalledWith('ana@nx036.com', '123456', VALIDA);
+      expect(screen.getByText('Contraseña actualizada')).toBeInTheDocument();
+    });
+
+    it('dos contraseñas distintas no se envían', async () => {
+      const { restablece } = await abreElCodigo();
+
+      await userEvent.type(document.querySelector('#reset-codigo-email')!, 'ana@nx036.com');
+      await userEvent.type(document.querySelector('#reset-codigo')!, '123456');
+      await userEvent.type(document.querySelector('#reset-codigo-nueva')!, VALIDA);
+      await userEvent.type(document.querySelector('#reset-codigo-repite')!, 'Contrasena-2');
+      // El aviso sale cuando el campo se ha TOCADO: al salir de él.
+      await userEvent.tab();
+
+      expect(await screen.findByText('Las contraseñas no coinciden')).toBeInTheDocument();
+      expect(restablece.fijaLaNuevaConCodigo).not.toHaveBeenCalled();
+    });
+
+    it('un código rechazado por el servidor enseña su mensaje', async () => {
+      await abreElCodigo({ conCodigo: fallo(creaError('peticion-invalida', 'Código incorrecto')) });
+
+      await userEvent.type(document.querySelector('#reset-codigo-email')!, 'ana@nx036.com');
+      await userEvent.type(document.querySelector('#reset-codigo')!, '123456');
+      await userEvent.type(document.querySelector('#reset-codigo-nueva')!, VALIDA);
+      await userEvent.type(document.querySelector('#reset-codigo-repite')!, VALIDA);
+      await userEvent.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+
+      expect(await screen.findByText('Código incorrecto')).toBeInTheDocument();
+    });
+
+    it('se puede volver a pedir el enlace', async () => {
+      await abreElCodigo();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Pedir otro enlace' }));
+
+      expect(document.querySelector('#reset-email')).not.toBeNull();
     });
   });
 
