@@ -45,6 +45,8 @@ export const rutasDeServidor: ServerRoute[] = [
    * lo sustituye al hidratar, con el texto que ya viaja compilado. Multiplicar cinco documentos por
    * ocho idiomas serían cuarenta páginas para un contenido que casi nadie lee en el idioma minoritario.
    */
+  // El borrado de cuenta es una página legal más (la pide Google Play): estática, antes del comodín.
+  { path: 'legal/account-deletion', renderMode: RenderMode.Prerender },
   {
     path: 'legal/:doc',
     renderMode: RenderMode.Prerender,

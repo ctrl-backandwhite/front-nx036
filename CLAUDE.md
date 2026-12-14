@@ -268,6 +268,16 @@ Y una regla de contenido que va con esto: **la web no anuncia lo que no se prest
 los ocho idiomas— y el `sitemap.xml` pedía indexar `/developers` y `/connect` con prioridad 0.8, por
 encima de la propia «Sobre nosotros». Lo fija `site-pages.spec.ts`, porque un texto no falla solo.
 
+### `/legal/account-deletion` es pública a propósito, y la política vive también en la base
+
+La página de borrado de cuenta la exige Google Play («Seguridad de los datos») y la abre un revisor sin
+cuenta: **no lleva `privada` ni `noindex`**, se prerenderiza y está en el pie, en `sitemap.xml` y en la
+política de privacidad. Su texto está compilado (`ACCOUNT_DELETION` en `shared/content/legal-pages.ts`) y
+tiene que decir lo mismo que la pantalla de baja del perfil y que la política (plazo fiscal, correo de
+contacto). Ojo: los cinco documentos de `/legal/:doc` se publican desde el panel y **lo publicado manda
+sobre el texto compilado**; al cambiar `PRIVACY` hay que republicar la política en PRE/PRO o no se verá.
+El nginx no necesitó cambio: `legal` ya está en el `map` de rutas conocidas.
+
 ### El CSS crítico en línea va APAGADO, y no es un descuido
 
 `optimization.styles.inlineCritical` está a `false` en las cuatro configuraciones que compilan de

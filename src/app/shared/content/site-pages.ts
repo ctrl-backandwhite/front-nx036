@@ -2,9 +2,15 @@
 // idiomas soportados. Se mantiene aquí (fuera de translations.ts) porque son bloques largos de texto;
 // las páginas eligen el idioma activo con `pick()` y hacen fallback a español si falta.
 
+/** Enlace interno al pie de una sección (por ejemplo, de la política de privacidad a la página de borrado). */
+export interface DocLink {
+  t: string
+  href: string
+}
 export interface DocSection {
   h: string
   p: string[]
+  links?: DocLink[]
 }
 export interface DocContent {
   title: string

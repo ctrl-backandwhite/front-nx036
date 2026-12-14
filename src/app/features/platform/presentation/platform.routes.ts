@@ -68,6 +68,16 @@ export const rutas: Routes = [
         pathMatch: 'full',
       },
       {
+        // Página pública de borrado de cuenta (la exige Google Play). Va ANTES de «legal/:doc», que
+        // solo conoce los cinco documentos editables: esta es texto compilado, sin editor ni API.
+        path: 'legal/account-deletion',
+        data: {
+          seo: { titulo: 'seo.account_deletion.title', descripcion: 'seo.account_deletion.desc' },
+        },
+        loadComponent: () =>
+          import('./page/borrado-de-cuenta.page').then((m) => m.BorradoDeCuentaPage),
+      },
+      {
         path: 'legal/:doc',
         // Se PRECARGA de fondo, dos segundos después del arranque: el aviso de cookies enlaza aquí y
         // está en todas las páginas de la web, así que es la ruta de este contexto a la que más gente

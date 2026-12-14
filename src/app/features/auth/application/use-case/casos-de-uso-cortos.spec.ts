@@ -61,6 +61,7 @@ describe('casos de uso cortos de auth', () => {
       const puerto = {
         solicita: vi.fn(async (_email: string) => exito(undefined)),
         confirma: vi.fn(async (_testigo: string, _nueva: string) => exito(undefined)),
+        confirmaConCodigo: vi.fn(async (_e: string, _c: string, _n: string) => exito(undefined)),
       };
       TestBed.configureTestingModule({
         providers: [
@@ -85,6 +86,14 @@ describe('casos de uso cortos de auth', () => {
       await caso.fijaLaNueva('t-1', ' Contrasena-1 ');
 
       expect(puerto.confirma).toHaveBeenCalledWith('t-1', ' Contrasena-1 ');
+    });
+
+    it('con código: recorta correo y código, pero no la contraseña', async () => {
+      const { caso, puerto } = monta();
+
+      await caso.fijaLaNuevaConCodigo(' ana@nx036.com ', ' 123456 ', ' Contrasena-1 ');
+
+      expect(puerto.confirmaConCodigo).toHaveBeenCalledWith('ana@nx036.com', '123456', ' Contrasena-1 ');
     });
   });
 
