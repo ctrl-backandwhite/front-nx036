@@ -92,13 +92,13 @@ describe('colores y nombres del buzón', () => {
     });
   });
 
-  it('los ocho sucesos de seguimiento del contrato tienen nombre traducido en los ocho idiomas', () => {
+  it('los sucesos de seguimiento del contrato tienen nombre traducido en los ocho idiomas', () => {
     const sucesos = [
       'ORDER_SHIPPED',
       'ORDER_IN_CUSTOMS',
       'ORDER_IN_DESTINATION',
       'ORDER_OUT_FOR_DELIVERY',
-      'ORDER_READY_FOR_PICKUP',
+      'ORDER_PARCEL_DELIVERED',
       'ORDER_DELIVERED',
       'ORDER_SHIPMENT_INCIDENT',
       'ORDER_RETURNED',
