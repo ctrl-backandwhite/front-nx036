@@ -111,6 +111,14 @@ export const rutas: Routes = [
         loadComponent: () => import('./page/soporte.page').then((m) => m.SoportePage),
       },
 
+      // Denuncias de reseñas: la moderación de lo que los compradores marcan como inadecuado.
+      {
+        path: 'review-reports',
+        canActivate: [SOLO_ADMINISTRACION],
+        loadComponent: () =>
+          import('./page/denuncias-de-resenas.page').then((m) => m.DenunciasDeResenasPage),
+      },
+
       // ── Sistema: configuración de la tienda ────────────────────────────────────────────────
       {
         path: 'languages',

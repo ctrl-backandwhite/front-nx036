@@ -33,6 +33,7 @@ export const rutasDeServidor: ServerRoute[] = [
   { path: 'admin/academy', renderMode: RenderMode.Client },
   { path: 'admin/mentors', renderMode: RenderMode.Client },
   { path: 'admin/support', renderMode: RenderMode.Client },
+  { path: 'admin/review-reports', renderMode: RenderMode.Client },
   { path: 'admin/languages', renderMode: RenderMode.Client },
   { path: 'admin/currencies', renderMode: RenderMode.Client },
   { path: 'admin/legal', renderMode: RenderMode.Client },
