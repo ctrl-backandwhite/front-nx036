@@ -40,6 +40,7 @@ describe('PromocionesHttpAdapter', () => {
     nombre: 'Rebajas',
     clase: 'DISCOUNT',
     ambito: 'ALL',
+    canal: 'BOTH',
     porcentaje: 10,
     activa: true,
     ...parcial,
@@ -56,6 +57,7 @@ describe('PromocionesHttpAdapter', () => {
         code: 'REB10',
         kind: 'DISCOUNT',
         scope: 'ALL',
+        audience: 'APP',
         percentOff: 10,
         active: true,
         live: true,
@@ -71,6 +73,7 @@ describe('PromocionesHttpAdapter', () => {
       id: 'pr1',
       nombre: 'Rebajas',
       codigo: 'REB10',
+      canal: 'APP',
       activa: true,
       vigente: true,
       prioridad: 3,
@@ -144,6 +147,28 @@ describe('PromocionesHttpAdapter', () => {
       peticion.flush({});
       await enCurso;
     });
+  });
+
+  it('si el servidor no manda el canal, vale en la web y en la app', async () => {
+    const { adaptador, red } = monta();
+
+    const enCurso = adaptador.lista();
+    red.expectOne('/api/admin/promotions')
+      .flush([{ id: 'pr1', name: 'x', kind: 'DISCOUNT', scope: 'ALL', active: true, live: true }]);
+
+    const resultado = await enCurso;
+    expect(resultado.ok && resultado.valor[0].canal).toBe('BOTH');
+  });
+
+  it('el canal viaja como «audience»', async () => {
+    const { adaptador, red } = monta();
+
+    const enCurso = adaptador.crea(borrador({ canal: 'WEB' }));
+    const peticion = red.expectOne('/api/admin/promotions');
+
+    expect(peticion.request.body).toMatchObject({ audience: 'WEB' });
+    peticion.flush({});
+    await enCurso;
   });
 
   it('crear manda el cuerpo con los nombres del servidor', async () => {

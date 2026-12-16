@@ -1,7 +1,9 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, max, min, required, validate } from '@angular/forms/signals';
 import { TraduccionService } from '@core/i18n/traduccion.service';
-import { BorradorDePromocion } from '../../../domain/gestion/model/promociones';
+import {
+  BorradorDePromocion, CANALES_DE_PROMOCION, CanalDePromocion, claveDeCanal,
+} from '../../../domain/gestion/model/promociones';
 import { OpcionDeAmbito } from '../../../domain/gestion/port/precios.port';
 import { VentanaModal } from './ventana-modal';
 
@@ -21,6 +23,7 @@ interface BorradorEditable {
   codigo: string;
   porcentaje: number | null;
   ambito: string;
+  canal: CanalDePromocion;
   categorias: readonly string[];
   productos: string;
   empiezaEl: string;
@@ -131,6 +134,26 @@ interface BorradorEditable {
             </option>
           </select>
         </div>
+
+        <div class="form-control">
+          <label for="promo-canal" class="label-text text-xs">
+            {{ t('admin.promo.channel') }}
+          </label>
+          <select
+            id="promo-canal"
+            class="select select-bordered select-sm"
+            [formField]="formulario.canal"
+          >
+            @for (canal of canales; track canal) {
+              <option [value]="canal" [selected]="modelo().canal === canal">
+                {{ t(claveDeCanal(canal)) }}
+              </option>
+            }
+          </select>
+          <p class="text-[11px] text-ink-500 mt-0.5">{{ t('admin.promo.channel_hint') }}</p>
+        </div>
+
+        <p class="sm:col-span-2 text-xs text-ink-500">{{ t('admin.promo.help') }}</p>
 
         @if (modelo().ambito === 'CATEGORY') {
           <div class="form-control sm:col-span-2">
@@ -292,6 +315,8 @@ export class PromocionesEditor {
   readonly guarda = output<BorradorDePromocion>();
 
   protected readonly t = inject(TraduccionService).t;
+  protected readonly canales = CANALES_DE_PROMOCION;
+  protected readonly claveDeCanal = claveDeCanal;
 
   /** Copia de trabajo; se rehace cuando entra otra promoción para no arrastrar lo tecleado antes. */
   protected readonly modelo = linkedSignal<BorradorEditable>(() => ({
@@ -299,6 +324,7 @@ export class PromocionesEditor {
     codigo: this.inicial().codigo ?? '',
     porcentaje: this.inicial().porcentaje ?? null,
     ambito: this.inicial().ambito,
+    canal: this.inicial().canal ?? 'BOTH',
     categorias: this.inicial().categorias ?? [],
     // Los identificadores se pegan uno por línea; el salto de línea es el separador.
     productos: (this.inicial().productos ?? []).join('\n'),
@@ -361,6 +387,7 @@ export class PromocionesEditor {
       codigo: borrador.codigo.toUpperCase(),
       porcentaje: borrador.porcentaje ?? undefined,
       ambito: borrador.ambito,
+      canal: borrador.canal,
       categorias: borrador.ambito === 'CATEGORY' ? borrador.categorias : [],
       productos: borrador.ambito === 'PRODUCT' ? this.productosElegidos() : [],
       empiezaEl: borrador.empiezaEl,

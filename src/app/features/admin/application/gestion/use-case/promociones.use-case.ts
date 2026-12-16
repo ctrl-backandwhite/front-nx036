@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import {
-  BorradorDePromocion, Promocion, paraElBackend,
+  BorradorDePromocion, Promocion, claseDePromocion, paraElBackend,
 } from '../../../domain/gestion/model/promociones';
 import { PROMOCIONES_PORT } from '../../../domain/gestion/port/promociones.port';
 import { OpcionDeAmbito } from '../../../domain/gestion/port/precios.port';
@@ -30,6 +30,7 @@ export class GuardaLaPromocion {
   ejecuta(borrador: BorradorDePromocion, id?: string): Promise<Result<void, AppError>> {
     const cuerpo: BorradorDePromocion = {
       ...borrador,
+      clase: claseDePromocion(borrador),
       empiezaEl: paraElBackend(borrador.empiezaEl),
       terminaEl: paraElBackend(borrador.terminaEl),
     };

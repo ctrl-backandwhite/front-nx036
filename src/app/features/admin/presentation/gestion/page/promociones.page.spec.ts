@@ -23,6 +23,7 @@ const promocion = (parcial: Partial<Promocion> = {}): Promocion => ({
   nombre: 'Rebajas de enero',
   clase: 'SEASONAL',
   ambito: 'ALL',
+  canal: 'BOTH',
   porcentaje: 20,
   activa: true,
   vigente: true,
@@ -92,6 +93,13 @@ describe('PromocionesPage', () => {
     expect(await screen.findByText('Rebajas de enero')).toBeInTheDocument();
     expect(screen.getByText('-20%')).toBeInTheDocument();
     expect(screen.getByText('Todo el catálogo')).toBeInTheDocument();
+  }, PLAZO);
+
+  it('la tabla dice en qué canal vale cada promoción', async () => {
+    puerto.lista.mockResolvedValue(exito([promocion({ canal: 'APP' })]));
+    await monta();
+
+    expect(await screen.findByText('Solo app')).toBeInTheDocument();
   }, PLAZO);
 
   /**

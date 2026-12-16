@@ -24,6 +24,7 @@ const BASE: BorradorDePromocion = {
   codigo: 'reb10',
   clase: 'DISCOUNT',
   ambito: 'ALL',
+  canal: 'BOTH',
   porcentaje: 10,
   activa: true,
 };
@@ -83,6 +84,24 @@ describe('PromocionesEditor', () => {
     await userEvent.click(guardar());
 
     expect(guardadas[0].codigo).toBe('REB10');
+  });
+
+  it('el canal arranca en «Web y app» y se puede dirigir a la app', async () => {
+    const { guardadas, asienta } = await monta();
+    expect(campo('canal')).toHaveValue('BOTH');
+
+    await userEvent.selectOptions(campo('canal'), 'APP');
+    await asienta();
+    await userEvent.click(guardar());
+
+    expect(guardadas[0].canal).toBe('APP');
+  });
+
+  it('enseña la regla de combinación y la ayuda del canal', async () => {
+    await monta();
+
+    expect(screen.getByText(/gana siempre la que más descuenta/)).toBeInTheDocument();
+    expect(screen.getByText(/«solo app» no vale al pagar en la web/)).toBeInTheDocument();
   });
 
   describe('lo que no se puede guardar', () => {

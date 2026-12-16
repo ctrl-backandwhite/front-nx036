@@ -130,3 +130,13 @@ HTTP**.
   depende del país de registro y nunca del de envío; los mensajes de error los localiza el servidor.
 - **Los comentarios** del código original que explican por qué algo está como está. Casi todos
   documentan una incidencia que ya ocurrió una vez.
+
+## 7. Panel de promociones (rebajas y cupones)
+
+Cada promoción se dirige a la **web**, a la **app** o a **ambas** (`canal`: `WEB` | `APP` | `BOTH`, que
+viaja como `audience`; si el backend no lo manda, `BOTH`). Un cupón «solo app» no vale al pagar en la
+web, y al revés. La regla de combinación no cambia y la resuelve el backend: entre varias aplicables gana
+la que más descuenta, nunca se suman y ninguna baja del precio base.
+
+La clase (`kind`) ya no se arrastra a ciegas: la deduce `claseDePromocion` al guardar. Con código es
+`COUPON`; sin él, `SEASONAL`, salvo `FLASH`/`CLEARANCE` sin código, que se conservan.

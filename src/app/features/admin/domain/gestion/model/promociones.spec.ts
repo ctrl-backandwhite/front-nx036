@@ -1,11 +1,11 @@
 import {
   Promocion, descuentoLegible, estadoDePromocion, paraCampoDeFecha, paraElBackend,
-  promocionEnBlanco, resumenDeAmbito,
+  claseDePromocion, claveDeCanal, promocionEnBlanco, resumenDeAmbito,
 } from './promociones';
 
 function promocion(cambios: Partial<Promocion> = {}): Promocion {
   return {
-    id: 'p1', nombre: 'Rebajas', clase: 'SEASONAL', ambito: 'ALL', activa: true, vigente: true,
+    id: 'p1', nombre: 'Rebajas', clase: 'SEASONAL', ambito: 'ALL', canal: 'BOTH', activa: true, vigente: true,
     prioridad: 0, usos: 0, categorias: [], productos: [], ...cambios,
   };
 }
@@ -17,6 +17,7 @@ describe('promocionEnBlanco', () => {
     expect(nueva.ambito).toBe('ALL');
     expect(nueva.codigo).toBe('');
     expect(nueva.activa).toBe(true);
+    expect(nueva.canal).toBe('BOTH');
   });
 });
 
@@ -80,5 +81,33 @@ describe('descuentoLegible', () => {
 
   it('sin descuento pinta un guion', () => {
     expect(descuentoLegible(promocion())).toBe('—');
+  });
+});
+
+describe('claseDePromocion', () => {
+  it('con código es un cupón, aunque llegara como rebaja automática', () => {
+    expect(claseDePromocion({ codigo: 'REB10', clase: 'SEASONAL' })).toBe('COUPON');
+  });
+
+  it('un código en blanco no cuenta como código', () => {
+    expect(claseDePromocion({ codigo: '  ', clase: 'COUPON' })).toBe('SEASONAL');
+  });
+
+  it('sin código es una rebaja automática', () => {
+    expect(claseDePromocion({ codigo: '', clase: 'SEASONAL' })).toBe('SEASONAL');
+    expect(claseDePromocion({ clase: 'DISCOUNT' })).toBe('SEASONAL');
+  });
+
+  it('FLASH y CLEARANCE sin código se conservan', () => {
+    expect(claseDePromocion({ codigo: '', clase: 'FLASH' })).toBe('FLASH');
+    expect(claseDePromocion({ clase: 'CLEARANCE' })).toBe('CLEARANCE');
+  });
+});
+
+describe('claveDeCanal', () => {
+  it('una clave por canal', () => {
+    expect(claveDeCanal('WEB')).toBe('admin.promo.channel_web');
+    expect(claveDeCanal('APP')).toBe('admin.promo.channel_app');
+    expect(claveDeCanal('BOTH')).toBe('admin.promo.channel_both');
   });
 });
