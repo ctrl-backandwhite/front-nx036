@@ -68,9 +68,13 @@ export function promocionEnBlanco(): BorradorDePromocion {
 /**
  * La clase que viaja al backend se deduce del código, no se arrastra a ciegas: un cupón guardado como
  * rebaja automática (`SEASONAL`) descontaba a todo el mundo sin teclear nada. FLASH y CLEARANCE sin
- * código son rebajas automáticas con otro matiz y se conservan.
+ * código son rebajas automáticas con otro matiz y se conservan. Un referido se queda como referido:
+ * pasarlo a `SEASONAL` lo convertiría en una rebaja para todo el catálogo.
  */
 export function claseDePromocion(borrador: Pick<BorradorDePromocion, 'codigo' | 'clase'>): string {
+  if (borrador.clase === 'REFERRAL') {
+    return 'REFERRAL';
+  }
   if (borrador.codigo?.trim()) {
     return 'COUPON';
   }

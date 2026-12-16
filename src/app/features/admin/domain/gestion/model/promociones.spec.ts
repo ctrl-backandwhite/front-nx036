@@ -102,6 +102,15 @@ describe('claseDePromocion', () => {
     expect(claseDePromocion({ codigo: '', clase: 'FLASH' })).toBe('FLASH');
     expect(claseDePromocion({ clase: 'CLEARANCE' })).toBe('CLEARANCE');
   });
+
+  /*
+   * El descuento de un referido nunca es una rebaja para todos: editado desde el panel tiene que
+   * seguir siendo de referido. Pasarlo a SEASONAL lo convertía en una rebaja automática del catálogo.
+   */
+  it('un referido sigue siendo referido, tenga código o no', () => {
+    expect(claseDePromocion({ codigo: 'AMIGO5', clase: 'REFERRAL' })).toBe('REFERRAL');
+    expect(claseDePromocion({ codigo: '', clase: 'REFERRAL' })).toBe('REFERRAL');
+  });
 });
 
 describe('claveDeCanal', () => {
