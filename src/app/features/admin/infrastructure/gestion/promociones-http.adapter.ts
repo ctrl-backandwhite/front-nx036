@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { BorradorDePromocion, Promocion } from '../../domain/gestion/model/promociones';
+import { BorradorDePromocion, CanalDePromocion, Promocion } from '../../domain/gestion/model/promociones';
 import { PromocionesPort } from '../../domain/gestion/port/promociones.port';
 import { OpcionDeAmbito } from '../../domain/gestion/port/precios.port';
 import { sinCuerpo } from './sin-cuerpo';
@@ -13,6 +13,7 @@ interface PromocionDto {
   code?: string;
   kind: string;
   scope: string;
+  audience?: CanalDePromocion;
   percentOff?: number;
   amountOffCents?: number;
   startsAt?: string;
@@ -35,6 +36,8 @@ function aPromocion(dto: PromocionDto): Promocion {
     nombre: dto.name,
     clase: dto.kind,
     ambito: dto.scope,
+    // Un backend anterior no manda el canal: vale en los dos, como antes.
+    canal: dto.audience ?? 'BOTH',
     activa: dto.active,
     vigente: dto.live,
     prioridad: dto.priority ?? 0,
@@ -60,6 +63,7 @@ function aCuerpo(borrador: BorradorDePromocion): Record<string, unknown> {
     code: borrador.codigo?.trim() ? borrador.codigo.trim().toUpperCase() : undefined,
     kind: borrador.clase,
     scope: borrador.ambito,
+    audience: borrador.canal,
     percentOff: borrador.porcentaje,
     amountOffCents: borrador.importeCentimos,
     startsAt: borrador.empiezaEl,

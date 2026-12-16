@@ -8,12 +8,18 @@
  * <p>Sin código es una rebaja automática que se anuncia en la portada. Con código es un cupón que hay
  * que teclear en el pago y que no se enseña en el catálogo.
  */
+export type CanalDePromocion = 'WEB' | 'APP' | 'BOTH';
+
+export const CANALES_DE_PROMOCION: readonly CanalDePromocion[] = ['BOTH', 'WEB', 'APP'];
+
 export interface Promocion {
   readonly id: string;
   readonly nombre: string;
   readonly codigo?: string;
   readonly clase: string;
   readonly ambito: string;
+  /** Dónde vale: la web, la app o ambas. */
+  readonly canal: CanalDePromocion;
   readonly porcentaje?: number;
   readonly importeCentimos?: number;
   readonly empiezaEl?: string;
@@ -37,6 +43,7 @@ export interface BorradorDePromocion {
   codigo?: string;
   clase: string;
   ambito: string;
+  canal: CanalDePromocion;
   porcentaje?: number;
   importeCentimos?: number;
   empiezaEl?: string;
@@ -53,9 +60,25 @@ export interface BorradorDePromocion {
 
 export function promocionEnBlanco(): BorradorDePromocion {
   return {
-    nombre: '', codigo: '', clase: 'SEASONAL', ambito: 'ALL', porcentaje: 10,
+    nombre: '', codigo: '', clase: 'SEASONAL', ambito: 'ALL', canal: 'BOTH', porcentaje: 10,
     empiezaEl: '', terminaEl: '', activa: true, prioridad: 0, categorias: [], productos: [],
   };
+}
+
+/**
+ * La clase que viaja al backend se deduce del código, no se arrastra a ciegas: un cupón guardado como
+ * rebaja automática (`SEASONAL`) descontaba a todo el mundo sin teclear nada. FLASH y CLEARANCE sin
+ * código son rebajas automáticas con otro matiz y se conservan. Un referido se queda como referido:
+ * pasarlo a `SEASONAL` lo convertiría en una rebaja para todo el catálogo.
+ */
+export function claseDePromocion(borrador: Pick<BorradorDePromocion, 'codigo' | 'clase'>): string {
+  if (borrador.clase === 'REFERRAL') {
+    return 'REFERRAL';
+  }
+  if (borrador.codigo?.trim()) {
+    return 'COUPON';
+  }
+  return borrador.clase === 'FLASH' || borrador.clase === 'CLEARANCE' ? borrador.clase : 'SEASONAL';
 }
 
 /**
@@ -78,6 +101,11 @@ export function paraElBackend(local: string | undefined): string | undefined {
   }
   const fecha = new Date(local);
   return Number.isNaN(fecha.getTime()) ? undefined : fecha.toISOString();
+}
+
+/** La clave de traducción del canal, para la tabla y el desplegable. */
+export function claveDeCanal(canal: CanalDePromocion): string {
+  return `admin.promo.channel_${canal.toLowerCase()}`;
 }
 
 /** Cómo se resume el alcance en la tabla, sin tener que abrir la promoción. */

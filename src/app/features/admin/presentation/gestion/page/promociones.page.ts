@@ -24,6 +24,7 @@ import {
   BorradorDePromocion,
   Promocion,
   descuentoLegible,
+  claveDeCanal,
   estadoDePromocion,
   paraCampoDeFecha,
   promocionEnBlanco,
@@ -78,6 +79,7 @@ import { PromocionesEditor } from '../component/promociones-editor';
                 <th>{{ t('admin.promo.col_code') }}</th>
                 <th>{{ t('admin.promo.col_discount') }}</th>
                 <th>{{ t('admin.promo.col_scope') }}</th>
+                <th>{{ t('admin.promo.col_channel') }}</th>
                 <th>{{ t('admin.promo.col_window') }}</th>
                 <th>{{ t('admin.promo.col_uses') }}</th>
                 <th>{{ t('admin.promo.col_state') }}</th>
@@ -102,6 +104,7 @@ import { PromocionesEditor } from '../component/promociones-editor';
                       <span> ({{ alcance.cuantos }})</span>
                     }
                   </td>
+                  <td class="text-xs">{{ t(claveDeCanal(promocion.canal)) }}</td>
                   <td class="text-xs">
                     {{ fecha(promocion.empiezaEl) }} → {{ fecha(promocion.terminaEl, '∞') }}
                   </td>
@@ -253,6 +256,7 @@ export class PromocionesPage {
       codigo: promocion.codigo ?? '',
       clase: promocion.clase,
       ambito: promocion.ambito,
+      canal: promocion.canal,
       porcentaje: promocion.porcentaje,
       importeCentimos: promocion.importeCentimos,
       empiezaEl: paraCampoDeFecha(promocion.empiezaEl),
@@ -349,6 +353,8 @@ export class PromocionesPage {
     }
     await this.recarga();
   }
+
+  protected readonly claveDeCanal = claveDeCanal;
 
   protected alcanceDe(promocion: Promocion): { clave: string; cuantos: number } {
     return resumenDeAmbito(promocion);
