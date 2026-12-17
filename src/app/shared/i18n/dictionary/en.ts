@@ -2745,7 +2745,7 @@ const diccionario: Record<string, string> = {
   'platform.hub.title': 'Platform',
   'platform.hub.subtitle': 'Every NX036 surface in one place — sourcing agents, intelligence, academy, fulfilment and more.',
   'footer.tagline': 'Built for cross-border sellers.',
-  'footer.pitch': 'A cross-border commerce platform that lets you buy by the unit and connects sellers with suppliers.',
+  'footer.pitch': 'A cross-border commerce platform that lets you buy by the unit and get good products of great quality.',
   'footer.col.platform': 'Platform',
   'footer.col.sellers':  'For sellers',
   'footer.col.developers': 'Developers',

@@ -1442,7 +1442,7 @@ const diccionario: Record<string, string> = {
   'home.feature.translate':    'Automatisch übersetzte Kataloge in {langCodes}.',
   'home.feature.fulfilment':   'Verbinden Sie Shopify, WooCommerce; wir leiten Bestellungen an Lieferanten weiter.',
   'footer.tagline':            'Für grenzüberschreitende Händler gebaut.',
-  'footer.pitch': 'Eine Plattform für grenzüberschreitenden Handel, die den Kauf einzelner Stücke ermöglicht und Händler mit Lieferanten verbindet.',
+  'footer.pitch': 'Eine Plattform für grenzüberschreitenden Handel, die den Kauf einzelner Stücke ermöglicht und gute Produkte von hoher Qualität bietet.',
   'footer.col.platform':       'Plattform',
   'footer.col.sellers':        'Für Händler',
   'footer.col.developers':     'Entwickler',
