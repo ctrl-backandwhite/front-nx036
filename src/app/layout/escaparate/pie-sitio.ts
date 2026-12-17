@@ -2,13 +2,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircleNodes } from '@fortawesome/free-solid-svg-icons';
-import {
-  faDiscord,
-  faGithub,
-  faInstagram,
-  faLinkedin,
-  faXTwitter,
-} from '@fortawesome/free-brands-svg-icons';
+import { faInstagram } from '@fortawesome/free-brands-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { AltaBoletin } from '@ds/component/boletin/alta-boletin';
 import { CONTENEDOR_DE_PAGINA } from './contenedor-de-pagina';
@@ -40,12 +34,12 @@ const COLUMNAS = [
   },
 ] as const;
 
+/**
+ * Las redes del pie: solo las que NX036 tiene de verdad. Las heredadas (GitHub, X, LinkedIn, Discord)
+ * apuntaban a cuentas que no eran nuestras y se quitaron el 17-dic-2026.
+ */
 const REDES = [
   { icono: faInstagram, nombre: 'Instagram', direccion: 'https://www.instagram.com/nx036_oficial' },
-  { icono: faGithub, nombre: 'GitHub', direccion: 'https://github.com/nx036' },
-  { icono: faXTwitter, nombre: 'X', direccion: 'https://x.com/nx036' },
-  { icono: faLinkedin, nombre: 'LinkedIn', direccion: 'https://linkedin.com/company/nx036' },
-  { icono: faDiscord, nombre: 'Discord', direccion: 'https://discord.gg/nx036' },
 ] as const;
 
 /**
