@@ -1,5 +1,6 @@
-import { Component, DestroyRef, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { FieldTree, FormField, email as validaEmail, form, required, validate } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faCircleCheck,
@@ -14,20 +15,25 @@ const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
 /** Segundos de espera entre reenvíos. Sin ellos, el botón se convierte en un grifo de correos. */
 const ESPERA_ENTRE_REENVIOS_S = 30;
 
+/** El código del correo: seis cifras exactas. Los espacios y guiones al pegarlo se toleran y se limpian. */
+const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
+
 /**
- * La activación de la cuenta.
+ * La activación de la cuenta con el código de 6 cifras que llega por correo.
  *
- * <p>NO se pide ningún código a mano. El correo de alta lleva solo el botón «Confirmar cuenta», sin
- * ningún código a la vista: la casilla que hubo aquí pedía algo que nunca se daba, y quien llegaba sin
- * el enlace se quedaba mirándola sin poder rellenarla. Con enlace la activación es automática; sin él,
- * lo único que hay que hacer es ir al correo — o pedir que lo manden otra vez.
+ * <p>Decisión del titular (17-dic-2026): el alta se activa SOLO con el código, nunca con un enlace. La
+ * dirección trae `?email=` (lo pone el alta) y el correo llega ya escrito, pero se puede cambiar.
  *
- * <p>El código llega por la dirección y entra como ENTRADA del componente: el enrutador está configurado
- * para atar los parámetros de consulta a las entradas, así que no hace falta inyectarlo ni suscribirse.
+ * <p>Todo fallo —código mal, caducado, agotado, correo inexistente, cuenta ya activa— se enseña con el
+ * mismo mensaje que manda el backend: distinguirlos permitiría averiguar qué correos están registrados.
+ *
+ * <p>TRANSICIÓN (hasta el 19-dic-2026): los enlaces `?code=<testigo>` enviados antes del despliegue
+ * siguen activando solos. Ese parámetro, su efecto y `ejecutaConEnlace` se borran a partir del
+ * 19-dic-2026.
  */
 @Component({
   selector: 'nx-activacion',
-  imports: [RouterLink, FaIconComponent],
+  imports: [RouterLink, FaIconComponent, FormField],
   template: `
     <div class="escaparate min-h-screen flex items-center justify-center px-4 bg-base-200">
       <div class="w-full max-w-md">
@@ -56,31 +62,48 @@ const ESPERA_ENTRE_REENVIOS_S = 30;
             @if (estado() === 'activando') {
               <p class="mt-5 text-sm opacity-70">{{ t('activate.submitting') }}</p>
             }
-            @if (!code() && estado() === 'inicial') {
-              <p class="mt-5 text-sm opacity-80">{{ t('activate.check_email') }}</p>
-            }
 
-            <!-- Reenvío del correo. Es la única salida cuando no llegó o caducó. -->
+            <form (submit)="activa($event)" class="mt-5 space-y-3" novalidate>
+              <div>
+                <label for="activacion-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }}</label>
+                <input id="activacion-email" type="email" autocomplete="email"
+                       class="input input-bordered w-full" [placeholder]="t('activate.email_placeholder')"
+                       [formField]="formulario.email" />
+                @if (falloDe(formulario.email); as fallo) {
+                  <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
+                }
+              </div>
+              <div>
+                <label for="activacion-codigo" class="text-sm opacity-80 mb-1 block">{{ t('activate.code_label') }}</label>
+                <input id="activacion-codigo" inputmode="numeric" autocomplete="one-time-code"
+                       placeholder="••••••"
+                       class="input input-bordered w-full tracking-[0.4em] text-center"
+                       (paste)="pegaCodigo($event)" [formField]="formulario.codigo" />
+                @if (falloDe(formulario.codigo); as fallo) {
+                  <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
+                }
+              </div>
+              <button type="submit" class="btn btn-primary w-full min-h-11"
+                      [disabled]="estado() === 'activando' || estado() === 'ok'">
+                {{ t('activate.submit') }}
+              </button>
+            </form>
+
+            <!-- Reenvío del código. Es la única salida cuando no llegó, caducó o se agotaron los intentos. -->
             <div class="mt-6 pt-5 border-t border-base-200">
               <p class="text-sm font-medium">{{ t('activate.resend_q') }}</p>
               <p class="text-[12px] opacity-70 mb-2">{{ t('activate.resend_hint') }}</p>
-              <form (submit)="reenvia($event)" class="flex flex-col sm:flex-row gap-2">
-                <label class="sr-only" for="activacion-email">{{ t('activate.email_placeholder') }}</label>
-                <input id="activacion-email" type="email" required autocomplete="email"
-                       class="input input-bordered input-sm w-full sm:flex-1"
-                       [placeholder]="t('activate.email_placeholder')"
-                       [value]="correo()" (input)="correo.set(valorDe($event))" />
-                <button type="submit" class="btn btn-outline btn-sm whitespace-nowrap"
-                        [disabled]="!correo() || reenviando() || espera() > 0">
-                  @if (reenviando()) {
-                    {{ t('activate.resend_sending') }}
-                  } @else if (espera() > 0) {
-                    {{ textoDeEspera() }}
-                  } @else {
-                    {{ t('activate.resend') }}
-                  }
-                </button>
-              </form>
+              <button type="button" class="btn btn-outline btn-sm whitespace-nowrap min-h-11 w-full sm:w-auto"
+                      (click)="reenvia($event)"
+                      [disabled]="!correo() || reenviando() || espera() > 0">
+                @if (reenviando()) {
+                  {{ t('activate.resend_sending') }}
+                } @else if (espera() > 0) {
+                  {{ textoDeEspera() }}
+                } @else {
+                  {{ t('activate.resend') }}
+                }
+              </button>
               @if (reenviado()) {
                 <p role="status" class="mt-2 text-[12px] text-success">
                   <fa-icon [icon]="iconos.hecho" /> {{ t('activate.resend_sent') }}
@@ -106,26 +129,29 @@ export class ActivacionPage {
 
   protected readonly t = this.traduccion.t;
 
-  /** Llegan de la dirección: `?code=…&email=…`. Los ata el enrutador. */
-  readonly code = input('');
+  /** Llegan de la dirección: `?email=…` (lo pone el alta) y, solo en la transición, `?code=…`. */
+  readonly code = input(''); // TRANSICIÓN: se borra el 19-dic-2026
   readonly email = input('');
 
   protected readonly estado = signal<'inicial' | 'activando' | 'ok' | 'error'>('inicial');
   protected readonly mensaje = signal<string | null>(null);
+
   /**
-   * El correo del reenvío, que arranca con el que trae la dirección.
-   *
-   * <p>Es un `linkedSignal` y no un `signal` con un `effect` detrás: un efecto que solo asigna un valor
-   * derivado de otro corre en un orden que no se controla y se ejecuta aunque nadie mire el resultado.
-   * Aquí la relación se DECLARA —«si la dirección trae correo, ese es el de partida»— y lo tecleado
-   * después manda, porque el origen ya no cambia.
-   *
-   * <p>Va DESPUÉS de `email`, del que depende: un `linkedSignal` evalúa su origen al construirse.
+   * El modelo del formulario. Es un `linkedSignal`: el correo arranca con el de la dirección y lo
+   * tecleado después manda. Va DESPUÉS de `email`, del que depende.
    */
-  protected readonly correo = linkedSignal<string, string>({
-    source: this.email,
-    computation: (sugerido, anterior) => sugerido || (anterior?.value ?? ''),
+  protected readonly modelo = linkedSignal(() => ({ email: this.email(), codigo: '' }));
+  protected readonly formulario = form(this.modelo, (ruta) => {
+    required(ruta.email, { message: () => this.t('dialog.field.required') });
+    validaEmail(ruta.email, { message: () => this.t('login.error.bad_data') });
+    required(ruta.codigo, { message: () => this.t('dialog.field.required') });
+    validate(ruta.codigo, ({ value }) =>
+      /^[\d\s-]*$/.test(value()) && soloCifras(value()).length === 6
+        ? undefined
+        : { kind: 'codigo', message: this.t('activate.code_invalid') },
+    );
   });
+  protected readonly correo = computed(() => this.modelo().email);
   protected readonly reenviando = signal(false);
   protected readonly reenviado = signal(false);
   protected readonly espera = signal(0);
@@ -140,32 +166,51 @@ export class ActivacionPage {
   private cuenta: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
-    // Con código en la dirección se activa sola: quien pulsa el botón del correo no tiene que hacer
-    // nada más. El efecto lo dispara el propio parámetro, así que también funciona si cambia.
+    // TRANSICIÓN (se borra a partir del 19-dic-2026): un enlace viejo con `?code=<testigo>` activa solo.
     //
     // Esto SÍ es un efecto y se queda: no deriva un valor, llama al backend y termina navegando. Un
     // `computed` no puede hacerlo —tendría que ser puro— y un `linkedSignal` tampoco.
     effect(() => {
-      const codigo = this.code();
-      if (codigo) {
-        void this.activa(codigo);
+      const testigo = this.code();
+      if (testigo) {
+        void this.resuelve(this.activaCuenta.ejecutaConEnlace(testigo));
       }
     });
     inject(DestroyRef).onDestroy(() => this.paraLosRelojes());
   }
 
-  protected valorDe(evento: Event): string {
-    return (evento.target as HTMLInputElement).value;
+  protected falloDe<T>(campo: FieldTree<T>): string | null {
+    const estado = campo();
+    return estado.touched() ? (estado.errors()[0]?.message ?? null) : null;
+  }
+
+  /** Pegar un código con espacios o guiones («123 456») lo deja en cifras sueltas. */
+  protected pegaCodigo(evento: ClipboardEvent): void {
+    const pegado = evento.clipboardData?.getData('text') ?? '';
+    evento.preventDefault();
+    this.modelo.update((m) => ({ ...m, codigo: soloCifras(pegado).slice(0, 6) }));
   }
 
   protected textoDeEspera(): string {
     return this.traduccion.tCon('activate.resend_cooldown', { s: this.espera() });
   }
 
-  private async activa(codigo: string): Promise<void> {
+  protected async activa(evento: Event): Promise<void> {
+    evento.preventDefault();
+    this.formulario().markAsTouched();
+    this.formulario.email().markAsTouched();
+    this.formulario.codigo().markAsTouched();
+    if (this.formulario().invalid() || this.estado() === 'activando') {
+      return;
+    }
+    const { email, codigo } = this.modelo();
+    await this.resuelve(this.activaCuenta.ejecuta(email, codigo));
+  }
+
+  private async resuelve(peticion: ReturnType<ActivaCuenta['ejecuta']>): Promise<void> {
     this.estado.set('activando');
     this.mensaje.set(null);
-    const resultado = await this.activaCuenta.ejecuta(codigo);
+    const resultado = await peticion;
     if (resultado.ok) {
       this.estado.set('ok');
       this.mensaje.set(this.t('activate.success'));
@@ -178,11 +223,12 @@ export class ActivacionPage {
       return;
     }
     this.estado.set('error');
+    // Un único mensaje para todos los fallos: lo traduce el backend y no distingue casos.
     this.mensaje.set(resultado.error.mensaje || this.t('activate.error'));
   }
 
   /**
-   * Vuelve a pedir el correo. La respuesta es SIEMPRE la misma, salga bien o mal: si distinguiera,
+   * Vuelve a pedir el código. La respuesta es SIEMPRE la misma, salga bien o mal: si distinguiera,
    * este formulario sería una forma cómoda de averiguar qué direcciones están registradas.
    */
   protected async reenvia(evento: Event): Promise<void> {

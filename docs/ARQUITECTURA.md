@@ -153,3 +153,21 @@ La clase (`kind`) ya no se arrastra a ciegas: la deduce `claseDePromocion` al gu
 ruta «Moda y Ropa › Calzado › Chanclas») con un buscador sin mayúsculas ni tildes que conserva siempre
 lo ya elegido. El backend alcanza con la promoción a la categoría y a todas sus descendientes
 (`PromotionService.reaches`/`ancestorsOf`), así que elegir una subcategoría rebaja solo esa rama.
+
+## 8. Alta y activación de la cuenta (17-dic-2026)
+
+La cuenta se activa **solo con un código de 6 cifras** que llega por correo; no hay enlace de
+activación (decisión del titular, igual en la web y en la app).
+
+- `alta.page.ts` crea la cuenta y lleva a `/activate?email=<correo>`; la página de activación trae el
+  correo ya escrito, editable.
+- `activacion.page.ts` (Signal Forms): correo + código (`inputmode="numeric"`,
+  `autocomplete="one-time-code"`, pegar «123 456» lo limpia a cifras) → `ActivaCuenta.ejecuta(email,
+  codigo)` → `POST /api/auth/activate {email, code}` (204). Cualquier fallo vuelve como UN 400 con un
+  único mensaje traducido por el backend y la UI no distingue casos (anti-enumeración). El código caduca
+  a las 24 h y se anula tras 5 fallos: hay que pedir otro con «Reenviar código»
+  (`POST /api/auth/activate/resend {email}`, 204 siempre, captcha por interceptor, cuenta atrás de 30 s).
+- **Transición hasta el 19-dic-2026**: el backend sigue aceptando `{code: <testigo largo>}` sin correo
+  para los enlaces enviados antes del despliegue, y la página activa sola si llega `?code=`
+  (`ActivaCuenta.ejecutaConEnlace`, `AltaDeCuentaPort.activaConEnlace`). Ese 19-dic se borran el
+  parámetro `code`, su efecto, `ejecutaConEnlace` y `activaConEnlace` (marcados con comentario fechado).

@@ -272,7 +272,7 @@ describe('AltaPage', () => {
 
         await vi.advanceTimersByTimeAsync(2500);
 
-        expect(navega).toHaveBeenCalledWith('/activate');
+        expect(navega).toHaveBeenCalledWith('/activate?email=ana%40nx036.com');
         direccion.restaura();
       } finally {
         vi.useRealTimers();

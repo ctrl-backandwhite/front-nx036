@@ -20,7 +20,13 @@ export const AUTENTICACION_PORT = new InjectionToken<AutenticacionPort>('Autenti
 /** Darse de alta y activar la cuenta. Es otra capacidad, y por eso es otro puerto. */
 export interface AltaDeCuentaPort {
   registra(solicitud: SolicitudDeAlta, captcha?: string): Promise<Result<{ idUsuario: string; mensaje: string }, AppError>>;
-  activa(codigo: string): Promise<Result<void, AppError>>;
+  /** Activa con el correo y el código de 6 cifras que llegó por correo. */
+  activa(email: string, codigo: string): Promise<Result<void, AppError>>;
+  /**
+   * TRANSICIÓN: los enlaces `/activate?code=<testigo>` enviados antes del 17-dic-2026 siguen siendo
+   * válidos hasta el 19-dic-2026. Se borra ese día, con el parámetro `code` de la página.
+   */
+  activaConEnlace(testigo: string): Promise<Result<void, AppError>>;
   reenviaActivacion(email: string): Promise<Result<void, AppError>>;
 }
 
