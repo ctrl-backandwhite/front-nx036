@@ -13,6 +13,8 @@ export interface VistaDeValoracion {
   readonly subtotal: Signal<string>;
   unitario(item: ItemDelPedido): string;
   totalDeLinea(item: ItemDelPedido): string;
+  /** Vuelve a pedir los importes con la misma cesta: el precio pudo cambiar mientras el pago estaba abierto. */
+  recarga(): void;
 }
 
 /**
@@ -56,6 +58,7 @@ export class ValoraLaCompra {
       subtotal: computed(() => valoracion()?.subtotalFormateado ?? MIENTRAS_LLEGA),
       unitario: (item) => linea(item)?.unitarioFormateado ?? MIENTRAS_LLEGA,
       totalDeLinea: (item) => linea(item)?.totalDeLineaFormateado ?? MIENTRAS_LLEGA,
+      recarga: () => void fuente.reload(),
     };
   }
 }

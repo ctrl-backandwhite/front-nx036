@@ -25,6 +25,8 @@ export interface VistaDeEnvio {
   readonly opcionCotizada: Signal<string | undefined>;
   /** El transportista de esa opción cotizada: junto al código identifica la opción sin ambigüedad. */
   readonly transportistaCotizado: Signal<string | undefined>;
+  /** Vuelve a cotizar con el mismo destino y la misma cesta: los precios pudieron cambiar entretanto. */
+  recarga(): void;
 }
 
 /** La firma de lo que se está cotizando: cambia solo cuando cambia algo que altera el precio. */
@@ -106,6 +108,7 @@ export class CotizaElEnvio {
       opciones: computed(() => cotizacion()?.opciones ?? []),
       opcionCotizada: computed(() => cotizacion()?.opcionCotizada),
       transportistaCotizado: computed(() => cotizacion()?.transportistaCotizado),
+      recarga: () => void fuente.reload(),
     };
   }
 }
