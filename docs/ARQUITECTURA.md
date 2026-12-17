@@ -129,6 +129,18 @@ Para lo que se lee y se repinta solo, los puertos devuelven un `Recurso<T>` —t
 para recargar—, de modo que la capa de aplicación obtiene datos reactivos **sin saber que detrás hay
 HTTP**.
 
+**El precio vivo de la cesta (17-dic-2026).** La cesta guarda el precio del día en que se añadió; el que
+se muestra sale de `CotizaElCarrito.para(lineas, inyector)`, un `resource` cuya clave es
+`divisa|firma del contenido`. Con lo mismo dentro esa clave no cambia, así que un precio que el catálogo
+subiera después no llegaba nunca al cajón (montado una vez para toda la app) hasta recargar. Por eso la
+vista expone `recarga()` y se pide de nuevo: **cada vez que se abre el cajón** (cesta y guardados), **al
+volver a ser visible la pestaña** (cajón abierto, página de la cesta y favoritos; helper
+`core/platform/al-volver-visible.ts`) y, en el pago, al cambiar la divisa (`ValoraLaCompra` la lleva en
+la clave) y al volver a ser visible la pestaña, que repite la valoración de las líneas y la cotización del
+envío (`VistaDeValoracion.recarga` y `VistaDeEnvio.recarga`). Sin esto, quien dejaba el pago abierto
+veía el importe de cuando lo abrió aunque el pedido se cobrara con el de ahora. El recurso se crea con el inyector del componente que pinta —no el raíz del caso de uso—, de
+modo que muere con él. Solo se enseña el precio nuevo; no hay aviso de «el precio ha cambiado».
+
 ## 6. Lo que se hereda del proyecto original y no se toca
 
 - **El diseño**, entero. `styles.css` es copia fiel del `index.css` del React, con sus correcciones de
@@ -166,8 +178,10 @@ EXACTA del producto (`MarginService.targetsFor`, `case CATEGORY`), sin descendie
 La cuenta se activa **solo con un código de 6 cifras** que llega por correo; no hay enlace de
 activación (decisión del titular, igual en la web y en la app).
 
-- `alta.page.ts` crea la cuenta y lleva a `/activate?email=<correo>`; la página de activación trae el
-  correo ya escrito, editable.
+- `alta.page.ts` crea la cuenta y lleva a `/activate?email=<correo>`; con el correo en la dirección la página
+  NO lo pide (solo el código) y dice «código enviado a <b>correo</b>»; sin él (marcador) pide correo + código,
+  porque el backend guarda un hash de correo+código y el código solo no identifica la cuenta. Antes el correo
+  salía como campo editable (decisión del titular 17-dic: ya lo sabemos).
 - `activacion.page.ts` (Signal Forms): correo + código (`inputmode="numeric"`,
   `autocomplete="one-time-code"`, pegar «123 456» lo limpia a cifras) → `ActivaCuenta.ejecuta(email,
   codigo)` → `POST /api/auth/activate {email, code}` (204). Cualquier fallo vuelve como UN 422 (`ACTIVATION_CODE_INVALID`) con un

@@ -225,6 +225,7 @@ describe('LineasDeLaCompra', () => {
     subtotal: signal('10,00 €'),
     unitario: () => '10,00 €',
     totalDeLinea: () => '10,00 €',
+    recarga: () => undefined,
   };
 
   /** Las notas viajan por un `model()`: escribir tiene que seguir avisando al estado de la compra. */

@@ -24,6 +24,11 @@ export interface VistaDeCotizacion {
   unitario(linea: LineaDeCarrito): string;
   totalDeLinea(linea: LineaDeCarrito): string;
   pesoDeLinea(linea: LineaDeCarrito): string | null;
+  /**
+   * Vuelve a pedir la cotización aunque el contenido y la divisa sean los mismos. Es lo que permite
+   * enseñar el precio de AHORA cuando el catálogo lo cambió con la cesta intacta.
+   */
+  recarga(): void;
 }
 
 /**
@@ -43,26 +48,31 @@ const MIENTRAS_LLEGA = '…';
  * que sale del backend con el margen y el cambio del día. Centralizarlo aquí es lo que hace que el cajón,
  * la página de la cesta y el pago enseñen SIEMPRE el mismo importe.
  *
- * <p>Se vuelve a pedir cuando cambia el contenido de la cesta o la divisa activa, y solo entonces: la
- * clave de la petición es la firma del contenido, así que repintar no dispara nada.
+ * <p>Se vuelve a pedir cuando cambia el contenido de la cesta o la divisa activa, y cuando la pantalla
+ * lo ordena con `recarga()` (al abrirse el cajón, al volver a la pestaña): la clave es la firma del
+ * contenido, así que con lo mismo dentro el precio nuevo del catálogo no llegaría nunca sin esa orden.
+ * Repintar, por sí solo, no dispara nada.
  */
 @Injectable()
 export class CotizaElCarrito {
   private readonly puerto = inject(COTIZACION_DE_CARRITO_PORT);
   private readonly preferencias = inject(PreferenciasService);
-  private readonly inyector = inject(Injector);
 
   /**
    * Prepara la cotización de una lista de líneas.
    *
    * <p>Recibe una SEÑAL y no un valor: la cesta cambia mientras la pantalla está abierta y quien la pinta
    * no tiene que acordarse de volver a pedir nada.
+   *
+   * <p>`inyector` es el de QUIEN pinta (su componente), no el raíz de este caso de uso: los recursos
+   * cuelgan de él y mueren con la pantalla. Con el raíz, cada visita a la cesta dejaba dos recursos
+   * vivos para siempre.
    */
-  para(lineas: Signal<readonly LineaDeCarrito[]>): VistaDeCotizacion {
+  para(lineas: Signal<readonly LineaDeCarrito[]>, inyector: Injector): VistaDeCotizacion {
     const idioma = this.preferencias.idioma;
 
     const fuente = resource<CotizacionDeCarrito | undefined, string | undefined>({
-      injector: this.inyector,
+      injector: inyector,
       // La divisa entra en la clave porque el backend formatea en la divisa activa: al cambiarla hay que
       // volver a pedir, o los importes seguirían escritos en la anterior.
       params: () => {
@@ -88,6 +98,7 @@ export class CotizaElCarrito {
     });
 
     return {
+      recarga: () => void fuente.reload(),
       cargando: fuente.isLoading,
       subtotal: computed(() => cotizacion()?.subtotalFormateado ?? MIENTRAS_LLEGA),
       pesoTotal,
