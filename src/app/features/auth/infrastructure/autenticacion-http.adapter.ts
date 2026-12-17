@@ -128,11 +128,6 @@ export class AutenticacionHttpAdapter
     );
   }
 
-  /** TRANSICIÓN: solo el testigo, sin correo. Se borra el 19-dic-2026. */
-  async activaConEnlace(testigo: string): Promise<Result<void, AppError>> {
-    return mapea(await this.api.post<void>('/auth/activate', { code: testigo }), () => undefined);
-  }
-
   async reenviaActivacion(email: string): Promise<Result<void, AppError>> {
     // El backend responde siempre lo mismo, exista o no la cuenta: si distinguiera, sería una forma de
     // averiguar qué direcciones están registradas.

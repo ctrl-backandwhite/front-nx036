@@ -39,15 +39,4 @@ describe('AutenticacionHttpAdapter · activación', () => {
     const resultado = await promesa;
     expect(resultado.ok).toBe(false);
   });
-
-  // TRANSICIÓN hasta el 19-dic-2026: enlaces ya enviados, solo con el testigo largo y SIN correo.
-  it('los enlaces viejos mandan solo el testigo', async () => {
-    const promesa = adaptador.activaConEnlace('t'.repeat(32));
-
-    const peticion = http.expectOne('/api/auth/activate');
-    expect(peticion.request.body).toEqual({ code: 't'.repeat(32) });
-    peticion.flush(null, { status: 204, statusText: 'No Content' });
-
-    expect((await promesa).ok).toBe(true);
-  });
 });

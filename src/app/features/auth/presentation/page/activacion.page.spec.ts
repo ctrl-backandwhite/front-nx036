@@ -17,14 +17,12 @@ import { ActivacionPage } from './activacion.page';
  *       permitiría averiguar qué correos están registrados.
  *   <li>El reenvío contesta SIEMPRE lo mismo, exista la cuenta o no.
  *   <li>El salto al acceso es diferido, y el temporizador se cancela al salir.
- *   <li>TRANSICIÓN (hasta el 19-dic-2026): un enlace viejo con `?code=` sigue activando solo.
  * </ul>
  */
 @Component({ selector: 'nx-vacia', template: '' })
 class Vacia {}
 
 interface Opciones {
-  code?: string;
   email?: string;
   aviso?: string;
   activacion?: Awaited<ReturnType<ActivaCuenta['ejecuta']>>;
@@ -34,12 +32,11 @@ interface Opciones {
 async function monta(opciones: Opciones = {}) {
   const activaCuenta = {
     ejecuta: vi.fn(async (_email: string, _codigo: string) => opciones.activacion ?? exito(undefined)),
-    ejecutaConEnlace: vi.fn(async (_codigo: string) => opciones.activacion ?? exito(undefined)),
     reenviaElCorreo: vi.fn(async (_email: string) => opciones.reenvio ?? exito(undefined)),
   };
 
   const vista = await render(ActivacionPage, {
-    inputs: { code: opciones.code ?? '', email: opciones.email ?? '', aviso: opciones.aviso ?? '' },
+    inputs: { email: opciones.email ?? '', aviso: opciones.aviso ?? '' },
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: ActivaCuenta, useValue: activaCuenta },
@@ -66,7 +63,6 @@ describe('ActivacionPage', () => {
 
       expect(screen.getByText(/código de 6 cifras a tu correo/)).toBeInTheDocument();
       expect(activaCuenta.ejecuta).not.toHaveBeenCalled();
-      expect(activaCuenta.ejecutaConEnlace).not.toHaveBeenCalled();
     });
 
     it('el campo del código es numérico y lo ofrece el autocompletado del móvil', async () => {
@@ -208,26 +204,6 @@ describe('ActivacionPage', () => {
       await monta({ email: 'ana@nx036.com' });
 
       expect(screen.queryByText(/Tu cuenta aún no está activada/)).toBeNull();
-    });
-  });
-
-  // TRANSICIÓN: se borra a partir del 19-dic-2026, junto con el parámetro `code`.
-  describe('enlaces viejos con ?code= (transición)', () => {
-    it('con el testigo en la dirección se activa sola', async () => {
-      const { activaCuenta } = await monta({ code: 'c-123' });
-
-      expect(activaCuenta.ejecutaConEnlace).toHaveBeenCalledWith('c-123');
-      expect(activaCuenta.ejecuta).not.toHaveBeenCalled();
-      expect(screen.getByText(/Cuenta activada/)).toBeInTheDocument();
-    });
-
-    it('un enlace caducado se dice con el mensaje del backend', async () => {
-      await monta({
-        code: 'c-vieja',
-        activacion: fallo(creaError('peticion-invalida', 'Código incorrecto o caducado.')),
-      });
-
-      expect(screen.getByText('Código incorrecto o caducado.')).toBeInTheDocument();
     });
   });
 
