@@ -707,6 +707,8 @@ const diccionario: Record<string, string> = {
   'activate.back_store': 'Voltar à loja',
   'activate.resend_q': 'Não recebeu o código?',
   'activate.resend_hint': 'Enviamos um novo para o email acima. Expira em 24 horas.',
+  'activate.sent_to': 'Enviámos um código de 6 dígitos para {email}.',
+  'activate.resend_hint_known': 'Enviamos um novo para esse email. Expira em 24 horas.',
   'activate.email_placeholder': 'tu@email.com',
   'activate.resend': 'Reenviar código',
   'activate.resend_sending': 'A enviar…',

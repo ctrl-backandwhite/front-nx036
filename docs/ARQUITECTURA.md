@@ -176,8 +176,10 @@ EXACTA del producto (`MarginService.targetsFor`, `case CATEGORY`), sin descendie
 La cuenta se activa **solo con un código de 6 cifras** que llega por correo; no hay enlace de
 activación (decisión del titular, igual en la web y en la app).
 
-- `alta.page.ts` crea la cuenta y lleva a `/activate?email=<correo>`; la página de activación trae el
-  correo ya escrito, editable.
+- `alta.page.ts` crea la cuenta y lleva a `/activate?email=<correo>`; con el correo en la dirección la página
+  NO lo pide (solo el código) y dice «código enviado a <b>correo</b>»; sin él (marcador) pide correo + código,
+  porque el backend guarda un hash de correo+código y el código solo no identifica la cuenta. Antes el correo
+  salía como campo editable (decisión del titular 17-dic: ya lo sabemos).
 - `activacion.page.ts` (Signal Forms): correo + código (`inputmode="numeric"`,
   `autocomplete="one-time-code"`, pegar «123 456» lo limpia a cifras) → `ActivaCuenta.ejecuta(email,
   codigo)` → `POST /api/auth/activate {email, code}` (204). Cualquier fallo vuelve como UN 422 (`ACTIVATION_CODE_INVALID`) con un

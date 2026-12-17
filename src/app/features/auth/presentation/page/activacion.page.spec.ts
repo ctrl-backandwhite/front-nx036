@@ -72,8 +72,32 @@ describe('ActivacionPage', () => {
       expect(campoCodigo().getAttribute('autocomplete')).toBe('one-time-code');
     });
 
-    it('el correo de la dirección viene puesto y se puede cambiar', async () => {
+    it('con el correo en la dirección no se pide: solo el código, y se dice a dónde se envió', async () => {
       await monta({ email: 'ana@nx036.com' });
+
+      expect(campoCorreo()).toBeNull();
+      expect(screen.getByText('ana@nx036.com').tagName).toBe('STRONG');
+      expect(screen.getByText(/Te hemos enviado un código de 6 cifras a/)).toBeInTheDocument();
+      expect(screen.getByText(/Te enviamos uno nuevo a ese correo/)).toBeInTheDocument();
+    });
+
+    it('sin correo en la dirección se pide el correo y es obligatorio', async () => {
+      const { activaCuenta } = await monta();
+      expect(campoCorreo().value).toBe('');
+
+      await userEvent.type(campoCodigo(), '123456');
+      await userEvent.click(botonActivar());
+      expect(activaCuenta.ejecuta).not.toHaveBeenCalled();
+      expect(screen.getByText('Este campo es obligatorio.')).toBeInTheDocument();
+
+      await userEvent.type(campoCorreo(), 'luis@nx036.com');
+      await userEvent.click(botonActivar());
+      expect(activaCuenta.ejecuta).toHaveBeenCalledWith('luis@nx036.com', '123456');
+    });
+
+    it('sin correo conocido el correo escrito se puede cambiar', async () => {
+      await monta();
+      await userEvent.type(campoCorreo(), 'ana@nx036.com');
       expect(campoCorreo().value).toBe('ana@nx036.com');
 
       await userEvent.clear(campoCorreo());

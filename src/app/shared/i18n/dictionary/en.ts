@@ -285,6 +285,8 @@ const diccionario: Record<string, string> = {
   'activate.back_store': 'Back to store',
   'activate.resend_q': 'Didn\'t get the code?',
   'activate.resend_hint': 'We\'ll send a new one to the email above. It expires after 24 hours.',
+  'activate.sent_to': 'We\'ve emailed a 6-digit code to {email}.',
+  'activate.resend_hint_known': 'We\'ll send a new one to that email. It expires after 24 hours.',
   'activate.email_placeholder': 'you@email.com',
   'activate.resend': 'Resend code',
   'activate.resend_sending': 'Sending…',

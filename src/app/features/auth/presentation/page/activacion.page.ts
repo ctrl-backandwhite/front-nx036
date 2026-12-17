@@ -43,7 +43,12 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
         <div class="card bg-base-100 shadow-xl border border-base-200">
           <div class="card-body">
             <h1 class="text-2xl font-semibold">{{ t('activate.title') }}</h1>
-            <p class="text-sm opacity-70 mt-1">{{ t('activate.subtitle') }}</p>
+            @if (correoConocido()) {
+              <!-- Se parte la frase traducida en el hueco del correo: texto + negrita, sin innerHTML con datos ajenos. -->
+              <p class="text-sm opacity-70 mt-1">{{ frase()[0] }}<strong class="break-all">{{ email() }}</strong>{{ frase()[1] }}</p>
+            } @else {
+              <p class="text-sm opacity-70 mt-1">{{ t('activate.subtitle') }}</p>
+            }
 
             @if (aviso() === 'sin-activar' && estado() === 'inicial') {
               <div role="status" class="alert alert-warning mt-5 py-2 text-sm">
@@ -69,6 +74,7 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
             }
 
             <form (submit)="activa($event)" class="mt-5 space-y-3" novalidate>
+              @if (!correoConocido()) {
               <div>
                 <label for="activacion-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }}</label>
                 <input id="activacion-email" type="email" autocomplete="email"
@@ -78,6 +84,7 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
                   <span role="alert" class="text-xs text-error mt-1 block">{{ fallo }}</span>
                 }
               </div>
+              }
               <div>
                 <label for="activacion-codigo" class="text-sm opacity-80 mb-1 block">{{ t('activate.code_label') }}</label>
                 <input id="activacion-codigo" inputmode="numeric" autocomplete="one-time-code"
@@ -97,7 +104,7 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
             <!-- Reenvío del código. Es la única salida cuando no llegó, caducó o se agotaron los intentos. -->
             <div class="mt-6 pt-5 border-t border-base-200">
               <p class="text-sm font-medium">{{ t('activate.resend_q') }}</p>
-              <p class="text-[12px] opacity-70 mb-2">{{ t('activate.resend_hint') }}</p>
+              <p class="text-[12px] opacity-70 mb-2">{{ correoConocido() ? t('activate.resend_hint_known') : t('activate.resend_hint') }}</p>
               <button type="button" class="btn btn-outline btn-sm whitespace-nowrap min-h-11 w-full sm:w-auto"
                       (click)="reenvia($event)"
                       [disabled]="!correo() || reenviando() || espera() > 0">
@@ -161,6 +168,16 @@ export class ActivacionPage {
         ? undefined
         : { kind: 'codigo', message: this.t('activate.code_invalid') },
     );
+  });
+  /**
+   * Si la dirección ya trae el correo (alta o acceso sin activar) no se vuelve a pedir: solo el código.
+   * Puede ser `undefined` en el prerenderizado, de ahí el `?? ''`.
+   */
+  protected readonly correoConocido = computed(() => !!(this.email() ?? '').trim());
+  /** La frase «código enviado a {email}» partida en el hueco del correo, para poner este en negrita. */
+  protected readonly frase = computed(() => {
+    const [antes, ...resto] = this.t('activate.sent_to').split('{email}');
+    return [antes, resto.join('{email}')];
   });
   protected readonly correo = computed(() => this.modelo().email);
   protected readonly reenviando = signal(false);
