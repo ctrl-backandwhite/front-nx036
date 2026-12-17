@@ -92,4 +92,25 @@ describe('AltaBoletin', () => {
     expect(boton.textContent?.trim()).toBe('');
     expect(vista.container.querySelector('.join')).not.toBeNull();
   });
+
+  /**
+   * En el pie oscuro el botón primario es del mismo tono que el fondo y solo se veía el icono. Un borde
+   * blanco fino lo recorta (pedido del titular, 17-dic-2026). La variante grande vive sobre fondo claro.
+   */
+  it('en compacto el botón lleva un borde blanco fino para verse sobre el pie oscuro', async () => {
+    const { t } = await monta({ compacto: true });
+
+    const boton = screen.getByRole('button', { name: t('newsletter.footer.subscribe') });
+    expect(boton.classList).toContain('border-white');
+    // Del alto del campo, con el icono centrado: antes quedaba más bajo y el icono subido.
+    expect(boton.classList).toContain('self-stretch');
+    expect(boton.querySelector('fa-icon')?.classList).toContain('justify-center');
+  });
+
+  it('la variante grande no lleva ese borde', async () => {
+    const { t } = await monta({ compacto: false });
+
+    const boton = screen.getByRole('button', { name: t('newsletter.footer.subscribe') });
+    expect(boton.classList).not.toContain('border-white');
+  });
 });
