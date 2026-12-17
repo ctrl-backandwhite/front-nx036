@@ -17,7 +17,7 @@ import { ActivacionPage } from './activacion.page';
  *       permitiría averiguar qué correos están registrados.
  *   <li>El reenvío contesta SIEMPRE lo mismo, exista la cuenta o no.
  *   <li>El salto al acceso es diferido, y el temporizador se cancela al salir.
- *   <li>TRANSICIÓN (hasta el 19-dic-2026): un enlace viejo con `?code=` sigue activando solo.
+ *   <li>TRANSICIÓN (hasta un día después de llegar a PRO): un enlace viejo con `?code=` sigue activando solo.
  * </ul>
  */
 @Component({ selector: 'nx-vacia', template: '' })
@@ -211,7 +211,7 @@ describe('ActivacionPage', () => {
     });
   });
 
-  // TRANSICIÓN: se borra a partir del 19-dic-2026, junto con el parámetro `code`.
+  // TRANSICIÓN: se borra un día después de llegar a PRO, junto con el parámetro `code`.
   describe('enlaces viejos con ?code= (transición)', () => {
     it('con el testigo en la dirección se activa sola', async () => {
       const { activaCuenta } = await monta({ code: 'c-123' });

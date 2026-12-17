@@ -40,7 +40,7 @@ describe('AutenticacionHttpAdapter · activación', () => {
     expect(resultado.ok).toBe(false);
   });
 
-  // TRANSICIÓN hasta el 19-dic-2026: enlaces ya enviados, solo con el testigo largo y SIN correo.
+  // TRANSICIÓN hasta un día después de llegar a PRO: enlaces ya enviados, solo con el testigo largo y SIN correo.
   it('los enlaces viejos mandan solo el testigo', async () => {
     const promesa = adaptador.activaConEnlace('t'.repeat(32));
 

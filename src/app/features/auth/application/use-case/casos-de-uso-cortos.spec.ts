@@ -48,7 +48,7 @@ describe('casos de uso cortos de auth', () => {
       expect(alta.activa).toHaveBeenCalledWith('ana@nx036.com', '123456');
     });
 
-    // TRANSICIÓN hasta el 19-dic-2026: los enlaces ya enviados siguen llevando el testigo largo.
+    // TRANSICIÓN hasta un día después de llegar a PRO: los enlaces ya enviados siguen llevando el testigo largo.
     it('los enlaces viejos activan solo con el testigo, tal cual llega', async () => {
       const { caso, alta } = monta();
 
