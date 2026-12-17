@@ -48,6 +48,17 @@ describe('PieSitio', () => {
     expect(instagram.getAttribute('rel')).toBe('noreferrer');
   });
 
+  /**
+   * Instagram es la ÚNICA red que tiene NX036. El pie heredó GitHub, X, LinkedIn y Discord con cuentas
+   * que no eran nuestras (la invitación de Discord ni existía); el titular las mandó quitar el 17-dic-2026.
+   */
+  it('no enlaza ninguna red social que no sea la de Instagram', async () => {
+    const { container } = await render(PieSitio, { providers: [provideRouter([])] });
+
+    const externos = Array.from(container.querySelectorAll('a[href^="http"]')).map((a) => a.getAttribute('href'));
+    expect(externos).toEqual(['https://www.instagram.com/nx036_oficial']);
+  });
+
   it('el alta en el boletín se entrega a quien monta el pie, ya limpia', async () => {
     const usuario = userEvent.setup({ delay: null });
     const correos: string[] = [];
