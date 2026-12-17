@@ -54,6 +54,27 @@ describe('AltaBoletin', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(t('dialog.field.required'));
   });
 
+  /** Pinchar en el campo y salir sin escribir no es un error: «obligatorio» solo sale al intentar enviar. */
+  it('enfocar y desenfocar el campo vacío no saca ningún aviso', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    await monta();
+
+    await usuario.click(screen.getByRole('textbox'));
+    await usuario.tab();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('un correo a medias escrito sí avisa del formato al salir del campo', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    const { t } = await monta();
+
+    await usuario.type(screen.getByRole('textbox'), 'pepe');
+    await usuario.tab();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('dialog.field.email'));
+  });
+
   /** Un campo recién vaciado que se queda en rojo pidiendo lo que acabas de darle es un aviso falso. */
   it('tras un alta correcta el campo se vacía y no queda ningún aviso', async () => {
     const usuario = userEvent.setup({ delay: null });

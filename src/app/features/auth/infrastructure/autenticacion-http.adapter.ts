@@ -28,6 +28,8 @@ interface UsuarioDto {
   fullName?: string;
   companyName?: string;
   country?: string;
+  /** Moneda del país de registro, calculada por el servidor. */
+  currency?: string;
   language?: string;
   phone?: string;
   avatarUrl?: string;
@@ -63,6 +65,7 @@ function aUsuario(dto: UsuarioDto): Usuario {
     nombreCompleto: dto.fullName,
     empresa: dto.companyName,
     pais: dto.country,
+    moneda: dto.currency,
     idioma: dto.language,
     telefono: dto.phone,
     avatarUrl: dto.avatarUrl,

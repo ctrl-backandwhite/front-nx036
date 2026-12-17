@@ -23,6 +23,8 @@ export interface Usuario {
    * Cambiar la dirección de entrega no puede cambiar el precio, y por eso este dato no sale de allí.
    */
   readonly pais?: string;
+  /** Moneda del país de registro, calculada por el servidor. */
+  readonly moneda?: string;
   readonly idioma?: string;
   readonly telefono?: string;
   readonly avatarUrl?: string;

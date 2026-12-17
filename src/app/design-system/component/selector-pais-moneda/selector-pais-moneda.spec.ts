@@ -1,54 +1,118 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { PreferenciasService } from '@core/preferences/preferencias';
+import { RegionDelComprador } from '@core/preferences/region-del-comprador';
+import type { VistaDeRegion } from '@shared/i18n/vista-de-region';
 import { SelectorPaisMoneda } from './selector-pais-moneda';
 
 /**
- * Estas pruebas montan el marco entero —con el selector de treinta regiones dentro— y con la
+ * Estas pruebas montan el marco entero —con el selector de todas las regiones dentro— y con la
  * instrumentación de cobertura encima cinco segundos se quedan cortos. El plazo largo evita que
  * caduquen por lentitud y se confunda con un fallo.
  */
 const ESPERA_LARGA = 20000;
 
 describe('SelectorPaisMoneda', () => {
-  it('no enseña la lista hasta que se abre', async () => {
-    await render(SelectorPaisMoneda);
+  async function monta(vista: VistaDeRegion) {
+    document.cookie = 'nx036-country-view=; Max-Age=0; Path=/';
+    return render(SelectorPaisMoneda, {
+      providers: [{ provide: RegionDelComprador, useValue: { vista: signal(vista) } }],
+    });
+  }
 
-    expect(screen.queryByRole('listbox')).toBeNull();
+  describe('ADMIN (lista completa)', () => {
+    it('no enseña la lista hasta que se abre', async () => {
+      await monta({ tipo: 'lista' });
+
+      expect(screen.queryByRole('listbox')).toBeNull();
+      expect(screen.getAllByRole('button')[0]).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    /**
+     * Estaban separados y era una fuente constante de incoherencias: la página en un idioma y los
+     * precios en la moneda de otro, porque nadie cambia dos desplegables seguidos.
+     */
+    it('elegir una región fija a la vez idioma, moneda y país', async () => {
+      const usuario = userEvent.setup({ delay: null });
+      const { fixture } = await monta({ tipo: 'lista' });
+      const preferencias = TestBed.inject(PreferenciasService);
+      preferencias.cambiaIdioma('es');
+      preferencias.cambiaMoneda('EUR');
+      fixture.detectChanges();
+
+      await usuario.click(screen.getAllByRole('button')[0]);
+      await usuario.click(screen.getByRole('option', { name: /United Kingdom|Reino Unido/ }));
+
+      expect(preferencias.idioma()).toBe('en');
+      expect(preferencias.moneda()).toBe('GBP');
+      expect(preferencias.paisVista()).toBe('GB');
+    }, ESPERA_LARGA);
+
+    it('la región activa se marca por el país elegido, no solo por moneda e idioma', async () => {
+      const usuario = userEvent.setup({ delay: null });
+      const { fixture } = await monta({ tipo: 'lista' });
+      const preferencias = TestBed.inject(PreferenciasService);
+      preferencias.cambiaIdioma('es');
+      preferencias.cambiaMoneda('EUR');
+      preferencias.cambiaPaisVista('PT');
+      fixture.detectChanges();
+
+      await usuario.click(screen.getAllByRole('button')[0]);
+
+      expect(screen.getByRole('option', { name: /Portugal/ })).toHaveClass('bg-brand-50');
+      expect(screen.getByRole('option', { name: /Francia|France/ })).not.toHaveClass('bg-brand-50');
+    }, ESPERA_LARGA);
+
+    it('ofrece también los países de envío que no estaban en la tabla vieja (Austria)', async () => {
+      const usuario = userEvent.setup({ delay: null });
+      await monta({ tipo: 'lista' });
+
+      await usuario.click(screen.getAllByRole('button')[0]);
+
+      expect(screen.getByRole('option', { name: /Austria/ })).toBeInTheDocument();
+    }, ESPERA_LARGA);
+
+    it('el buscador acota la lista', async () => {
+      const usuario = userEvent.setup({ delay: null });
+      await monta({ tipo: 'lista' });
+
+      await usuario.click(screen.getAllByRole('button')[0]);
+      await usuario.type(screen.getByRole('textbox'), 'BR');
+
+      expect(screen.getByRole('option', { name: /Brasil|Brazil/ })).toBeInTheDocument();
+      expect(screen.queryByRole('option', { name: /Francia|France/ })).toBeNull();
+    }, ESPERA_LARGA);
   });
 
-  /**
-   * Estaban separados y era una fuente constante de incoherencias: la página en un idioma y los precios
-   * en la moneda de otro, porque nadie cambia dos desplegables seguidos.
-   */
-  it('elegir una región fija a la vez el idioma y la moneda', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    const { fixture } = await render(SelectorPaisMoneda);
-    const preferencias = TestBed.inject(PreferenciasService);
-    // Se parte de una región distinta a la que se va a elegir, para que el cambio se note de verdad.
-    preferencias.cambiaIdioma('es');
-    preferencias.cambiaMoneda('EUR');
-    fixture.detectChanges();
+  describe('región fija (cualquiera que no sea ADMIN)', () => {
+    const fija: VistaDeRegion = { tipo: 'fija', pais: 'AT', moneda: 'EUR', idioma: 'de' };
 
-    await usuario.click(screen.getAllByRole('button')[0]);
-    await usuario.click(screen.getByRole('button', { name: /United Kingdom/ }));
+    it('no es un desplegable: sin botón, sin aria-expanded, sin lista y sin buscador', async () => {
+      const usuario = userEvent.setup({ delay: null });
+      const { container } = await monta(fija);
 
-    // El cambio se publica en las preferencias y NADA MÁS: no hay salida que el marco de página tenga
-    // que acordarse de atar. Quien pinta precios declara que depende de `moneda()` y se vuelve a pedir
-    // solo; era la salida sin atar lo que dejaba los importes en la divisa anterior hasta recargar.
-    expect(preferencias.idioma()).toBe('en');
-    expect(preferencias.moneda()).toBe('GBP');
-  }, ESPERA_LARGA);
+      await usuario.click(container.querySelector('[role="img"]')!);
 
-  it('el buscador acota la lista', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    await render(SelectorPaisMoneda);
+      expect(screen.queryByRole('button')).toBeNull();
+      expect(container.querySelector('[aria-expanded]')).toBeNull();
+      expect(screen.queryByRole('listbox')).toBeNull();
+      expect(screen.queryByRole('textbox')).toBeNull();
+    }, ESPERA_LARGA);
 
-    await usuario.click(screen.getAllByRole('button')[0]);
-    await usuario.type(screen.getByRole('textbox'), 'Brasil');
+    it('tiene un rótulo accesible con país, moneda e idioma', async () => {
+      await monta(fija);
 
-    expect(screen.getByRole('button', { name: /Brasil/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /France/ })).toBeNull();
-  }, ESPERA_LARGA);
+      const rotulo = screen.getByRole('img');
+      expect(rotulo.getAttribute('aria-label')).toMatch(/Austria.*EUR.*DE/);
+      expect(rotulo).toHaveTextContent('🇦🇹');
+    }, ESPERA_LARGA);
+
+    it('sin región todavía (pendiente o sin dato) tampoco hay lista', async () => {
+      await monta({ tipo: 'pendiente' });
+      expect(screen.queryByRole('button')).toBeNull();
+      expect(screen.queryByRole('listbox')).toBeNull();
+    }, ESPERA_LARGA);
+  });
 });
