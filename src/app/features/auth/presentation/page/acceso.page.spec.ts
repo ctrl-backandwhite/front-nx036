@@ -186,6 +186,38 @@ describe('AccesoPage', () => {
     direccion.restaura();
   });
 
+  describe('cuenta sin activar', () => {
+    /**
+     * Con la contraseña CORRECTA y la cuenta esperando su código, el backend contesta 403
+     * `ACCOUNT_NOT_ACTIVATED`: es el camino de vuelta para quien cerró la activación sin teclear nada.
+     * Con la contraseña mala sigue el 401 genérico, y ese NO salta a ninguna parte.
+     */
+    it('lleva a la activación con el correo y el aviso', async () => {
+      const { router, direccion } = await monta({
+        respuestas: [fallo(creaError('sin-permiso', 'Tu cuenta aún no está activada.', { codigo: 'ACCOUNT_NOT_ACTIVATED' }))],
+      });
+      const navega = vi.spyOn(router, 'navigateByUrl');
+
+      await entra();
+
+      expect(navega).toHaveBeenCalledWith('/activate?email=ana%40nx036.com&aviso=sin-activar');
+      direccion.restaura();
+    });
+
+    it('una contraseña mala (401 genérico) se queda en el acceso', async () => {
+      const { router, direccion } = await monta({
+        respuestas: [fallo(creaError('no-autenticado', 'Credenciales incorrectas'))],
+      });
+      const navega = vi.spyOn(router, 'navigateByUrl');
+
+      await entra();
+
+      expect(navega).not.toHaveBeenCalled();
+      expect(screen.getByText('Credenciales incorrectas')).toBeInTheDocument();
+      direccion.restaura();
+    });
+  });
+
   describe('segundo factor', () => {
     it('pedirlo no es un error: aparece el campo y no hay aviso rojo', async () => {
       const { direccion } = await monta({

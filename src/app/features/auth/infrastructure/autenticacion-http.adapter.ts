@@ -121,7 +121,7 @@ export class AutenticacionHttpAdapter
 
   async activa(email: string, codigo: string): Promise<Result<void, AppError>> {
     // Cualquier fallo (código mal, caducado, agotado, cuenta inexistente o ya activa) vuelve como el
-    // mismo 400: la pantalla no distingue casos, para no revelar qué correos están registrados.
+    // mismo 422 (`ACTIVATION_CODE_INVALID`): la pantalla no distingue casos, para no revelar qué correos están registrados.
     return mapea(
       await this.api.post<void>('/auth/activate', { email, code: codigo }),
       () => undefined,

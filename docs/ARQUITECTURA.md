@@ -163,7 +163,7 @@ activación (decisión del titular, igual en la web y en la app).
   correo ya escrito, editable.
 - `activacion.page.ts` (Signal Forms): correo + código (`inputmode="numeric"`,
   `autocomplete="one-time-code"`, pegar «123 456» lo limpia a cifras) → `ActivaCuenta.ejecuta(email,
-  codigo)` → `POST /api/auth/activate {email, code}` (204). Cualquier fallo vuelve como UN 400 con un
+  codigo)` → `POST /api/auth/activate {email, code}` (204). Cualquier fallo vuelve como UN 422 (`ACTIVATION_CODE_INVALID`) con un
   único mensaje traducido por el backend y la UI no distingue casos (anti-enumeración). El código caduca
   a las 24 h y se anula tras 5 fallos: hay que pedir otro con «Reenviar código»
   (`POST /api/auth/activate/resend {email}`, 204 siempre, captcha por interceptor, cuenta atrás de 30 s).
@@ -171,3 +171,7 @@ activación (decisión del titular, igual en la web y en la app).
   para los enlaces enviados antes del despliegue, y la página activa sola si llega `?code=`
   (`ActivaCuenta.ejecutaConEnlace`, `AltaDeCuentaPort.activaConEnlace`). Ese 19-dic se borran el
   parámetro `code`, su efecto, `ejecutaConEnlace` y `activaConEnlace` (marcados con comentario fechado).
+- **Volver a activar desde el acceso**: si el login recibe 403 `ACCOUNT_NOT_ACTIVATED` (contraseña correcta,
+  cuenta que solo espera su código), `acceso.page.ts` lleva a `/activate?email=<correo>&aviso=sin-activar`
+  y la activación enseña «Tu cuenta aún no está activada…» con «Reenviar código» a mano. Con contraseña
+  mala sigue el 401 genérico y no se salta a ninguna parte. El código llega en `AppError.codigo`.

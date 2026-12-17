@@ -699,6 +699,7 @@ const diccionario: Record<string, string> = {
   'activate.code_label': 'Código de 6 dígitos',
   'activate.code_invalid': 'O código tem 6 dígitos.',
   'activate.submit': 'Ativar',
+  'activate.not_activated': 'A sua conta ainda não está ativada. Escreva o código de 6 dígitos que lhe enviámos por email.',
   'activate.submitting': 'A ativar…',
   'activate.success': 'Conta ativada. A redirecionar para o login…',
   'activate.error': 'Código incorreto ou expirado. Peça um novo.',

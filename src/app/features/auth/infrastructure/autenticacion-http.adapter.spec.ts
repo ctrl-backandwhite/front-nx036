@@ -29,12 +29,12 @@ describe('AutenticacionHttpAdapter · activación', () => {
     expect((await promesa).ok).toBe(true);
   });
 
-  it('un 400 llega como fallo con el mensaje único del backend', async () => {
+  it('un 422 llega como fallo con el mensaje único del backend', async () => {
     const promesa = adaptador.activa('ana@nx036.com', '000000');
 
     http
       .expectOne('/api/auth/activate')
-      .flush({ message: 'Código incorrecto o caducado.' }, { status: 400, statusText: 'Bad Request' });
+      .flush({ message: 'Código incorrecto o caducado.' }, { status: 422, statusText: 'Unprocessable Entity' });
 
     const resultado = await promesa;
     expect(resultado.ok).toBe(false);

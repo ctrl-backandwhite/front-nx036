@@ -699,6 +699,7 @@ const diccionario: Record<string, string> = {
   'activate.code_label': '6位数验证码',
   'activate.code_invalid': '验证码为6位数字。',
   'activate.submit': '激活',
+  'activate.not_activated': '您的账户尚未激活。请输入我们通过邮件发送的6位数验证码。',
   'activate.submitting': '正在激活…',
   'activate.success': '账户已激活,正在跳转到登录…',
   'activate.error': '验证码错误或已过期,请重新获取。',

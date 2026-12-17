@@ -46,6 +46,12 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
             <h1 class="text-2xl font-semibold">{{ t('activate.title') }}</h1>
             <p class="text-sm opacity-70 mt-1">{{ t('activate.subtitle') }}</p>
 
+            @if (aviso() === 'sin-activar' && estado() === 'inicial') {
+              <div role="status" class="alert alert-warning mt-5 py-2 text-sm">
+                <fa-icon [icon]="iconos.aviso" /> <span>{{ t('activate.not_activated') }}</span>
+              </div>
+            }
+
             @if (mensaje(); as texto) {
               @if (estado() === 'ok') {
                 <div role="alert" class="alert alert-success mt-5 py-2 text-sm">
@@ -132,6 +138,8 @@ export class ActivacionPage {
   /** Llegan de la dirección: `?email=…` (lo pone el alta) y, solo en la transición, `?code=…`. */
   readonly code = input(''); // TRANSICIÓN: se borra el 19-dic-2026
   readonly email = input('');
+  /** `sin-activar` lo pone el acceso cuando la contraseña era buena pero la cuenta espera su código. */
+  readonly aviso = input('');
 
   protected readonly estado = signal<'inicial' | 'activando' | 'ok' | 'error'>('inicial');
   protected readonly mensaje = signal<string | null>(null);
@@ -140,7 +148,12 @@ export class ActivacionPage {
    * El modelo del formulario. Es un `linkedSignal`: el correo arranca con el de la dirección y lo
    * tecleado después manda. Va DESPUÉS de `email`, del que depende.
    */
-  protected readonly modelo = linkedSignal(() => ({ email: this.email(), codigo: '' }));
+  protected readonly modelo = linkedSignal(() => ({
+    // Sin `?email=` el enrutador ata `undefined` a la entrada, no `''`: un campo `undefined` no existe en
+    // el formulario y el prerenderizado revienta con «this.field(...) is not a function».
+    email: this.email() ?? '',
+    codigo: '',
+  }));
   protected readonly formulario = form(this.modelo, (ruta) => {
     required(ruta.email, { message: () => this.t('dialog.field.required') });
     validaEmail(ruta.email, { message: () => this.t('login.error.bad_data') });

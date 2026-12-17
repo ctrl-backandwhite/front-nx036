@@ -998,6 +998,7 @@ const diccionario: Record<string, string> = {
   'activate.code_label': 'Code van 6 cijfers',
   'activate.code_invalid': 'De code heeft 6 cijfers.',
   'activate.submit': 'Activeren',
+  'activate.not_activated': 'Je account is nog niet geactiveerd. Voer de code van 6 cijfers in die we je gemaild hebben.',
   'activate.submitting': 'Bezig met activeren…',
   'activate.success': 'Account geactiveerd. Doorsturen naar inloggen…',
   'activate.error': 'Code onjuist of verlopen. Vraag een nieuwe aan.',

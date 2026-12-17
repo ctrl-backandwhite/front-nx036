@@ -26,6 +26,7 @@ class Vacia {}
 interface Opciones {
   code?: string;
   email?: string;
+  aviso?: string;
   activacion?: Awaited<ReturnType<ActivaCuenta['ejecuta']>>;
   reenvio?: Awaited<ReturnType<ActivaCuenta['reenviaElCorreo']>>;
 }
@@ -38,7 +39,7 @@ async function monta(opciones: Opciones = {}) {
   };
 
   const vista = await render(ActivacionPage, {
-    inputs: { code: opciones.code ?? '', email: opciones.email ?? '' },
+    inputs: { code: opciones.code ?? '', email: opciones.email ?? '', aviso: opciones.aviso ?? '' },
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: ActivaCuenta, useValue: activaCuenta },
@@ -179,6 +180,34 @@ describe('ActivacionPage', () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+  });
+
+  it('sin ?email= en la dirección el enrutador ata undefined y el formulario sigue existiendo', async () => {
+    await render(ActivacionPage, {
+      inputs: { email: undefined as unknown as string },
+      providers: [
+        provideRouter([{ path: '**', component: Vacia }]),
+        { provide: ActivaCuenta, useValue: {} },
+      ],
+    });
+
+    expect(campoCorreo().value).toBe('');
+    expect(campoCodigo()).not.toBeNull();
+  });
+
+  describe('llegada desde el acceso con la cuenta sin activar', () => {
+    it('avisa de que la cuenta aún no está activada y deja a mano el reenvío', async () => {
+      await monta({ email: 'ana@nx036.com', aviso: 'sin-activar' });
+
+      expect(screen.getByText(/Tu cuenta aún no está activada/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Reenviar código/ })).toBeEnabled();
+    });
+
+    it('sin el parámetro no hay aviso', async () => {
+      await monta({ email: 'ana@nx036.com' });
+
+      expect(screen.queryByText(/Tu cuenta aún no está activada/)).toBeNull();
     });
   });
 
