@@ -52,10 +52,17 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
           />
           <button
             type="submit"
-            [class]="compacto() ? 'btn btn-primary btn-sm join-item' : 'btn btn-primary'"
+            [class]="
+              compacto()
+                ? 'btn btn-primary btn-sm join-item h-auto self-stretch border border-white'
+                : 'btn btn-primary'
+            "
             [attr.aria-label]="t('newsletter.footer.subscribe')"
           >
-            <fa-icon [icon]="iconoEnviar" />
+            <!-- En el pie oscuro el botón primario es del tono del fondo: el borde blanco fino lo
+                 recorta. Ocupa el alto del campo (el estilo global del input lo hace más alto que un
+                 btn-sm) y el icono va como bloque para quedar centrado, no sobre la línea de texto. -->
+            <fa-icon [icon]="iconoEnviar" class="flex items-center justify-center" />
             @if (!compacto()) {
               {{ t('newsletter.footer.subscribe') }}
             }
