@@ -1209,6 +1209,9 @@ export const TERMS: Record<string, DocContent> = {
  * Revisado contra el código el 4-sep-2026. La versión anterior nombraba `nx-locale` y `nx-currency`,
  * que no existen —las claves reales llevan el prefijo `nx036-`—, y no mencionaba ni el carrito, ni la
  * sesión, ni el identificador de visitante de la afiliación.
+ *
+ * Los ocho idiomas (es, en, pt, zh, fr, de, it, nl), con las mismas filas y en el mismo orden: lo exige
+ * `politica-de-cookies.spec.ts`. Los nombres de cookies y claves NO se traducen.
  */
 export const COOKIE_TABLE: Record<string, CookieRow[]> = {
   es: [
@@ -1234,6 +1237,78 @@ export const COOKIE_TABLE: Record<string, CookieRow[]> = {
     { name: 'nx036-aff-visitor', owner: 'First party (local storage)', purpose: 'Random identifier that lets us credit your purchase to whoever referred you. It carries no data about you and is not linked to your account unless you buy.', duration: 'Until you clear site data', category: 'Necessary' },
     { name: 'nx036-catalog-view · nx036.welcome.v1 · nx036.avatar.* · nx036.chat.*', owner: 'First party (local storage)', purpose: 'Remember how you use the site: grid or list view, whether we already showed you the welcome guide, and where you left the assistant.', duration: 'Until you clear site data', category: 'Necessary' },
     { name: 'Payment session', owner: 'Stripe / PayPal', purpose: 'Process payment and prevent fraud; set only when you go to checkout.', duration: 'Per provider', category: 'Necessary' },
+  ],
+  pt: [
+    { name: 'nx_device', owner: 'Própria (cookie)', purpose: 'Reconhecer o dispositivo para a segurança da sessão e avisá-lo de novos acessos.', duration: '1 ano', category: 'Necessária' },
+    { name: 'nx036-locale · nx036-currency · nx036-theme', owner: 'Própria (cookie)', purpose: 'Lembrar o seu idioma, a sua moeda e se prefere o modo claro ou escuro, para lhe poder servir a página já com as suas preferências desde o primeiro momento.', duration: '1 ano', category: 'Necessária' },
+    { name: 'nx-access-token · nx-refresh-token', owner: 'Própria (armazenamento local)', purpose: 'Manter a sua sessão iniciada sem lhe pedir a palavra-passe em cada página.', duration: 'Até terminar a sessão', category: 'Necessária' },
+    { name: 'nx-cookie-consent', owner: 'Própria (armazenamento local)', purpose: 'Lembrar a sua decisão sobre as cookies para não voltar a perguntar.', duration: 'Até a alterar ou apagar os dados do site', category: 'Necessária' },
+    { name: 'nx036-cart-v2', owner: 'Própria (armazenamento local)', purpose: 'Conservar o seu cesto e a sua lista de «guardar para mais tarde» mesmo que feche o separador.', duration: 'Até esvaziar o cesto ou apagar os dados do site', category: 'Necessária' },
+    { name: 'nx036-country', owner: 'Própria (armazenamento local)', purpose: 'Lembrar o seu país para calcular impostos e alfândega sem voltar a perguntar.', duration: 'Enquanto durar a sessão da sua conta', category: 'Necessária' },
+    { name: 'nx036-country-view', owner: 'Própria (cookie)', purpose: 'Apenas para contas de administração: lembrar o país que se está a consultar no seletor, para ver os preços desse mercado. As restantes pessoas não a utilizam.', duration: '1 ano', category: 'Necessária' },
+    { name: 'nx036-aff-visitor', owner: 'Própria (armazenamento local)', purpose: 'Identificador aleatório que permite atribuir a sua compra a quem lhe recomendou a loja. Não contém nenhum dado seu nem se cruza com a sua conta, salvo se comprar.', duration: 'Até apagar os dados do site', category: 'Necessária' },
+    { name: 'nx036-catalog-view · nx036.welcome.v1 · nx036.avatar.* · nx036.chat.*', owner: 'Própria (armazenamento local)', purpose: 'Lembrar detalhes de como utiliza o site: se prefere ver o catálogo em grelha ou em lista, se já lhe mostrámos o guia de boas-vindas e onde deixou o assistente.', duration: 'Até apagar os dados do site', category: 'Necessária' },
+    { name: 'Sessão de pagamento', owner: 'Stripe / PayPal', purpose: 'Processar o pagamento e prevenir a fraude; só se ativam ao ir pagar.', duration: 'Conforme o fornecedor', category: 'Necessária' },
+  ],
+  zh: [
+    { name: 'nx_device', owner: '自有(Cookie)', purpose: '识别设备,用于保障会话安全,并在出现新的登录时提醒您。', duration: '1 年', category: '必要' },
+    { name: 'nx036-locale · nx036-currency · nx036-theme', owner: '自有(Cookie)', purpose: '记住您的语言、币种,以及您偏好浅色还是深色模式,以便从第一刻起就按您的偏好为您显示页面。', duration: '1 年', category: '必要' },
+    { name: 'nx-access-token · nx-refresh-token', owner: '自有(本地存储)', purpose: '保持您的登录状态,无需在每个页面都要求您输入密码。', duration: '直至您退出登录', category: '必要' },
+    { name: 'nx-cookie-consent', owner: '自有(本地存储)', purpose: '记住您对 Cookie 的选择,以免再次询问。', duration: '直至您更改该选择或清除网站数据', category: '必要' },
+    { name: 'nx036-cart-v2', owner: '自有(本地存储)', purpose: '即使您关闭标签页,也会保留您的购物车和“稍后购买”清单。', duration: '直至您清空购物车或清除网站数据', category: '必要' },
+    { name: 'nx036-country', owner: '自有(本地存储)', purpose: '记住您所在的国家/地区,以便无需再次询问即可计算税费和海关费用。', duration: '在您的账户会话持续期间', category: '必要' },
+    { name: 'nx036-country-view', owner: '自有(Cookie)', purpose: '仅限管理账户:记住在选择器中正在查看的国家/地区,以便查看该市场的价格。其他人不会使用它。', duration: '1 年', category: '必要' },
+    { name: 'nx036-aff-visitor', owner: '自有(本地存储)', purpose: '随机标识符,用于将您的购买归属于向您推荐本店的人。它不包含您的任何数据,除非您下单,否则也不会与您的账户关联。', duration: '直至您清除网站数据', category: '必要' },
+    { name: 'nx036-catalog-view · nx036.welcome.v1 · nx036.avatar.* · nx036.chat.*', owner: '自有(本地存储)', purpose: '记住您使用网站的一些细节:您偏好以网格还是列表查看商品目录、我们是否已向您展示欢迎指南,以及您上次使用助手的位置。', duration: '直至您清除网站数据', category: '必要' },
+    { name: '支付会话', owner: 'Stripe / PayPal', purpose: '处理付款并防范欺诈;仅在您前往结账时启用。', duration: '视服务商而定', category: '必要' },
+  ],
+  fr: [
+    { name: 'nx_device', owner: 'Propre (cookie)', purpose: 'Reconnaître l’appareil pour la sécurité de la session et vous avertir de toute nouvelle connexion.', duration: '1 an', category: 'Nécessaire' },
+    { name: 'nx036-locale · nx036-currency · nx036-theme', owner: 'Propre (cookie)', purpose: 'Mémoriser votre langue, votre devise et votre préférence entre mode clair et mode sombre, afin de pouvoir vous servir la page dès le départ avec vos préférences.', duration: '1 an', category: 'Nécessaire' },
+    { name: 'nx-access-token · nx-refresh-token', owner: 'Propre (stockage local)', purpose: 'Maintenir votre session ouverte sans vous demander votre mot de passe à chaque page.', duration: 'Jusqu’à votre déconnexion', category: 'Nécessaire' },
+    { name: 'nx-cookie-consent', owner: 'Propre (stockage local)', purpose: 'Mémoriser votre choix concernant les cookies pour ne pas vous le redemander.', duration: 'Jusqu’à ce que vous la modifiiez ou effaciez les données du site', category: 'Nécessaire' },
+    { name: 'nx036-cart-v2', owner: 'Propre (stockage local)', purpose: 'Conserver votre panier et votre liste « à garder pour plus tard » même si vous fermez l’onglet.', duration: 'Jusqu’à ce que vous vidiez le panier ou effaciez les données du site', category: 'Nécessaire' },
+    { name: 'nx036-country', owner: 'Propre (stockage local)', purpose: 'Mémoriser votre pays pour calculer les taxes et les droits de douane sans vous le redemander.', duration: 'Tant que dure la session de votre compte', category: 'Nécessaire' },
+    { name: 'nx036-country-view', owner: 'Propre (cookie)', purpose: 'Uniquement pour les comptes d’administration : mémoriser le pays consulté dans le sélecteur afin de vérifier les prix de ce marché. Les autres personnes ne l’utilisent pas.', duration: '1 an', category: 'Nécessaire' },
+    { name: 'nx036-aff-visitor', owner: 'Propre (stockage local)', purpose: 'Identifiant aléatoire permettant d’attribuer votre achat à la personne qui vous a recommandé la boutique. Il ne contient aucune donnée vous concernant et n’est pas rattaché à votre compte, sauf si vous achetez.', duration: 'Jusqu’à ce que vous effaciez les données du site', category: 'Nécessaire' },
+    { name: 'nx036-catalog-view · nx036.welcome.v1 · nx036.avatar.* · nx036.chat.*', owner: 'Propre (stockage local)', purpose: 'Mémoriser des détails sur votre utilisation du site : affichage du catalogue en grille ou en liste, si nous vous avons déjà présenté le guide de bienvenue et où vous avez laissé l’assistant.', duration: 'Jusqu’à ce que vous effaciez les données du site', category: 'Nécessaire' },
+    { name: 'Session de paiement', owner: 'Stripe / PayPal', purpose: 'Traiter le paiement et prévenir la fraude ; elles ne sont activées que lorsque vous passez au paiement.', duration: 'Selon le prestataire', category: 'Nécessaire' },
+  ],
+  de: [
+    { name: 'nx_device', owner: 'Eigene (Cookie)', purpose: 'Erkennt das Gerät für die Sicherheit der Sitzung und warnt dich bei neuen Anmeldungen.', duration: '1 Jahr', category: 'Notwendig' },
+    { name: 'nx036-locale · nx036-currency · nx036-theme', owner: 'Eigene (Cookie)', purpose: 'Merkt sich deine Sprache, deine Währung und ob du den hellen oder dunklen Modus bevorzugst, damit die Seite von Anfang an mit deinen Einstellungen ausgeliefert werden kann.', duration: '1 Jahr', category: 'Notwendig' },
+    { name: 'nx-access-token · nx-refresh-token', owner: 'Eigene (lokaler Speicher)', purpose: 'Hält deine Sitzung offen, ohne dich auf jeder Seite nach dem Passwort zu fragen.', duration: 'Bis du dich abmeldest', category: 'Notwendig' },
+    { name: 'nx-cookie-consent', owner: 'Eigene (lokaler Speicher)', purpose: 'Merkt sich deine Entscheidung zu Cookies, damit wir nicht erneut fragen.', duration: 'Bis du sie änderst oder die Websitedaten löschst', category: 'Notwendig' },
+    { name: 'nx036-cart-v2', owner: 'Eigene (lokaler Speicher)', purpose: 'Bewahrt deinen Warenkorb und deine Merkliste auf, auch wenn du den Tab schließt.', duration: 'Bis du den Warenkorb leerst oder die Websitedaten löschst', category: 'Notwendig' },
+    { name: 'nx036-country', owner: 'Eigene (lokaler Speicher)', purpose: 'Merkt sich dein Land, um Steuern und Zoll zu berechnen, ohne erneut zu fragen.', duration: 'Solange deine Kontositzung dauert', category: 'Notwendig' },
+    { name: 'nx036-country-view', owner: 'Eigene (Cookie)', purpose: 'Nur für Administrationskonten: merkt sich das im Auswahlmenü angezeigte Land, um die Preise dieses Marktes zu prüfen. Alle anderen nutzen es nicht.', duration: '1 Jahr', category: 'Notwendig' },
+    { name: 'nx036-aff-visitor', owner: 'Eigene (lokaler Speicher)', purpose: 'Zufällige Kennung, mit der wir deinen Kauf demjenigen zuordnen können, der dir den Shop empfohlen hat. Sie enthält keine Daten über dich und wird nur mit deinem Konto verknüpft, wenn du kaufst.', duration: 'Bis du die Websitedaten löschst', category: 'Notwendig' },
+    { name: 'nx036-catalog-view · nx036.welcome.v1 · nx036.avatar.* · nx036.chat.*', owner: 'Eigene (lokaler Speicher)', purpose: 'Merkt sich Details zur Nutzung der Website: ob du den Katalog als Raster oder Liste sehen möchtest, ob wir dir die Willkommensanleitung schon gezeigt haben und wo du den Assistenten verlassen hast.', duration: 'Bis du die Websitedaten löschst', category: 'Notwendig' },
+    { name: 'Zahlungssitzung', owner: 'Stripe / PayPal', purpose: 'Verarbeitet die Zahlung und verhindert Betrug; wird nur aktiviert, wenn du zur Kasse gehst.', duration: 'Je nach Anbieter', category: 'Notwendig' },
+  ],
+  it: [
+    { name: 'nx_device', owner: 'Propria (cookie)', purpose: 'Riconoscere il dispositivo per la sicurezza della sessione e avvisarti di nuovi accessi.', duration: '1 anno', category: 'Necessario' },
+    { name: 'nx036-locale · nx036-currency · nx036-theme', owner: 'Propria (cookie)', purpose: 'Ricordare la tua lingua, la tua valuta e se preferisci la modalità chiara o scura, per poterti servire la pagina già con le tue preferenze fin dal primo momento.', duration: '1 anno', category: 'Necessario' },
+    { name: 'nx-access-token · nx-refresh-token', owner: 'Propria (archiviazione locale)', purpose: 'Mantenere aperta la tua sessione senza chiederti la password a ogni pagina.', duration: 'Fino a quando esci dall’account', category: 'Necessario' },
+    { name: 'nx-cookie-consent', owner: 'Propria (archiviazione locale)', purpose: 'Ricordare la tua scelta sui cookie per non chiedertela di nuovo.', duration: 'Finché non la modifichi o cancelli i dati del sito', category: 'Necessario' },
+    { name: 'nx036-cart-v2', owner: 'Propria (archiviazione locale)', purpose: 'Conservare il tuo carrello e la tua lista «salva per dopo» anche se chiudi la scheda.', duration: 'Finché non svuoti il carrello o cancelli i dati del sito', category: 'Necessario' },
+    { name: 'nx036-country', owner: 'Propria (archiviazione locale)', purpose: 'Ricordare il tuo paese per calcolare imposte e dazi senza chiedertelo di nuovo.', duration: 'Finché dura la sessione del tuo account', category: 'Necessario' },
+    { name: 'nx036-country-view', owner: 'Propria (cookie)', purpose: 'Solo per gli account di amministrazione: ricordare il paese che si sta consultando nel selettore per vedere i prezzi di quel mercato. Le altre persone non la usano.', duration: '1 anno', category: 'Necessario' },
+    { name: 'nx036-aff-visitor', owner: 'Propria (archiviazione locale)', purpose: 'Identificativo casuale che permette di attribuire il tuo acquisto a chi ti ha consigliato il negozio. Non contiene alcun tuo dato e non viene collegato al tuo account, salvo che tu acquisti.', duration: 'Finché non cancelli i dati del sito', category: 'Necessario' },
+    { name: 'nx036-catalog-view · nx036.welcome.v1 · nx036.avatar.* · nx036.chat.*', owner: 'Propria (archiviazione locale)', purpose: 'Ricordare alcuni dettagli di come usi il sito: se preferisci vedere il catalogo a griglia o a elenco, se ti abbiamo già mostrato la guida di benvenuto e dove hai lasciato l’assistente.', duration: 'Finché non cancelli i dati del sito', category: 'Necessario' },
+    { name: 'Sessione di pagamento', owner: 'Stripe / PayPal', purpose: 'Elaborare il pagamento e prevenire le frodi; si attivano solo quando vai a pagare.', duration: 'Secondo il fornitore', category: 'Necessario' },
+  ],
+  nl: [
+    { name: 'nx_device', owner: 'Eigen (cookie)', purpose: 'Het apparaat herkennen voor de beveiliging van de sessie en je waarschuwen bij nieuwe aanmeldingen.', duration: '1 jaar', category: 'Noodzakelijk' },
+    { name: 'nx036-locale · nx036-currency · nx036-theme', owner: 'Eigen (cookie)', purpose: 'Je taal, je valuta en je voorkeur voor de lichte of donkere modus onthouden, zodat de pagina vanaf het eerste moment met jouw voorkeuren kan worden getoond.', duration: '1 jaar', category: 'Noodzakelijk' },
+    { name: 'nx-access-token · nx-refresh-token', owner: 'Eigen (lokale opslag)', purpose: 'Je sessie open houden zonder op elke pagina om je wachtwoord te vragen.', duration: 'Tot je uitlogt', category: 'Noodzakelijk' },
+    { name: 'nx-cookie-consent', owner: 'Eigen (lokale opslag)', purpose: 'Je keuze over cookies onthouden zodat we het niet opnieuw vragen.', duration: 'Tot je haar wijzigt of de sitegegevens wist', category: 'Noodzakelijk' },
+    { name: 'nx036-cart-v2', owner: 'Eigen (lokale opslag)', purpose: 'Je winkelmand en je lijst «bewaren voor later» bewaren, ook als je het tabblad sluit.', duration: 'Tot je de winkelmand leegt of de sitegegevens wist', category: 'Noodzakelijk' },
+    { name: 'nx036-country', owner: 'Eigen (lokale opslag)', purpose: 'Je land onthouden om belasting en douane te berekenen zonder het opnieuw te vragen.', duration: 'Zolang je accountsessie duurt', category: 'Noodzakelijk' },
+    { name: 'nx036-country-view', owner: 'Eigen (cookie)', purpose: 'Alleen voor beheerdersaccounts: het land onthouden dat in de keuzelijst wordt bekeken, om de prijzen van die markt te controleren. Niemand anders gebruikt haar.', duration: '1 jaar', category: 'Noodzakelijk' },
+    { name: 'nx036-aff-visitor', owner: 'Eigen (lokale opslag)', purpose: 'Willekeurige identificatie waarmee we je aankoop kunnen toeschrijven aan degene die je de winkel heeft aanbevolen. Ze bevat geen gegevens over jou en wordt alleen aan je account gekoppeld als je iets koopt.', duration: 'Tot je de sitegegevens wist', category: 'Noodzakelijk' },
+    { name: 'nx036-catalog-view · nx036.welcome.v1 · nx036.avatar.* · nx036.chat.*', owner: 'Eigen (lokale opslag)', purpose: 'Details onthouden over hoe je de site gebruikt: of je de catalogus liever als raster of als lijst ziet, of we je de welkomstgids al hebben getoond en waar je de assistent hebt achtergelaten.', duration: 'Tot je de sitegegevens wist', category: 'Noodzakelijk' },
+    { name: 'Betaalsessie', owner: 'Stripe / PayPal', purpose: 'De betaling verwerken en fraude voorkomen; worden alleen geactiveerd wanneer je naar de kassa gaat.', duration: 'Afhankelijk van de aanbieder', category: 'Noodzakelijk' },
   ],
 }
 
@@ -1261,6 +1336,72 @@ export const COOKIES: Record<string, DocContent> = {
       { h: 'Analytics and marketing', p: ['The categories exist in the preferences panel, but right now there is no analytics or advertising provider loaded on the site. If we add one, we will update this page and the cookie will not run until you accept it.'] },
       { h: 'Changing your mind', p: ['The “Cookie preferences” link in the footer reopens the panel so you can accept, reject or adjust by category whenever you want. Withdrawing consent is as easy as giving it. You can also delete cookies from your browser.'] },
       { h: 'If you do not accept', p: ['The site keeps working normally: you can browse, buy and manage your account. Necessary cookies cannot be switched off because without them there is no session and no security.'] },
+    ],
+  },
+  pt: {
+    title: 'Política de cookies', updated: LEGAL_UPDATED,
+    intro: 'Utilizamos as cookies imprescindíveis para que o site funcione e se lembre das suas preferências. Hoje NÃO carregamos cookies de analítica nem de publicidade: se algum dia o fizermos, não serão ativadas até que as aceite e aparecerão na tabela abaixo.',
+    sections: [
+      { h: 'O que são', p: ['Pequenos ficheiros que se guardam no seu dispositivo para lembrar informação entre visitas: que iniciou sessão, em que idioma navega ou que moeda prefere.'] },
+      { h: 'Quais utilizamos exatamente', p: ['O detalhe está na tabela que acompanha esta página: nome, quem a coloca, para que serve e quanto dura. Todas as que utilizamos hoje são necessárias para o funcionamento e, por isso, não requerem o seu consentimento.'] },
+      { h: 'Analítica e marketing', p: ['As categorias existem no painel de preferências, mas neste momento não há nenhum fornecedor de analítica nem de publicidade carregado no site. Se o incorporarmos, atualizaremos esta página e a cookie não será ativada até que a aceite.'] },
+      { h: 'Como mudar de opinião', p: ['A partir da ligação «Preferências de cookies» no rodapé pode voltar a abrir o painel e aceitar, rejeitar ou ajustar por categoria quando quiser. Retirar o consentimento é tão fácil como o dar. Também pode apagar as cookies no seu navegador.'] },
+      { h: 'Se não aceitar', p: ['O site continua a funcionar normalmente: pode navegar, comprar e gerir a sua conta. As cookies necessárias não podem ser desativadas porque, sem elas, não há sessão nem segurança.'] },
+    ],
+  },
+  zh: {
+    title: 'Cookie 政策', updated: LEGAL_UPDATED,
+    intro: '我们仅使用保障网站运行和记住您偏好所必需的 Cookie。目前我们不加载任何分析或广告 Cookie:若将来加载,在您接受之前不会启用,并且会列入下方的表格中。',
+    sections: [
+      { h: '什么是 Cookie', p: ['存储在您设备上的小型文件,用于在两次访问之间记住信息:例如您已登录、您使用的浏览语言或您偏好的币种。'] },
+      { h: '我们具体使用哪些', p: ['详细信息见本页附带的表格:名称、设置方、用途和有效期。我们目前使用的全部 Cookie 都是网站运行所必需的,因此无需您的同意。'] },
+      { h: '分析与营销', p: ['偏好设置面板中存在这些类别,但目前网站上没有加载任何分析或广告服务商。如果我们引入,将更新本页面,且在您接受之前该 Cookie 不会启用。'] },
+      { h: '如何改变主意', p: ['您可以随时通过页脚的“Cookie 偏好设置”链接重新打开面板,按类别接受、拒绝或调整。撤回同意与给予同意一样简单。您也可以在浏览器中删除 Cookie。'] },
+      { h: '如果您不接受', p: ['网站仍可正常使用:您可以浏览、购物和管理账户。必要 Cookie 无法关闭,因为没有它们就没有会话,也没有安全保障。'] },
+    ],
+  },
+  fr: {
+    title: 'Politique relative aux cookies', updated: LEGAL_UPDATED,
+    intro: 'Nous utilisons les cookies strictement nécessaires au fonctionnement du site et à la mémorisation de vos préférences. Aujourd’hui, nous ne chargeons AUCUN cookie d’analyse ni de publicité : si nous le faisons un jour, ils ne seront activés qu’après votre acceptation et figureront dans le tableau ci-dessous.',
+    sections: [
+      { h: 'Qu’est-ce que c’est ?', p: ['De petits fichiers enregistrés sur votre appareil pour mémoriser des informations d’une visite à l’autre : que vous êtes connecté(e), la langue dans laquelle vous naviguez ou la devise que vous préférez.'] },
+      { h: 'Lesquels utilisons-nous exactement ?', p: ['Le détail figure dans le tableau qui accompagne cette page : nom, qui le dépose, à quoi il sert et combien de temps il dure. Tous ceux que nous utilisons aujourd’hui sont nécessaires au fonctionnement du site et ne requièrent donc pas votre consentement.'] },
+      { h: 'Analyse et marketing', p: ['Ces catégories existent dans le panneau de préférences, mais aucun prestataire d’analyse ni de publicité n’est actuellement chargé sur le site. Si nous en ajoutons un, nous mettrons cette page à jour et le cookie ne sera pas activé avant votre acceptation.'] },
+      { h: 'Comment changer d’avis', p: ['Depuis le lien « Préférences en matière de cookies » en pied de page, vous pouvez rouvrir le panneau et accepter, refuser ou ajuster par catégorie quand vous le souhaitez. Retirer son consentement est aussi simple que le donner. Vous pouvez également supprimer les cookies depuis votre navigateur.'] },
+      { h: 'Si vous n’acceptez pas', p: ['Le site continue de fonctionner normalement : vous pouvez naviguer, acheter et gérer votre compte. Les cookies nécessaires ne peuvent pas être désactivés, car sans eux il n’y a ni session ni sécurité.'] },
+    ],
+  },
+  de: {
+    title: 'Cookie-Richtlinie', updated: LEGAL_UPDATED,
+    intro: 'Wir verwenden nur die Cookies, die für den Betrieb der Website und das Merken deiner Einstellungen unbedingt erforderlich sind. Derzeit laden wir KEINE Analyse- oder Werbe-Cookies: Sollte sich das ändern, werden sie erst aktiv, wenn du sie akzeptierst, und erscheinen in der Tabelle unten.',
+    sections: [
+      { h: 'Was sind Cookies?', p: ['Kleine Dateien, die auf deinem Gerät gespeichert werden, um Informationen zwischen Besuchen zu behalten: dass du angemeldet bist, in welcher Sprache du surfst oder welche Währung du bevorzugst.'] },
+      { h: 'Welche wir genau verwenden', p: ['Die Einzelheiten stehen in der Tabelle auf dieser Seite: Name, wer sie setzt, wofür sie dient und wie lange sie gilt. Alle, die wir heute verwenden, sind für den Betrieb notwendig und erfordern daher deine Einwilligung nicht.'] },
+      { h: 'Analyse und Marketing', p: ['Die Kategorien gibt es im Einstellungsfenster, doch derzeit ist auf der Website kein Analyse- oder Werbeanbieter geladen. Falls wir einen einbinden, aktualisieren wir diese Seite, und das Cookie wird erst aktiv, wenn du es akzeptierst.'] },
+      { h: 'Deine Meinung ändern', p: ['Über den Link „Cookie-Einstellungen“ im Fußbereich kannst du das Fenster jederzeit erneut öffnen und je Kategorie akzeptieren, ablehnen oder anpassen. Die Einwilligung zu widerrufen ist so einfach, wie sie zu erteilen. Du kannst Cookies außerdem in deinem Browser löschen.'] },
+      { h: 'Wenn du nicht akzeptierst', p: ['Die Website funktioniert weiterhin normal: Du kannst stöbern, einkaufen und dein Konto verwalten. Notwendige Cookies lassen sich nicht abschalten, weil es ohne sie weder Sitzung noch Sicherheit gibt.'] },
+    ],
+  },
+  it: {
+    title: 'Cookie policy', updated: LEGAL_UPDATED,
+    intro: 'Usiamo i cookie strettamente necessari al funzionamento del sito e a ricordare le tue preferenze. Oggi NON carichiamo cookie di analisi né pubblicitari: se un giorno lo faremo, non verranno attivati finché non li accetti e compariranno nella tabella qui sotto.',
+    sections: [
+      { h: 'Che cosa sono', p: ['Piccoli file che vengono salvati sul tuo dispositivo per ricordare informazioni tra una visita e l’altra: che hai effettuato l’accesso, in che lingua navighi o quale valuta preferisci.'] },
+      { h: 'Quali usiamo esattamente', p: ['Il dettaglio è nella tabella che accompagna questa pagina: nome, chi lo imposta, a che cosa serve e quanto dura. Tutti quelli che usiamo oggi sono necessari al funzionamento e per questo non richiedono il tuo consenso.'] },
+      { h: 'Analisi e marketing', p: ['Le categorie esistono nel pannello delle preferenze, ma al momento sul sito non è caricato alcun fornitore di analisi o di pubblicità. Se ne inseriremo uno, aggiorneremo questa pagina e il cookie non verrà attivato finché non lo accetti.'] },
+      { h: 'Come cambiare idea', p: ['Dal link «Preferenze sui cookie» nel piè di pagina puoi riaprire il pannello e accettare, rifiutare o regolare per categoria quando vuoi. Revocare il consenso è facile come darlo. Puoi anche eliminare i cookie dal tuo browser.'] },
+      { h: 'Se non accetti', p: ['Il sito continua a funzionare normalmente: puoi navigare, acquistare e gestire il tuo account. I cookie necessari non si possono disattivare perché senza di essi non ci sono né sessione né sicurezza.'] },
+    ],
+  },
+  nl: {
+    title: 'Cookiebeleid', updated: LEGAL_UPDATED,
+    intro: 'We gebruiken de cookies die strikt noodzakelijk zijn om de site te laten werken en je voorkeuren te onthouden. Op dit moment laden we GEEN analyse- of advertentiecookies: als we dat ooit doen, worden ze pas actief nadat je ze hebt geaccepteerd en verschijnen ze in de tabel hieronder.',
+    sections: [
+      { h: 'Wat zijn cookies', p: ['Kleine bestanden die op je apparaat worden opgeslagen om informatie tussen bezoeken te onthouden: dat je bent ingelogd, in welke taal je surft of welke valuta je verkiest.'] },
+      { h: 'Welke we precies gebruiken', p: ['De details staan in de tabel bij deze pagina: naam, wie haar plaatst, waarvoor ze dient en hoe lang ze meegaat. Alles wat we nu gebruiken is noodzakelijk voor de werking van de site en vereist daarom geen toestemming.'] },
+      { h: 'Analyse en marketing', p: ['De categorieën bestaan in het voorkeurenpaneel, maar op dit moment is er geen analyse- of advertentieaanbieder op de site geladen. Voegen we er een toe, dan werken we deze pagina bij en wordt de cookie pas actief nadat je haar hebt geaccepteerd.'] },
+      { h: 'Van gedachten veranderen', p: ['Via de link «Cookievoorkeuren» in de voettekst open je het paneel opnieuw en kun je per categorie accepteren, weigeren of aanpassen wanneer je wilt. Toestemming intrekken is net zo eenvoudig als haar geven. Je kunt cookies ook via je browser verwijderen.'] },
+      { h: 'Als je niet accepteert', p: ['De site blijft gewoon werken: je kunt bladeren, kopen en je account beheren. Noodzakelijke cookies kunnen niet worden uitgeschakeld, want zonder die is er geen sessie en geen beveiliging.'] },
     ],
   },
 }

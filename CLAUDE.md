@@ -278,6 +278,14 @@ contacto). Ojo: los cinco documentos de `/legal/:doc` se publican desde el panel
 sobre el texto compilado**; al cambiar `PRIVACY` hay que republicar la política en PRE/PRO o no se verá.
 El nginx no necesitó cambio: `legal` ya está en el `map` de rutas conocidas.
 
+**La política de cookies** (`COOKIES` y `COOKIE_TABLE`) está compilada en los ocho idiomas, y
+`politica-de-cookies.spec.ts` exige las mismas cookies, con los mismos nombres y en el mismo orden, y las
+mismas secciones que en español. La TABLA sale siempre de lo compilado: no pasa por lo publicado, así que
+no hay que republicar nada para verla. El TEXTO sí: el backend devuelve el español cuando falta el idioma
+pedido, así que mientras no haya una fila `cookies` publicada en pt, zh, fr, de, it y nl (el 17-dic-2026
+solo hay es y en, en PRE y en PRO) el visitante ve el español publicado y no el compilado. Lo mismo vale para
+`notice` y `withdrawal`, que siguen solo en es y en.
+
 ### El CSS crítico en línea va APAGADO, y no es un descuido
 
 `optimization.styles.inlineCritical` está a `false` en las cuatro configuraciones que compilan de
