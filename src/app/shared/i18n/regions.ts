@@ -49,25 +49,27 @@ export const REGIONS: Region[] = [
   { countryCode: 'AE', countryLabel: 'الإمارات',        flag: '🇦🇪', currency: 'AED', locale: 'en' },
   { countryCode: 'TR', countryLabel: 'Türkiye',        flag: '🇹🇷', currency: 'TRY', locale: 'en' },
   { countryCode: 'ZA', countryLabel: 'South Africa',   flag: '🇿🇦', currency: 'ZAR', locale: 'en' },
-  // Resto de países de envío (el selector del ADMIN los ofrece todos; moneda = la del servidor)
+  // Resto de países de envío (el selector del ADMIN los ofrece todos). La moneda es la que da el servidor
+  // (`CountryCurrencyService`): la del país si está ACTIVA en `currency_rate`, si no USD. Por eso CZ, HU, RO
+  // y SA van en USD: con CZK/HUF/RON/SAR la etiqueta diría una moneda y los precios llegarían en otra.
   { countryCode: 'AT', countryLabel: 'Österreich',     flag: '🇦🇹', currency: 'EUR', locale: 'de' },
   { countryCode: 'BE', countryLabel: 'België',         flag: '🇧🇪', currency: 'EUR', locale: 'nl' },
   { countryCode: 'BG', countryLabel: 'България',       flag: '🇧🇬', currency: 'EUR', locale: 'en' },
   { countryCode: 'CY', countryLabel: 'Cyprus',         flag: '🇨🇾', currency: 'EUR', locale: 'en' },
-  { countryCode: 'CZ', countryLabel: 'Česko',          flag: '🇨🇿', currency: 'CZK', locale: 'en' },
+  { countryCode: 'CZ', countryLabel: 'Česko',          flag: '🇨🇿', currency: 'USD', locale: 'en' },
   { countryCode: 'DK', countryLabel: 'Danmark',        flag: '🇩🇰', currency: 'DKK', locale: 'en' },
   { countryCode: 'EE', countryLabel: 'Eesti',          flag: '🇪🇪', currency: 'EUR', locale: 'en' },
   { countryCode: 'FI', countryLabel: 'Suomi',          flag: '🇫🇮', currency: 'EUR', locale: 'en' },
   { countryCode: 'GR', countryLabel: 'Ελλάδα',         flag: '🇬🇷', currency: 'EUR', locale: 'en' },
   { countryCode: 'HR', countryLabel: 'Hrvatska',       flag: '🇭🇷', currency: 'EUR', locale: 'en' },
-  { countryCode: 'HU', countryLabel: 'Magyarország',   flag: '🇭🇺', currency: 'HUF', locale: 'en' },
+  { countryCode: 'HU', countryLabel: 'Magyarország',   flag: '🇭🇺', currency: 'USD', locale: 'en' },
   { countryCode: 'IE', countryLabel: 'Ireland',        flag: '🇮🇪', currency: 'EUR', locale: 'en' },
   { countryCode: 'LT', countryLabel: 'Lietuva',        flag: '🇱🇹', currency: 'EUR', locale: 'en' },
   { countryCode: 'LU', countryLabel: 'Luxembourg',     flag: '🇱🇺', currency: 'EUR', locale: 'fr' },
   { countryCode: 'LV', countryLabel: 'Latvija',        flag: '🇱🇻', currency: 'EUR', locale: 'en' },
   { countryCode: 'MT', countryLabel: 'Malta',          flag: '🇲🇹', currency: 'EUR', locale: 'en' },
-  { countryCode: 'RO', countryLabel: 'România',        flag: '🇷🇴', currency: 'RON', locale: 'en' },
-  { countryCode: 'SA', countryLabel: 'السعودية',        flag: '🇸🇦', currency: 'SAR', locale: 'en' },
+  { countryCode: 'RO', countryLabel: 'România',        flag: '🇷🇴', currency: 'USD', locale: 'en' },
+  { countryCode: 'SA', countryLabel: 'السعودية',        flag: '🇸🇦', currency: 'USD', locale: 'en' },
   { countryCode: 'SI', countryLabel: 'Slovenija',      flag: '🇸🇮', currency: 'EUR', locale: 'en' },
   { countryCode: 'SK', countryLabel: 'Slovensko',      flag: '🇸🇰', currency: 'EUR', locale: 'en' },
 ]
