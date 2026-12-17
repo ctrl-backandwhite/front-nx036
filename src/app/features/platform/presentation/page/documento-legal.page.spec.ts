@@ -101,6 +101,15 @@ describe('DocumentoLegalPage', () => {
     await waitFor(() => expect(container.querySelector('nx-tabla-cookies')).not.toBeNull());
   });
 
+  it('en alemán la tabla y el texto de cookies salen en alemán, no en español', async () => {
+    document.cookie = 'nx036-locale=de; Path=/';
+    const { container } = await monta('cookies', new DocumentosFalsos());
+
+    await waitFor(() => expect(container.querySelector('nx-tabla-cookies')).not.toBeNull());
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Cookie-Richtlinie');
+    expect(container.querySelector('nx-tabla-cookies')?.textContent).toContain('Bis du dich abmeldest');
+  });
+
   it('el resto de documentos NO la añaden', async () => {
     const { container } = await monta('privacy', new DocumentosFalsos());
 
