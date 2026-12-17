@@ -1976,7 +1976,7 @@ const diccionario: Record<string, string> = {
   'admin.pricing.max_cost_usd': 'Max cost (USD)',
   'admin.pricing.cost_hint': 'Cost ranges are stored in USD because supplier costs are always quoted in USD. The active currency is only used for display.',
   'admin.pricing.cats_filter': 'Search category…',
-  'admin.pricing.cats_hint': 'The rule applies to products in that exact category, not to those in its subcategories.',
+  'admin.pricing.cats_hint': 'The rule applies to that category and all its subcategories. If a subcategory has its own rule, that one wins.',
   'admin.suppliers.detail.summary': 'Summary',
   'admin.suppliers.detail.kpis': 'Performance',
   'admin.suppliers.detail.on_time': 'On-time delivery',

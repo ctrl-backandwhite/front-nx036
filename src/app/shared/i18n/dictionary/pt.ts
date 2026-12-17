@@ -2336,7 +2336,7 @@ const diccionario: Record<string, string> = {
   'admin.pricing.max_cost_usd': 'Custo máx. (USD)',
   'admin.pricing.cost_hint': 'Os intervalos de custo são salvos em USD porque os fornecedores sempre cotam em USD. A moeda ativa afeta apenas a exibição.',
   'admin.pricing.cats_filter': 'Procurar categoria…',
-  'admin.pricing.cats_hint': 'A regra aplica-se aos produtos dessa categoria exata, não aos das suas subcategorias.',
+  'admin.pricing.cats_hint': 'A regra aplica-se a essa categoria e a todas as suas subcategorias. Se uma subcategoria tiver a sua própria regra, prevalece a dela.',
   'admin.suppliers.detail.summary': 'Resumo',
   'admin.suppliers.detail.kpis': 'Desempenho',
   'admin.suppliers.detail.on_time': 'Entregas no prazo',
