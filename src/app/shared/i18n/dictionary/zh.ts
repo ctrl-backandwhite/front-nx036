@@ -2335,6 +2335,8 @@ const diccionario: Record<string, string> = {
   'admin.pricing.min_cost_usd': '最低成本（USD）',
   'admin.pricing.max_cost_usd': '最高成本（USD）',
   'admin.pricing.cost_hint': '成本区间以 USD 储存，因为供应商始终以 USD 报价。当前货币仅用于显示。',
+  'admin.pricing.cats_filter': '搜索类目…',
+  'admin.pricing.cats_hint': '该规则仅适用于此类目下的商品，不适用于其子类目的商品。',
   'admin.suppliers.detail.summary': '概要',
   'admin.suppliers.detail.kpis': '绩效',
   'admin.suppliers.detail.on_time': '准时交付',

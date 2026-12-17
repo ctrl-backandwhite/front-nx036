@@ -9,6 +9,7 @@ import {
 import {
   AmbitosDeReglaPort, OpcionDeAmbito, PreciosPort,
 } from '../../domain/gestion/port/precios.port';
+import { ArbolDto, aplanaCategorias } from './arbol-de-categorias';
 import { ResultadoMasivoDto, aResultadoMasivo } from './pagina.dto';
 import { sinCuerpo } from './sin-cuerpo';
 
@@ -183,8 +184,9 @@ export class AmbitosDeReglaHttpAdapter implements AmbitosDeReglaPort {
   private readonly api = inject(ApiService);
 
   async categorias(): Promise<Result<readonly OpcionDeAmbito[], AppError>> {
-    const respuesta = await this.api.get<OpcionDto[]>('/catalog/categories', { lang: 'es' });
-    return mapea(respuesta, (lista) => (lista ?? []).map((d) => this.aOpcion(d)));
+    // Del ÁRBOL y no de la lista plana: así se puede dirigir una regla a cualquier subcategoría.
+    const respuesta = await this.api.get<ArbolDto[]>('/catalog/categories/tree', { lang: 'es' });
+    return mapea(respuesta, (arbol) => aplanaCategorias(arbol));
   }
 
   async proveedores(): Promise<Result<readonly OpcionDeAmbito[], AppError>> {

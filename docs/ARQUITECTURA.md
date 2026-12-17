@@ -154,6 +154,13 @@ ruta «Moda y Ropa › Calzado › Chanclas») con un buscador sin mayúsculas n
 lo ya elegido. El backend alcanza con la promoción a la categoría y a todas sus descendientes
 (`PromotionService.reaches`/`ancestorsOf`), así que elegir una subcategoría rebaja solo esa rama.
 
+**Reglas de margen por categoría (17-dic-2026).** El editor de reglas ofrece el mismo árbol, con una
+sola elección (`scopeId` único). El aplanado (`aplanaCategorias`, `infrastructure/gestion/arbol-de-categorias.ts`)
+y el buscador + desplegable (`nx-selector-de-categorias`, simple o múltiple) los comparten promociones
+y márgenes. OJO: a diferencia de las promociones, el backend casa una regla CATEGORY con la categoría
+EXACTA del producto (`MarginService.targetsFor`, `case CATEGORY`), sin descendientes: una regla sobre
+«Calzado» no alcanza a «Calzado › Chanclas». El editor lo avisa (`admin.pricing.cats_hint`).
+
 ## 8. Alta y activación de la cuenta (17-dic-2026)
 
 La cuenta se activa **solo con un código de 6 cifras** que llega por correo; no hay enlace de

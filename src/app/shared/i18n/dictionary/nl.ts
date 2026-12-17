@@ -1920,6 +1920,8 @@ const diccionario: Record<string, string> = {
   'admin.pricing.col.type': 'Type',
   'admin.pricing.col.value': 'Waarde',
   'admin.pricing.cost_hint': 'Kostenbereiken worden in USD opgeslagen omdat leverancierskosten altijd in USD worden vermeld. De actieve valuta dient alleen voor de weergave.',
+  'admin.pricing.cats_filter': 'Categorie zoeken…',
+  'admin.pricing.cats_hint': 'De regel geldt voor producten van exact die categorie, niet voor die van de subcategorieën.',
   'admin.pricing.duplicate': 'duplicaat',
   'admin.pricing.max_cost_usd': 'Max. kost (USD)',
   'admin.pricing.min_cost_usd': 'Min. kost (USD)',

@@ -23,7 +23,10 @@ import { PreciosEditorDeRegla } from './precios-editor-de-regla';
  * límite de coste» son alcances distintos de «el país “”» y «coste 0».
  */
 const AMBITOS: AmbitosDisponibles = {
-  categorias: [{ id: 'c1', nombre: 'Moda' }],
+  categorias: [
+    { id: 'c1', nombre: 'Moda' },
+    { id: 'c2', nombre: 'Moda › Calzado › Chanclas' },
+  ],
   proveedores: [{ id: 's1', nombre: 'Yiwu' }],
   productos: [{ id: 'p1', nombre: 'Gorro' }],
   grupos: [{ id: 'g1', nombre: 'Textil ligero' }],
@@ -126,6 +129,54 @@ describe('PreciosEditorDeRegla', () => {
     await userEvent.click(guardar());
 
     expect(guardadas[0]).toMatchObject({ ambito: 'CATEGORY', idAmbito: 'c1' });
+  });
+
+  describe('categoría de todo el árbol', () => {
+    const opciones = () =>
+      Array.from(campo('entidad').querySelectorAll('option')).map((o) => o.textContent?.trim());
+
+    it('ofrece las subcategorías con su ruta, en un desplegable de UNA sola elección', async () => {
+      const { asienta } = await monta({ ...BASE, ambito: 'CATEGORY' });
+      await asienta();
+
+      expect(opciones()).toContain('Moda › Calzado › Chanclas');
+      expect((campo('entidad') as HTMLSelectElement).multiple).toBe(false);
+    });
+
+    it('el buscador reduce la lista sin mayúsculas ni tildes', async () => {
+      const { asienta } = await monta({ ...BASE, ambito: 'CATEGORY' });
+      await asienta();
+
+      await userEvent.type(campo('entidad-filtro'), 'CHÁNCLAS');
+      await asienta();
+
+      expect(opciones()).toEqual(['—', 'Moda › Calzado › Chanclas']);
+    });
+
+    it('elegir una subcategoría viaja como idAmbito', async () => {
+      const { guardadas, asienta } = await monta({ ...BASE, ambito: 'CATEGORY' });
+      await asienta();
+
+      await escribe('entidad', 'c2', asienta);
+      await userEvent.click(guardar());
+
+      expect(guardadas[0]).toMatchObject({ ambito: 'CATEGORY', idAmbito: 'c2' });
+      expect(JSON.stringify(guardadas[0])).not.toContain('chanclas');
+    });
+
+    /** El backend casa la regla con la categoría EXACTA del producto, no con sus descendientes. */
+    it('avisa de que la regla solo alcanza a la categoría exacta', async () => {
+      const { asienta } = await monta({ ...BASE, ambito: 'CATEGORY' });
+      await asienta();
+
+      expect(document.body.textContent).toContain('categoría exacta');
+    });
+
+    it('el aviso no sale en otros ámbitos', async () => {
+      await monta({ ...BASE, ambito: 'SUPPLIER' });
+
+      expect(document.body.textContent).not.toContain('categoría exacta');
+    });
   });
 
   /** La variante se teclea a mano: no hay lista de la que elegirla. */

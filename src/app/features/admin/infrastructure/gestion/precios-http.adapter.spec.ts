@@ -132,7 +132,7 @@ describe('AmbitosDeReglaHttpAdapter', () => {
   /** Lo que necesita la pantalla es un desplegable, no el modelo de producto ni el de categoría. */
   it('reduce cada entidad a un par identificador-nombre', async () => {
     const categorias = adaptador.categorias();
-    http.expectOne((p) => p.url === '/api/catalog/categories')
+    http.expectOne((p) => p.url === '/api/catalog/categories/tree')
       .flush([{ id: 'c1', name: 'Moda' }, { id: 'c2', slug: 'sin-nombre' }]);
     const resultado = await categorias;
 
@@ -143,6 +143,19 @@ describe('AmbitosDeReglaHttpAdapter', () => {
         { id: 'c2', nombre: 'sin-nombre' },
       ]);
     }
+  });
+
+  it('las categorías se piden del ÁRBOL y salen aplanadas con su ruta', async () => {
+    const categorias = adaptador.categorias();
+    http.expectOne((p) => p.url === '/api/catalog/categories/tree').flush([
+      { id: 'c1', name: 'Moda y Ropa', children: [{ id: 'c2', name: 'Calzado' }] },
+    ]);
+    const resultado = await categorias;
+
+    expect(resultado.ok && resultado.valor).toEqual([
+      { id: 'c1', nombre: 'Moda y Ropa' },
+      { id: 'c2', nombre: 'Moda y Ropa › Calzado' },
+    ]);
   });
 
   it('los productos llegan paginados y se aplanan', async () => {

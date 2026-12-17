@@ -5,6 +5,7 @@ import { AppError } from '@shared/error/app-error';
 import { BorradorDePromocion, CanalDePromocion, Promocion } from '../../domain/gestion/model/promociones';
 import { PromocionesPort } from '../../domain/gestion/port/promociones.port';
 import { OpcionDeAmbito } from '../../domain/gestion/port/precios.port';
+import { ArbolDto, aplanaCategorias } from './arbol-de-categorias';
 import { sinCuerpo } from './sin-cuerpo';
 
 interface PromocionDto {
@@ -119,24 +120,6 @@ export class PromocionesHttpAdapter implements PromocionesPort {
    */
   async categorias(): Promise<Result<readonly OpcionDeAmbito[], AppError>> {
     const respuesta = await this.api.get<ArbolDto[]>('/catalog/categories/tree', { lang: 'es' });
-    return mapea(respuesta, (arbol) => aplana(arbol ?? [], []));
+    return mapea(respuesta, (arbol) => aplanaCategorias(arbol));
   }
-}
-
-interface ArbolDto {
-  id: string;
-  name?: string;
-  slug?: string;
-  children?: ArbolDto[];
-}
-
-/** Recorrido en profundidad: cada rama sale justo detrás de su padre, que es como se lee un árbol. */
-function aplana(nodos: readonly ArbolDto[], ruta: readonly string[]): OpcionDeAmbito[] {
-  return nodos.flatMap((nodo) => {
-    const camino = [...ruta, nodo.name ?? nodo.slug ?? nodo.id];
-    return [
-      { id: nodo.id, nombre: camino.join(' › ') },
-      ...aplana(nodo.children ?? [], camino),
-    ];
-  });
 }

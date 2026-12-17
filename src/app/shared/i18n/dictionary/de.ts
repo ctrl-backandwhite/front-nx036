@@ -1920,6 +1920,8 @@ const diccionario: Record<string, string> = {
   'admin.pricing.col.type': 'Typ',
   'admin.pricing.col.value': 'Wert',
   'admin.pricing.cost_hint': 'Kostenbereiche werden in USD gespeichert, da Lieferantenkosten stets in USD ausgewiesen werden. Die aktive Währung dient nur der Anzeige.',
+  'admin.pricing.cats_filter': 'Kategorie suchen…',
+  'admin.pricing.cats_hint': 'Die Regel gilt für Produkte genau dieser Kategorie, nicht für die ihrer Unterkategorien.',
   'admin.pricing.duplicate': 'Duplikat',
   'admin.pricing.max_cost_usd': 'Max. Kosten (USD)',
   'admin.pricing.min_cost_usd': 'Min. Kosten (USD)',
