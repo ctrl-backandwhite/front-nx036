@@ -108,6 +108,14 @@ La regla es quién puede ver la página: lo público se prerenderiza; lo que dep
 el modo de sus propias rutas**, en un fichero pegado a ellas: quien crea la pantalla es quien sabe si su
 contenido es el mismo para todo el mundo, y en un fichero central esa decisión se olvida.
 
+**Lo vivo no se congela en el HTML.** El cartel de rebajas de la portada (`nx-cartel-promociones`) no
+pide nada al prerenderizar —el HTML sale sin cartel— y su petición (`/catalog/promotions/live`) está
+excluida de la caché de transferencia (`RUTAS_SIEMPRE_VIVAS` en `core/http/cache-de-transferencia.ts`).
+Causa del fallo de dic-2026: la respuesta guardada al compilar se reaprovechaba para quien entra con los
+valores por defecto (es/USD) si el cartel se hidrataba antes de que la aplicación fuera estable (cartel
+ya a la vista al cargar), y una rebaja creada después del build no aparecía. Si hay otra petición cuya
+respuesta cambia sin desplegar, se añade a esa lista.
+
 ## 5. Estado y datos
 
 Signals en todo. `httpResource` para leer, `signal`/`computed`/`linkedSignal` para el estado, Signal
@@ -140,3 +148,8 @@ la que más descuenta, nunca se suman y ninguna baja del precio base.
 
 La clase (`kind`) ya no se arrastra a ciegas: la deduce `claseDePromocion` al guardar. Con código es
 `COUPON`; sin él, `SEASONAL`, salvo `FLASH`/`CLEARANCE` sin código, que se conservan.
+
+**Ámbito por categoría.** El selector ofrece TODO el árbol (`/catalog/categories/tree`, aplanado con su
+ruta «Moda y Ropa › Calzado › Chanclas») con un buscador sin mayúsculas ni tildes que conserva siempre
+lo ya elegido. El backend alcanza con la promoción a la categoría y a todas sus descendientes
+(`PromotionService.reaches`/`ancestorsOf`), así que elegir una subcategoría rebaja solo esa rama.

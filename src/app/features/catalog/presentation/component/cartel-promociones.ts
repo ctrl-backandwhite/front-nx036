@@ -1,4 +1,5 @@
-import { Component, DestroyRef, computed, inject, resource, signal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { Component, DestroyRef, PLATFORM_ID, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { PreferenciasService } from '@core/preferences/preferencias';
@@ -147,8 +148,19 @@ export class CartelPromociones {
   protected readonly visible = signal(false);
   protected readonly pausado = signal(false);
 
+  private readonly alPrerenderizar = isPlatformServer(inject(PLATFORM_ID));
+
+  /**
+   * Las rebajas se piden SOLO en el navegador.
+   *
+   * <p>Al prerenderizar, lo que se leyera acabaría escrito en el HTML: la rebaja de AQUEL día, vigente
+   * o no, hasta el siguiente despliegue. Una promoción creada después no aparecía, y una caducada
+   * seguía anunciándose. Sin parámetros el recurso queda inactivo y el HTML sale sin cartel; el
+   * navegador pide las vivas al hidratar (y esa petición tampoco se sirve de la caché de transferencia,
+   * ver `filtraLaCacheDeTransferencia`).
+   */
   private readonly datos = resource({
-    params: () => ({ idioma: this.preferencias.idioma() }),
+    params: () => (this.alPrerenderizar ? undefined : { idioma: this.preferencias.idioma() }),
     loader: async () => {
       const resultado = await this.puerto.vivas();
       // Un cartel que no carga no es motivo para romper la portada.
