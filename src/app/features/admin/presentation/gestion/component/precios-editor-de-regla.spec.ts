@@ -165,17 +165,17 @@ describe('PreciosEditorDeRegla', () => {
     });
 
     /** El backend casa la regla con la categoría EXACTA del producto, no con sus descendientes. */
-    it('avisa de que la regla solo alcanza a la categoría exacta', async () => {
+    it('avisa de que la regla alcanza también a las subcategorías y manda la más cercana', async () => {
       const { asienta } = await monta({ ...BASE, ambito: 'CATEGORY' });
       await asienta();
 
-      expect(document.body.textContent).toContain('categoría exacta');
+      expect(document.body.textContent).toContain('todas sus subcategorías');
     });
 
     it('el aviso no sale en otros ámbitos', async () => {
       await monta({ ...BASE, ambito: 'SUPPLIER' });
 
-      expect(document.body.textContent).not.toContain('categoría exacta');
+      expect(document.body.textContent).not.toContain('todas sus subcategorías');
     });
   });
 
