@@ -174,10 +174,9 @@ activación (decisión del titular, igual en la web y en la app).
   único mensaje traducido por el backend y la UI no distingue casos (anti-enumeración). El código caduca
   a las 24 h y se anula tras 5 fallos: hay que pedir otro con «Reenviar código»
   (`POST /api/auth/activate/resend {email}`, 204 siempre, captcha por interceptor, cuenta atrás de 30 s).
-- **Transición hasta el 19-dic-2026**: el backend sigue aceptando `{code: <testigo largo>}` sin correo
-  para los enlaces enviados antes del despliegue, y la página activa sola si llega `?code=`
-  (`ActivaCuenta.ejecutaConEnlace`, `AltaDeCuentaPort.activaConEnlace`). Ese 19-dic se borran el
-  parámetro `code`, su efecto, `ejecutaConEnlace` y `activaConEnlace` (marcados con comentario fechado).
+- **Sin enlaces viejos** (17-dic-2026): la transición que aceptaba los enlaces del correo antiguo
+  (`/activate?code=<testigo>`) se retiró al caducar todos. Un `?code=` en la dirección ya no hace nada y el
+  backend responde `400` a una activación sin correo.
 - **Volver a activar desde el acceso**: si el login recibe 403 `ACCOUNT_NOT_ACTIVATED` (contraseña correcta,
   cuenta que solo espera su código), `acceso.page.ts` lleva a `/activate?email=<correo>&aviso=sin-activar`
   y la activación enseña «Tu cuenta aún no está activada…» con «Reenviar código» a mano. Con contraseña
