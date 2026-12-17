@@ -1921,6 +1921,8 @@ const diccionario: Record<string, string> = {
   'admin.pricing.col.type': 'Type',
   'admin.pricing.col.value': 'Valeur',
   'admin.pricing.cost_hint': 'Les plages de coût sont stockées en USD car les coûts fournisseurs sont toujours libellés en USD. La devise active ne sert qu\'à l\'affichage.',
+  'admin.pricing.cats_filter': 'Rechercher une catégorie…',
+  'admin.pricing.cats_hint': 'La règle s\'applique aux produits de cette catégorie exacte, pas à ceux de ses sous-catégories.',
   'admin.pricing.duplicate': 'dupliquée',
   'admin.pricing.max_cost_usd': 'Coût max (USD)',
   'admin.pricing.min_cost_usd': 'Coût min (USD)',

@@ -5,16 +5,12 @@ import {
   BorradorDePromocion, CANALES_DE_PROMOCION, CanalDePromocion, claveDeCanal,
 } from '../../../domain/gestion/model/promociones';
 import { OpcionDeAmbito } from '../../../domain/gestion/port/precios.port';
+import { SelectorDeCategorias } from './selector-de-categorias';
 import { VentanaModal } from './ventana-modal';
 
 /** El descuento se mueve entre el 1 % y el 99 %: ni regalar el producto ni no descontar nada. */
 const DESCUENTO_MINIMO = 1;
 const DESCUENTO_MAXIMO = 99;
-
-/** Minúsculas y sin acentos, para comparar texto tecleado con rótulos. */
-function sinTildes(texto: string): string {
-  return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-}
 
 /**
  * La promoción mientras se edita.
@@ -30,8 +26,6 @@ interface BorradorEditable {
   ambito: string;
   canal: CanalDePromocion;
   categorias: readonly string[];
-  /** Lo que se teclea en el buscador de categorías: solo de la pantalla, no viaja con la promoción. */
-  filtroCategorias: string;
   productos: string;
   empiezaEl: string;
   terminaEl: string;
@@ -69,7 +63,7 @@ interface BorradorEditable {
  */
 @Component({
   selector: 'nx-promociones-editor',
-  imports: [VentanaModal, FormField],
+  imports: [VentanaModal, FormField, SelectorDeCategorias],
   template: `
     <nx-ventana-modal
       [titulo]="editando() ? t('admin.promo.edit') : t('admin.promo.new')"
@@ -174,26 +168,14 @@ interface BorradorEditable {
               le marca como tocado y sucio, de modo que la validez y el estado del botón siguen
               saliendo de un único sitio.
             -->
-            <input
-              id="promo-categorias-filtro"
-              type="search"
-              class="input input-bordered input-sm mb-1 w-full"
-              [placeholder]="t('admin.promo.cats_filter')"
-              [attr.aria-label]="t('admin.promo.cats_filter')"
-              [formField]="formulario.filtroCategorias"
+            <nx-selector-de-categorias
+              idCampo="promo-categorias"
+              [multiple]="true"
+              [opciones]="categorias()"
+              [elegidas]="modelo().categorias"
+              [marcador]="t('admin.promo.cats_filter')"
+              (cambia)="eligeCategorias($event)"
             />
-            <select
-              id="promo-categorias"
-              multiple
-              class="select select-bordered h-48 text-sm"
-              (change)="eligeCategorias($event)"
-            >
-              @for (categoria of categoriasVisibles(); track categoria.id) {
-                <option [value]="categoria.id" [selected]="estaElegida(categoria.id)">
-                  {{ categoria.nombre }}
-                </option>
-              }
-            </select>
             <p class="text-[11px] text-ink-500 mt-0.5">{{ t('admin.promo.cats_hint') }}</p>
           </div>
         }
@@ -342,7 +324,6 @@ export class PromocionesEditor {
     ambito: this.inicial().ambito,
     canal: this.inicial().canal ?? 'BOTH',
     categorias: this.inicial().categorias ?? [],
-    filtroCategorias: '',
     // Los identificadores se pegan uno por línea; el salto de línea es el separador.
     productos: (this.inicial().productos ?? []).join('\n'),
     empiezaEl: this.inicial().empiezaEl ?? '',
@@ -417,37 +398,12 @@ export class PromocionesEditor {
   });
 
   /**
-   * Las categorías que se ven: las que casan con el buscador MÁS las ya elegidas.
-   *
-   * <p>Las elegidas se quedan aunque no casen porque `eligeCategorias` lee las opciones marcadas del
-   * DOM: una opción filtrada fuera dejaría de contar y se perdería al guardar sin que nadie lo viera.
-   * La comparación no distingue mayúsculas ni tildes («chancla» encuentra «Chanclás»).
-   */
-  protected readonly categoriasVisibles = computed(() => {
-    const buscado = sinTildes(this.modelo().filtroCategorias.trim());
-    if (buscado === '') {
-      return this.categorias();
-    }
-    const elegidas = this.modelo().categorias;
-    return this.categorias().filter(
-      (c) => elegidas.includes(c.id) || sinTildes(c.nombre).includes(buscado),
-    );
-  });
-
-  protected estaElegida(id: string): boolean {
-    return this.modelo().categorias.includes(id);
-  }
-
-  /**
    * Las categorías marcadas en el desplegable múltiple.
    *
    * <p>Se escribe DENTRO del campo del formulario —no en un signal aparte— y se le marca como tocado y
    * sucio a mano, que es lo que la directiva haría sola si supiera leer un `select multiple`.
    */
-  protected eligeCategorias(evento: Event): void {
-    const elegidas = Array.from((evento.target as HTMLSelectElement).selectedOptions).map(
-      (opcion) => opcion.value,
-    );
+  protected eligeCategorias(elegidas: readonly string[]): void {
     const campo = this.formulario.categorias();
     campo.value.set(elegidas);
     campo.markAsTouched();

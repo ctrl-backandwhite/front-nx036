@@ -1920,6 +1920,8 @@ const diccionario: Record<string, string> = {
   'admin.pricing.col.type': 'Tipo',
   'admin.pricing.col.value': 'Valore',
   'admin.pricing.cost_hint': 'Gli intervalli di costo vengono memorizzati in USD perché i costi dei fornitori sono sempre quotati in USD. La valuta attiva incide solo sulla visualizzazione.',
+  'admin.pricing.cats_filter': 'Cerca categoria…',
+  'admin.pricing.cats_hint': 'La regola si applica ai prodotti di quella categoria esatta, non a quelli delle sue sottocategorie.',
   'admin.pricing.duplicate': 'duplicata',
   'admin.pricing.max_cost_usd': 'Costo max (USD)',
   'admin.pricing.min_cost_usd': 'Costo min (USD)',
