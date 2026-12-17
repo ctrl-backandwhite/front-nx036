@@ -22,7 +22,7 @@ export class ActivaCuenta {
     return this.alta.activa(email.trim().toLowerCase(), codigo.replace(/\D/g, ''));
   }
 
-  /** TRANSICIÓN hasta el 19-dic-2026: enlaces viejos con el testigo largo, sin correo. Se borra ese día. */
+  /** TRANSICIÓN hasta un día después de llegar a PRO: enlaces viejos con el testigo largo, sin correo. */
   ejecutaConEnlace(testigo: string): Promise<Result<void, AppError>> {
     return this.alta.activaConEnlace(testigo);
   }
