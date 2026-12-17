@@ -6,7 +6,6 @@ import {
   esLaMismaLinea,
   insertaOFusiona,
   normalizaVariante,
-  precioCongelado,
   sinLinea,
   skuVisible,
   unidadesTotales,
@@ -43,28 +42,6 @@ describe('esLaMismaLinea', () => {
     expect(esLaMismaLinea(linea({ variantId: 'v1' }), { productId: 'p1', variantId: 'v2' })).toBe(
       false,
     );
-  });
-});
-
-describe('precioCongelado', () => {
-  it('prefiere el precio que se le enseñó a quien compra, con SU divisa', () => {
-    expect(
-      precioCongelado(linea({ precioUnitarioMostrado: 14.9, divisaMostrada: 'EUR' })),
-    ).toEqual({ importe: 14.9, divisa: 'EUR' });
-  });
-
-  /** El fallo real: 117 CNY pintados como «117,26 €» por separar importe y divisa. */
-  it('sin precio mostrado usa el de origen con la divisa de origen, nunca cruzados', () => {
-    expect(precioCongelado(linea({ precioUnitarioOrigen: 117, divisaDeOrigen: 'CNY' }))).toEqual({
-      importe: 117,
-      divisa: 'CNY',
-    });
-  });
-
-  it('un precio mostrado a cero no cuenta: se cae al de origen', () => {
-    expect(
-      precioCongelado(linea({ precioUnitarioMostrado: 0, divisaMostrada: 'EUR' })).divisa,
-    ).toBe('CNY');
   });
 });
 

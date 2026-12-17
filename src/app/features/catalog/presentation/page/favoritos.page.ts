@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { AlternaFavorito } from '../../application/use-case/alterna-favorito.use-case';
 import { ListaFavoritos } from '../../application/use-case/lista-guardados.use-case';
@@ -73,6 +74,9 @@ export class FavoritosPage {
   protected readonly totalDePaginas = () => Math.max(1, this.lista.value()?.totalDePaginas ?? 1);
 
   constructor() {
+    // Los precios de las tarjetas se leyeron al entrar; al volver a la pestaña se leen otra vez.
+    alVolverVisible(() => this.lista.reload());
+
     /* Saber quién mira es lo que enciende el corazón de cada tarjeta; sin ello la lista se pintaría
      * entera SIN marcar. La sesión la resuelve el núcleo —aquí no se gestiona identidad, solo se
      * pregunta— y con ella resuelta ya se pueden traer los identificadores.

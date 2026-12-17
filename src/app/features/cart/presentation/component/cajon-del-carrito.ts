@@ -1,4 +1,4 @@
-import { Component, DOCUMENT, computed, effect, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
@@ -14,6 +14,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 import { ImagenSegura } from '@ds/component/marcador/imagen-segura';
 import { claveDeLinea } from '../../domain/model/linea-de-carrito';
 import { CarritoStore } from '../../application/state/carrito.store';
+import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { CotizaElCarrito } from '../../application/use-case/cotiza-el-carrito.use-case';
 import { AccionesDeLinea } from '../acciones-de-linea';
 import { AvisoDeMinimoComponent } from './aviso-de-minimo';
@@ -256,8 +257,10 @@ export class CajonDelCarrito {
   protected readonly tCon = this.traduccion.tCon;
 
   private readonly cotizador = inject(CotizaElCarrito);
-  protected readonly cotizacion = this.cotizador.para(this.estado.lineas);
-  protected readonly cotizacionGuardadas = this.cotizador.para(this.estado.guardadas);
+  // Con el inyector de ESTE componente: los recursos mueren con él y no quedan colgados del raíz.
+  private readonly inyector = inject(Injector);
+  protected readonly cotizacion = this.cotizador.para(this.estado.lineas, this.inyector);
+  protected readonly cotizacionGuardadas = this.cotizador.para(this.estado.guardadas, this.inyector);
 
   private readonly documento = inject(DOCUMENT);
 
@@ -274,11 +277,26 @@ export class CajonDelCarrito {
       if (abierto) {
         clearTimeout(this.temporizador);
         this._cerrando.set(false);
+        // Este componente vive toda la sesión y la cotización solo se repite si cambia el contenido:
+        // sin esto el cajón enseñaba el precio de cuando arrancó la app. Cada apertura pide el de ahora.
+        untracked(() => this.recotiza());
       }
       // El bloqueo se pone y se quita en el mismo sitio: repartirlo entre el abrir y el cerrar dejaba la
       // página bloqueada para siempre si el panel se cerraba por una navegación.
       this.documento.body.style.overflow = abierto ? 'hidden' : '';
     });
+
+    // Quien deja la pestaña con el cajón abierto y vuelve más tarde también merece el precio de ahora.
+    alVolverVisible(() => {
+      if (this.estado.cajonAbierto()) {
+        this.recotiza();
+      }
+    });
+  }
+
+  private recotiza(): void {
+    this.cotizacion.recarga();
+    this.cotizacionGuardadas.recarga();
   }
 
   protected cierra(): void {

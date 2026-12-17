@@ -1,4 +1,5 @@
 import { Injectable, Injector, Signal, computed, inject, resource, untracked } from '@angular/core';
+import { PreferenciasService } from '@core/preferences/preferencias';
 import { ItemDelPedido } from '../../domain/model/pedido';
 import {
   COTIZACION_DE_LA_COMPRA_PORT,
@@ -24,6 +25,7 @@ export interface VistaDeValoracion {
 @Injectable()
 export class ValoraLaCompra {
   private readonly puerto = inject(COTIZACION_DE_LA_COMPRA_PORT);
+  private readonly preferencias = inject(PreferenciasService);
   private readonly inyector = inject(Injector);
 
   para(items: Signal<readonly ItemDelPedido[]>): VistaDeValoracion {
@@ -31,9 +33,12 @@ export class ValoraLaCompra {
       injector: this.inyector,
       params: () => {
         const lineas = items();
+        // La divisa entra en la clave: el backend escribe los importes en la divisa activa, y sin ella
+        // cambiarla en el pago dejaba las líneas con los importes de la anterior.
         return lineas.length === 0
           ? undefined
-          : lineas.map((l) => `${l.productId}:${l.variantId ?? ''}:${l.cantidad}`).join(',');
+          : `${this.preferencias.moneda()}|` +
+              lineas.map((l) => `${l.productId}:${l.variantId ?? ''}:${l.cantidad}`).join(',');
       },
       loader: async () => {
         const resultado = await this.puerto.valora(untracked(items));
