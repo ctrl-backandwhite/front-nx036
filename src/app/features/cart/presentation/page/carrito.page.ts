@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, Injector, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { CarritoStore } from '../../application/state/carrito.store';
+import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { CotizaElCarrito } from '../../application/use-case/cotiza-el-carrito.use-case';
 import { AccionesDeLinea } from '../acciones-de-linea';
 import { AvisoDeMinimoComponent } from '../component/aviso-de-minimo';
@@ -102,8 +103,18 @@ export class CarritoPage {
   protected readonly tCon = this.traduccion.tCon;
 
   private readonly cotizador = inject(CotizaElCarrito);
-  protected readonly cotizacion = this.cotizador.para(this.estado.lineas);
-  protected readonly cotizacionGuardadas = this.cotizador.para(this.estado.guardadas);
+  // Con el inyector de la página: los recursos mueren al salir de /cart en vez de acumularse.
+  private readonly inyector = inject(Injector);
+  protected readonly cotizacion = this.cotizador.para(this.estado.lineas, this.inyector);
+  protected readonly cotizacionGuardadas = this.cotizador.para(this.estado.guardadas, this.inyector);
+
+  constructor() {
+    // Con la pestaña abandonada un rato, el precio del catálogo pudo cambiar: al volver se pide de nuevo.
+    alVolverVisible(() => {
+      this.cotizacion.recarga();
+      this.cotizacionGuardadas.recarga();
+    });
+  }
 
   protected readonly iconoCesta = faCartShopping;
 }

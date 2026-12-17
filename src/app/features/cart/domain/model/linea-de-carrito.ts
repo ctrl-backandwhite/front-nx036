@@ -58,26 +58,6 @@ export function claveDeLinea(linea: ReferenciaDeLinea): string {
 }
 
 /**
- * El precio unitario congelado, con SU divisa.
- *
- * <p>Prefiere el que se le enseñó a quien compra —exactamente lo que vio en la ficha— y solo cae al de
- * origen en las líneas antiguas que no lo guardaban. Devolver los dos datos juntos es la razón de que
- * exista esta función: quien la use no puede etiquetar el importe con la divisa equivocada.
- */
-export function precioCongelado(linea: LineaDeCarrito): { importe: number; divisa: string } {
-  if (linea.precioUnitarioMostrado != null && linea.precioUnitarioMostrado > 0 && linea.divisaMostrada) {
-    return { importe: linea.precioUnitarioMostrado, divisa: linea.divisaMostrada };
-  }
-  if (linea.precioUnitarioOrigen != null && linea.divisaDeOrigen) {
-    return { importe: linea.precioUnitarioOrigen, divisa: linea.divisaDeOrigen };
-  }
-  return {
-    importe: linea.precioUnitarioOrigen ?? 0,
-    divisa: linea.divisaDeOrigen ?? linea.divisaMostrada ?? 'USD',
-  };
-}
-
-/**
  * Mete una línea en una lista fusionándola con la que ya hubiera de la misma variante.
  *
  * <p>Suma cantidades y toma del recién llegado el precio, la divisa, el SKU y la imagen: es el dato

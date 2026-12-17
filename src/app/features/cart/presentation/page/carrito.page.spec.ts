@@ -59,14 +59,18 @@ const COTIZACION: CotizacionDeCarrito = {
   pesoIncompleto: false,
 };
 
-async function monta(lineas: LineaDeCarrito[], guardadas: LineaDeCarrito[] = []) {
+async function monta(
+  lineas: LineaDeCarrito[],
+  guardadas: LineaDeCarrito[] = [],
+  cotiza: () => Promise<unknown> = async () => exito(COTIZACION),
+) {
   const vista = await render(CarritoPage, {
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: ALMACEN_LOCAL, useClass: AlmacenMemoriaAdapter },
       { provide: CARRITO_REMOTO_PORT, useValue: REMOTO_QUE_CALLA },
       { provide: CARRITO_GUARDADO_PORT, useValue: REMOTO_QUE_CALLA },
-      { provide: COTIZACION_DE_CARRITO_PORT, useValue: { cotiza: async () => exito(COTIZACION) } },
+      { provide: COTIZACION_DE_CARRITO_PORT, useValue: { cotiza } },
       SincronizadorDelCarrito,
       CambiaLaCantidad,
       QuitaDelCarrito,
@@ -98,6 +102,24 @@ describe('CarritoPage', () => {
    */
   beforeEach(() => {
     document.cookie = 'nx036-locale=es';
+  });
+
+  it('al volver a la pestaña vuelve a cotizar, y el precio nuevo sustituye al viejo', async () => {
+    const peticiones = { n: 0 };
+    const cotiza = async () => {
+      peticiones.n++;
+      return exito({ ...COTIZACION, subtotalFormateado: peticiones.n === 1 ? '29,80 €' : '31,00 €' });
+    };
+    const { vista } = await monta([linea()], [], cotiza);
+    expect(screen.getAllByText('29,80 €').length).toBeGreaterThan(0);
+
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vista.fixture.whenStable();
+    vista.fixture.detectChanges();
+
+    expect(peticiones.n).toBeGreaterThan(1);
+    expect(screen.getAllByText('31,00 €').length).toBeGreaterThan(0);
   });
 
   it('con la cesta vacía invita al catálogo en vez de dejar una página en blanco', async () => {

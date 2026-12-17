@@ -43,7 +43,14 @@ const PUERTO_QUE_CALLA = {
   vacia: async () => exito<readonly LineaDeCarrito[]>([]),
 };
 
-async function monta(lineas: LineaDeCarrito[] = []) {
+async function monta(
+  lineas: LineaDeCarrito[] = [],
+  cotiza: () => Promise<unknown> = async () =>
+    exito({
+      lineas: [{ productId: 'p1', totalDeLineaFormateado: '29,80 €' }],
+      subtotalFormateado: '29,80 €',
+    }),
+) {
   const vista = await render(CajonDelCarrito, {
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
@@ -52,13 +59,7 @@ async function monta(lineas: LineaDeCarrito[] = []) {
       { provide: CARRITO_GUARDADO_PORT, useValue: PUERTO_QUE_CALLA },
       {
         provide: COTIZACION_DE_CARRITO_PORT,
-        useValue: {
-          cotiza: async () =>
-            exito({
-              lineas: [{ productId: 'p1', totalDeLineaFormateado: '29,80 €' }],
-              subtotalFormateado: '29,80 €',
-            }),
-        },
+        useValue: { cotiza },
       },
       SincronizadorDelCarrito,
       CambiaLaCantidad,
@@ -83,6 +84,69 @@ async function monta(lineas: LineaDeCarrito[] = []) {
 describe('CajonDelCarrito', () => {
   beforeEach(() => {
     document.cookie = 'nx036-locale=es';
+  });
+
+  /** Una cotización cuyo importe cambia entre llamadas: el catálogo subió el precio con la cesta intacta. */
+  function cotizacionQueCambia() {
+    const importes = ['10,00 €', '12,50 €', '13,00 €'];
+    const peticiones = { n: 0 };
+    const cotiza = async () => {
+      const importe = importes[Math.min(peticiones.n++, importes.length - 1)];
+      return exito({
+        lineas: [{ productId: 'p1', totalDeLineaFormateado: importe }],
+        subtotalFormateado: importe,
+      });
+    };
+    return { cotiza, peticiones };
+  }
+
+  async function abre(vista: Awaited<ReturnType<typeof monta>>['vista'], estado: CarritoStore) {
+    estado.abreCajon();
+    vista.fixture.detectChanges();
+    await vista.fixture.whenStable();
+    vista.fixture.detectChanges();
+  }
+
+  it('al abrirlo otra vez con la misma cesta pide una cotización nueva y enseña el precio nuevo', async () => {
+    const { cotiza, peticiones } = cotizacionQueCambia();
+    const { estado, vista } = await monta([linea()], cotiza);
+
+    await abre(vista, estado);
+    const trasLaPrimera = peticiones.n;
+    // La apertura ya pide el precio de ahora, así que el importe visible es el de la última petición.
+    const primero = screen.getAllByText(/\d+,\d{2} €/)[0].textContent;
+
+    estado.cierraCajon();
+    vista.fixture.detectChanges();
+    await abre(vista, estado);
+
+    expect(peticiones.n).toBeGreaterThan(trasLaPrimera);
+    expect(screen.getAllByText(/\d+,\d{2} €/)[0].textContent).not.toBe(primero);
+  });
+
+  it('con el cajón abierto, volver a la pestaña vuelve a cotizar', async () => {
+    const { cotiza, peticiones } = cotizacionQueCambia();
+    const { estado, vista } = await monta([linea()], cotiza);
+    await abre(vista, estado);
+    const antes = peticiones.n;
+
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vista.fixture.whenStable();
+
+    expect(peticiones.n).toBeGreaterThan(antes);
+  });
+
+  it('con el cajón cerrado, volver a la pestaña no cotiza', async () => {
+    const { cotiza, peticiones } = cotizacionQueCambia();
+    const { vista } = await monta([linea()], cotiza);
+    await vista.fixture.whenStable();
+    const antes = peticiones.n;
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vista.fixture.whenStable();
+
+    expect(peticiones.n).toBe(antes);
   });
 
   it('cerrado no pinta nada: no puede tapar la página', async () => {
