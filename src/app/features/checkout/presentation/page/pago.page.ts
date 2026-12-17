@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { LineaDeCarrito } from '@features/cart/domain/model/linea-de-carrito';
 import {
   puedeBajarUnaUnidad,
@@ -167,6 +168,12 @@ export class PagoPage {
 
   constructor() {
     void inject(PreparaLaCompra).ejecuta();
+    // Quien deja el pago abierto y vuelve a la pestaña tiene que ver lo que se le va a cobrar AHORA: el
+    // pedido se tarifica en el servidor al confirmar, y un total viejo en pantalla sería otro importe.
+    alVolverVisible(() => {
+      this.valoracion.recarga();
+      this.envio.recarga();
+    });
   }
 
   protected readonly opcionCotizada = computed(() =>

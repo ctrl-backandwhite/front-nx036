@@ -136,7 +136,9 @@ subiera después no llegaba nunca al cajón (montado una vez para toda la app) h
 vista expone `recarga()` y se pide de nuevo: **cada vez que se abre el cajón** (cesta y guardados), **al
 volver a ser visible la pestaña** (cajón abierto, página de la cesta y favoritos; helper
 `core/platform/al-volver-visible.ts`) y, en el pago, al cambiar la divisa (`ValoraLaCompra` la lleva en
-la clave). El recurso se crea con el inyector del componente que pinta —no el raíz del caso de uso—, de
+la clave) y al volver a ser visible la pestaña, que repite la valoración de las líneas y la cotización del
+envío (`VistaDeValoracion.recarga` y `VistaDeEnvio.recarga`). Sin esto, quien dejaba el pago abierto
+veía el importe de cuando lo abrió aunque el pedido se cobrara con el de ahora. El recurso se crea con el inyector del componente que pinta —no el raíz del caso de uso—, de
 modo que muere con él. Solo se enseña el precio nuevo; no hay aviso de «el precio ha cambiado».
 
 ## 6. Lo que se hereda del proyecto original y no se toca

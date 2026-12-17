@@ -60,9 +60,20 @@ interface Opciones {
   lineas?: LineaDeCarrito[];
   cotizacion?: CotizacionDeEnvio;
   saldoCentimos?: number;
+  /** El total de la línea que devuelve cada valoración sucesiva; por defecto, siempre 13,80 €. */
+  totalesDeLinea?: string[];
 }
 
 async function monta(opciones: Opciones = {}) {
+  const totales = opciones.totalesDeLinea ?? ['13,80 €'];
+  const valoraciones = {
+    n: 0,
+    valora: async () => {
+      const total = totales[Math.min(valoraciones.n, totales.length - 1)];
+      valoraciones.n++;
+      return exito({ lineas: [{ productId: 'p1', unitarioFormateado: '0,14 €', totalDeLineaFormateado: total }], subtotalFormateado: total });
+    },
+  };
   const carrito = {
     lineas: signal<readonly LineaDeCarrito[]>(opciones.lineas ?? [linea()]),
     cambiaCantidad: vi.fn(),
@@ -104,7 +115,7 @@ async function monta(opciones: Opciones = {}) {
       { provide: PAGO_PORT, useValue: pagos },
       { provide: PAGO_CON_TARJETA_GUARDADA_PORT, useValue: { cobra: vi.fn(), confirma: vi.fn() } },
       { provide: PASARELA_DE_PAGO_PORT, useValue: { prepara: async () => exito(undefined), autentica: async () => exito(undefined), abre: vi.fn() } },
-      { provide: COTIZACION_DE_LA_COMPRA_PORT, useValue: { valora: async () => exito({ lineas: [{ productId: 'p1', unitarioFormateado: '0,14 €', totalDeLineaFormateado: '13,80 €' }], subtotalFormateado: '13,80 €' }) } },
+      { provide: COTIZACION_DE_LA_COMPRA_PORT, useValue: { valora: valoraciones.valora } },
       { provide: REFERIDO_PORT, useValue: { pendiente: () => null, aplica: async () => exito(true) } },
       CompraStore,
       PreparaLaCompra,
@@ -122,12 +133,27 @@ async function monta(opciones: Opciones = {}) {
   vista.fixture.detectChanges();
   await vista.fixture.whenStable();
   vista.fixture.detectChanges();
-  return { vista, carrito, pedidos, pagos, estado: TestBed.inject(CompraStore) };
+  return { vista, carrito, pedidos, pagos, valoraciones, estado: TestBed.inject(CompraStore) };
 }
 
 describe('PagoPage', () => {
   beforeEach(() => {
     document.cookie = 'nx036-locale=es';
+  });
+
+  it('al volver a la pestaña vuelve a valorar la compra y enseña el importe de ahora', async () => {
+    // El pedido se tarifica en el servidor al confirmar: un total viejo en pantalla sería cobrar otra cosa.
+    const { vista, valoraciones } = await monta({ totalesDeLinea: ['13,80 €', '17,25 €'] });
+    expect(screen.getAllByText('13,80 €').length).toBeGreaterThan(0);
+
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vista.fixture.whenStable();
+    vista.fixture.detectChanges();
+
+    expect(valoraciones.n).toBeGreaterThan(1);
+    expect(screen.getAllByText('17,25 €').length).toBeGreaterThan(0);
+    expect(screen.queryByText('13,80 €')).toBeNull();
   });
 
   it('sin nada que comprar invita al catálogo en vez de enseñar un pago vacío', async () => {
