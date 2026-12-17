@@ -97,6 +97,9 @@ export class AltaBoletin {
 
   protected readonly modelo = signal({ correo: '' });
 
+  /** Se ha pulsado «suscribir» al menos una vez desde el último alta correcta. Sin esto, «obligatorio» no sale. */
+  private readonly intentado = signal(false);
+
   /**
    * El alta, con Signal Forms.
    *
@@ -111,12 +114,14 @@ export class AltaBoletin {
   });
 
   /**
-   * El aviso bajo el campo, o nulo. Se calla hasta que se ha TOCADO: un formulario recién pintado no
-   * tiene por qué salir en rojo pidiendo un correo que nadie ha empezado a escribir.
+   * El aviso bajo el campo, o nulo. «Obligatorio» solo sale al INTENTAR ENVIAR: pinchar en el campo y
+   * salir sin escribir no es un error. El de formato sale al enviar o al salir con algo escrito.
    */
   protected readonly falloDelCorreo = computed(() => {
     const estado = this.formulario.correo();
-    return estado.touched() ? (estado.errors()[0]?.message ?? null) : null;
+    const hayTexto = this.modelo().correo.trim() !== '';
+    const visible = this.intentado() || (estado.touched() && hayTexto);
+    return visible ? (estado.errors()[0]?.message ?? null) : null;
   });
 
   protected envia(evento: Event): void {
@@ -127,6 +132,7 @@ export class AltaBoletin {
     if (limpio !== this.modelo().correo) {
       this.modelo.set({ correo: limpio });
     }
+    this.intentado.set(true);
     if (this.formulario().invalid()) {
       // El botón NO se apaga: apagarlo sin decir por qué es justo lo que se quiere evitar. Se marca el
       // campo como tocado para que el aviso salga, y ahí se ve qué falta.
@@ -138,5 +144,6 @@ export class AltaBoletin {
     // Y se olvida el «tocado»: si no, el campo recién vaciado se queda en rojo pidiendo un correo
     // obligatorio JUSTO DESPUÉS de haberlo mandado bien.
     this.formulario().reset();
+    this.intentado.set(false);
   }
 }
