@@ -195,3 +195,32 @@ activación (decisión del titular, igual en la web y en la app).
   cuenta que solo espera su código), `acceso.page.ts` lleva a `/activate?email=<correo>&aviso=sin-activar`
   y la activación enseña «Tu cuenta aún no está activada…» con «Reenviar código» a mano. Con contraseña
   mala sigue el 401 genérico y no se salta a ninguna parte. El código llega en `AppError.codigo`.
+
+## 9. Selector de país y moneda: cada quien ve el suyo (17-dic-2026)
+
+Decisión del titular: el desplegable de países y monedas ya NO lo ve cualquiera.
+
+- **ADMIN**: lista completa (todos los países de envío) y puede elegir. Elegir fija idioma, moneda y
+  país; el país se guarda en la cookie `nx036-country-view` (`PreferenciasService.paisVista`) y el
+  interceptor (`preferencias.interceptor.ts`) lo manda como `X-Country` SOLO si la sesión es ADMIN, para ver
+  los precios reales de ese mercado. Con cualquier otro rol la cookie no cuenta (manda el país de registro).
+  Si el país elegido no cambia ni moneda ni idioma (DE → AT), el selector recarga la página: las lecturas
+  solo observan `moneda()`/`idioma()` y no se enterarían.
+- **Con sesión y otro rol** (USER, PARTNER, OPERATOR, REVIEWER): UNA región fija = país de registro
+  (`/me`.`country`), moneda (`/me`.`currency`, que el servidor calcula) e idioma `idiomaDelPais(pais)`.
+- **Sin sesión**: UNA región fija con el `{country, currency}` de `GET /api/geo`, pedido SOLO en el
+  navegador (nunca en el prerender: el HTML del build no lleva país). Si `/api/geo` falla, queda la
+  moneda por defecto y sin lista.
+- **Fija** = mismo rótulo (bandera, moneda, idioma) sin flecha, sin lista, sin buscador y sin
+  `aria-expanded`: es un `role="img"` con `aria-label`, no un botón.
+- La REGLA es pura (`shared/i18n/vista-de-region.ts`, `decideVista`) y la tabla de idiomas también
+  (`shared/i18n/idioma-del-pais.ts`). `core/preferences/region-del-comprador.ts` (`RegionDelComprador`) la
+  alimenta con `SesionActual` y `/geo`, y aplica moneda e idioma de la región fija (para que una cookie vieja
+  no sobreviva); `App` lo instancia. Vive en `core` y no en un contexto porque el selector es del
+  `design-system`, que solo ve `core` y `shared`.
+- Las filas se construyen del código ISO-2: nombre con `Intl.DisplayNames` en el idioma activo y
+  bandera con indicadores regionales. `REGIONS` se amplió con los 20 países de envío que faltaban (la
+  moneda de la tabla es la del servidor; ojo si el servidor la cambia) y lo siguen usando los formularios
+  de logística del panel.
+- Pruebas de navegador: el cambio de región se certifica con la cuenta ADMIN; con la de cliente se
+  comprueba que NO hay lista (`elSelectorEsFijo`).

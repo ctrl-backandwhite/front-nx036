@@ -1,7 +1,9 @@
-import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronDown, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
-import { REGIONS, Region, findRegion } from '@shared/i18n/regions';
+import { REGIONS, findRegion } from '@shared/i18n/regions';
+import { banderaDe, nombreDelPais } from '@shared/i18n/vista-de-region';
+import { RegionDelComprador } from '@core/preferences/region-del-comprador';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { EnfocaAlAparecer } from '../../directive/enfoca-al-aparecer.directive';
@@ -26,21 +28,27 @@ import { EnfocaAlAparecer } from '../../directive/enfoca-al-aparecer.directive';
  * tres lo hacía, y los precios se quedaban en la divisa anterior hasta recargar a mano. Una salida que
  * hay que recordar enlazar es un fallo esperando turno; una dependencia declarada en la lectura no se
  * puede olvidar. Se retira, y con ella la forma de equivocarse.
+ *
+ * <p>QUIÉN VE QUÉ (17-dic-2026). Solo el ADMIN ve la lista completa y puede elegir; elegir fija además el país
+ * (`nx036-country-view`), que viaja en `X-Country` para ver los precios reales de ese mercado. Cualquier otro
+ * visitante ve UNA región fija —su país de registro, o el detectado por la red— sin flecha, sin lista y sin
+ * buscador: no es un desplegable. La regla es `RegionDelComprador`; aquí solo se pinta.
  */
 @Component({
   selector: 'nx-selector-pais-moneda',
   imports: [FaIconComponent, EnfocaAlAparecer],
   template: `
     <div class="relative" [class.w-full]="anchoCompleto()">
-      <button
-        type="button"
-        (click)="alterna()"
-        [attr.aria-expanded]="abierto()"
-        aria-haspopup="listbox"
-        class="flex items-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-md border border-ink-200 hover:border-ink-300 text-[13px] transition-colors"
-        [class.w-full]="anchoCompleto()"
-        [title]="titulo()"
-      >
+      @if (esLista()) {
+        <button
+          type="button"
+          (click)="alterna()"
+          [attr.aria-expanded]="abierto()"
+          aria-haspopup="listbox"
+          class="flex items-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-md border border-ink-200 hover:border-ink-300 text-[13px] transition-colors"
+          [class.w-full]="anchoCompleto()"
+          [title]="titulo()"
+        >
         <span class="text-base leading-none">{{ activa().flag }}</span>
         <!-- A ancho completo (el cajón del móvil) se enseña el país además de la moneda: ahí hay sitio
              y sin el nombre no se entiende qué es este botón. -->
@@ -65,9 +73,38 @@ import { EnfocaAlAparecer } from '../../directive/enfoca-al-aparecer.directive';
           class="text-[9px] text-ink-500"
           [class.ml-auto]="anchoCompleto()"
         />
-      </button>
+        </button>
+      } @else {
+        <div
+          role="img"
+          [attr.aria-label]="titulo()"
+          class="flex items-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-md border border-ink-200 text-[13px]"
+          [class.w-full]="anchoCompleto()"
+          [title]="titulo()"
+        >
+        <span class="text-base leading-none">{{ activa().flag }}</span>
+        <!-- A ancho completo (el cajón del móvil) se enseña el país además de la moneda: ahí hay sitio
+             y sin el nombre no se entiende qué es este botón. -->
+        @if (anchoCompleto()) {
+          <span class="text-[12px] text-ink-700">{{ activa().countryLabel }}</span>
+        }
+        <!-- La variante «sm:» lleva dos puntos y no cabe en un «[class.x]»: va en una cadena entera. -->
+        <span
+          [class]="
+            'font-mono text-xs text-ink-700 font-medium ' +
+            (anchoCompleto() ? 'inline' : 'hidden sm:inline')
+          "
+        >
+          {{ activa().currency }}
+        </span>
+        <span class="hidden md:inline text-xs text-ink-400">·</span>
+        <span class="hidden md:inline font-mono text-xs text-ink-700 font-medium">
+          {{ activa().locale.toUpperCase() }}
+        </span>
+        </div>
+      }
 
-      @if (abierto()) {
+      @if (esLista() && abierto()) {
         <div
           role="listbox"
           class="absolute right-0 w-[90vw] max-w-xs bg-base-100 border border-ink-200 rounded-md shadow-md z-50 overflow-hidden"
@@ -102,6 +139,8 @@ import { EnfocaAlAparecer } from '../../directive/enfoca-al-aparecer.directive';
             @for (region of filtradas(); track region.countryCode + region.locale) {
               <button
                 type="button"
+                role="option"
+                [attr.aria-selected]="esActiva(region)"
                 (click)="elige(region)"
                 class="w-full px-3 py-1.5 text-left text-[12px] flex items-center gap-2 hover:bg-ink-50"
                 [class.bg-brand-50]="esActiva(region)"
@@ -141,9 +180,52 @@ export class SelectorPaisMoneda {
   protected readonly abierto = signal(false);
   protected readonly consulta = signal('');
 
-  protected readonly activa = computed(
-    () => findRegion(this.preferencias.moneda(), this.preferencias.idioma()) ?? REGIONS[0],
-  );
+  private readonly region = inject(RegionDelComprador);
+  private readonly documento = inject(DOCUMENT);
+
+  /** Solo el ADMIN tiene lista. Para el resto el selector es un rótulo fijo. */
+  protected readonly esLista = computed(() => this.region.vista().tipo === 'lista');
+
+  /** Una fila por país, con nombre en el idioma activo y bandera sacada del código ISO. */
+  protected readonly filas = computed<readonly Fila[]>(() => {
+    const idioma = this.preferencias.idioma();
+    return REGIONS.map((r) => ({
+      countryCode: r.countryCode,
+      countryLabel: nombreDelPais(r.countryCode, idioma),
+      flag: banderaDe(r.countryCode),
+      currency: r.currency,
+      locale: r.locale,
+    }));
+  });
+
+  protected readonly activa = computed<Fila>(() => {
+    const vista = this.region.vista();
+    const idioma = this.preferencias.idioma();
+    if (vista.tipo === 'fija') {
+      return {
+        countryCode: vista.pais,
+        countryLabel: nombreDelPais(vista.pais, idioma),
+        flag: banderaDe(vista.pais),
+        currency: vista.moneda ?? this.preferencias.moneda(),
+        locale: vista.idioma,
+      };
+    }
+    if (vista.tipo === 'lista') {
+      const elegido = this.preferencias.paisVista();
+      const fila = this.filas().find((f) => f.countryCode === elegido);
+      if (fila) {
+        return fila;
+      }
+    }
+    const region = findRegion(this.preferencias.moneda(), this.preferencias.idioma()) ?? REGIONS[0];
+    return {
+      countryCode: region.countryCode,
+      countryLabel: nombreDelPais(region.countryCode, idioma),
+      flag: banderaDe(region.countryCode),
+      currency: this.preferencias.moneda(),
+      locale: idioma,
+    };
+  });
 
   protected readonly titulo = computed(() => {
     const region = this.activa();
@@ -152,24 +234,21 @@ export class SelectorPaisMoneda {
 
   protected readonly filtradas = computed(() => {
     const texto = this.consulta().toLowerCase();
+    const filas = this.filas();
     if (!texto) {
-      return REGIONS;
+      return filas;
     }
-    return REGIONS.filter(
+    return filas.filter(
       (r) =>
         r.countryLabel.toLowerCase().includes(texto) ||
+        r.countryCode.toLowerCase() === texto ||
         r.currency.toLowerCase().includes(texto) ||
         r.locale.toLowerCase().includes(texto),
     );
   });
 
-  protected esActiva(region: Region): boolean {
-    const actual = this.activa();
-    return (
-      region.countryCode === actual.countryCode &&
-      region.currency === actual.currency &&
-      region.locale === actual.locale
-    );
+  protected esActiva(region: Fila): boolean {
+    return region.countryCode === this.activa().countryCode;
   }
 
   protected alterna(): void {
@@ -186,10 +265,26 @@ export class SelectorPaisMoneda {
     }
   }
 
-  protected elige(region: Region): void {
+  protected elige(region: Fila): void {
+    const mismoIdiomaYMoneda =
+      this.preferencias.idioma() === region.locale && this.preferencias.moneda() === region.currency;
     this.preferencias.cambiaIdioma(region.locale);
     this.preferencias.cambiaMoneda(region.currency);
+    this.preferencias.cambiaPaisVista(region.countryCode);
     this.abierto.set(false);
     this.consulta.set('');
+    if (mismoIdiomaYMoneda) {
+      // Cambiar de país sin cambiar de moneda ni de idioma (DE → AT) no mueve ninguna señal de las que
+      // observan las lecturas, y el margen es del país: se recarga para pedir de nuevo los precios.
+      this.documento.defaultView?.location.reload();
+    }
   }
+}
+
+interface Fila {
+  readonly countryCode: string;
+  readonly countryLabel: string;
+  readonly flag: string;
+  readonly currency: string;
+  readonly locale: string;
 }

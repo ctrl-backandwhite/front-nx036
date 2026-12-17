@@ -26,6 +26,8 @@ export interface DatosDeSesion {
   readonly email?: string;
   /** País de REGISTRO: el que decide el margen. Nunca el de la dirección de envío. */
   readonly pais: string;
+  /** Moneda del país de registro (la calcula el servidor); vacía si no la dio. */
+  readonly moneda?: string;
   readonly avatarUrl?: string;
 }
 

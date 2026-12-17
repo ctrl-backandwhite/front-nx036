@@ -7,12 +7,13 @@ import {
   descartaElAvisoDeGalletas,
   vigilaLaConsola,
 } from '../util/comparador';
-import { CLIENTE, entra, olvida } from '../util/sesion';
+import { ADMIN, CLIENTE, entra, olvida } from '../util/sesion';
 import {
   buscaEnElCatalogo,
   contadorDeResultados,
   elDialogo,
   eligeRegion,
+  elSelectorEsFijo,
   esperaLineasEnLaInsignia,
   esperaOtroTotal,
   lineasEnLaInsignia,
@@ -43,7 +44,7 @@ import {
 /** Un país con OTRA moneda y el MISMO idioma que España: sirve para aislar el cambio de divisa. */
 const PAIS_DE_OTRA_MONEDA = 'México';
 /** Un país con la MISMA moneda que España y otro idioma: aísla el cambio de idioma. */
-const PAIS_DE_OTRO_IDIOMA = 'France';
+const PAIS_DE_OTRO_IDIOMA = 'Francia';
 
 test.describe('acciones del cliente', () => {
   /**
@@ -144,9 +145,9 @@ test.describe('acciones del cliente', () => {
   }
 
   /** Deja la pestaña en el catálogo, con sesión de cliente y sin el aviso de galletas tapando nada. */
-  async function enElCatalogo(page: Page): Promise<void> {
+  async function enElCatalogo(page: Page, cuenta: typeof CLIENTE = CLIENTE): Promise<void> {
     vigilaLasConsultasDelCatalogo(page);
-    await entra(page, ANGULAR, CLIENTE);
+    await entra(page, ANGULAR, cuenta);
     await abre(page, `${ANGULAR}/catalog`);
     await apartaAlAsistente(page);
     await descartaElAvisoDeGalletas(page);
@@ -511,9 +512,15 @@ test.describe('acciones del cliente', () => {
    * server-rendered prices refresh via the X-Currency header». Los importes los formatea el servidor,
    * así que sin volver a pedirlos NO cambian.
    */
-  test('cambiar de país cambia la moneda de los precios', async ({ page }) => {
-    const errores = vigilaLaConsola(page);
+  test('la cuenta de cliente NO tiene lista de países: el selector es fijo', async ({ page }) => {
     await enElCatalogo(page);
+    await elSelectorEsFijo(page);
+  });
+
+  /** Solo el ADMIN elige región (17-dic-2026), así que el cambio se certifica con la cuenta ADMIN. */
+  test('el ADMIN cambiando de país cambia la moneda de los precios', async ({ page }) => {
+    const errores = vigilaLaConsola(page);
+    await enElCatalogo(page, ADMIN);
 
     const precio = page.locator('nx-etiqueta-precio').first();
     const antes = (await precio.innerText()).trim();
@@ -538,9 +545,9 @@ test.describe('acciones del cliente', () => {
    * CAMBIAR DE IDIOMA. Se elige un país con la MISMA moneda que el español y otro idioma. El efecto es
    * que los textos de la interfaz se reescriben: «Filtros» pasa a «Filtres».
    */
-  test('cambiar de país cambia el idioma de los textos', async ({ page }) => {
+  test('el ADMIN cambiando de país cambia el idioma de los textos', async ({ page }) => {
     const errores = vigilaLaConsola(page);
-    await enElCatalogo(page);
+    await enElCatalogo(page, ADMIN);
     await expect(page.getByText('Filtros', { exact: true }).first()).toBeVisible();
 
     await eligeRegion(page, PAIS_DE_OTRO_IDIOMA);
