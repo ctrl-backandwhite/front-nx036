@@ -36,6 +36,7 @@ export const rutasDeServidor: ServerRoute[] = [
   { path: 'admin/review-reports', renderMode: RenderMode.Client },
   { path: 'admin/languages', renderMode: RenderMode.Client },
   { path: 'admin/currencies', renderMode: RenderMode.Client },
+  { path: 'admin/app-version', renderMode: RenderMode.Client },
   { path: 'admin/legal', renderMode: RenderMode.Client },
   { path: 'admin/profile', renderMode: RenderMode.Client },
   { path: 'admin/perfil', renderMode: RenderMode.Client },

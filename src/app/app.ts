@@ -8,6 +8,7 @@ import { PantallaError } from '@core/error/pantalla-error';
 import { CajonDelCarrito } from '@features/cart/presentation/component/cajon-del-carrito';
 import { DOCUMENT } from '@angular/core';
 import { PreferenciasService } from '@core/preferences/preferencias';
+import { RegionDelComprador } from '@core/preferences/region-del-comprador';
 import { EtiquetasDeRuta } from '@core/seo/etiquetas-de-ruta';
 
 /**
@@ -83,6 +84,8 @@ export class App {
   private readonly etiquetasDeRuta = inject(EtiquetasDeRuta);
 
   constructor() {
+    // Se instancia aquí para que aplique la región fija (moneda e idioma) en cuanto se sepa quién mira.
+    inject(RegionDelComprador);
     this.etiquetasDeRuta.vigila();
 
     effect(() => {

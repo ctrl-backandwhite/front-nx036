@@ -3,6 +3,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
 import { PreferenciasService } from '../../preferences/preferencias';
+import { SesionActual } from '../../auth/sesion-actual';
 import { PaisDelUsuario } from '../pais-del-usuario';
 import { preferenciasInterceptor } from './preferencias.interceptor';
 
@@ -14,16 +15,17 @@ import { preferenciasInterceptor } from './preferencias.interceptor';
  * precio. Perder una no da error: da precios de otro país o mensajes en otro idioma.
  */
 describe('preferenciasInterceptor', () => {
-  function monta(pais = '') {
+  function monta(pais = '', admin = false, paisVista = '') {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([preferenciasInterceptor])),
         provideHttpClientTesting(),
         {
           provide: PreferenciasService,
-          useValue: { idioma: () => 'fr', moneda: () => 'EUR', tema: () => 'light' },
+          useValue: { idioma: () => 'fr', moneda: () => 'EUR', tema: () => 'light', paisVista: () => paisVista },
         },
         { provide: PaisDelUsuario, useValue: { codigo: () => pais } },
+        { provide: SesionActual, useValue: { esAdministrador: () => admin } },
       ],
     });
     return { http: TestBed.inject(HttpClient), red: TestBed.inject(HttpTestingController) };
@@ -64,6 +66,41 @@ describe('preferenciasInterceptor', () => {
     const peticion = red.expectOne('/api/catalog/products');
 
     expect(peticion.request.headers.has('X-Country')).toBe(false);
+    peticion.flush({});
+    await enCurso;
+  });
+
+  /** El ADMIN que elige un país en el selector ve los precios REALES de ese país. */
+  it('el ADMIN con país elegido manda ese país, no el de registro', async () => {
+    const { http, red } = monta('ES', true, 'AT');
+
+    const enCurso = firstValueFrom(http.get('/api/catalog/products'));
+    const peticion = red.expectOne('/api/catalog/products');
+
+    expect(peticion.request.headers.get('X-Country')).toBe('AT');
+    peticion.flush({});
+    await enCurso;
+  });
+
+  it('el ADMIN sin país elegido manda el de registro', async () => {
+    const { http, red } = monta('ES', true, '');
+
+    const enCurso = firstValueFrom(http.get('/api/catalog/products'));
+    const peticion = red.expectOne('/api/catalog/products');
+
+    expect(peticion.request.headers.get('X-Country')).toBe('ES');
+    peticion.flush({});
+    await enCurso;
+  });
+
+  /** La cookie la escribe el cliente: quien no es ADMIN no puede cambiar su margen poniéndola. */
+  it('un USER con la cookie puesta sigue mandando su país de registro', async () => {
+    const { http, red } = monta('ES', false, 'AT');
+
+    const enCurso = firstValueFrom(http.get('/api/catalog/products'));
+    const peticion = red.expectOne('/api/catalog/products');
+
+    expect(peticion.request.headers.get('X-Country')).toBe('ES');
     peticion.flush({});
     await enCurso;
   });

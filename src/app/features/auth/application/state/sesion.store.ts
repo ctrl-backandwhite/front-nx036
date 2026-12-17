@@ -57,6 +57,7 @@ export class SesionStore {
             nombreVisible: nombreParaSaludar(usuario),
             email: usuario.email,
             pais: usuario.pais ?? '',
+            ...(usuario.moneda ? { moneda: usuario.moneda } : {}),
             ...(usuario.avatarUrl ? { avatarUrl: usuario.avatarUrl } : {}),
           }
         : null,

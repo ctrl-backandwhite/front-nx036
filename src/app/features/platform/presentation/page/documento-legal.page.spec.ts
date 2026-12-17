@@ -101,6 +101,21 @@ describe('DocumentoLegalPage', () => {
     await waitFor(() => expect(container.querySelector('nx-tabla-cookies')).not.toBeNull());
   });
 
+  it('en alemán la tabla y el texto de cookies salen en alemán, no en español', async () => {
+    document.cookie = 'nx036-locale=de; Path=/';
+    try {
+      const { container } = await monta('cookies', new DocumentosFalsos());
+
+      await waitFor(() => expect(container.querySelector('nx-tabla-cookies')).not.toBeNull());
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Cookie-Richtlinie');
+      expect(container.querySelector('nx-tabla-cookies')?.textContent).toContain('Bis du dich abmeldest');
+    } finally {
+      // Los ficheros de prueba comparten el documento (el constructor de Angular corre vitest sin aislar):
+      // dejar el alemán puesto hacía fallar en la CI pruebas de otros ficheros que buscan textos.
+      document.cookie = 'nx036-locale=es; Path=/';
+    }
+  });
+
   it('el resto de documentos NO la añaden', async () => {
     const { container } = await monta('privacy', new DocumentosFalsos());
 

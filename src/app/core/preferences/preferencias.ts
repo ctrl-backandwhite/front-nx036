@@ -28,6 +28,8 @@ import { LOCALE_OPTIONS } from '@shared/i18n/translations';
 export const COOKIE_IDIOMA = 'nx036-locale';
 export const COOKIE_MONEDA = 'nx036-currency';
 export const COOKIE_TEMA = 'nx036-theme';
+/** El país que el ADMIN está «mirando» en el selector. Solo la usa el ADMIN; para el resto no pinta nada. */
+export const COOKIE_PAIS_VISTA = 'nx036-country-view';
 
 export const IDIOMA_POR_DEFECTO = 'es';
 export const MONEDA_POR_DEFECTO = 'USD';
@@ -66,6 +68,12 @@ export function monedaValida(valor: string | undefined | null): string {
   // Se comprueba la FORMA y no una lista fija: las monedas se administran desde el panel y una lista
   // escrita aquí quedaría desfasada al añadir la siguiente.
   return valor && MONEDA_VALIDA.test(valor) ? valor : MONEDA_POR_DEFECTO;
+}
+
+/** Un país ISO-2 en mayúsculas, o cadena vacía: la cookie la escribe el cliente y no se fía tal cual. */
+export function paisValido(valor: string | undefined | null): string {
+  const limpio = (valor ?? '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(limpio) ? limpio : '';
 }
 
 export function temaValido(valor: string | undefined | null): string {
@@ -148,7 +156,11 @@ export class PreferenciasService {
     this.leeCookieInicial(COOKIE_TEMA, temaValido),
   );
 
+  /** País elegido por el ADMIN en el selector (ISO-2), o `''`. No es dato de nadie más. */
+  private readonly _paisVista = signal(this.leeInicial(COOKIE_PAIS_VISTA, paisValido, () => ''));
+
   readonly idioma = this._idioma.asReadonly();
+  readonly paisVista = this._paisVista.asReadonly();
   readonly moneda = this._moneda.asReadonly();
   readonly tema = this._tema.asReadonly();
 
@@ -172,6 +184,12 @@ export class PreferenciasService {
     const limpio = monedaValida(valor);
     this.guarda(COOKIE_MONEDA, limpio);
     this._moneda.set(limpio);
+  }
+
+  cambiaPaisVista(valor: string): void {
+    const limpio = paisValido(valor);
+    this.guarda(COOKIE_PAIS_VISTA, limpio);
+    this._paisVista.set(limpio);
   }
 
   cambiaTema(valor: string): void {

@@ -191,7 +191,7 @@ export async function eligeRegionEnElCajon(page: Page, pais: string): Promise<vo
   const lista = elCajon(page).locator('[role="listbox"]').first();
   await expect(lista, 'el selector del cajón no despliega su lista').toBeVisible();
   await lista.locator('input').first().fill(pais);
-  await lista.getByRole('button', { name: pais, exact: false }).first().click();
+  await lista.getByRole('option', { name: pais, exact: false }).first().click();
   await expect(lista, 'la lista de regiones no se cierra al elegir').toBeHidden();
 }
 
@@ -199,10 +199,19 @@ export async function eligeRegionEnElCajon(page: Page, pais: string): Promise<vo
 export async function regionEnElCajon(page: Page): Promise<string> {
   return (
     (await elCajon(page)
-      .locator('nx-selector-pais-moneda button[aria-haspopup="listbox"]')
+      .locator('nx-selector-pais-moneda [title]')
       .first()
       .getAttribute('title')) ?? ''
   );
+}
+
+/** Con cliente o invitado el selector del cajón es un rótulo fijo: sin botón, sin lista y sin buscador. */
+export async function elSelectorDelCajonEsFijo(page: Page): Promise<void> {
+  const selector = elCajon(page).locator('nx-selector-pais-moneda').first();
+  await expect(selector.locator('[role="img"]').first()).toBeVisible();
+  await expect(selector.locator('button[aria-haspopup="listbox"]')).toHaveCount(0);
+  await expect(selector.locator('[role="listbox"]')).toHaveCount(0);
+  await expect(selector.locator('input')).toHaveCount(0);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────

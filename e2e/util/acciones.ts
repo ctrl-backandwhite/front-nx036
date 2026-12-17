@@ -151,7 +151,8 @@ export async function buscaEnElCatalogo(page: Page, texto: string): Promise<void
 }
 
 /**
- * Elige una región —país, moneda e idioma a la vez— en el selector de la barra superior.
+ * Elige una región —país, moneda e idioma a la vez— en el selector de la barra superior. SOLO LA
+ * CUENTA ADMIN tiene lista: con cliente o invitado el selector es fijo (`elSelectorEsFijo`).
  *
  * <p>Es UN solo control a propósito: en el proyecto la moneda y el idioma son una decisión sola. Para
  * certificar la divisa se elige un país con OTRA moneda y el MISMO idioma; para certificar el idioma,
@@ -163,15 +164,27 @@ export async function eligeRegion(page: Page, pais: string): Promise<void> {
   const lista = page.locator('nx-selector-pais-moneda [role="listbox"]').first();
   await expect(lista).toBeVisible();
   await lista.locator('input').first().fill(pais);
-  await lista.getByRole('button', { name: pais, exact: false }).first().click();
+  await lista.getByRole('option', { name: pais, exact: false }).first().click();
   await expect(lista).toBeHidden();
+}
+
+/**
+ * El selector de región solo es un desplegable para el ADMIN. Con cualquier otra cuenta (cliente o
+ * invitado) es un rótulo fijo con su país: sin botón, sin lista y sin buscador.
+ */
+export async function elSelectorEsFijo(page: Page): Promise<void> {
+  const selector = page.locator('nx-selector-pais-moneda').first();
+  await expect(selector.locator('[role="img"]').first()).toBeAttached();
+  await expect(selector.locator('button[aria-haspopup="listbox"]')).toHaveCount(0);
+  await expect(selector.locator('[role="listbox"]')).toHaveCount(0);
+  await expect(selector.locator('input')).toHaveCount(0);
 }
 
 /** Lo que dice el botón del selector de región: bandera, moneda y, en escritorio, el idioma. */
 export async function regionActiva(page: Page): Promise<string> {
   return (
     (await page
-      .locator('nx-selector-pais-moneda button[aria-haspopup="listbox"]')
+      .locator('nx-selector-pais-moneda [title]')
       .first()
       .getAttribute('title')) ?? ''
   );

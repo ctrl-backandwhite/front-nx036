@@ -30,6 +30,7 @@ import {
   elCajon,
   elMenuDelPanel,
   eligeRegionEnElCajon,
+  elSelectorDelCajonEsFijo,
   esperaLineasEnLaBarra,
   laBarraInferior,
   lineasEnLaBarra,
@@ -77,7 +78,7 @@ import {
 /** Un país con OTRA moneda y el MISMO idioma que España: aísla el cambio de divisa. */
 const PAIS_DE_OTRA_MONEDA = 'México';
 /** Un país con la MISMA moneda que España y otro idioma: aísla el cambio de idioma. */
-const PAIS_DE_OTRO_IDIOMA = 'France';
+const PAIS_DE_OTRO_IDIOMA = 'Francia';
 
 /** Las secciones del panel, sin las que llevan parámetro: esas necesitan un dato y se cubren aparte. */
 const SECCIONES = RUTAS_DE_PANEL.filter((ruta) => !ruta.includes(':'));
@@ -145,10 +146,10 @@ test.describe('acciones del cliente en el móvil', () => {
   }
 
   /** Deja la pestaña en el catálogo, con sesión, sin galletas y con la región de partida fijada. */
-  async function enElCatalogo(page: Page): Promise<void> {
+  async function enElCatalogo(page: Page, cuenta: typeof CLIENTE = CLIENTE): Promise<void> {
     vigilaLasConsultasDelCatalogo(page);
     await preparaElMovil(page, ANGULAR);
-    await entra(page, ANGULAR, CLIENTE);
+    await entra(page, ANGULAR, cuenta);
     await abre(page, `${ANGULAR}/catalog`);
     await descartaElAvisoDeGalletas(page);
     await apartaAlAsistente(page);
@@ -535,9 +536,16 @@ test.describe('acciones del cliente en el móvil', () => {
    * HACIA ARRIBA para no salirse de la pantalla. Son tres gestos —abrir el cajón, abrir la lista,
    * elegir— donde el escritorio tiene dos.
    */
-  test('cambiar de país desde el cajón cambia la moneda de los precios', async ({ page }) => {
-    const errores = vigilaLaConsola(page);
+  test('la cuenta de cliente NO tiene lista de países en el cajón: el selector es fijo', async ({ page }) => {
     await enElCatalogo(page);
+    await abreElCajon(page);
+    await elSelectorDelCajonEsFijo(page);
+  });
+
+  /** Solo el ADMIN elige región (17-dic-2026): el cambio se certifica con la cuenta ADMIN. */
+  test('el ADMIN cambiando de país desde el cajón cambia la moneda de los precios', async ({ page }) => {
+    const errores = vigilaLaConsola(page);
+    await enElCatalogo(page, ADMIN);
 
     const precio = page.locator('nx-etiqueta-precio').first();
     const antes = (await precio.innerText()).trim();
@@ -567,9 +575,9 @@ test.describe('acciones del cliente en el móvil', () => {
    * para que lo único que pueda cambiar sea el texto. El efecto se mira en el rótulo de los filtros,
    * que en el móvil es además el botón que los despliega: «Filtros» pasa a «Filtres».
    */
-  test('cambiar de país desde el cajón cambia el idioma de los textos', async ({ page }) => {
+  test('el ADMIN cambiando de país desde el cajón cambia el idioma de los textos', async ({ page }) => {
     const errores = vigilaLaConsola(page);
-    await enElCatalogo(page);
+    await enElCatalogo(page, ADMIN);
     await expect(page.getByText('Filtros', { exact: true }).first()).toBeVisible();
 
     await abreElCajon(page);
@@ -1793,7 +1801,7 @@ test.describe('lo estético del móvil', () => {
     await retrata(page, 'porte-cajon-abierto');
 
     for (const [control, comoSeLlama] of [
-      ['nx-selector-pais-moneda button[aria-haspopup="listbox"]', 'el selector de región'],
+      ['nx-selector-pais-moneda [role="img"]', 'el selector de región'],
       ['button:has-text("Cerrar sesión")', 'el cierre de sesión'],
     ] as const) {
       const objetivo = elCajon(page).locator(control).first();
@@ -1856,7 +1864,7 @@ test.describe('lo estético del móvil', () => {
       await mide(elCajon(page).locator(`a[href="${destino}"]`), `el enlace ${destino} del cajón`);
     }
     await mide(
-      elCajon(page).locator('nx-selector-pais-moneda button[aria-haspopup="listbox"]'),
+      elCajon(page).locator('nx-selector-pais-moneda [role="img"]'),
       'el selector de región del cajón',
     );
     await mide(elCajon(page).getByRole('button', { name: 'Cerrar sesión' }), 'el cierre de sesión del cajón');
