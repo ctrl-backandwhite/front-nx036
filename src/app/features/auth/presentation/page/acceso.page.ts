@@ -241,7 +241,7 @@ export class AccesoPage {
         });
         return;
       }
-      this.pintaElFallo(resultado.error.codigo, resultado.error.mensaje);
+      this.pintaElFallo(resultado.error.codigo, resultado.error.mensaje, datos.email.trim());
     } finally {
       this.enviando.set(false);
     }
@@ -251,7 +251,15 @@ export class AccesoPage {
    * Traduce el fallo a lo que hay que enseñar. Los mensajes vienen ya localizados del backend; aquí solo
    * se decide si además hay que cambiar de paso.
    */
-  private pintaElFallo(codigo: string | undefined, mensaje: string): void {
+  private pintaElFallo(codigo: string | undefined, mensaje: string, email: string): void {
+    if (codigo === 'ACCOUNT_NOT_ACTIVATED') {
+      // Contraseña correcta, cuenta que solo espera su código: no es un error de credenciales, es el
+      // camino de vuelta a la activación para quien cerró esa pantalla sin teclear nada.
+      void this.router.navigateByUrl(
+        `/activate?email=${encodeURIComponent(email)}&aviso=sin-activar`,
+      );
+      return;
+    }
     if (codigo === 'MFA_REQUIRED') {
       // La contraseña era correcta: la cuenta pide segundo factor. No es un error, es el paso siguiente.
       this.pideSegundoFactor.set(true);

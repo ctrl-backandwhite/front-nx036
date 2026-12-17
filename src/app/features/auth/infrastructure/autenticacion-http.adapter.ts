@@ -119,8 +119,18 @@ export class AutenticacionHttpAdapter
     return mapea(respuesta, (r) => ({ idUsuario: r.userId, mensaje: r.message }));
   }
 
-  async activa(codigo: string): Promise<Result<void, AppError>> {
-    return mapea(await this.api.post<void>('/auth/activate', { code: codigo }), () => undefined);
+  async activa(email: string, codigo: string): Promise<Result<void, AppError>> {
+    // Cualquier fallo (código mal, caducado, agotado, cuenta inexistente o ya activa) vuelve como el
+    // mismo 422 (`ACTIVATION_CODE_INVALID`): la pantalla no distingue casos, para no revelar qué correos están registrados.
+    return mapea(
+      await this.api.post<void>('/auth/activate', { email, code: codigo }),
+      () => undefined,
+    );
+  }
+
+  /** TRANSICIÓN: solo el testigo, sin correo. Se borra el 19-dic-2026. */
+  async activaConEnlace(testigo: string): Promise<Result<void, AppError>> {
+    return mapea(await this.api.post<void>('/auth/activate', { code: testigo }), () => undefined);
   }
 
   async reenviaActivacion(email: string): Promise<Result<void, AppError>> {

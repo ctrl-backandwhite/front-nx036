@@ -347,8 +347,11 @@ export class AltaPage {
         // El texto se toma del diccionario local: si el backend contesta en otro idioma, se descarta.
         const propio = this.t('register.success');
         this.hecho.set(propio !== 'register.success' ? propio : resultado.valor.mensaje);
+        // El correo viaja en la dirección para que la activación lo traiga ya puesto: el código es de
+        // 6 cifras y se teclea junto a él.
+        const destino = `/activate?email=${encodeURIComponent(datos.email.trim())}`;
         this.salto = setTimeout(
-          () => void this.router.navigateByUrl('/activate'),
+          () => void this.router.navigateByUrl(destino),
           ESPERA_ANTES_DE_ACTIVAR_MS,
         );
         return;

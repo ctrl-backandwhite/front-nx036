@@ -29,7 +29,8 @@ describe('casos de uso cortos de auth', () => {
   describe('ActivaCuenta', () => {
     function monta() {
       const alta = {
-        activa: vi.fn(async (_codigo: string) => exito(undefined)),
+        activa: vi.fn(async (_email: string, _codigo: string) => exito(undefined)),
+        activaConEnlace: vi.fn(async (_codigo: string) => exito(undefined)),
         reenviaActivacion: vi.fn(async (_email: string) => exito(undefined)),
         crea: vi.fn(),
       };
@@ -39,12 +40,22 @@ describe('casos de uso cortos de auth', () => {
       return { caso: TestBed.inject(ActivaCuenta), alta };
     }
 
-    it('activa con el código tal cual llega del enlace', async () => {
+    it('activa con el correo y el código de 6 cifras, sin espacios ni mayúsculas en el correo', async () => {
       const { caso, alta } = monta();
 
-      await caso.ejecuta('c-123');
+      await caso.ejecuta('  Ana@NX036.com ', '123 456');
 
-      expect(alta.activa).toHaveBeenCalledWith('c-123');
+      expect(alta.activa).toHaveBeenCalledWith('ana@nx036.com', '123456');
+    });
+
+    // TRANSICIÓN hasta el 19-dic-2026: los enlaces ya enviados siguen llevando el testigo largo.
+    it('los enlaces viejos activan solo con el testigo, tal cual llega', async () => {
+      const { caso, alta } = monta();
+
+      await caso.ejecutaConEnlace('c-123');
+
+      expect(alta.activaConEnlace).toHaveBeenCalledWith('c-123');
+      expect(alta.activa).not.toHaveBeenCalled();
     });
 
     it('al reenviar recorta la dirección, que casi siempre viene pegada', async () => {
