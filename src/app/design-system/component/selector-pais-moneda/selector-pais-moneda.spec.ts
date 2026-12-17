@@ -16,6 +16,15 @@ import { SelectorPaisMoneda } from './selector-pais-moneda';
 const ESPERA_LARGA = 20000;
 
 describe('SelectorPaisMoneda', () => {
+  // Elegir un país cambia las cookies de idioma, moneda y país, y el documento lo comparten los demás
+  // ficheros de prueba (vitest corre sin aislar): sin borrarlas, lo que viene después corría en alemán y
+  // en euros y fallaban en la CI pruebas que no tenían nada que ver.
+  afterEach(() => {
+    for (const nombre of ['nx036-locale', 'nx036-currency', 'nx036-country-view']) {
+      document.cookie = `${nombre}=; Max-Age=0; Path=/`;
+    }
+  });
+
   async function monta(vista: VistaDeRegion) {
     document.cookie = 'nx036-country-view=; Max-Age=0; Path=/';
     return render(SelectorPaisMoneda, {
@@ -76,6 +85,10 @@ describe('SelectorPaisMoneda', () => {
       await usuario.click(screen.getAllByRole('button')[0]);
       const alemania = await screen.findByRole('option', { name: /Deutschland|Alemania|Germany/ });
       const documento = TestBed.inject(DOCUMENT);
+      // Se guarda la descripción PROPIA y se repone tal cual. Borrarla sin más dejaba el documento compartido
+      // sin `window` cuando jsdom la tiene como propiedad del propio documento: en la CI, las directivas que
+      // corrían después (desplazamiento, matchMedia) fallaban sin que su código tuviera nada que ver.
+      const original = Object.getOwnPropertyDescriptor(documento, 'defaultView');
       Object.defineProperty(documento, 'defaultView', {
         value: { location: { reload: recarga } },
         configurable: true,
@@ -85,9 +98,13 @@ describe('SelectorPaisMoneda', () => {
         alemania.click();
         expect(recarga).toHaveBeenCalled();
       } finally {
-        // Sin esto el documento compartido se queda sin `window` y rompe las pruebas siguientes.
-        delete (documento as { defaultView?: unknown }).defaultView;
+        if (original) {
+          Object.defineProperty(documento, 'defaultView', original);
+        } else {
+          delete (documento as { defaultView?: unknown }).defaultView;
+        }
       }
+      expect(documento.defaultView).toBe(window);
     }, ESPERA_LARGA);
 
     it('la región activa se marca por el país elegido, no solo por moneda e idioma', async () => {
