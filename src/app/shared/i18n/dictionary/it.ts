@@ -1006,6 +1006,8 @@ const diccionario: Record<string, string> = {
   'activate.back_store': 'Torna al negozio',
   'activate.resend_q': 'Non hai ricevuto il codice?',
   'activate.resend_hint': 'Ne inviamo uno nuovo all\'email qui sopra. Scade dopo 24 ore.',
+  'activate.sent_to': 'Abbiamo inviato un codice di 6 cifre a {email}.',
+  'activate.resend_hint_known': 'Ne inviamo uno nuovo a quell\'email. Scade dopo 24 ore.',
   'activate.email_placeholder': 'tu@email.com',
   'activate.resend': 'Invia di nuovo il codice',
   'activate.resend_sending': 'Invio…',

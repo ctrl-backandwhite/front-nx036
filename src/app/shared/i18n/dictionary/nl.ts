@@ -1006,6 +1006,8 @@ const diccionario: Record<string, string> = {
   'activate.back_store': 'Terug naar winkel',
   'activate.resend_q': 'Geen code ontvangen?',
   'activate.resend_hint': 'We sturen een nieuwe naar het e-mailadres hierboven. Hij verloopt na 24 uur.',
+  'activate.sent_to': 'We hebben een code van 6 cijfers gestuurd naar {email}.',
+  'activate.resend_hint_known': 'We sturen een nieuwe naar dat e-mailadres. Hij verloopt na 24 uur.',
   'activate.email_placeholder': 'jij@email.com',
   'activate.resend': 'Code opnieuw sturen',
   'activate.resend_sending': 'Versturen…',

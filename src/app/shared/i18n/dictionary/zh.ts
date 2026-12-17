@@ -707,6 +707,8 @@ const diccionario: Record<string, string> = {
   'activate.back_store': '返回商店',
   'activate.resend_q': '没有收到验证码?',
   'activate.resend_hint': '我们会向上方邮箱发送新的验证码,24小时内有效。',
+  'activate.sent_to': '我们已向 {email} 发送了6位数验证码。',
+  'activate.resend_hint_known': '我们会向该邮箱发送新的验证码,24小时内有效。',
   'activate.email_placeholder': 'you@email.com',
   'activate.resend': '重新发送验证码',
   'activate.resend_sending': '发送中…',
