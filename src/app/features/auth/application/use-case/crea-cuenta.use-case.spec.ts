@@ -11,7 +11,6 @@ function dobleDelPuerto(): AltaDeCuentaPort {
   return {
     registra: vi.fn().mockResolvedValue(exito({ idUsuario: 'u-1', mensaje: 'creada' })),
     activa: vi.fn().mockResolvedValue(exito(undefined)),
-    activaConEnlace: vi.fn().mockResolvedValue(exito(undefined)),
     reenviaActivacion: vi.fn().mockResolvedValue(exito(undefined)),
   };
 }
