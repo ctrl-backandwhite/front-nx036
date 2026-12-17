@@ -24,7 +24,7 @@ export interface AltaDeCuentaPort {
   activa(email: string, codigo: string): Promise<Result<void, AppError>>;
   /**
    * TRANSICIÓN: los enlaces `/activate?code=<testigo>` enviados antes del 17-dic-2026 siguen siendo
-   * válidos hasta el 19-dic-2026. Se borra ese día, con el parámetro `code` de la página.
+   * válidos hasta un día después de llegar a PRO. Se borra entonces, con el parámetro `code` de la página.
    */
   activaConEnlace(testigo: string): Promise<Result<void, AppError>>;
   reenviaActivacion(email: string): Promise<Result<void, AppError>>;

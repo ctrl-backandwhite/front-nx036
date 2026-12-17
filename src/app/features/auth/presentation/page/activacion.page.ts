@@ -27,9 +27,8 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
  * <p>Todo fallo —código mal, caducado, agotado, correo inexistente, cuenta ya activa— se enseña con el
  * mismo mensaje que manda el backend: distinguirlos permitiría averiguar qué correos están registrados.
  *
- * <p>TRANSICIÓN (hasta el 19-dic-2026): los enlaces `?code=<testigo>` enviados antes del despliegue
- * siguen activando solos. Ese parámetro, su efecto y `ejecutaConEnlace` se borran a partir del
- * 19-dic-2026.
+ * <p>TRANSICIÓN (hasta un día después de llegar a PRO): los enlaces `?code=<testigo>` enviados antes del despliegue
+ * siguen activando solos. Ese parámetro, su efecto y `ejecutaConEnlace` se borran entonces.
  */
 @Component({
   selector: 'nx-activacion',
@@ -136,7 +135,7 @@ export class ActivacionPage {
   protected readonly t = this.traduccion.t;
 
   /** Llegan de la dirección: `?email=…` (lo pone el alta) y, solo en la transición, `?code=…`. */
-  readonly code = input(''); // TRANSICIÓN: se borra el 19-dic-2026
+  readonly code = input(''); // TRANSICIÓN: se borra un día después de llegar a PRO
   readonly email = input('');
   /** `sin-activar` lo pone el acceso cuando la contraseña era buena pero la cuenta espera su código. */
   readonly aviso = input('');
@@ -179,7 +178,7 @@ export class ActivacionPage {
   private cuenta: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
-    // TRANSICIÓN (se borra a partir del 19-dic-2026): un enlace viejo con `?code=<testigo>` activa solo.
+    // TRANSICIÓN (se borra un día después de llegar a PRO): un enlace viejo con `?code=<testigo>` activa solo.
     //
     // Esto SÍ es un efecto y se queda: no deriva un valor, llama al backend y termina navegando. Un
     // `computed` no puede hacerlo —tendría que ser puro— y un `linkedSignal` tampoco.

@@ -128,7 +128,7 @@ export class AutenticacionHttpAdapter
     );
   }
 
-  /** TRANSICIÓN: solo el testigo, sin correo. Se borra el 19-dic-2026. */
+  /** TRANSICIÓN: solo el testigo, sin correo. Se borra un día después de llegar a PRO. */
   async activaConEnlace(testigo: string): Promise<Result<void, AppError>> {
     return mapea(await this.api.post<void>('/auth/activate', { code: testigo }), () => undefined);
   }
