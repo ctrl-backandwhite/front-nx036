@@ -1,12 +1,12 @@
 import { Component, DOCUMENT, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faChevronDown, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
-import { REGIONS, findRegion } from '@shared/i18n/regions';
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { banderaDe, nombreDelPais } from '@shared/i18n/vista-de-region';
 import { RegionDelComprador } from '@core/preferences/region-del-comprador';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { TraduccionService } from '@core/i18n/traduccion.service';
-import { EnfocaAlAparecer } from '../../directive/enfoca-al-aparecer.directive';
+import { SesionActual } from '@core/auth/sesion-actual';
+import { ListaDeRegiones } from './lista-de-regiones';
 
 /**
  * El selector de país: elegir uno fija a la vez la MONEDA de la tienda y el IDIOMA de la interfaz.
@@ -36,7 +36,7 @@ import { EnfocaAlAparecer } from '../../directive/enfoca-al-aparecer.directive';
  */
 @Component({
   selector: 'nx-selector-pais-moneda',
-  imports: [FaIconComponent, EnfocaAlAparecer],
+  imports: [FaIconComponent, ListaDeRegiones],
   template: `
     <div class="relative" [class.w-full]="anchoCompleto()">
       @if (esLista()) {
@@ -104,61 +104,17 @@ import { EnfocaAlAparecer } from '../../directive/enfoca-al-aparecer.directive';
         </div>
       }
 
-      @if (esLista() && abierto()) {
-        <div
-          role="listbox"
-          class="absolute right-0 w-[90vw] max-w-xs bg-base-100 border border-ink-200 rounded-md shadow-md z-50 overflow-hidden"
-          [class.bottom-full]="haciaArriba()"
-          [class.mb-1]="haciaArriba()"
-          [class.top-full]="!haciaArriba()"
-          [class.mt-1]="!haciaArriba()"
-        >
-          <div class="px-2 py-2 border-b border-ink-100">
-            <div class="flex items-center gap-1.5 bg-ink-50 rounded px-2 py-1">
-              <fa-icon [icon]="iconoBuscar" class="text-xs text-ink-400" />
-              <input
-                nxEnfocaAlAparecer
-                [value]="consulta()"
-                (input)="busca($event)"
-                [placeholder]="t('picker.search')"
-                [attr.aria-label]="t('picker.search')"
-                class="bg-transparent outline-none text-[12px] flex-1"
-              />
-            </div>
-          </div>
-          <!-- Un único contenedor con desplazamiento: dos anidados hacen imposible llegar al final. -->
-          <div class="max-h-[60vh] overflow-y-auto py-1">
-            <div class="px-3 py-1 text-xs uppercase tracking-wide text-ink-400">
-              {{ t('picker.country_currency') }}
-            </div>
-            @if (filtradas().length === 0) {
-              <div class="px-3 py-4 text-center text-xs text-ink-400">
-                {{ t('picker.no_results') }}
-              </div>
-            }
-            @for (region of filtradas(); track region.countryCode + region.locale) {
-              <button
-                type="button"
-                role="option"
-                [attr.aria-selected]="esActiva(region)"
-                (click)="elige(region)"
-                class="w-full px-3 py-1.5 text-left text-[12px] flex items-center gap-2 hover:bg-ink-50"
-                [class.bg-brand-50]="esActiva(region)"
-                [class.text-brand-700]="esActiva(region)"
-                [class.text-ink-700]="!esActiva(region)"
-              >
-                <span class="text-base leading-none">{{ region.flag }}</span>
-                <span class="flex-1 truncate">{{ region.countryLabel }}</span>
-                <span class="font-mono text-xs text-ink-700 font-medium">
-                  {{ region.currency }}
-                </span>
-                <span class="font-mono text-xs text-ink-600 font-medium">
-                  {{ region.locale.toUpperCase() }}
-                </span>
-              </button>
-            }
-          </div>
-        </div>
+      @if (esLista()) {
+        <!-- La lista (y con ella la tabla REGIONS) es un trozo diferido: se descarga al abrir. -->
+        @defer (when abierto()) {
+          @if (abierto()) {
+            <nx-lista-de-regiones
+              [haciaArriba]="haciaArriba()"
+              [paisActivo]="activa().countryCode"
+              (elegida)="alElegir($event.recarga)"
+            />
+          }
+        }
       }
     </div>
   `,
@@ -171,32 +127,19 @@ export class SelectorPaisMoneda {
   readonly anchoCompleto = input(false);
 
   protected readonly iconoAbajo = faChevronDown;
-  protected readonly iconoBuscar = faMagnifyingGlass;
   protected readonly t = inject(TraduccionService).t;
 
   private readonly preferencias = inject(PreferenciasService);
   private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly abierto = signal(false);
-  protected readonly consulta = signal('');
 
   private readonly region = inject(RegionDelComprador);
+  private readonly sesion = inject(SesionActual);
   private readonly documento = inject(DOCUMENT);
 
   /** Solo el ADMIN tiene lista. Para el resto el selector es un rótulo fijo. */
   protected readonly esLista = computed(() => this.region.vista().tipo === 'lista');
-
-  /** Una fila por país, con nombre en el idioma activo y bandera sacada del código ISO. */
-  protected readonly filas = computed<readonly Fila[]>(() => {
-    const idioma = this.preferencias.idioma();
-    return REGIONS.map((r) => ({
-      countryCode: r.countryCode,
-      countryLabel: nombreDelPais(r.countryCode, idioma),
-      flag: banderaDe(r.countryCode),
-      currency: r.currency,
-      locale: r.locale,
-    }));
-  });
 
   protected readonly activa = computed<Fila>(() => {
     const vista = this.region.vista();
@@ -210,18 +153,13 @@ export class SelectorPaisMoneda {
         locale: vista.idioma,
       };
     }
-    if (vista.tipo === 'lista') {
-      const elegido = this.preferencias.paisVista();
-      const fila = this.filas().find((f) => f.countryCode === elegido);
-      if (fila) {
-        return fila;
-      }
-    }
-    const region = findRegion(this.preferencias.moneda(), this.preferencias.idioma()) ?? REGIONS[0];
+    // ADMIN: el país que eligió; si no ha elegido, el de su registro. Sin tabla de regiones: la
+    // moneda y el idioma son los activos.
+    const pais = this.preferencias.paisVista() || this.sesion.datos()?.pais || '';
     return {
-      countryCode: region.countryCode,
-      countryLabel: nombreDelPais(region.countryCode, idioma),
-      flag: banderaDe(region.countryCode),
+      countryCode: pais,
+      countryLabel: pais ? nombreDelPais(pais, idioma) : '',
+      flag: banderaDe(pais),
       currency: this.preferencias.moneda(),
       locale: idioma,
     };
@@ -232,31 +170,8 @@ export class SelectorPaisMoneda {
     return `${region.countryLabel} · ${region.currency} · ${region.locale.toUpperCase()}`;
   });
 
-  protected readonly filtradas = computed(() => {
-    const texto = this.consulta().toLowerCase();
-    const filas = this.filas();
-    if (!texto) {
-      return filas;
-    }
-    return filas.filter(
-      (r) =>
-        r.countryLabel.toLowerCase().includes(texto) ||
-        r.countryCode.toLowerCase() === texto ||
-        r.currency.toLowerCase().includes(texto) ||
-        r.locale.toLowerCase().includes(texto),
-    );
-  });
-
-  protected esActiva(region: Fila): boolean {
-    return region.countryCode === this.activa().countryCode;
-  }
-
   protected alterna(): void {
     this.abierto.update((v) => !v);
-  }
-
-  protected busca(evento: Event): void {
-    this.consulta.set((evento.target as HTMLInputElement).value);
   }
 
   protected cierraSiEsFuera(evento: Event): void {
@@ -265,15 +180,9 @@ export class SelectorPaisMoneda {
     }
   }
 
-  protected elige(region: Fila): void {
-    const mismoIdiomaYMoneda =
-      this.preferencias.idioma() === region.locale && this.preferencias.moneda() === region.currency;
-    this.preferencias.cambiaIdioma(region.locale);
-    this.preferencias.cambiaMoneda(region.currency);
-    this.preferencias.cambiaPaisVista(region.countryCode);
+  protected alElegir(recarga: boolean): void {
     this.abierto.set(false);
-    this.consulta.set('');
-    if (mismoIdiomaYMoneda) {
+    if (recarga) {
       // Cambiar de país sin cambiar de moneda ni de idioma (DE → AT) no mueve ninguna señal de las que
       // observan las lecturas, y el margen es del país: se recarga para pedir de nuevo los precios.
       this.documento.defaultView?.location.reload();

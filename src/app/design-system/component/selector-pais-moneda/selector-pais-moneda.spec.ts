@@ -1,5 +1,6 @@
-import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
+import { DOCUMENT, signal } from '@angular/core';
+import { SesionActual } from '@core/auth/sesion-actual';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { PreferenciasService } from '@core/preferences/preferencias';
@@ -18,6 +19,7 @@ describe('SelectorPaisMoneda', () => {
   async function monta(vista: VistaDeRegion) {
     document.cookie = 'nx036-country-view=; Max-Age=0; Path=/';
     return render(SelectorPaisMoneda, {
+      deferBlockBehavior: DeferBlockBehavior.Playthrough,
       providers: [{ provide: RegionDelComprador, useValue: { vista: signal(vista) } }],
     });
   }
@@ -43,11 +45,49 @@ describe('SelectorPaisMoneda', () => {
       fixture.detectChanges();
 
       await usuario.click(screen.getAllByRole('button')[0]);
-      await usuario.click(screen.getByRole('option', { name: /United Kingdom|Reino Unido/ }));
+      await usuario.click(await screen.findByRole('option', { name: /United Kingdom|Reino Unido/ }));
 
       expect(preferencias.idioma()).toBe('en');
       expect(preferencias.moneda()).toBe('GBP');
       expect(preferencias.paisVista()).toBe('GB');
+    }, ESPERA_LARGA);
+
+    it('sin país elegido, el botón enseña el país de registro de la sesión con la moneda e idioma activos', async () => {
+      const { fixture } = await monta({ tipo: 'lista' });
+      TestBed.inject(SesionActual).publica({ rol: 'ADMIN', pais: 'FR' } as never);
+      const preferencias = TestBed.inject(PreferenciasService);
+      preferencias.cambiaIdioma('fr');
+      preferencias.cambiaMoneda('EUR');
+      fixture.detectChanges();
+
+      const boton = screen.getAllByRole('button')[0];
+      expect(boton).toHaveTextContent('🇫🇷');
+      expect(boton.getAttribute('title')).toMatch(/France.*EUR.*FR/);
+    }, ESPERA_LARGA);
+
+    it('elegir un país con el mismo idioma y moneda recarga la página para repedir los precios', async () => {
+      const usuario = userEvent.setup({ delay: null });
+      const recarga = vi.fn();
+      const { fixture } = await monta({ tipo: 'lista' });
+      const preferencias = TestBed.inject(PreferenciasService);
+      preferencias.cambiaIdioma('de');
+      preferencias.cambiaMoneda('EUR');
+      fixture.detectChanges();
+      await usuario.click(screen.getAllByRole('button')[0]);
+      const alemania = await screen.findByRole('option', { name: /Deutschland|Alemania|Germany/ });
+      const documento = TestBed.inject(DOCUMENT);
+      Object.defineProperty(documento, 'defaultView', {
+        value: { location: { reload: recarga } },
+        configurable: true,
+      });
+
+      try {
+        alemania.click();
+        expect(recarga).toHaveBeenCalled();
+      } finally {
+        // Sin esto el documento compartido se queda sin `window` y rompe las pruebas siguientes.
+        delete (documento as { defaultView?: unknown }).defaultView;
+      }
     }, ESPERA_LARGA);
 
     it('la región activa se marca por el país elegido, no solo por moneda e idioma', async () => {
@@ -61,7 +101,7 @@ describe('SelectorPaisMoneda', () => {
 
       await usuario.click(screen.getAllByRole('button')[0]);
 
-      expect(screen.getByRole('option', { name: /Portugal/ })).toHaveClass('bg-brand-50');
+      expect(await screen.findByRole('option', { name: /Portugal/ })).toHaveClass('bg-brand-50');
       expect(screen.getByRole('option', { name: /Francia|France/ })).not.toHaveClass('bg-brand-50');
     }, ESPERA_LARGA);
 
@@ -71,7 +111,7 @@ describe('SelectorPaisMoneda', () => {
 
       await usuario.click(screen.getAllByRole('button')[0]);
 
-      expect(screen.getByRole('option', { name: /Austria/ })).toBeInTheDocument();
+      expect(await screen.findByRole('option', { name: /Austria/ })).toBeInTheDocument();
     }, ESPERA_LARGA);
 
     it('el buscador acota la lista', async () => {
@@ -79,7 +119,7 @@ describe('SelectorPaisMoneda', () => {
       await monta({ tipo: 'lista' });
 
       await usuario.click(screen.getAllByRole('button')[0]);
-      await usuario.type(screen.getByRole('textbox'), 'BR');
+      await usuario.type(await screen.findByRole('textbox'), 'BR');
 
       expect(screen.getByRole('option', { name: /Brasil|Brazil/ })).toBeInTheDocument();
       expect(screen.queryByRole('option', { name: /Francia|France/ })).toBeNull();
