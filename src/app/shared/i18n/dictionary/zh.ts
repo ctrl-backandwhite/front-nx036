@@ -542,6 +542,8 @@ const diccionario: Record<string, string> = {
   'admin.promo.notify': '通知所有用户',
   'admin.promo.off': '已停用',
   'admin.promo.pick_cats': '涵盖的类别',
+  'admin.promo.cats_filter': '搜索类别…',
+  'admin.promo.cats_hint': '每个类别同时涵盖其所有子类别。',
   'admin.promo.pick_prods': '商品 ID，每行一个',
   'admin.promo.scheduled': '已启用但不在日期范围内',
   'admin.promo.scope_all': '整个目录',

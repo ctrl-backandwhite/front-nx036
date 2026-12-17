@@ -608,6 +608,8 @@ const diccionario: Record<string, string> = {
   'admin.promo.notify': 'Prévenir tous les utilisateurs',
   'admin.promo.off': 'Désactivée',
   'admin.promo.pick_cats': 'Catégories ciblées',
+  'admin.promo.cats_filter': 'Rechercher une catégorie…',
+  'admin.promo.cats_hint': 'Chaque catégorie couvre aussi toutes ses sous-catégories.',
   'admin.promo.pick_prods': 'ID de produit, un par ligne',
   'admin.promo.scheduled': 'Active mais hors dates',
   'admin.promo.scope_all': 'Tout le catalogue',

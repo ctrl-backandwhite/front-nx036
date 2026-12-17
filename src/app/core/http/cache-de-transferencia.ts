@@ -37,6 +37,9 @@ export function sirveLoGuardadoAlCompilar(preferencias: PreferenciasEfectivas): 
   );
 }
 
+/** Peticiones cuya respuesta cambia sin desplegar nada: nunca se guardan en el HTML. */
+const RUTAS_SIEMPRE_VIVAS: readonly string[] = ['/catalog/promotions/live'];
+
 /**
  * Quién puede reaprovechar las peticiones que viajan dentro del HTML prerenderizado.
  *
@@ -54,7 +57,13 @@ export function sirveLoGuardadoAlCompilar(preferencias: PreferenciasEfectivas): 
  * <p>Al PRERENDERIZAR devuelve cierto siempre —ahí las preferencias SON las de compilación—, que es lo
  * que hace que se llegue a guardar algo. Si devolviera falso en el servidor no habría caché para nadie.
  */
-export function filtraLaCacheDeTransferencia(_peticion: HttpRequest<unknown>): boolean {
+export function filtraLaCacheDeTransferencia(peticion: HttpRequest<unknown>): boolean {
+  // Lo vivo por naturaleza (las rebajas vigentes) se pide siempre al servidor: una promoción creada o
+  // caducada después de compilar no puede quedar congelada en el HTML.
+  if (RUTAS_SIEMPRE_VIVAS.some((ruta) => peticion.url.includes(ruta))) {
+    return false;
+  }
+
   const preferencias = inject(PreferenciasService);
   const pais = inject(PaisDelUsuario);
 

@@ -109,13 +109,34 @@ export class PromocionesHttpAdapter implements PromocionesPort {
     return sinCuerpo(this.api.delete(`/admin/promotions/${id}`));
   }
 
+  /**
+   * Todas las categorías del ÁRBOL, aplanadas con su ruta («Moda y Ropa › Calzado › Chanclas»).
+   *
+   * <p>El backend alcanza con una promoción a la categoría elegida Y a todas sus descendientes
+   * (`PromotionService.reaches`), así que se puede dirigir una rebaja a cualquier nivel. Antes solo se
+   * ofrecían las de primer nivel, y una rebaja de chanclas obligaba a rebajar toda la moda. La ruta
+   * completa en el rótulo distingue dos «Otros» de ramas distintas y permite buscar por cualquier tramo.
+   */
   async categorias(): Promise<Result<readonly OpcionDeAmbito[], AppError>> {
-    const respuesta = await this.api.get<{ id: string; name?: string; slug?: string }[]>(
-      '/catalog/categories',
-      { lang: 'es' },
-    );
-    return mapea(respuesta, (lista) =>
-      (lista ?? []).map((d) => ({ id: d.id, nombre: d.name ?? d.slug ?? d.id })),
-    );
+    const respuesta = await this.api.get<ArbolDto[]>('/catalog/categories/tree', { lang: 'es' });
+    return mapea(respuesta, (arbol) => aplana(arbol ?? [], []));
   }
+}
+
+interface ArbolDto {
+  id: string;
+  name?: string;
+  slug?: string;
+  children?: ArbolDto[];
+}
+
+/** Recorrido en profundidad: cada rama sale justo detrás de su padre, que es como se lee un árbol. */
+function aplana(nodos: readonly ArbolDto[], ruta: readonly string[]): OpcionDeAmbito[] {
+  return nodos.flatMap((nodo) => {
+    const camino = [...ruta, nodo.name ?? nodo.slug ?? nodo.id];
+    return [
+      { id: nodo.id, nombre: camino.join(' › ') },
+      ...aplana(nodo.children ?? [], camino),
+    ];
+  });
 }

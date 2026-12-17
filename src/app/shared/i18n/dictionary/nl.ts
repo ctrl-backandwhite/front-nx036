@@ -614,6 +614,8 @@ const diccionario: Record<string, string> = {
   'admin.promo.notify': 'Alle gebruikers op de hoogte stellen',
   'admin.promo.off': 'Uitgeschakeld',
   'admin.promo.pick_cats': 'Betrokken categorieën',
+  'admin.promo.cats_filter': 'Categorie zoeken…',
+  'admin.promo.cats_hint': 'Elke categorie omvat ook al haar subcategorieën.',
   'admin.promo.pick_prods': 'Product-ID\'s, één per regel',
   'admin.promo.scheduled': 'Actief maar buiten de data',
   'admin.promo.scope_all': 'Hele catalogus',

@@ -1,3 +1,4 @@
+import { PLATFORM_ID } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -201,6 +202,32 @@ describe('CartelPromociones', () => {
     await userEvent.click(puntos[1] as HTMLElement);
     vista.fixture.detectChanges();
     expect(screen.getByText('Otra')).toBeInTheDocument();
+  });
+
+  /**
+   * Al PRERENDERIZAR no se pide nada: lo que se escribiera en el HTML sería la rebaja de aquel día, y
+   * una promoción creada después no aparecería hasta el siguiente despliegue.
+   */
+  it('al prerenderizar no pide las rebajas: se piden en el navegador', async () => {
+    const vivas = vi.fn(async () => exito([{ id: '1', nombre: 'Vieja', porcentaje: 10, productos: [] }]));
+    const vista = await render(CartelPromociones, {
+      providers: [
+        ...APLICACION_DEL_CATALOGO,
+        CESTA_DE_OTRO_CONTEXTO,
+        provideRouter([]),
+        { provide: PLATFORM_ID, useValue: 'server' },
+        { provide: PROMOCIONES_PORT, useValue: { vivas } },
+      ],
+    });
+    await vista.fixture.whenStable();
+    expect(vivas).not.toHaveBeenCalled();
+    expect(vista.container.textContent?.trim()).toBe('');
+  });
+
+  it('en el navegador las pide', async () => {
+    const vivas = vi.fn(async () => exito([]));
+    await monta(vivas);
+    expect(vivas).toHaveBeenCalledTimes(1);
   });
 
   it('un cartel que no carga no rompe la portada', async () => {

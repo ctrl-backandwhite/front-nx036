@@ -243,7 +243,7 @@ describe('PromocionesHttpAdapter', () => {
       const { adaptador, red } = monta();
 
       const enCurso = adaptador.categorias();
-      red.expectOne((p) => p.url === '/api/catalog/categories').flush([
+      red.expectOne((p) => p.url === '/api/catalog/categories/tree').flush([
         { id: 'c1', name: 'Moda' },
         { id: 'c2', slug: 'moda-nino' },
         { id: 'c3' },
@@ -259,11 +259,35 @@ describe('PromocionesHttpAdapter', () => {
       ]);
     });
 
+    it('se piden del ÁRBOL y salen aplanadas con su ruta, de la raíz a la hoja', async () => {
+      const { adaptador, red } = monta();
+
+      const enCurso = adaptador.categorias();
+      red.expectOne((p) => p.url === '/api/catalog/categories/tree').flush([
+        {
+          id: 'c1',
+          name: 'Moda y Ropa',
+          children: [
+            { id: 'c2', name: 'Calzado', children: [{ id: 'c3', name: 'Chanclas' }] },
+          ],
+        },
+        { id: 'c4', name: 'Hogar' },
+      ]);
+
+      const resultado = await enCurso;
+      expect(resultado.ok && resultado.valor).toEqual([
+        { id: 'c1', nombre: 'Moda y Ropa' },
+        { id: 'c2', nombre: 'Moda y Ropa › Calzado' },
+        { id: 'c3', nombre: 'Moda y Ropa › Calzado › Chanclas' },
+        { id: 'c4', nombre: 'Hogar' },
+      ]);
+    });
+
     it('un fallo vuelve como error, no como excepción', async () => {
       const { adaptador, red } = monta();
 
       const enCurso = adaptador.categorias();
-      red.expectOne((p) => p.url === '/api/catalog/categories').error(new ProgressEvent('error'));
+      red.expectOne((p) => p.url === '/api/catalog/categories/tree').error(new ProgressEvent('error'));
 
       expect((await enCurso).ok).toBe(false);
     });

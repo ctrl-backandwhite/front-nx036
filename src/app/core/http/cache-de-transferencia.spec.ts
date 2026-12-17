@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
+import { HttpClient, HttpRequest, provideHttpClient, withFetch } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
@@ -98,5 +98,37 @@ describe('el filtro dentro de la cadena de interceptores de verdad', () => {
     TestBed.inject(HttpTestingController).expectOne('/api/catalog/products').flush([]);
 
     expect(decisiones.some((x) => x)).toBe(false);
+  });
+});
+
+/**
+ * Lo que es VIVO por naturaleza no viaja en el HTML.
+ *
+ * <p>El cartel de rebajas de la portada enseñaba las promociones que había AL COMPILAR: la respuesta
+ * guardada (para quien entra con español y dólares, que es lo compilado) se reaprovechaba si el cartel
+ * se hidrataba antes de que la aplicación se diera por estable —en una pantalla alta el cartel ya está a
+ * la vista al cargar—, y una rebaja creada después no aparecía hasta el siguiente despliegue.
+ */
+describe('las rebajas vivas nunca se sirven de lo guardado al compilar', () => {
+  function decide(url: string, cookies: Record<string, string>): boolean {
+    for (const [nombre, valor] of Object.entries(cookies)) {
+      document.cookie = `${nombre}=${valor}; Path=/`;
+    }
+    TestBed.configureTestingModule({
+      providers: [{ provide: ALMACEN_LOCAL, useValue: new AlmacenMemoriaAdapter() }],
+    });
+    return TestBed.runInInjectionContext(() =>
+      filtraLaCacheDeTransferencia(new HttpRequest('GET', url)),
+    );
+  }
+
+  it('descarta /catalog/promotions/live aunque coincida con lo compilado', () => {
+    const cookies = { [COOKIE_IDIOMA]: 'es', [COOKIE_MONEDA]: 'USD' };
+    expect(decide('https://api.nx036.com/api/catalog/promotions/live?lang=es', cookies)).toBe(false);
+  });
+
+  it('y sigue sirviendo el resto del catálogo a quien coincide', () => {
+    const cookies = { [COOKIE_IDIOMA]: 'es', [COOKIE_MONEDA]: 'USD' };
+    expect(decide('https://api.nx036.com/api/catalog/home/sections?lang=es', cookies)).toBe(true);
   });
 });

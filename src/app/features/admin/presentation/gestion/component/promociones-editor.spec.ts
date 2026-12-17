@@ -173,6 +173,54 @@ describe('PromocionesEditor', () => {
     expect(guardadas[0].usosMaximos).toBeUndefined();
   });
 
+  describe('elegir categorías de todo el árbol', () => {
+    const ARBOL = [
+      { id: 'c1', nombre: 'Moda y Ropa' },
+      { id: 'c2', nombre: 'Moda y Ropa › Calzado › Chanclas' },
+      { id: 'c3', nombre: 'Hogar › Cocina' },
+    ];
+
+    async function montaConArbol(categorias: string[] = []) {
+      const guardadas: BorradorDePromocion[] = [];
+      const vista = await render(PromocionesEditor, {
+        inputs: { inicial: { ...BASE, ambito: 'CATEGORY', categorias }, categorias: ARBOL },
+        on: { guarda: (p: BorradorDePromocion) => guardadas.push(p) },
+      });
+      await vista.fixture.whenStable();
+      vista.fixture.detectChanges();
+      return { vista, guardadas };
+    }
+
+    const opciones = () =>
+      Array.from(campo('categorias').querySelectorAll('option')).map((o) => o.textContent?.trim());
+
+    it('ofrece las subcategorías con su ruta visible', async () => {
+      await montaConArbol();
+      expect(opciones()).toContain('Moda y Ropa › Calzado › Chanclas');
+    });
+
+    it('el buscador reduce la lista, sin distinguir mayúsculas ni tildes', async () => {
+      const { vista } = await montaConArbol();
+      await userEvent.type(campo('categorias-filtro'), 'CHÁNCLAS');
+      await vista.fixture.whenStable();
+      vista.fixture.detectChanges();
+      expect(opciones()).toEqual(['Moda y Ropa › Calzado › Chanclas']);
+    });
+
+    it('lo ya elegido no desaparece al filtrar, o se perdería al guardar', async () => {
+      const { vista, guardadas } = await montaConArbol(['c3']);
+      await userEvent.type(campo('categorias-filtro'), 'chanclas');
+      await vista.fixture.whenStable();
+      vista.fixture.detectChanges();
+      expect(opciones()).toEqual(['Moda y Ropa › Calzado › Chanclas', 'Hogar › Cocina']);
+
+      await userEvent.click(guardar());
+      expect(guardadas[0].categorias).toEqual(['c3']);
+      /* El texto del buscador es solo de la pantalla: no viaja con la promoción. */
+      expect(JSON.stringify(guardadas[0])).not.toContain('chanclas');
+    });
+  });
+
   describe('el alcance', () => {
     it('con alcance de CATEGORÍA se guardan las categorías marcadas', async () => {
       const { guardadas, asienta } = await monta({
