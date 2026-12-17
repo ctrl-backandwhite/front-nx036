@@ -164,7 +164,8 @@ import { BandaDePaises } from '../component/banda-de-paises';
       <!--
         El cartel de rebajas va ANTES de las hileras: si hay promoción, es lo primero que se ve. Los
         dos bloques piden datos al servidor, así que diferirlos no solo ahorra código: ahorra las dos
-        peticiones a quien no llega a bajar.
+        peticiones a quien no llega a bajar. El cartel NO se pide al prerenderizar ni se sirve de la caché de
+        transferencia: enseña siempre las rebajas vivas al abrir, no las del día del build.
       -->
       @defer (on viewport; hydrate on viewport) {
         <nx-cartel-promociones />

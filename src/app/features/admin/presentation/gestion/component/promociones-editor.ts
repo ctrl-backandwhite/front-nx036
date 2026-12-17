@@ -1,8 +1,11 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, max, min, required, validate } from '@angular/forms/signals';
 import { TraduccionService } from '@core/i18n/traduccion.service';
-import { BorradorDePromocion } from '../../../domain/gestion/model/promociones';
+import {
+  BorradorDePromocion, CANALES_DE_PROMOCION, CanalDePromocion, claveDeCanal,
+} from '../../../domain/gestion/model/promociones';
 import { OpcionDeAmbito } from '../../../domain/gestion/port/precios.port';
+import { SelectorDeCategorias } from './selector-de-categorias';
 import { VentanaModal } from './ventana-modal';
 
 /** El descuento se mueve entre el 1 % y el 99 %: ni regalar el producto ni no descontar nada. */
@@ -21,6 +24,7 @@ interface BorradorEditable {
   codigo: string;
   porcentaje: number | null;
   ambito: string;
+  canal: CanalDePromocion;
   categorias: readonly string[];
   productos: string;
   empiezaEl: string;
@@ -59,7 +63,7 @@ interface BorradorEditable {
  */
 @Component({
   selector: 'nx-promociones-editor',
-  imports: [VentanaModal, FormField],
+  imports: [VentanaModal, FormField, SelectorDeCategorias],
   template: `
     <nx-ventana-modal
       [titulo]="editando() ? t('admin.promo.edit') : t('admin.promo.new')"
@@ -132,6 +136,26 @@ interface BorradorEditable {
           </select>
         </div>
 
+        <div class="form-control">
+          <label for="promo-canal" class="label-text text-xs">
+            {{ t('admin.promo.channel') }}
+          </label>
+          <select
+            id="promo-canal"
+            class="select select-bordered select-sm"
+            [formField]="formulario.canal"
+          >
+            @for (canal of canales; track canal) {
+              <option [value]="canal" [selected]="modelo().canal === canal">
+                {{ t(claveDeCanal(canal)) }}
+              </option>
+            }
+          </select>
+          <p class="text-[11px] text-ink-500 mt-0.5">{{ t('admin.promo.channel_hint') }}</p>
+        </div>
+
+        <p class="sm:col-span-2 text-xs text-ink-500">{{ t('admin.promo.help') }}</p>
+
         @if (modelo().ambito === 'CATEGORY') {
           <div class="form-control sm:col-span-2">
             <label for="promo-categorias" class="label-text text-xs">
@@ -144,18 +168,15 @@ interface BorradorEditable {
               le marca como tocado y sucio, de modo que la validez y el estado del botón siguen
               saliendo de un único sitio.
             -->
-            <select
-              id="promo-categorias"
-              multiple
-              class="select select-bordered h-32 text-sm"
-              (change)="eligeCategorias($event)"
-            >
-              @for (categoria of categorias(); track categoria.id) {
-                <option [value]="categoria.id" [selected]="estaElegida(categoria.id)">
-                  {{ categoria.nombre }}
-                </option>
-              }
-            </select>
+            <nx-selector-de-categorias
+              idCampo="promo-categorias"
+              [multiple]="true"
+              [opciones]="categorias()"
+              [elegidas]="modelo().categorias"
+              [marcador]="t('admin.promo.cats_filter')"
+              (cambia)="eligeCategorias($event)"
+            />
+            <p class="text-[11px] text-ink-500 mt-0.5">{{ t('admin.promo.cats_hint') }}</p>
           </div>
         }
 
@@ -292,6 +313,8 @@ export class PromocionesEditor {
   readonly guarda = output<BorradorDePromocion>();
 
   protected readonly t = inject(TraduccionService).t;
+  protected readonly canales = CANALES_DE_PROMOCION;
+  protected readonly claveDeCanal = claveDeCanal;
 
   /** Copia de trabajo; se rehace cuando entra otra promoción para no arrastrar lo tecleado antes. */
   protected readonly modelo = linkedSignal<BorradorEditable>(() => ({
@@ -299,6 +322,7 @@ export class PromocionesEditor {
     codigo: this.inicial().codigo ?? '',
     porcentaje: this.inicial().porcentaje ?? null,
     ambito: this.inicial().ambito,
+    canal: this.inicial().canal ?? 'BOTH',
     categorias: this.inicial().categorias ?? [],
     // Los identificadores se pegan uno por línea; el salto de línea es el separador.
     productos: (this.inicial().productos ?? []).join('\n'),
@@ -361,6 +385,7 @@ export class PromocionesEditor {
       codigo: borrador.codigo.toUpperCase(),
       porcentaje: borrador.porcentaje ?? undefined,
       ambito: borrador.ambito,
+      canal: borrador.canal,
       categorias: borrador.ambito === 'CATEGORY' ? borrador.categorias : [],
       productos: borrador.ambito === 'PRODUCT' ? this.productosElegidos() : [],
       empiezaEl: borrador.empiezaEl,
@@ -372,20 +397,13 @@ export class PromocionesEditor {
     };
   });
 
-  protected estaElegida(id: string): boolean {
-    return this.modelo().categorias.includes(id);
-  }
-
   /**
    * Las categorías marcadas en el desplegable múltiple.
    *
    * <p>Se escribe DENTRO del campo del formulario —no en un signal aparte— y se le marca como tocado y
    * sucio a mano, que es lo que la directiva haría sola si supiera leer un `select multiple`.
    */
-  protected eligeCategorias(evento: Event): void {
-    const elegidas = Array.from((evento.target as HTMLSelectElement).selectedOptions).map(
-      (opcion) => opcion.value,
-    );
+  protected eligeCategorias(elegidas: readonly string[]): void {
     const campo = this.formulario.categorias();
     campo.value.set(elegidas);
     campo.markAsTouched();

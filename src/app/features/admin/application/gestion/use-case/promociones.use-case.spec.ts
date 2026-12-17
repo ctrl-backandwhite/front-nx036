@@ -46,6 +46,17 @@ describe('GuardaLaPromocion', () => {
     expect(puerto.enviados[0].terminaEl).toBeUndefined();
   });
 
+  /** Un cupón creado desde el panel viajaba como SEASONAL y descontaba a todo el mundo sin teclear nada. */
+  it('con código manda la clase COUPON; sin él, SEASONAL', async () => {
+    const caso = TestBed.inject(GuardaLaPromocion);
+
+    await caso.ejecuta({ ...promocionEnBlanco(), nombre: 'Cupón', codigo: 'VERANO' });
+    await caso.ejecuta({ ...promocionEnBlanco(), nombre: 'Rebaja', codigo: '' });
+    await caso.ejecuta({ ...promocionEnBlanco(), nombre: 'Flash', clase: 'FLASH' });
+
+    expect(puerto.enviados.map((b) => b.clase)).toEqual(['COUPON', 'SEASONAL', 'FLASH']);
+  });
+
   it('actualiza cuando se le pasa un identificador', async () => {
     let actualizado = '';
     TestBed.resetTestingModule();

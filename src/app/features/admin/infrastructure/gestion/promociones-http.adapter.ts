@@ -2,9 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { BorradorDePromocion, Promocion } from '../../domain/gestion/model/promociones';
+import { BorradorDePromocion, CanalDePromocion, Promocion } from '../../domain/gestion/model/promociones';
 import { PromocionesPort } from '../../domain/gestion/port/promociones.port';
 import { OpcionDeAmbito } from '../../domain/gestion/port/precios.port';
+import { ArbolDto, aplanaCategorias } from './arbol-de-categorias';
 import { sinCuerpo } from './sin-cuerpo';
 
 interface PromocionDto {
@@ -13,6 +14,7 @@ interface PromocionDto {
   code?: string;
   kind: string;
   scope: string;
+  audience?: CanalDePromocion;
   percentOff?: number;
   amountOffCents?: number;
   startsAt?: string;
@@ -35,6 +37,8 @@ function aPromocion(dto: PromocionDto): Promocion {
     nombre: dto.name,
     clase: dto.kind,
     ambito: dto.scope,
+    // Un backend anterior no manda el canal: vale en los dos, como antes.
+    canal: dto.audience ?? 'BOTH',
     activa: dto.active,
     vigente: dto.live,
     prioridad: dto.priority ?? 0,
@@ -60,6 +64,7 @@ function aCuerpo(borrador: BorradorDePromocion): Record<string, unknown> {
     code: borrador.codigo?.trim() ? borrador.codigo.trim().toUpperCase() : undefined,
     kind: borrador.clase,
     scope: borrador.ambito,
+    audience: borrador.canal,
     percentOff: borrador.porcentaje,
     amountOffCents: borrador.importeCentimos,
     startsAt: borrador.empiezaEl,
@@ -105,13 +110,16 @@ export class PromocionesHttpAdapter implements PromocionesPort {
     return sinCuerpo(this.api.delete(`/admin/promotions/${id}`));
   }
 
+  /**
+   * Todas las categorías del ÁRBOL, aplanadas con su ruta («Moda y Ropa › Calzado › Chanclas»).
+   *
+   * <p>El backend alcanza con una promoción a la categoría elegida Y a todas sus descendientes
+   * (`PromotionService.reaches`), así que se puede dirigir una rebaja a cualquier nivel. Antes solo se
+   * ofrecían las de primer nivel, y una rebaja de chanclas obligaba a rebajar toda la moda. La ruta
+   * completa en el rótulo distingue dos «Otros» de ramas distintas y permite buscar por cualquier tramo.
+   */
   async categorias(): Promise<Result<readonly OpcionDeAmbito[], AppError>> {
-    const respuesta = await this.api.get<{ id: string; name?: string; slug?: string }[]>(
-      '/catalog/categories',
-      { lang: 'es' },
-    );
-    return mapea(respuesta, (lista) =>
-      (lista ?? []).map((d) => ({ id: d.id, nombre: d.name ?? d.slug ?? d.id })),
-    );
+    const respuesta = await this.api.get<ArbolDto[]>('/catalog/categories/tree', { lang: 'es' });
+    return mapea(respuesta, (arbol) => aplanaCategorias(arbol));
   }
 }

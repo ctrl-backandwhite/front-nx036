@@ -13,6 +13,7 @@ import {
   reglasSolapadas,
 } from '../../../domain/gestion/model/precios';
 import { OpcionDeAmbito } from '../../../domain/gestion/port/precios.port';
+import { SelectorDeCategorias } from './selector-de-categorias';
 import { VentanaModal } from './ventana-modal';
 
 /** El país de la regla son DOS letras (ISO-3166 alfa-2); vacío significa «cualquier país». */
@@ -62,6 +63,10 @@ interface BorradorEditable {
  * guardar. No bloquea: hay casos legítimos, y quien administra decide. Por eso sigue siendo un aviso y
  * no una regla del esquema.
  *
+ * <p>CATEGORÍA: se ofrece el árbol entero con su ruta, pero el backend casa la regla con la categoría
+ * EXACTA del producto (`MarginService.targetsFor`), no con sus descendientes: una regla sobre «Calzado»
+ * no alcanza a los productos de «Calzado › Chanclas». El editor lo dice en una pista.
+ *
  * <p>El ámbito concreto se elige por NOMBRE en un desplegable y no tecleando un identificador: escribir
  * un UUID a mano es la forma más fácil de aplicar un margen a la categoría equivocada. La variante es la
  * excepción —son demasiadas para un desplegable— y ahí se mantiene el identificador como opción avanzada.
@@ -70,7 +75,7 @@ interface BorradorEditable {
  */
 @Component({
   selector: 'nx-precios-editor-de-regla',
-  imports: [VentanaModal, FormField],
+  imports: [VentanaModal, FormField, SelectorDeCategorias],
   template: `
     <nx-ventana-modal
       [titulo]="inicial().id ? t('common.edit') : t('admin.pricing.add')"
@@ -151,6 +156,19 @@ interface BorradorEditable {
                 [placeholder]="t('admin.pricing.scope.VARIANT')"
                 [formField]="formulario.idAmbito"
               />
+            } @else if (modelo().ambito === 'CATEGORY') {
+              <!--
+                Una sola categoría (scopeId único), de CUALQUIER nivel del árbol. La elección se
+                escribe dentro del campo del formulario: la validez sigue saliendo de un único sitio.
+              -->
+              <nx-selector-de-categorias
+                idCampo="regla-entidad"
+                [opciones]="opcionesDelAmbito()"
+                [elegidas]="modelo().idAmbito ? [modelo().idAmbito] : []"
+                [marcador]="t('admin.pricing.cats_filter')"
+                (cambia)="eligeCategoria($event)"
+              />
+              <p class="text-[11px] text-ink-500 mt-0.5">{{ t('admin.pricing.cats_hint') }}</p>
             } @else {
               <select id="regla-entidad" class="input" [formField]="formulario.idAmbito">
                 <option value="" [selected]="!modelo().idAmbito">—</option>
@@ -307,6 +325,14 @@ export class PreciosEditorDeRegla {
       return suyo ? null : { kind: 'idAmbito', message: this.t('dialog.field.required') };
     });
   });
+
+  /** La categoría elegida en el selector del árbol: una sola, o ninguna al volver a la opción vacía. */
+  protected eligeCategoria(ids: readonly string[]): void {
+    const campo = this.formulario.idAmbito();
+    campo.value.set(ids[0] ?? '');
+    campo.markAsTouched();
+    campo.markAsDirty();
+  }
 
   /** El aviso mira el borrador VIVO: por eso el solape se ve mientras se teclea, no al guardar. */
   protected readonly solapadas = computed(() => reglasSolapadas(this.reglaEditada(), this.reglas()));

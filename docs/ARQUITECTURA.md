@@ -108,6 +108,14 @@ La regla es quién puede ver la página: lo público se prerenderiza; lo que dep
 el modo de sus propias rutas**, en un fichero pegado a ellas: quien crea la pantalla es quien sabe si su
 contenido es el mismo para todo el mundo, y en un fichero central esa decisión se olvida.
 
+**Lo vivo no se congela en el HTML.** El cartel de rebajas de la portada (`nx-cartel-promociones`) no
+pide nada al prerenderizar —el HTML sale sin cartel— y su petición (`/catalog/promotions/live`) está
+excluida de la caché de transferencia (`RUTAS_SIEMPRE_VIVAS` en `core/http/cache-de-transferencia.ts`).
+Causa del fallo de dic-2026: la respuesta guardada al compilar se reaprovechaba para quien entra con los
+valores por defecto (es/USD) si el cartel se hidrataba antes de que la aplicación fuera estable (cartel
+ya a la vista al cargar), y una rebaja creada después del build no aparecía. Si hay otra petición cuya
+respuesta cambia sin desplegar, se añade a esa lista.
+
 ## 5. Estado y datos
 
 Signals en todo. `httpResource` para leer, `signal`/`computed`/`linkedSignal` para el estado, Signal
@@ -130,3 +138,47 @@ HTTP**.
   depende del país de registro y nunca del de envío; los mensajes de error los localiza el servidor.
 - **Los comentarios** del código original que explican por qué algo está como está. Casi todos
   documentan una incidencia que ya ocurrió una vez.
+
+## 7. Panel de promociones (rebajas y cupones)
+
+Cada promoción se dirige a la **web**, a la **app** o a **ambas** (`canal`: `WEB` | `APP` | `BOTH`, que
+viaja como `audience`; si el backend no lo manda, `BOTH`). Un cupón «solo app» no vale al pagar en la
+web, y al revés. La regla de combinación no cambia y la resuelve el backend: entre varias aplicables gana
+la que más descuenta, nunca se suman y ninguna baja del precio base.
+
+La clase (`kind`) ya no se arrastra a ciegas: la deduce `claseDePromocion` al guardar. Con código es
+`COUPON`; sin él, `SEASONAL`, salvo `FLASH`/`CLEARANCE` sin código, que se conservan.
+
+**Ámbito por categoría.** El selector ofrece TODO el árbol (`/catalog/categories/tree`, aplanado con su
+ruta «Moda y Ropa › Calzado › Chanclas») con un buscador sin mayúsculas ni tildes que conserva siempre
+lo ya elegido. El backend alcanza con la promoción a la categoría y a todas sus descendientes
+(`PromotionService.reaches`/`ancestorsOf`), así que elegir una subcategoría rebaja solo esa rama.
+
+**Reglas de margen por categoría (17-dic-2026).** El editor de reglas ofrece el mismo árbol, con una
+sola elección (`scopeId` único). El aplanado (`aplanaCategorias`, `infrastructure/gestion/arbol-de-categorias.ts`)
+y el buscador + desplegable (`nx-selector-de-categorias`, simple o múltiple) los comparten promociones
+y márgenes. OJO: a diferencia de las promociones, el backend casa una regla CATEGORY con la categoría
+EXACTA del producto (`MarginService.targetsFor`, `case CATEGORY`), sin descendientes: una regla sobre
+«Calzado» no alcanza a «Calzado › Chanclas». El editor lo avisa (`admin.pricing.cats_hint`).
+
+## 8. Alta y activación de la cuenta (17-dic-2026)
+
+La cuenta se activa **solo con un código de 6 cifras** que llega por correo; no hay enlace de
+activación (decisión del titular, igual en la web y en la app).
+
+- `alta.page.ts` crea la cuenta y lleva a `/activate?email=<correo>`; la página de activación trae el
+  correo ya escrito, editable.
+- `activacion.page.ts` (Signal Forms): correo + código (`inputmode="numeric"`,
+  `autocomplete="one-time-code"`, pegar «123 456» lo limpia a cifras) → `ActivaCuenta.ejecuta(email,
+  codigo)` → `POST /api/auth/activate {email, code}` (204). Cualquier fallo vuelve como UN 422 (`ACTIVATION_CODE_INVALID`) con un
+  único mensaje traducido por el backend y la UI no distingue casos (anti-enumeración). El código caduca
+  a las 24 h y se anula tras 5 fallos: hay que pedir otro con «Reenviar código»
+  (`POST /api/auth/activate/resend {email}`, 204 siempre, captcha por interceptor, cuenta atrás de 30 s).
+- **Transición hasta el 19-dic-2026**: el backend sigue aceptando `{code: <testigo largo>}` sin correo
+  para los enlaces enviados antes del despliegue, y la página activa sola si llega `?code=`
+  (`ActivaCuenta.ejecutaConEnlace`, `AltaDeCuentaPort.activaConEnlace`). Ese 19-dic se borran el
+  parámetro `code`, su efecto, `ejecutaConEnlace` y `activaConEnlace` (marcados con comentario fechado).
+- **Volver a activar desde el acceso**: si el login recibe 403 `ACCOUNT_NOT_ACTIVATED` (contraseña correcta,
+  cuenta que solo espera su código), `acceso.page.ts` lleva a `/activate?email=<correo>&aviso=sin-activar`
+  y la activación enseña «Tu cuenta aún no está activada…» con «Reenviar código» a mano. Con contraseña
+  mala sigue el 401 genérico y no se salta a ninguna parte. El código llega en `AppError.codigo`.
