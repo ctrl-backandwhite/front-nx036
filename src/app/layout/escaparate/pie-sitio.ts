@@ -5,6 +5,7 @@ import { faCircleNodes } from '@fortawesome/free-solid-svg-icons';
 import {
   faDiscord,
   faGithub,
+  faInstagram,
   faLinkedin,
   faXTwitter,
 } from '@fortawesome/free-brands-svg-icons';
@@ -40,6 +41,7 @@ const COLUMNAS = [
 ] as const;
 
 const REDES = [
+  { icono: faInstagram, nombre: 'Instagram', direccion: 'https://www.instagram.com/nx036_oficial' },
   { icono: faGithub, nombre: 'GitHub', direccion: 'https://github.com/nx036' },
   { icono: faXTwitter, nombre: 'X', direccion: 'https://x.com/nx036' },
   { icono: faLinkedin, nombre: 'LinkedIn', direccion: 'https://linkedin.com/company/nx036' },

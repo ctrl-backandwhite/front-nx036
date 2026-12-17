@@ -38,6 +38,16 @@ describe('PieSitio', () => {
     expect(aperturas).toBe(1);
   });
 
+  /** La cuenta oficial de Instagram la dio el titular el 17-dic-2026; se abre aparte, sin ceder el origen. */
+  it('enlaza la cuenta oficial de Instagram en una pestaña nueva', async () => {
+    await render(PieSitio, { providers: [provideRouter([])] });
+
+    const instagram = screen.getByRole('link', { name: 'Instagram' });
+    expect(instagram.getAttribute('href')).toBe('https://www.instagram.com/nx036_oficial');
+    expect(instagram.getAttribute('target')).toBe('_blank');
+    expect(instagram.getAttribute('rel')).toBe('noreferrer');
+  });
+
   it('el alta en el boletín se entrega a quien monta el pie, ya limpia', async () => {
     const usuario = userEvent.setup({ delay: null });
     const correos: string[] = [];
