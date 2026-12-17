@@ -1442,7 +1442,7 @@ const diccionario: Record<string, string> = {
   'home.feature.translate':    'Automatisch vertaalde catalogi in {langCodes}.',
   'home.feature.fulfilment':   'Sluit Shopify, WooCommerce aan; wij sturen bestellingen door naar leveranciers.',
   'footer.tagline':            'Gebouwd voor grensoverschrijdende verkopers.',
-  'footer.pitch': 'Een platform voor grensoverschrijdende handel waarmee je per stuk kunt kopen en dat verkopers met leveranciers verbindt.',
+  'footer.pitch': 'Een platform voor grensoverschrijdende handel waarmee je per stuk kunt kopen en goede producten van hoge kwaliteit krijgt.',
   'footer.col.platform':       'Platform',
   'footer.col.sellers':        'Voor verkopers',
   'footer.col.developers':     'Ontwikkelaars',

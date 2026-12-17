@@ -2734,7 +2734,7 @@ const diccionario: Record<string, string> = {
   'platform.hub.title': '平台',
   'platform.hub.subtitle': 'NX036 的所有功能集中在此——采购代理、商业情报、学院、履约等。',
   'footer.tagline': '为跨境卖家打造。',
-  'footer.pitch': '一个跨境电商平台，支持按件购买，连接卖家与供应商。',
+  'footer.pitch': '一个跨境电商平台，支持按件购买，让你买到优质的好产品。',
   'footer.col.platform': '平台',
   'footer.col.sellers':  '面向卖家',
   'footer.col.developers': '开发者',

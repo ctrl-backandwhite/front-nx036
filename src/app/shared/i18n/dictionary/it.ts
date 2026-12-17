@@ -1442,7 +1442,7 @@ const diccionario: Record<string, string> = {
   'home.feature.translate':    'Cataloghi tradotti automaticamente in {langCodes}.',
   'home.feature.fulfilment':   'Collega Shopify, WooCommerce; inoltriamo gli ordini ai fornitori.',
   'footer.tagline':            'Costruito per i venditori transfrontalieri.',
-  'footer.pitch': 'Una piattaforma di commercio transfrontaliero che permette di acquistare a pezzo singolo e collega venditori e fornitori.',
+  'footer.pitch': 'Una piattaforma di commercio transfrontaliero che permette di acquistare a pezzo singolo e ottenere buoni prodotti di grande qualità.',
   'footer.col.platform':       'Piattaforma',
   'footer.col.sellers':        'Per i venditori',
   'footer.col.developers':     'Sviluppatori',
