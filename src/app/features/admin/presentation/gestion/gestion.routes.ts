@@ -131,6 +131,11 @@ export const rutas: Routes = [
         loadComponent: () => import('./page/monedas.page').then((m) => m.MonedasPage),
       },
       {
+        path: 'app-version',
+        canActivate: [SOLO_ADMINISTRACION],
+        loadComponent: () => import('./page/version-de-la-app.page').then((m) => m.VersionDeLaAppPage),
+      },
+      {
         path: 'legal',
         canActivate: [SOLO_ADMINISTRACION],
         loadComponent: () => import('./page/legal.page').then((m) => m.LegalPage),

@@ -224,3 +224,21 @@ Decisión del titular: el desplegable de países y monedas ya NO lo ve cualquier
   de logística del panel.
 - Pruebas de navegador: el cambio de región se certifica con la cuenta ADMIN; con la de cliente se
   comprueba que NO hay lista (`elSelectorEsFijo`).
+
+## 10. Panel «Versión de la app» (17-dic-2026)
+
+`/admin/app-version`, solo ADMIN (`exigeRol('ADMIN')`, hereda `privada` del grupo `/admin`), en la sección
+**Sistema** del menú. Edita la versión de la app móvil que guarda el backend:
+
+- **Última versión**: solo AVISA. Quien tenga una anterior ve que hay una nueva y sigue usando la app.
+- **Versión mínima**: OBLIGA. Por debajo de ella la app deja de funcionar hasta actualizar. Nunca > última.
+- **Enlace a Play**: https obligatorio.
+
+La validación (enteros ≥ 0, mínima ≤ última, https) está en el dominio (`fallosDeVersion`) y es la del
+backend; la pantalla la pinta junto a cada campo con Signal Forms. «Avisar a quien tenga una versión
+anterior» pide confirmación con `DialogoStore` y enseña «Avisados: N».
+
+Contrato: `GET /api/app/version?platform=android` (público), `PUT /api/admin/app/version`,
+`POST /api/admin/app/version/announce?platform=android` → `{notified}`. Capas: puerto
+`version-de-la-app.port.ts`, adaptador `version-de-la-app-http.adapter.ts`, casos de uso
+`version-de-la-app.use-case.ts`, registrados en `gestion.providers.ts`.
