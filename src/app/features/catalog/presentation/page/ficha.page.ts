@@ -37,6 +37,7 @@ import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
 import { SesionActual } from '@core/auth/sesion-actual';
 import { PaseDeGaleria } from '../pase-de-galeria';
 import { SeleccionDeLaFicha } from '../seleccion-de-la-ficha';
+import { etiquetaDeVariante } from '../../domain/model/seleccion-de-variante';
 import { AccionesDeAdmin } from '../acciones-de-admin';
 import { GaleriaFicha } from '../component/galeria-ficha';
 import { PanelDeCompra } from '../component/panel-de-compra';
@@ -429,10 +430,22 @@ export class FichaPage {
     });
   }
 
+  /**
+   * Quien pulsa una foto —miniatura, flecha o deslizando— la está eligiendo. Si es la foto de UN
+   * color, elige también ese color: ver la camiseta negra con el selector en «Blanco» acababa con
+   * otra blanca en la cesta (18-dic-2026).
+   *
+   * <p>El pase automático no pasa por aquí —salta con `fotoActiva.set`—, así que enseñar fotos sin que
+   * nadie las pida nunca cambia lo que se va a comprar.
+   */
   protected eligeFoto(indice: number): void {
     this.pase.cancela();
     this.seleccion.olvidaLaFotoDelColor();
     this.fotoActiva.set(indice);
+    const color = this.seleccion.colorDeLaFoto(this.galeria()[indice]?.direccion);
+    if (color && color !== this.seleccion.color()) {
+      this.seleccion.eligeColor(color);
+    }
   }
 
   /**
@@ -478,7 +491,7 @@ export class FichaPage {
     }
     this.anadiendo.set(true);
     try {
-      const unidades = await this.mete(ficha);
+      const { unidades, variantes } = await this.mete(ficha);
       // Se confirma lo que la cesta se ha QUEDADO, no lo que se pidió. Llegó a verse «Añadido 1× … al
       // carrito» junto a un panel que decía que estaba vacío: confirmar una compra que no existe es
       // peor que no confirmarla, porque quien se lo cree se va sin comprar.
@@ -489,8 +502,12 @@ export class FichaPage {
       // Aquí se señala la imagen GRANDE por su id, no el anfitrión: en la ficha las miniaturas van
       // antes en el documento, así que buscar «la primera imagen» haría volar la miniatura.
       vuelaALaCesta(this.documento.getElementById('nx-pdp-main-img'));
+      // El aviso dice QUÉ variante ha entrado —«Camiseta (Negro / M)»—: si alguna vez se cuela un color
+      // que no es, se ve en el momento y no al abrir la cesta. Va dentro del título para no añadir
+      // textos nuevos en ocho idiomas a un paquete inicial que está en el tope.
+      const titulo = variantes.length > 0 ? `${ficha.titulo} (${variantes.join(', ')})` : ficha.titulo;
       this.avisos.exito(
-        this.traduccion.tCon('cart.added', { qty: String(unidades), title: ficha.titulo }),
+        this.traduccion.tCon('cart.added', { qty: String(unidades), title: titulo }),
       );
       this.seleccion.limpiaCantidades();
       this.anadido.set(true);
@@ -554,18 +571,25 @@ export class FichaPage {
     void this.admin.copiaFotoDeVariante(ficha.id, direccion, this.refrescaEnSilencio);
   }
 
-  /** Mete en la cesta lo elegido y devuelve cuántas unidades ACEPTÓ de verdad. */
-  private async mete(ficha: FichaDeProducto): Promise<number> {
+  /** Mete en la cesta lo elegido y devuelve cuántas unidades ACEPTÓ de verdad, y de qué variantes. */
+  private async mete(
+    ficha: FichaDeProducto,
+  ): Promise<{ unidades: number; variantes: readonly string[] }> {
     let unidades = 0;
+    const variantes: string[] = [];
     for (const linea of this.seleccion.lineasAAnadir()) {
       const resultado = await this.anadeALaCesta.conVariante(ficha, linea.variante, linea.cantidad);
       if (resultado.ok) {
         unidades += linea.cantidad;
+        const etiqueta = etiquetaDeVariante(linea.variante);
+        if (etiqueta) {
+          variantes.push(etiqueta);
+        }
       } else if (esMotivoDeRechazo(resultado.error)) {
         this.avisos.error(this.t('product.variant_out_of_stock'));
       }
     }
-    return unidades;
+    return { unidades, variantes };
   }
 
   /**

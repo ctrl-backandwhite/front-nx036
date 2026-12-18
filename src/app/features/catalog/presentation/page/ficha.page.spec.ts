@@ -22,6 +22,7 @@ import { ANALITICA_DE_PRODUCTO_PORT } from '../../domain/port/analitica-de-produ
 import { EDICION_DE_FICHA_PORT } from '../../domain/port/edicion-de-ficha.port';
 import { FichaDeProducto } from '../../domain/model/producto';
 import { FichaPage } from './ficha.page';
+import { PaseDeGaleria } from '../pase-de-galeria';
 import { APLICACION_DEL_CATALOGO } from '../../catalog.providers';
 import { PRECIO_POR_CANTIDAD_PORT } from '../../domain/port/precio-por-cantidad.port';
 
@@ -400,6 +401,107 @@ describe('FichaPage', () => {
     vista.fixture.detectChanges();
     // La foto del color no está en la galería: se enseña como principal sin meterla en la tira.
     expect(vista.container.querySelector('#nx-pdp-main-img')).toHaveAttribute('src', 'z.jpg');
+  });
+
+  /**
+   * Pulsar en la galería la FOTO de un color elige ese color (18-dic-2026, caso del titular).
+   *
+   * <p>La galería mezcla fotos del producto y la de cada color. Elegir un color movía la foto, pero
+   * elegir la foto no movía el color: se veía la camiseta negra, el selector seguía en «Blanco» y
+   * «Añadir» metía otra blanca en la cesta. Una foto del producto, en cambio, no toca la elección.
+   */
+  describe('elegir un color por su foto de la galería', () => {
+    const conFotosDeColor = () =>
+      ficha({
+        titulo: 'Camiseta',
+        imagenes: [
+          { id: 'i1', direccion: 'producto.jpg', posicion: 0, papel: 'MAIN' },
+          { id: 'i2', direccion: 'rojo.jpg', posicion: 1, papel: 'GALLERY' },
+          { id: 'i3', direccion: 'azul.jpg', posicion: 2, papel: 'GALLERY' },
+        ],
+        ejesDeVariante: [
+          {
+            id: 'color',
+            nombreZh: '颜色',
+            nombre: 'Color',
+            posicion: 0,
+            valores: [
+              { id: 'c1', valorZh: '红色', valor: 'Rojo', imagen: 'rojo.jpg', posicion: 0 },
+              { id: 'c2', valorZh: '蓝色', valor: 'Azul', imagen: 'azul.jpg', posicion: 1 },
+            ],
+          },
+        ],
+        variantes: [
+          { id: 'v-rojo', sku: 'SKU-ROJO', existencias: 3, opciones: { Color: 'Rojo' }, activa: true },
+          { id: 'v-azul', sku: 'SKU-AZUL', existencias: 3, opciones: { Color: 'Azul' }, activa: true },
+        ],
+      });
+
+    const miniatura = (vista: { container: Element }, indice: number): HTMLElement =>
+      vista.container.querySelectorAll<HTMLElement>('nx-galeria-ficha .w-20 > button')[indice];
+
+    const anadir = (vista: { container: Element }): HTMLElement =>
+      [...vista.container.querySelectorAll<HTMLElement>('button')].find((b) =>
+        b.classList.contains('btn-outline'),
+      )!;
+
+    it('pulsar la foto de otro color lo elige y es el que va a la cesta', async () => {
+      const { vista, anade } = await monta({ laFicha: conFotosDeColor() });
+      await userEvent.click(screen.getByTitle('Rojo'));
+      vista.fixture.detectChanges();
+      expect(screen.getByTitle('Rojo')).toHaveAttribute('aria-pressed', 'true');
+
+      await userEvent.click(miniatura(vista, 2));
+      vista.fixture.detectChanges();
+      expect(screen.getByTitle('Azul')).toHaveAttribute('aria-pressed', 'true');
+
+      await userEvent.click(anadir(vista));
+      await vista.fixture.whenStable();
+      expect(anade).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          eleccion: expect.objectContaining({ varianteId: 'v-azul', sku: 'SKU-AZUL' }),
+        }),
+      );
+    });
+
+    it('una foto del producto no cambia el color elegido', async () => {
+      const { vista } = await monta({ laFicha: conFotosDeColor() });
+      await userEvent.click(screen.getByTitle('Azul'));
+      vista.fixture.detectChanges();
+
+      await userEvent.click(miniatura(vista, 0));
+      vista.fixture.detectChanges();
+      expect(screen.getByTitle('Azul')).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    /** El pase automático enseña fotos sin que nadie las elija: nunca cambia lo que se va a comprar. */
+    it('el pase automático no cambia el color aunque pase por la foto de otro', async () => {
+      const arranca = vi.spyOn(PaseDeGaleria.prototype, 'arranca');
+      try {
+        const { vista } = await monta({ laFicha: conFotosDeColor() });
+        await userEvent.click(screen.getByTitle('Rojo'));
+        vista.fixture.detectChanges();
+
+        const avanza = arranca.mock.calls.at(-1)![1];
+        avanza(2);
+        vista.fixture.detectChanges();
+        expect(vista.container.querySelector('#nx-pdp-main-img')).toHaveAttribute('src', 'azul.jpg');
+        expect(screen.getByTitle('Rojo')).toHaveAttribute('aria-pressed', 'true');
+      } finally {
+        arranca.mockRestore();
+      }
+    });
+
+    it('el aviso de añadido dice qué variante ha entrado', async () => {
+      const { vista } = await monta({ laFicha: conFotosDeColor() });
+      await userEvent.click(miniatura(vista, 2));
+      vista.fixture.detectChanges();
+      await userEvent.click(anadir(vista));
+      await vista.fixture.whenStable();
+      const aviso = vista.fixture.debugElement.injector.get(AvisosStore).avisos().at(-1)!;
+      expect(aviso.tipo).toBe('success');
+      expect(aviso.mensaje).toContain('Camiseta (Azul)');
+    });
   });
 
   /**
