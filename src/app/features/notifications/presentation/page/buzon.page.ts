@@ -1,5 +1,4 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faBoxArchive,
@@ -13,7 +12,7 @@ import {
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { AvisosStore } from '@ds/component/avisos/avisos.store';
 import { DialogoStore } from '@ds/component/dialogo/dialogo.store';
-import { Aviso, Carpeta, Categoria, EstadoDeGestion, rutaDelAviso } from '../../domain/model/aviso';
+import { Aviso, Carpeta, Categoria, EstadoDeGestion } from '../../domain/model/aviso';
 import { Difusion } from '../../domain/port/avisos.port';
 import { BuzonStore } from '../../application/state/buzon.store';
 import { ConsultaElBuzon } from '../../application/use-case/consulta-el-buzon.use-case';
@@ -168,7 +167,6 @@ export class BuzonPage {
   private readonly difunde_ = inject(DifundeUnAviso);
   private readonly avisosDePantalla = inject(AvisosStore);
   private readonly dialogo = inject(DialogoStore);
-  private readonly router = inject(Router);
 
   protected readonly buzon = inject(BuzonStore);
   protected readonly t = this.traduccion.t;
@@ -219,15 +217,12 @@ export class BuzonPage {
   }
 
   /**
-   * Pulsar un aviso lo abre y lo marca; si es de un pedido, además lleva al pedido. Venir con `?n=` solo
-   * lo abre: allí se llega a LEER ese aviso, no a que la pantalla cambie sola.
+   * Pulsar un aviso lo abre en el panel y lo marca leído, y NADA más: aquí se viene a LEER. Llevar al
+   * pedido al pulsar sacaba de la bandeja sin dejar ver el aviso (titular, 18-dic-2026); al pedido se va
+   * con «Ver pedido» del panel. La campana, que es un atajo desde cualquier pantalla, sí lleva directo.
    */
   protected async abre(aviso: Aviso): Promise<void> {
     await this.lee.ejecuta(aviso);
-    const ruta = rutaDelAviso(aviso, this.esDeLaCasa());
-    if (ruta) {
-      await this.router.navigateByUrl(ruta);
-    }
   }
 
   protected abreCarpeta(carpeta: Carpeta): void {

@@ -301,19 +301,27 @@ describe('BuzonPage', () => {
     const conPedido = (parcial: Partial<Aviso> = {}) =>
       aviso({ tipoDeSuceso: 'ORDER_DELIVERED', datos: { orderId: 'o5' }, ...parcial });
 
-    it('lo marca leído y abre el pedido', async () => {
-      const { vista, buzonPuerto, asienta } = await monta({
-        avisos: [conPedido()],
+    // Pulsar es para LEER: llevar al pedido sacaba de la bandeja sin dejar ver el aviso (titular,
+    // 18-dic-2026). Al pedido se va con «Ver pedido» del panel; la campana sí lleva directo.
+    it('lo marca leído y lo enseña en el panel, sin salir de la bandeja', async () => {
+      const { vista, buzon, buzonPuerto, asienta } = await monta({
+        avisos: [conPedido({ cuerpo: 'Hemos procesado el reembolso' })],
         esDeLaCasa: false,
       });
       const router = vista.fixture.debugElement.injector.get(Router);
       const navega = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+      const navegaPorRuta = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
       await userEvent.click(screen.getByText('Tu pedido va en camino'));
       await asienta();
 
       expect(buzonPuerto.marcaLeido).toHaveBeenCalledWith('a1');
-      expect(navega).toHaveBeenCalledWith('/orders/o5');
+      expect(navega).not.toHaveBeenCalled();
+      expect(navegaPorRuta).not.toHaveBeenCalled();
+      expect(buzon.abierto()?.id).toBe('a1');
+      expect(screen.getAllByText('Hemos procesado el reembolso').length).toBeGreaterThan(0);
+      const verPedido = document.querySelector('[data-ver-pedido]');
+      expect(verPedido?.getAttribute('href')).toBe('/orders/o5');
     });
 
     it('un aviso sin pedido solo se abre, sin navegar', async () => {
