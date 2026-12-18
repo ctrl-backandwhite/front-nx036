@@ -29,9 +29,18 @@ export interface Provincia {
  * <p>El formato postal se pregunta en vez de copiar aquí la tabla: la regla que decide es la del
  * servidor —él rechaza la dirección igualmente— y con dos copias una acabaría corregida y la otra no.
  */
+/** Un país al que se envía: el único tipo de país que tiene sentido en una dirección. */
+export interface PaisConEnvio {
+  /** ISO-3166-1 alfa-2 en mayúsculas. */
+  readonly codigo: string;
+  readonly nombre: string;
+}
+
 export interface AyudaDeDireccionPort {
   provincias(pais: string): Promise<Result<readonly Provincia[], AppError>>;
   formatoPostal(pais: string): Promise<Result<FormatoPostal, AppError>>;
+  /** Los países habilitados para envío (`GET /shipping/countries`). */
+  paisesConEnvio(): Promise<Result<readonly PaisConEnvio[], AppError>>;
 }
 
 export const AYUDA_DE_DIRECCION_PORT = new InjectionToken<AyudaDeDireccionPort>(

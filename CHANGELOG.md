@@ -4,6 +4,13 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada entrega sube la `N` en web, servidor y app, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.3] — 2026-12-19
+
+- **En las direcciones solo se ofrecen los países a los que se envía.** El desplegable de país del checkout y el de «Mis
+  direcciones» enseñaban todos los países del mundo; ahora solo los habilitados (`/api/shipping/countries`). Una
+  dirección guardada en un país sin envío se queda sin país para que se elija otro. Si la lista no llega, se ofrecen
+  todos para no bloquear la compra. El país de «Datos personales» (residencia) no cambia.
+
 ## [0.1.0-alpha.2] — 2026-12-18
 
 - **Elegir un color pulsando su foto de la galería lo elige de verdad.** Antes solo cambiaba la foto: el selector seguía
