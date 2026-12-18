@@ -120,4 +120,40 @@ describe('colores y nombres del buzón', () => {
       }
     }
   });
+
+  /**
+   * Los demás tipos que el BACKEND crea hoy (NotificationUseCaseImpl, SubscriptionNotificationService,
+   * PromotionAdminService, AppUpdateAnnouncer). Sin clave, el panel enseñaba el código humanizado en
+   * INGLÉS («Order refunded») con la web en español: lo vio el titular en PRO el 18-dic-2026.
+   */
+  it('los tipos que crea el backend tienen nombre en los ocho idiomas', () => {
+    const sucesos = [
+      'ORDER_PAID',
+      'ORDER_REFUNDED',
+      'ADMIN_BROADCAST',
+      'ADMIN_MESSAGE',
+      'APP_UPDATE',
+      'NEW_PRODUCTS',
+      'VIEWED_PRODUCTS',
+      'PROMOTION_STARTED',
+      'PLAN_ACTIVATED',
+      'PLAN_CANCEL_REMINDER',
+      'PLAN_PAYMENT_FAILED',
+    ];
+    const diccionarios: Record<string, Record<string, string>> = {
+      es,
+      en,
+      pt,
+      zh,
+      fr,
+      de,
+      it: italiano,
+      nl,
+    };
+    for (const [idioma, diccionario] of Object.entries(diccionarios)) {
+      for (const suceso of sucesos) {
+        expect(diccionario['notif.type.' + suceso], `${idioma} sin ${suceso}`).toBeTruthy();
+      }
+    }
+  });
 });
