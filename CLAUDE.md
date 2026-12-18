@@ -282,9 +282,9 @@ El nginx no necesitó cambio: `legal` ya está en el `map` de rutas conocidas.
 `politica-de-cookies.spec.ts` exige las mismas cookies, con los mismos nombres y en el mismo orden, y las
 mismas secciones que en español. La TABLA sale siempre de lo compilado: no pasa por lo publicado, así que
 no hay que republicar nada para verla. El TEXTO sí: el backend devuelve el español cuando falta el idioma
-pedido, así que mientras no haya una fila `cookies` publicada en pt, zh, fr, de, it y nl (el 17-dic-2026
-solo hay es y en, en PRE y en PRO) el visitante ve el español publicado y no el compilado. Lo mismo vale para
-`notice` y `withdrawal`, que siguen solo en es y en.
+pedido. Desde el 18-dic-2026 la fila `cookies` está publicada en los ocho idiomas en PRE y en PRO (versión
+2026-12-18); `notice` y `withdrawal` siguen solo en es y en, y quien los lea en otro idioma ve el español.
+Un idioma nuevo se da de alta desde el panel (guardar crea la fila sin publicar) y sale al pulsar Publicar.
 
 ### Una pestaña de la versión anterior se recarga sola
 
