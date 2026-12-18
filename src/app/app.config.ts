@@ -1,9 +1,4 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import {
-  provideClientHydration,
-  withHttpTransferCacheOptions,
-  withIncrementalHydration,
-} from '@angular/platform-browser';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import {
   provideRouter,
@@ -20,7 +15,7 @@ import { proveeAtribucionDeReferido } from '@features/affiliate/affiliate.provid
 import { proveeNotifications } from '@features/notifications/notifications.providers';
 import { proveeSupport } from '@features/support/support.providers';
 import { PrecargaSelectiva } from '@core/performance/precarga-selectiva';
-import { filtraLaCacheDeTransferencia } from '@core/http/cache-de-transferencia';
+import { proveeHidratacion } from '@core/preferences/hidratacion-por-idioma';
 import { authInterceptor } from '@core/http/interceptor/auth.interceptor';
 import { captchaInterceptor } from '@core/http/interceptor/captcha.interceptor';
 import { preferenciasInterceptor } from '@core/http/interceptor/preferencias.interceptor';
@@ -73,38 +68,14 @@ export const appConfig: ApplicationConfig = {
     ),
 
     /**
-     * Hidratación INCREMENTAL.
+     * Hidratación INCREMENTAL, solo si el cliente arranca en el idioma del prerender (español).
      *
      * <p>El HTML de las páginas públicas se genera al construir y lo sirve nginx como fichero estático.
-     * Esto hace que el navegador lo aproveche en vez de tirarlo y volver a pintarlo: la página se ve
-     * antes y no parpadea.
-     *
-     * <p>«Incremental» quiere decir que cada bloque marcado con `@defer (hydrate on ...)` no descarga su
-     * código hasta que hace falta —al aparecer en pantalla, al pasar el ratón, al pulsar—. El pie de
-     * página, el chat o el carrusel de abajo del todo dejan de pesar en el arranque, que es justo lo que
-     * hacía lento al front anterior.
+     * Hidratarlo evita el parpadeo y no repite las peticiones; cada `@defer (hydrate on …)` no descarga su
+     * código hasta que hace falta. Con otro idioma NO se hidrata (el HTML está en español y se quedaría a
+     * medias): se pinta en el cliente. Detalle y motivo en `hidratacion-por-idioma.ts` y CLAUDE.md §6.
      */
-    provideClientHydration(
-      withIncrementalHydration(),
-      /**
-       * Las peticiones hechas al generar el HTML viajan DENTRO del documento y el navegador las
-       * reaprovecha en vez de repetirlas nada más arrancar.
-       *
-       * <p>Sin esto, el prerenderizado sirve de poco: la página llega pintada y acto seguido pide otra
-       * vez los mismos datos, con el parpadeo correspondiente. `includePostRequests` se deja apagado a
-       * propósito —una petición que escribe no se puede servir de una caché— y las cabeceras no se
-       * incluyen porque llevan la credencial.
-       *
-       * <p>El FILTRO es lo que impide servir precios de otra persona: lo guardado se calculó en español
-       * y a dólares, y la clave de la caché no mira las cabeceras donde viajan el idioma y la moneda.
-       * Está explicado con detalle en el propio filtro.
-       */
-      withHttpTransferCacheOptions({
-        includePostRequests: false,
-        includeHeaders: [],
-        filter: filtraLaCacheDeTransferencia,
-      }),
-    ),
+    ...proveeHidratacion(),
 
     proveeNucleo(),
 

@@ -308,6 +308,25 @@ equivalentes de Safari y Firefox, **recarga una vez**. Ojo con los `@defer`: en 
 como un `NG0750` SIN mensaje ni causa, y también se reconoce; sin eso, la portada se quedaba sin sus secciones. Apunta la hora en `sessionStorage` y no repite antes de
 un minuto, para no entrar en bucle si el fallo no era de un despliegue. No quites esa guarda.
 
+### El HTML prerenderizado está en español: con otro idioma NO se hidrata
+
+Todas las páginas públicas se prerenderizan en español (al compilar no hay cookie). Quien las carga directamente
+con otro idioma (cookie `nx036-locale=de`, o el idioma de su navegador) recibe ese HTML y, si se hidrata, lo que
+Angular no revisa al arrancar se queda en español: los bloques `@defer (… hydrate on viewport)` conservan el HTML
+del servidor hasta que se disparan (medido en local el 18-dic-2026: «Países a los que enviamos» seguía en español
+hasta bajar a él; los que están en `hidden md:…` no se disparan nunca en móvil), y las peticiones de la caché de
+transferencia se pidieron con `lang=es`. Navegando por dentro de la web no pasa, porque no hay HTML que hidratar.
+
+`core/preferences/hidratacion-por-idioma.ts` (`proveeHidratacion()` en `app.config.ts`) calcula el idioma con el
+que arrancará el cliente —cookie válida, o idioma del navegador con diccionario, la misma regla que
+`PreferenciasService`— y **solo provee `provideClientHydration` si es español** (y siempre en el servidor, que es
+quien emite la información de hidratación). Con otro idioma la página se pinta entera en el cliente, sin caché de
+transferencia: se ve el HTML en español un instante hasta que arranca Angular y luego todo en su idioma. Con
+español no cambia nada (rendimiento, SEO y sin parpadeo intactos). El idioma que llega DESPUÉS de arrancar
+(`/api/geo`, el selector del admin) no necesita esto: los componentes ya hidratados recalculan por signal y los
+bloques diferidos traducen al hidratarse. Probado con `hidratacion-por-idioma.spec.ts`. Si añades un cliente que
+no arranque por `proveeHidratacion`, la regla se pierde.
+
 ### El CSS crítico en línea va APAGADO, y no es un descuido
 
 `optimization.styles.inlineCritical` está a `false` en las cuatro configuraciones que compilan de
