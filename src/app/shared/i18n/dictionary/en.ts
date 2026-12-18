@@ -2782,6 +2782,7 @@ const diccionario: Record<string, string> = {
   'footer.link.terms':        'Terms',
   'footer.link.contact':      'Contact us',
   'breadcrumb.home':           'Home',
+  'breadcrumb.label': 'Breadcrumb',
   'breadcrumb.catalog':        'Catalog',
   'breadcrumb.cart':           'Cart',
   'breadcrumb.about': 'About',

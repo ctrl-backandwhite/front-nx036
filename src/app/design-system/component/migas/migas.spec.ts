@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
+import { PreferenciasService } from '@core/preferences/preferencias';
 import { Migas } from './migas';
 
 @Component({ selector: 'nx-vacia', template: '' })
@@ -34,6 +35,15 @@ describe('Migas', () => {
     // El último paso no es un enlace: ya estás ahí.
     expect(screen.queryByRole('link', { name: 'Cookies' })).toBeNull();
     expect(screen.getByText('Cookies')).toBeInTheDocument();
+  });
+
+  /** El nombre accesible del rastro es texto que lee una persona: sale en su idioma, no en inglés fijo. */
+  it('el nombre accesible del rastro sigue el idioma activo', async () => {
+    await migasEn('/legal');
+    TestBed.inject(PreferenciasService).cambiaIdioma('de');
+    await new Promise((sigue) => setTimeout(sigue, 50));
+
+    expect(await screen.findByRole('navigation', { name: 'Brotkrümelnavigation' })).toBeInTheDocument();
   });
 
   /** Filtrar o abrir una pestaña no es navegar: no añade un paso al rastro. */

@@ -2756,6 +2756,7 @@ const diccionario: Record<string, string> = {
   'footer.link.terms':        'Términos',
   'footer.link.contact':      'Contacto',
   'breadcrumb.home':           'Inicio',
+  'breadcrumb.label': 'Ruta de navegación',
   'breadcrumb.catalog':        'Catálogo',
   'breadcrumb.cart':           'Carrito',
   'breadcrumb.about': 'Nosotros',
