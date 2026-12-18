@@ -286,6 +286,15 @@ pedido. Desde el 18-dic-2026 la fila `cookies` está publicada en los ocho idiom
 2026-12-18); `notice`, `withdrawal` y `terms` están en los ocho idiomas, COMPILADOS y PUBLICADOS en PRE y PRO (18-dic-2026, versión 2026-12-18), con el mismo texto: lo publicado se generó desde `legal-pages.ts`. Al cambiar uno, se cambia aquí y se republica con ese mismo cuerpo, o los dos vuelven a separarse (el aviso legal publicado decía «empresario individual» y «ley española» mientras el compilado ya decía LLC de Wyoming). El 61-2397623 es un EIN: los tres documentos lo llaman así en los ocho idiomas (`documentos-legales-ocho-idiomas.spec.ts`).
 Un idioma nuevo se da de alta desde el panel (guardar crea la fila sin publicar) y sale al pulsar Publicar.
 
+**Alcance UE, idioma y trato (18-dic-2026).** Los seis documentos valen para TODA la UE, no solo España:
+garantía legal mínima de 2 años (Directiva 2019/771; España, 3, solo como ejemplo), ley aplicable de Wyoming
+con Roma I art. 6 y Bruselas I bis (el consumidor demanda en su domicilio), autoridad de datos = la del país
+del usuario (art. 77 RGPD; sin AEPD), sin LSSI-CE, sin edad nacional (14 años) y sin afirmar operador
+económico UE. Trato: es/de/nl/it con tú (du/je/tu), fr con «vous», pt de Portugal con «usted» (tercera
+persona, «o seu», sin brasileñismos), zh con 您 y puntuación de ancho completo; apóstrofos tipográficos en
+fr/it, «e-mail» en pt. Push: Firebase Cloud Messaging directo, sin Expo. `documentos-legales-alcance-ue.spec.ts`
+fija todo esto. Tras cambiar el texto hay que republicar los cinco documentos del panel.
+
 ### Una pestaña de la versión anterior se recarga sola
 
 Cada build parte el código en fragmentos con el contenido en el nombre (`chunk-XXXX.js`), y un despliegue
