@@ -31,6 +31,11 @@ interface OpcionesDto {
 export class RecargaHttpAdapter implements RecargaPort {
   private readonly api = inject(ApiService);
 
+  async paypalActivo(): Promise<Result<boolean, AppError>> {
+    const respuesta = await this.api.get<{ paypal?: boolean }>('/payments/methods');
+    return mapea(respuesta, (dto) => dto?.paypal === true);
+  }
+
   async opciones(divisa: string): Promise<Result<OpcionesDeRecarga, AppError>> {
     const respuesta = await this.api.get<OpcionesDto>('/me/wallet/recharge/options', {
       currency: divisa,

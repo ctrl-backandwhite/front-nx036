@@ -36,6 +36,7 @@ export class CompraStore {
   private readonly _saldo = signal<SaldoDeCartera | null>(null);
   private readonly _metodosGuardados = signal<readonly MetodoGuardado[]>([]);
   private readonly _clavePublicaDePasarela = signal('');
+  private readonly _paypalActivo = signal(false);
 
   readonly direcciones = this._direcciones.asReadonly();
   /** Si ya se sabe qué direcciones hay. Distinto de «no hay»: al arrancar todavía no se sabe. */
@@ -43,6 +44,8 @@ export class CompraStore {
   readonly saldo = this._saldo.asReadonly();
   readonly metodosGuardados = this._metodosGuardados.asReadonly();
   readonly clavePublicaDePasarela = this._clavePublicaDePasarela.asReadonly();
+  /** Si el backend puede cobrar con PayPal. Apagado hasta que conteste que sí. */
+  readonly paypalActivo = this._paypalActivo.asReadonly();
 
   // ── Lo que se ha elegido ─────────────────────────────────────────────────────────────────────
   private readonly _direccionElegida = signal<string | null>(null);
@@ -104,6 +107,10 @@ export class CompraStore {
 
   fijaMetodosGuardados(metodos: readonly MetodoGuardado[]): void {
     this._metodosGuardados.set(metodos);
+  }
+
+  fijaPaypalActivo(activo: boolean): void {
+    this._paypalActivo.set(activo);
   }
 
   fijaClaveDePasarela(clave: string): void {

@@ -29,11 +29,12 @@ export class PreparaLaCompra {
   private readonly sesion = inject(SesionActual);
 
   async ejecuta(): Promise<void> {
-    const [direcciones, saldo, guardados, configuracion] = await Promise.all([
+    const [direcciones, saldo, guardados, configuracion, activos] = await Promise.all([
       this.direcciones.lista(),
       this.cartera.saldo(),
       this.metodos.guardados(),
       this.metodos.configuracion(),
+      this.metodos.activos(),
     ]);
 
     // Sin direcciones —o si la consulta falló— se abre directamente el formulario. El fallo anterior era
@@ -44,7 +45,15 @@ export class PreparaLaCompra {
     this.precargaElCorreo();
 
     this.estado.fijaSaldo(saldo.ok ? saldo.valor : null);
-    this.estado.fijaMetodosGuardados(guardados.ok ? guardados.valor : []);
+    // Si no se pudo preguntar (backend sin el endpoint, red caída) PayPal queda apagado: hoy no
+    // funciona en ningún entorno y ofrecerlo termina en un pago fallido. Tarjeta y saldo siguen.
+    const paypalActivo = activos.ok && activos.valor.paypal;
+    this.estado.fijaPaypalActivo(paypalActivo);
+    // Un PayPal guardado tampoco se ofrece ni se preselecciona con PayPal apagado.
+    const guardadosOfrecidos = guardados.ok
+      ? guardados.valor.filter((metodo) => paypalActivo || metodo.clase !== 'PAYPAL')
+      : [];
+    this.estado.fijaMetodosGuardados(guardadosOfrecidos);
     this.preseleccionaElMetodo();
 
     // Se GUARDA la clave, pero NO se descarga la pasarela: eso lo hace `PreparaLaPasarela` cuando se

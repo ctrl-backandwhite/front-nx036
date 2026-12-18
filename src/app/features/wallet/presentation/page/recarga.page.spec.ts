@@ -29,7 +29,7 @@ const RECARGA_SIMULADA = {
 };
 
 describe('RecargaPage', () => {
-  const inicia = { opciones: vi.fn(), ejecuta: vi.fn() };
+  const inicia = { opciones: vi.fn(), ejecuta: vi.fn(), paypalActivo: vi.fn() };
   const confirma = { simulada: vi.fn(), ejecuta: vi.fn() };
 
   const monta = () =>
@@ -52,13 +52,22 @@ describe('RecargaPage', () => {
     enEspanol();
     vi.resetAllMocks();
     inicia.opciones.mockResolvedValue(exito(OPCIONES));
+    inicia.paypalActivo.mockResolvedValue(true);
   });
 
   it('empieza pidiendo con qué se quiere pagar', async () => {
     await monta();
 
     expect(await screen.findByLabelText(/Tarjeta/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/PayPal/)).toBeInTheDocument();
+    expect(await screen.findByLabelText(/PayPal/)).toBeInTheDocument();
+  });
+
+  it('con PayPal inactivo solo ofrece la tarjeta', async () => {
+    inicia.paypalActivo.mockResolvedValue(false);
+    await monta();
+
+    expect(await screen.findByLabelText(/Tarjeta/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/PayPal/)).toBeNull();
   });
 
   it('enseña los importes sugeridos que redondeó el backend', async () => {
