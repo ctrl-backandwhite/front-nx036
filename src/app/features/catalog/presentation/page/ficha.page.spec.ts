@@ -403,6 +403,63 @@ describe('FichaPage', () => {
   });
 
   /**
+   * Con el vídeo abierto, elegir un color tiene que SACAR del vídeo y enseñar la foto del color: antes
+   * el reproductor se quedaba y parecía que el color no se había aplicado. Vale con una foto que ya
+   * está en la galería y con una que no.
+   */
+  it('elegir un color con el vídeo abierto sale del vídeo y enseña la foto del color', async () => {
+    const conVideoYColores = ficha({
+      urlDeVideo: 'clip.mp4',
+      imagenes: [
+        { id: 'i1', direccion: 'a.jpg', posicion: 0, papel: 'MAIN' },
+        { id: 'i2', direccion: 'b.jpg', posicion: 1, papel: 'GALLERY' },
+      ],
+      ejesDeVariante: [
+        {
+          id: 'color',
+          nombreZh: '颜色',
+          nombre: 'Color',
+          posicion: 0,
+          valores: [
+            { id: 'c1', valorZh: '红色', valor: 'Rojo', imagen: 'b.jpg', posicion: 0 },
+            { id: 'c2', valorZh: '蓝色', valor: 'Azul', imagen: 'z.jpg', posicion: 1 },
+          ],
+        },
+      ],
+      variantes: [
+        { id: 'v1', existencias: 3, opciones: { Color: 'Rojo' }, activa: true },
+        { id: 'v2', existencias: 1, opciones: { Color: 'Azul' }, activa: true },
+      ],
+    });
+    const { vista } = await monta({ laFicha: conVideoYColores });
+    const abreElVideo = async () => {
+      await userEvent.click(vista.container.querySelector<HTMLElement>('button:has(video)')!);
+      vista.fixture.detectChanges();
+      expect(vista.container.querySelector('video[controls]')).not.toBeNull();
+    };
+
+    // Color cuya foto ESTÁ en la galería.
+    await abreElVideo();
+    await userEvent.click(screen.getByTitle('Rojo'));
+    vista.fixture.detectChanges();
+    expect(vista.container.querySelector('video[controls]')).toBeNull();
+    expect(vista.container.querySelector('#nx-pdp-main-img')).toHaveAttribute('src', 'b.jpg');
+
+    // Color cuya foto NO está en la galería.
+    await abreElVideo();
+    await userEvent.click(screen.getByTitle('Azul'));
+    vista.fixture.detectChanges();
+    expect(vista.container.querySelector('video[controls]')).toBeNull();
+    expect(vista.container.querySelector('#nx-pdp-main-img')).toHaveAttribute('src', 'z.jpg');
+
+    // Y volver a elegir el MISMO color (la señal de la foto no cambia) también sale del vídeo.
+    await abreElVideo();
+    await userEvent.click(screen.getByTitle('Azul'));
+    vista.fixture.detectChanges();
+    expect(vista.container.querySelector('video[controls]')).toBeNull();
+  });
+
+  /**
    * La galería es zona de soltar SOLO para el administrador: al arrastrar una foto de variante
    * encima, se resalta para decir que ahí se puede soltar. (Que soltarla la copie de verdad se prueba
    * sobre `AccionesDeAdmin`, que es quien lo hace.)

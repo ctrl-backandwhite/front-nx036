@@ -106,7 +106,27 @@ describe('GaleriaFicha', () => {
     expect(vista.container.textContent).not.toContain('1 / 1');
   });
 
-  /** En una pantalla táctil no hay flechas: se pasa deslizando, que es el gesto que ya se espera. */
+  /** Las flechas también están en el móvil (pequeñas, 28 px), sin la clase que las ocultaba. */
+  it('las flechas existen en móvil, no se ocultan y cambian la foto', async () => {
+    const vista = await render(GaleriaFicha, {
+      inputs: { fotos: FOTOS, titulo: 'Gorro', activa: 0 },
+    });
+    const sig = vista.container.querySelector<HTMLElement>('[data-testid="flecha-siguiente"]')!;
+    const ant = vista.container.querySelector<HTMLElement>('[data-testid="flecha-anterior"]')!;
+    for (const f of [sig, ant]) {
+      expect(f.classList.contains('hidden')).toBe(false);
+      expect(f.className).toContain('h-7');
+      expect(f.getAttribute('aria-label')).toBeTruthy();
+    }
+    await userEvent.click(sig);
+    vista.fixture.detectChanges();
+    expect(screen.getByAltText('Gorro')).toHaveAttribute('src', 'b.jpg');
+    await userEvent.click(ant);
+    vista.fixture.detectChanges();
+    expect(screen.getByAltText('Gorro')).toHaveAttribute('src', 'a.jpg');
+  });
+
+  /** Se pasa deslizando, que es el gesto que ya se espera. */
   it('se pasa de foto deslizando', async () => {
     const vista = await render(GaleriaFicha, {
       inputs: { fotos: FOTOS, titulo: 'Gorro', activa: 0 },
@@ -212,6 +232,35 @@ describe('GaleriaFicha', () => {
     reproductor.muted = false;
     reproductor.dispatchEvent(new Event('volumechange'));
     expect(reproductor.muted).toBe(true);
+  });
+
+  /** Una petición de foto desde fuera, o un cambio de la activa, saca del vídeo y enseña la foto. */
+  it('con el vídeo abierto, una petición de foto o un cambio de activa lo cierran', async () => {
+    const base = { fotos: FOTOS, titulo: 'Gorro', activa: 0, urlDelVideo: 'v.mp4', peticionDeFoto: 0 };
+    const vista = await render(GaleriaFicha, { inputs: base });
+    const abre = async () => {
+      await userEvent.click(vista.container.querySelector<HTMLElement>('button:has(video)')!);
+      vista.fixture.detectChanges();
+      expect(vista.container.querySelector('video[controls]')).not.toBeNull();
+    };
+
+    await abre();
+    await vista.rerender({ inputs: { ...base, peticionDeFoto: 1 } });
+    expect(vista.container.querySelector('video[controls]')).toBeNull();
+    expect(screen.getByAltText('Gorro')).toBeTruthy();
+
+    await abre();
+    await vista.rerender({ inputs: { ...base, peticionDeFoto: 1, activa: 2 } });
+    expect(vista.container.querySelector('video[controls]')).toBeNull();
+  });
+
+  it('abrir el vídeo no lo cierra solo si nadie pide otra foto', async () => {
+    const vista = await render(GaleriaFicha, {
+      inputs: { fotos: FOTOS, titulo: 'Gorro', activa: 0, urlDelVideo: 'v.mp4', peticionDeFoto: 3 },
+    });
+    await userEvent.click(vista.container.querySelector<HTMLElement>('button:has(video)')!);
+    vista.fixture.detectChanges();
+    expect(vista.container.querySelector('video[controls]')).not.toBeNull();
   });
 
   it('el administrador puede quitar el vídeo', async () => {
