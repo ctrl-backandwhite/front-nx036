@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { version as versionDelPaquete } from '../../../../package.json';
 import { PieSitio } from './pie-sitio';
 import { CONTENEDOR_DE_PAGINA } from './contenedor-de-pagina';
 
@@ -36,6 +37,20 @@ describe('PieSitio', () => {
     await usuario.click(screen.getByRole('button', { name: t('footer.link.cookie_prefs') }));
 
     expect(aperturas).toBe(1);
+  });
+
+  /** La versión sale del package.json y va con la insignia «Alfa», también en el teléfono. */
+  it('pinta la versión del paquete con la insignia Alfa, sin esconderla en móvil', async () => {
+    const { container } = await render(PieSitio, { providers: [provideRouter([])] });
+    const t = TestBed.inject(TraduccionService).t;
+
+    const version = container.querySelector('[data-testid="version-del-sitio"]') as HTMLElement;
+    expect(version.textContent?.trim()).toBe(`v${versionDelPaquete}`);
+    expect(versionDelPaquete).toBe('0.1.0-alpha.1');
+    const insignia = container.querySelector('[data-testid="insignia-alfa"]') as HTMLElement;
+    expect(insignia.textContent?.trim()).toBe(t('footer.alpha'));
+    expect(insignia.className).toContain('badge');
+    expect(version.className).not.toContain('hidden');
   });
 
   /** La cuenta oficial de Instagram la dio el titular el 17-dic-2026; se abre aparte, sin ceder el origen. */

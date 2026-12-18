@@ -130,6 +130,7 @@ const CONFIRMACION_MS = 2000;
               [pasePasando]="pase.corriendo()"
               [puedeEditar]="sesion.puedeRevisarFichas()"
               [activa]="fotoActiva()"
+              [peticionDeFoto]="peticionDeFoto()"
               (activaChange)="eligeFoto($event)"
               (interactua)="pase.cancela()"
               (borraImagen)="admin.borraImagen($event, () => quitaFotos([$event]))"
@@ -234,6 +235,8 @@ export class FichaPage {
   protected readonly huecos = [0, 1, 2, 3, 4, 5];
 
   protected readonly fotoActiva = signal(0);
+  /** Sube en cada color elegido con foto: la galería sale del vídeo aunque la foto no cambie. */
+  protected readonly peticionDeFoto = signal(0);
   protected readonly anadiendo = signal(false);
   protected readonly anadido = signal(false);
   protected readonly arrastrandoFoto = signal(false);
@@ -443,6 +446,7 @@ export class FichaPage {
     if (!elegido.foto) {
       return;
     }
+    this.peticionDeFoto.update((n) => n + 1);
     const posicion = posicionEnLaGaleria(this.galeria(), elegido.foto);
     if (posicion >= 0) {
       this.fotoActiva.set(posicion);

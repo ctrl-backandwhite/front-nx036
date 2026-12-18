@@ -974,6 +974,7 @@ const diccionario: Record<string, string> = {
   'footer.link.withdrawal': 'Rückgabe und Widerruf',
   'footer.link.account_deletion': 'Mein Konto löschen',
   'footer.link.cookie_prefs': 'Cookie-Einstellungen',
+  'footer.alpha': 'Alpha',
   'cookies.table.title': 'Von uns verwendete Cookies',
   'cookies.table.name': 'Name',
   'cookies.table.owner': 'Gesetzt von',
