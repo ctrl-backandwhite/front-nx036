@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { Injector, signal } from '@angular/core';
 import { Result, exito, fallo } from '@shared/result/result';
 import { AppError, creaError } from '@shared/error/app-error';
 import { LineaDeCarrito } from '@features/cart/domain/model/linea-de-carrito';
@@ -8,6 +8,10 @@ import { CobroConTarjetaGuardada, CobroIniciado } from '../../domain/model/pago'
 import { DireccionDeEnvio, DireccionGuardada, MetodoDePago, PedidoCreado, SolicitudDePedido } from '../../domain/model/pedido';
 import { DIRECCIONES_DE_ENVIO_PORT, PEDIDO_PORT } from '../../domain/port/pedido.port';
 import { PAGO_CON_TARJETA_GUARDADA_PORT, PAGO_PORT } from '../../domain/port/pago.port';
+import {
+  IntentoDeCompra,
+  MEMORIA_DEL_INTENTO_PORT,
+} from '../../domain/port/memoria-del-intento.port';
 import { PASARELA_DE_PAGO_PORT } from '../../domain/port/pasarela-de-pago.port';
 import { COTIZACION_DE_LA_COMPRA_PORT } from '../../domain/port/cotizacion-de-la-compra.port';
 import { CompraStore, DIRECCION_NUEVA } from '../state/compra.store';
@@ -20,9 +24,11 @@ const ITEMS = [{ productId: 'p1', variantId: 'v1', cantidad: 2 }];
 class PedidosFalsos {
   ultima: SolicitudDePedido | null = null;
   veces = 0;
+  readonly claves: string[] = [];
   error: AppError | null = null;
-  async crea(solicitud: SolicitudDePedido): Promise<Result<PedidoCreado, AppError>> {
+  async crea(solicitud: SolicitudDePedido, clave?: string): Promise<Result<PedidoCreado, AppError>> {
     this.ultima = solicitud;
+    this.claves.push(clave ?? '');
     this.veces += 1;
     return this.error ? fallo(this.error) : exito({ id: 'o1' });
   }
@@ -44,11 +50,17 @@ class DireccionesFalsas {
 
 class PagosFalsos {
   readonly llamadas: string[] = [];
+  readonly claves: string[] = [];
   respuesta: CobroIniciado = { id: 'c1', idDePedido: 'o1' };
   error: AppError | null = null;
   errorAlConfirmar: AppError | null = null;
-  async inicia(idDePedido: string, metodo: MetodoDePago): Promise<Result<CobroIniciado, AppError>> {
+  async inicia(
+    idDePedido: string,
+    metodo: MetodoDePago,
+    clave?: string,
+  ): Promise<Result<CobroIniciado, AppError>> {
     this.llamadas.push(`inicia:${idDePedido}:${metodo}`);
+    this.claves.push(clave ?? '');
     return this.error ? fallo(this.error) : exito(this.respuesta);
   }
   async confirma(o: string, c: string): Promise<Result<void, AppError>> {
@@ -91,6 +103,20 @@ class PasarelaFalsa {
   }
 }
 
+/** El almacén de la pestaña: se comparte entre dos «cargas de la página» para simular la vuelta de la pasarela. */
+class MemoriaFalsa {
+  guardado: IntentoDeCompra | null = null;
+  lee(): IntentoDeCompra | null {
+    return this.guardado;
+  }
+  guarda(intento: IntentoDeCompra): void {
+    this.guardado = { ...intento };
+  }
+  borra(): void {
+    this.guardado = null;
+  }
+}
+
 class CarritoFalso {
   readonly lineas = signal<readonly LineaDeCarrito[]>([]);
   readonly quitadas: string[] = [];
@@ -113,7 +139,7 @@ class ValoracionFalsa {
   }
 }
 
-function monta({ conDireccion = true } = {}) {
+function monta({ conDireccion = true, memoria = new MemoriaFalsa() } = {}) {
   const pedidos = new PedidosFalsos();
   const direcciones = new DireccionesFalsas();
   const pagos = new PagosFalsos();
@@ -130,6 +156,7 @@ function monta({ conDireccion = true } = {}) {
       { provide: PASARELA_DE_PAGO_PORT, useValue: pasarela },
       { provide: CARRITO_COMPARTIDO_PORT, useValue: carrito },
       { provide: COTIZACION_DE_LA_COMPRA_PORT, useValue: valoracion },
+      { provide: MEMORIA_DEL_INTENTO_PORT, useValue: memoria },
       CompraStore,
       PreparaLaPasarela,
       RetiraLoQueYaNoEsta,
@@ -148,6 +175,7 @@ function monta({ conDireccion = true } = {}) {
     pasarela,
     carrito,
     valoracion,
+    memoria,
     estado,
     caso: TestBed.inject(RealizaElPedido),
   };
@@ -508,5 +536,92 @@ describe('lo que se manda al crear el pedido', () => {
 
     expect(await caso.ejecuta(ITEMS)).toEqual({ tipo: 'error' });
     expect(pedidos.veces).toBe(0);
+  });
+});
+
+/**
+ * Cada reintento de pago creaba un pedido nuevo: PayPal y Stripe Checkout sacan el navegador del sitio y,
+ * al volver, la aplicación arrancaba de cero con una clave de idempotencia nueva. La clave y el pedido se
+ * recuerdan en la pestaña.
+ */
+describe('el intento sobrevive a la ida y vuelta a la pasarela', () => {
+  /** Una segunda carga de la página: otra instancia del caso de uso, el mismo almacén. */
+  function recarga(): RealizaElPedido {
+    return Injector.create({
+      parent: TestBed.inject(Injector),
+      providers: [{ provide: RealizaElPedido, useClass: RealizaElPedido }],
+    }).get(RealizaElPedido);
+  }
+
+  it('manda la misma clave de idempotencia al crear el pedido y al iniciar el cobro', async () => {
+    const { caso, pedidos, pagos } = monta();
+
+    await caso.ejecuta(ITEMS);
+
+    expect(pedidos.claves[0]).toBeTruthy();
+    expect(pagos.claves[0]).toBe(`${pedidos.claves[0]}:pago:CARD`);
+  });
+
+  it('tras volver de la pasarela, la misma cesta usa la MISMA clave y el MISMO pedido', async () => {
+    const { caso, pedidos, pagos } = monta();
+    pagos.respuesta = { id: 'c1', idDePedido: 'o1', urlDeAprobacion: 'https://checkout.stripe.com/x' };
+    expect(await caso.ejecuta(ITEMS)).toEqual({ tipo: 'en-pasarela' });
+
+    const trasLaVuelta = recarga();
+    await trasLaVuelta.ejecuta(ITEMS);
+
+    expect(pedidos.veces).toBe(1);
+    expect(pagos.claves).toHaveLength(2);
+    expect(pagos.claves[1]).toBe(pagos.claves[0]);
+  });
+
+  it('si el pedido aún no se había creado, la clave guardada se reutiliza al crearlo', async () => {
+    const { caso, pedidos, memoria } = monta();
+    pedidos.error = creaError('error-del-servidor', 'x');
+    await caso.ejecuta(ITEMS);
+    expect(memoria.guardado?.idDePedido).toBeNull();
+
+    pedidos.error = null;
+    await recarga().ejecuta(ITEMS);
+
+    expect(pedidos.claves).toHaveLength(2);
+    expect(pedidos.claves[1]).toBe(pedidos.claves[0]);
+  });
+
+  it('cambiar la cesta da una clave nueva y un pedido nuevo', async () => {
+    const { caso, pedidos, pagos } = monta();
+    pagos.respuesta = { id: 'c1', idDePedido: 'o1', urlDeAprobacion: 'https://checkout.stripe.com/x' };
+    await caso.ejecuta(ITEMS);
+
+    await recarga().ejecuta([{ productId: 'p1', variantId: 'v1', cantidad: 5 }]);
+
+    expect(pedidos.veces).toBe(2);
+    expect(pedidos.claves[1]).not.toBe(pedidos.claves[0]);
+  });
+
+  it('al quedar pagado se borra el intento guardado', async () => {
+    const { caso, memoria } = monta();
+
+    expect((await caso.ejecuta(ITEMS)).tipo).toBe('pagado');
+
+    expect(memoria.guardado).toBeNull();
+  });
+
+  it('al quedar creado con monedero también se borra', async () => {
+    const { caso, memoria, estado } = monta();
+    estado.eligeMetodo('wallet', 'WALLET', null);
+
+    await caso.ejecuta(ITEMS);
+
+    expect(memoria.guardado).toBeNull();
+  });
+
+  it('con la pasarela externa el intento se conserva (hay que volver a él)', async () => {
+    const { caso, memoria, pagos } = monta();
+    pagos.respuesta = { id: 'c1', idDePedido: 'o1', urlDeAprobacion: 'https://checkout.stripe.com/x' };
+
+    await caso.ejecuta(ITEMS);
+
+    expect(memoria.guardado).toMatchObject({ idDePedido: 'o1' });
   });
 });

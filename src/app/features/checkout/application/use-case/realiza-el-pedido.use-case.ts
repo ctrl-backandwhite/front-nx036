@@ -8,6 +8,7 @@ import {
   MetodoDePago,
   SolicitudDePedido,
 } from '../../domain/model/pedido';
+import { IntentoDeCompra, MEMORIA_DEL_INTENTO_PORT } from '../../domain/port/memoria-del-intento.port';
 import { PASARELA_DE_PAGO_PORT } from '../../domain/port/pasarela-de-pago.port';
 import {
   PAGO_CON_TARJETA_GUARDADA_PORT,
@@ -52,10 +53,10 @@ export type ResultadoDeLaCompra =
  * redirigir dejaba a quien volvía atrás sin pagar con un «no hay nada que comprar» y la compra perdida.
  *
  * <p>REINTENTO SIN DUPLICAR. Si el pedido llegó a crearse y falló el cobro, el siguiente intento con la
- * MISMA cesta reutiliza aquel pedido en vez de crear otro. En el front anterior esto lo garantizaba una
- * cabecera de idempotencia; el cliente HTTP de este proyecto todavía no admite cabeceras por petición, así
- * que se recuerda aquí. Está anotado como petición al equipo del núcleo: la protección buena es la del
- * servidor, porque esta se pierde al recargar la página.
+ * MISMA cesta reutiliza aquel pedido en vez de crear otro. El servidor deduplica por la cabecera
+ * `Idempotency-Key`; el intento (firma, clave y pedido) se guarda además en la memoria de la pestaña, y así
+ * sobrevive a la ida y vuelta a PayPal/Stripe (redirección completa) y a las recargas. Sin eso cada
+ * reintento salía con una clave nueva y creaba otro pedido.
  */
 @Injectable()
 export class RealizaElPedido {
@@ -68,6 +69,7 @@ export class RealizaElPedido {
   private readonly preparaLaPasarela = inject(PreparaLaPasarela);
   private readonly retiraLoCaducado = inject(RetiraLoQueYaNoEsta);
   private readonly traduccion = inject(TraduccionService);
+  private readonly memoria = inject(MEMORIA_DEL_INTENTO_PORT);
 
   /**
    * El intento de compra en curso: la cesta que se está comprando, su clave de idempotencia y el pedido
@@ -101,6 +103,7 @@ export class RealizaElPedido {
         // PAGADO: la pantalla vaciaba la cesta, decía «¡Pedido realizado!» y llevaba al pedido viejo, sin
         // cobro y sin mercancía. Comprar lo mismo otra vez es una compra nueva, no un reintento.
         this.intento = null;
+        this.memoria.borra();
       }
       return resultado;
     } finally {
@@ -169,8 +172,15 @@ export class RealizaElPedido {
 
   /** El intento para esta cesta: el mismo si no ha cambiado lo que se compra, nuevo si sí. */
   private intentoPara(firma: string): { firma: string; clave: string; idDePedido: string | null } {
+    // Si la copia en memoria no es de esta cesta, se mira lo recordado en la pestaña: tras volver de la
+    // pasarela el servicio es nuevo y la copia en memoria está vacía.
     if (this.intento?.firma !== firma) {
-      this.intento = { firma, clave: crypto.randomUUID(), idDePedido: null };
+      const recordado: IntentoDeCompra | null = this.memoria.lee();
+      this.intento =
+        recordado?.firma === firma
+          ? { ...recordado }
+          : { firma, clave: crypto.randomUUID(), idDePedido: null };
+      this.memoria.guarda(this.intento);
     }
     return this.intento;
   }
@@ -201,6 +211,7 @@ export class RealizaElPedido {
       return null;
     }
     intento.idDePedido = creado.valor.id;
+    this.memoria.guarda(intento);
     return creado.valor.id;
   }
 

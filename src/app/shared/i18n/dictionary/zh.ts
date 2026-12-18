@@ -1384,6 +1384,7 @@ const diccionario: Record<string, string> = {
   'checkout.return.missing': '缺少付款引用。',
   'checkout.return.err': '无法确认付款',
   'checkout.return.see_order': '查看订单',
+  'checkout.return.notPayable': '此次支付尝试已失效。请返回购物车重新支付。',
   'checkout.back_to_cart': '返回购物车',
   'checkout.error_default': '无法处理订单',
   'checkout.stale_item': '您购物车中的某件商品已不再可用（目录已更新）。我们已将其移除，请检查购物车后重试付款。',

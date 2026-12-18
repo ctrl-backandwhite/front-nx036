@@ -1,12 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { CARRITO_COMPARTIDO_PORT } from '@features/cart/domain/port/carrito-compartido.port';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { MEMORIA_DEL_INTENTO_PORT } from '../../domain/port/memoria-del-intento.port';
 import { PAGO_PORT } from '../../domain/port/pago.port';
 
 /** Cómo acabó el retorno de la pasarela. */
 export type ResultadoDelRetorno =
   | { readonly tipo: 'confirmado' }
-  | { readonly tipo: 'error'; readonly mensaje: string };
+  | {
+      readonly tipo: 'error';
+      readonly mensaje: string;
+      /** El servidor ya canceló o caducó ese pedido: no se puede pagar y hay que empezar de nuevo. */
+      readonly noPagable?: boolean;
+    };
 
 /**
  * Cierra el cobro cuando quien paga vuelve de la pasarela.
@@ -23,6 +29,7 @@ export class ConfirmaElPago {
   private readonly pagos = inject(PAGO_PORT);
   private readonly carrito = inject(CARRITO_COMPARTIDO_PORT);
   private readonly traduccion = inject(TraduccionService);
+  private readonly memoria = inject(MEMORIA_DEL_INTENTO_PORT);
 
   async ejecuta(
     idDePedido: string,
@@ -39,11 +46,19 @@ export class ConfirmaElPago {
     }
     const resultado = await this.pagos.confirma(idDePedido, idDeCobro);
     if (!resultado.ok) {
+      if (resultado.error.codigo === 'ORDER_NOT_PAYABLE') {
+        // Pedido cancelado por un intento posterior o caducado: el intento guardado apunta a él y
+        // reutilizarlo daría el mismo rechazo. Se olvida para que la próxima compra sea nueva.
+        this.memoria.borra();
+        return { tipo: 'error', mensaje: this.traduccion.t('checkout.return.notPayable'), noPagable: true };
+      }
       return {
         tipo: 'error',
         mensaje: resultado.error.mensaje || this.traduccion.t('checkout.return.err'),
       };
     }
+    // Pagado: ese intento está cerrado. Si no, la misma cesta devolvería el pedido ya PAID.
+    this.memoria.borra();
     this.carrito.vacia();
     return { tipo: 'confirmado' };
   }

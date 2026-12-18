@@ -7,6 +7,7 @@ import {
   PAGO_CON_TARJETA_GUARDADA_PORT,
   PAGO_PORT,
 } from './domain/port/pago.port';
+import { MEMORIA_DEL_INTENTO_PORT } from './domain/port/memoria-del-intento.port';
 import { PASARELA_DE_PAGO_PORT } from './domain/port/pasarela-de-pago.port';
 import { DIRECCIONES_DE_ENVIO_PORT, PEDIDO_PORT } from './domain/port/pedido.port';
 import { REFERIDO_PORT } from './domain/port/referido.port';
@@ -22,6 +23,7 @@ import {
   DireccionesDeEnvioHttpAdapter,
   PedidoHttpAdapter,
 } from './infrastructure/pedido-http.adapter';
+import { MemoriaDelIntentoEnSesionAdapter } from './infrastructure/memoria-del-intento-en-sesion.adapter';
 import { ReferidoHttpAdapter } from './infrastructure/referido-http.adapter';
 import { StripeAdapter } from './infrastructure/stripe.adapter';
 import { CompraStore } from './application/state/compra.store';
@@ -78,6 +80,9 @@ export function proveeCheckout(): EnvironmentProviders {
     { provide: METODOS_DE_PAGO_PORT, useFactory: () => inject(MetodosDePagoHttpAdapter) },
     ReferidoHttpAdapter,
     { provide: REFERIDO_PORT, useFactory: () => inject(ReferidoHttpAdapter) },
+
+    MemoriaDelIntentoEnSesionAdapter,
+    { provide: MEMORIA_DEL_INTENTO_PORT, useFactory: () => inject(MemoriaDelIntentoEnSesionAdapter) },
 
     // La ÚNICA línea del proyecto que decide que la pasarela es Stripe.
     StripeAdapter,
