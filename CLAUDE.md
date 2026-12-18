@@ -286,6 +286,18 @@ pedido, así que mientras no haya una fila `cookies` publicada en pt, zh, fr, de
 solo hay es y en, en PRE y en PRO) el visitante ve el español publicado y no el compilado. Lo mismo vale para
 `notice` y `withdrawal`, que siguen solo en es y en.
 
+### Una pestaña de la versión anterior se recarga sola
+
+Cada build parte el código en fragmentos con el contenido en el nombre (`chunk-XXXX.js`), y un despliegue
+retira los anteriores. Una pestaña abierta antes —o una página nueva que pide un fragmento a un pod viejo en
+los segundos en que conviven— recibe un 404 al cargar una pantalla o un `@defer`, y se queda a medias sin
+ningún aviso: el 17-dic-2026 en PRO, la portada sin productos y el botón de Google sin responder.
+
+`core/error/fragmentos-caducados.ts` sustituye al `ErrorHandler` de Angular (hereda de él: el resto de fallos
+siguen yendo a la consola) y, cuando el fallo es «Failed to fetch dynamically imported module» o sus
+equivalentes de Safari y Firefox, **recarga una vez**. Apunta la hora en `sessionStorage` y no repite antes de
+un minuto, para no entrar en bucle si el fallo no era de un despliegue. No quites esa guarda.
+
 ### El CSS crítico en línea va APAGADO, y no es un descuido
 
 `optimization.styles.inlineCritical` está a `false` en las cuatro configuraciones que compilan de

@@ -27,10 +27,14 @@ import { preferenciasInterceptor } from '@core/http/interceptor/preferencias.int
 import { reintentoAlConstruirInterceptor } from '@core/http/interceptor/reintento-al-construir.interceptor';
 import { testigoDeCompilacionInterceptor } from '@core/http/interceptor/testigo-de-compilacion.interceptor';
 import { respuestaHtmlInterceptor } from '@core/http/interceptor/respuesta-html.interceptor';
+import { proveeRecargaPorFragmentoCaducado } from '@core/error/fragmentos-caducados';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Tras un despliegue, una pestaña abierta pide fragmentos que ya no existen y se queda a medias sin
+    // decir nada (la portada sin productos, botones que no responden). Esto recarga UNA vez.
+    proveeRecargaPorFragmentoCaducado(),
 
     provideRouter(
       routes,
