@@ -56,6 +56,45 @@ describe('los ocho diccionarios dicen lo mismo', () => {
     });
   }
 
+  /**
+   * Los marcadores de interpolación son parte del contrato: `{n}`, `{{x}}`… Si un idioma pierde uno, la
+   * frase sale sin el dato («Gana un % de comisión»); si inventa otro, se pinta literal con las llaves.
+   * Con una cifra escrita a mano en su lugar pasa lo peor: tampoco se ve, y el dato queda congelado.
+   */
+  const marcadores = (texto: string): string =>
+    (texto.match(/\{\{?\s*\w+\s*\}?\}/g) ?? []).map((m) => m.replace(/\s/g, '')).sort().join(' ');
+
+  for (const [nombre, diccionario] of Object.entries(otros)) {
+    it(`${nombre} usa los mismos marcadores de interpolación que el español`, () => {
+      const distintas = clavesEs
+        .filter((clave) => clave in diccionario)
+        .filter((clave) => marcadores(es[clave]) !== marcadores(diccionario[clave]));
+
+      expect(distintas).toEqual([]);
+    });
+  }
+
+  /**
+   * Un texto que sale idéntico al inglés en un idioma que no es el inglés es casi siempre una cadena que
+   * se quedó sin traducir (pasó con el panel de mentores y de academia en cinco idiomas). Solo se miran
+   * las FRASES —con espacios y longitud—: «Email», «Total» o «Stock» son préstamos legítimos.
+   */
+  for (const nombre of ['pt', 'fr', 'it', 'de', 'nl', 'zh']) {
+    it(`${nombre} no deja frases en inglés sin traducir`, () => {
+      const diccionario = todos[nombre];
+      const sinTraducir = clavesEs.filter(
+        (clave) =>
+          diccionario[clave] === en[clave] &&
+          en[clave] !== es[clave] &&
+          en[clave].length >= 18 &&
+          / /.test(en[clave]) &&
+          !en[clave].includes('[{'),
+      );
+
+      expect(sinTraducir).toEqual([]);
+    });
+  }
+
   it('el diccionario de referencia no está vacío', () => {
     // Si un día el import se rompe y llega un objeto vacío, las comprobaciones de arriba pasarían
     // todas sin comprobar nada.

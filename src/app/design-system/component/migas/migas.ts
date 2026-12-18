@@ -49,7 +49,7 @@ function legible(trozo: string): string {
   template: `
     @if (!(rastro().length === 0 && ocultaInicio())) {
       <nav
-        aria-label="Breadcrumb"
+        [attr.aria-label]="t('breadcrumb.label')"
         class="text-[12px] text-ink-500 flex items-center gap-1.5 mb-3 flex-wrap"
       >
         @if (!ocultaInicio()) {

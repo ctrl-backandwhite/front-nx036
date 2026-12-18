@@ -80,20 +80,20 @@ export const ABOUT: Record<string, DocContent> = {
     sections: [
       { h: 'A nossa missão', p: ['Democratizar o acesso ao abastecimento global: que qualquer pessoa possa comprar produtos ao preço de origem, sem contactos, sem volumes mínimos e sem surpresas na alfândega.'] },
       { h: 'O que fazemos', p: ['Selecionamos catálogos de fornecedores fiáveis, traduzimos cada ficha em 8 idiomas, calculamos o preço por país — com impostos e envio incluídos — em várias moedas, e tratamos da encomenda de ponta a ponta: abastecemo-la com o fornecedor e damos-lhe o rastreio até à sua porta.'] },
-      { h: 'Como funciona', p: ['Escolhe o produto no nosso catálogo e paga o preço que vê, sem encargos na entrega. Nós compramo-lo ao fornecedor, preparamo-lo e enviamo-lo com número de rastreio. Quantas mais unidades levar do mesmo produto, menor é o preço por unidade: a tabela de quantidades de cada ficha di-lo antes de pagar.'] },
+      { h: 'Como funciona', p: ['Escolha o produto no nosso catálogo e pague o preço que vê, sem encargos na entrega. Nós compramo-lo ao fornecedor, preparamo-lo e enviamo-lo com número de rastreio. Quantas mais unidades levar do mesmo produto, menor é o preço por unidade: a tabela de quantidades de cada ficha di-lo antes de pagar.'] },
       { h: 'Os nossos valores', p: ['Transparência nos preços e comissões, fornecedores verificados com indicadores de entrega e uma plataforma segura e multilingue.'] },
       { h: 'Contacto', p: ['Quer saber mais? Escreva-nos a partir da página de contacto e a nossa equipa responderá.'] },
     ],
   },
   zh: {
     title: '关于我们',
-    intro: 'NX036 是一个跨境电商平台,您可以在这里直接按件购买,没有起订量。我们从源头甄选经过审核的供应商的爆款商品,并在自有网站上以最终价格出售:商品、税费和国际运费全部包含在内。我们去除中间商和加价环节,让您海外购物像在本地购物一样简单。',
+    intro: 'NX036 是一个跨境电商平台，您可以在这里直接按件购买，没有起订量。我们从源头甄选经过审核的供应商的爆款商品，并在自有网站上以最终价格出售：商品、税费和国际运费全部包含在内。我们去除中间商和加价环节，让您海外购物像在本地购物一样简单。',
     sections: [
-      { h: '我们的使命', p: ['让全球采购人人可及:任何人都能以源头价格购买商品,无需人脉、无需起订量,清关也不会有意外费用。'] },
-      { h: '我们做什么', p: ['我们甄选可靠供应商的目录,将每件商品的信息翻译成 8 种语言,按国家以多种货币计算含税含运的价格,并全程负责订单:我们向供应商采购,并提供直到您家门口的物流跟踪。'] },
-      { h: '运作方式', p: ['您在我们的目录中挑选商品,按所见价格付款,收货时无需再付任何费用。我们向供应商采购、打包并发货,并提供跟踪单号。同一商品购买的件数越多,单价越低:每件商品的数量价格表在付款前就会写明。'] },
-      { h: '我们的价值观', p: ['价格与佣金透明、供应商经过审核并具备交付指标,以及一个安全的多语言平台。'] },
-      { h: '联系我们', p: ['想了解更多?请通过联系页面给我们留言,我们的团队会尽快回复。'] },
+      { h: '我们的使命', p: ['让全球采购人人可及：任何人都能以源头价格购买商品，无需人脉、无需起订量，清关也不会有意外费用。'] },
+      { h: '我们做什么', p: ['我们甄选可靠供应商的目录，将每件商品的信息翻译成 8 种语言，按国家以多种货币计算含税含运的价格，并全程负责订单：我们向供应商采购，并提供直到您家门口的物流跟踪。'] },
+      { h: '运作方式', p: ['您在我们的目录中挑选商品，按所见价格付款，收货时无需再付任何费用。我们向供应商采购、打包并发货，并提供跟踪单号。同一商品购买的件数越多，单价越低：每件商品的数量价格表在付款前就会写明。'] },
+      { h: '我们的价值观', p: ['价格与佣金透明、供应商经过审核并具备交付指标，以及一个安全的多语言平台。'] },
+      { h: '联系我们', p: ['想了解更多？请通过联系页面给我们留言，我们的团队会尽快回复。'] },
     ],
   },
   fr: {
