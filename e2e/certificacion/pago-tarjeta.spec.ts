@@ -214,9 +214,12 @@ async function apruebaLaSesion(page: Page, esperado: { valor: number; simbolo: s
     cobrado = aNumero(await suya.innerText())
     await suya.click()
   } else {
+    // Desde dic-2026 la página hospedada ya no lista las líneas del pedido: el importe sale solo en el
+    // total grande de la cabecera («70,94 €»). Se acepta cualquiera de las dos formas.
     const linea = page.getByRole('listitem').first()
-    await linea.waitFor({ state: 'visible', timeout: 60_000 })
-    cobrado = aNumero((await linea.innerText()).split('\n').pop() ?? '')
+      .or(page.getByText(/^\s*[€$]?\s?\d[\d.,]*\s?[€$]?\s*$/).first())
+    await linea.first().waitFor({ state: 'visible', timeout: 60_000 })
+    cobrado = aNumero((await linea.first().innerText()).split('\n').pop() ?? '')
   }
   expect(cobrado, `Stripe cobra ${cobrado} y el checkout decía ${esperado.valor}`)
     .toBeCloseTo(esperado.valor, 2)
@@ -224,26 +227,33 @@ async function apruebaLaSesion(page: Page, esperado: { valor: number; simbolo: s
 
 /** Rellena el formulario hospedado de Stripe. Sus campos son de la página, no de un iframe. */
 async function pagaCon(page: Page, numero: string) {
-  // Por el NOMBRE accesible, no por el identificador: los identificadores internos de la pasarela
-  // (#cardNumber y compañía) no están en la versión que sirve hoy; los rótulos sí.
-  await page.getByRole('textbox', { name: /card number/i }).fill(numero)
-  await page.getByRole('textbox', { name: /expiration/i }).fill('12 / 34')
-  await page.getByRole('textbox', { name: /cvc/i }).fill('123')
-  const titular = page.getByRole('textbox', { name: /cardholder name/i })
+  // Por el NOMBRE accesible, no por el identificador interno de la pasarela.
+  //
+  // Desde dic-2026 la página hospedada mete el formulario —la opción «Tarjeta», los campos y el botón
+  // «Pagar»— dentro de un iframe («Marco de formulario integrado seguro» / «Secure embedded form frame»),
+  // con la tarjeta plegada tras un botón «Tarjeta» junto a Klarna, Revolut… y los rótulos en el idioma del
+  // navegador. Sin entrar en el iframe, ningún campo existe para la prueba aunque se vea en pantalla.
+  await page.waitForLoadState('networkidle').catch(() => undefined)
+  const marcos = page.locator('iframe[title*="formulario integrado" i], iframe[title*="embedded form" i]')
+  const zona = (await marcos.count()) ? page.frameLocator('iframe[title*="formulario integrado" i], iframe[title*="embedded form" i]').first() : page
+  const opcionTarjeta = zona.getByRole('button', { name: /^(card|tarjeta)\b/i })
+  if (await opcionTarjeta.count()) {
+    await opcionTarjeta.first().click()
+  }
+  const numeroDeTarjeta = zona.getByRole('textbox', { name: /card number|número de (la )?tarjeta/i })
+  await numeroDeTarjeta.first().waitFor({ state: 'visible', timeout: 30_000 })
+  await numeroDeTarjeta.first().fill(numero)
+  await zona.getByRole('textbox', { name: /expiration|caducidad|vencimiento/i }).first().fill('12 / 34')
+  await zona.getByRole('textbox', { name: /cvc|código de seguridad/i }).first().fill('123')
+  const titular = zona.getByRole('textbox', { name: /cardholder name|titular/i })
   if (await titular.count()) {
-    await titular.fill('Certificacion NX036')
+    await titular.first().fill('Certificacion NX036')
   }
-  const pais = page.getByRole('combobox', { name: /country or region/i })
-  if (await pais.count()) {
-    await pais.selectOption({ label: 'Spain' }).catch(() => undefined)
-  }
-  const cp = page.getByRole('textbox', { name: /postal code|zip/i })
+  const cp = zona.getByRole('textbox', { name: /postal code|zip|código postal/i })
   if (await cp.count()) {
-    await cp.fill('28001')
+    await cp.first().fill('28001')
   }
-  await page.getByTestId('hosted-payment-submit-button')
-    .or(page.locator('.SubmitButton'))
-    .first().click()
+  await zona.getByRole('button', { name: /^(pay|pagar)$/i }).first().click()
 }
 
 /** Pregunta por el pedido a la API: la pantalla puede decir misa, lo que manda es el estado. */
@@ -300,8 +310,15 @@ test.describe('Cobro con tarjeta (sandbox de Stripe)', () => {
     // Stripe rechaza EN SU PÁGINA y no redirige: el comprador se queda ahí con el aviso. Que no
     // vuelva es parte de lo que se certifica — si volviera, nuestra confirmación tendría que
     // rechazarlo, y ese es otro caso.
-    await expect(page.locator('body'), 'Stripe no avisó del rechazo')
-      .toContainText(/declin|rechaz|no se pudo|try again|otra tarjeta/i, { timeout: 90_000 })
+    // Desde dic-2026 el aviso sale DENTRO del iframe del formulario: se lee el texto de la página y el del
+    // iframe, que Playwright no junta en un solo localizador.
+    const marco = page.frameLocator('iframe[title*="formulario integrado" i], iframe[title*="embedded form" i]').first()
+    await expect.poll(async () => {
+      const fuera = await page.locator('body').innerText().catch(() => '')
+      const dentro = await marco.locator('body').innerText({ timeout: 2_000 }).catch(() => '')
+      return `${fuera}\n${dentro}`
+    }, { message: 'Stripe no avisó del rechazo', timeout: 90_000 })
+      .toMatch(/declin|rechaz|no se pudo|try again|otra tarjeta/i)
     expect(page.url(), 'una tarjeta rechazada NO puede devolver al comprador como si hubiera pagado')
       .not.toMatch(/\/checkout\/return/)
   })
