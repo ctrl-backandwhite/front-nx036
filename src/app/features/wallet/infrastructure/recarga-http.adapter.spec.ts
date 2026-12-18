@@ -34,6 +34,19 @@ describe('RecargaHttpAdapter', () => {
     await promesa;
   });
 
+  it('lee si PayPal está activo en /payments/methods', async () => {
+    const promesa = adaptador.paypalActivo();
+    red.expectOne('/api/payments/methods').flush({ card: true, paypal: true, wallet: true });
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor).toBe(true);
+  });
+
+  it('con el endpoint ausente devuelve fallo', async () => {
+    const promesa = adaptador.paypalActivo();
+    red.expectOne('/api/payments/methods').flush({}, { status: 404, statusText: 'Not Found' });
+    expect((await promesa).ok).toBe(false);
+  });
+
   it('pide los importes sugeridos en la divisa activa', async () => {
     const promesa = adaptador.opciones('EUR');
 

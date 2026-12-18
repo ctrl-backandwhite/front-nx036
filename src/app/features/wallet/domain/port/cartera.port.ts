@@ -27,6 +27,8 @@ export interface PeticionDeRecarga {
  */
 export interface RecargaPort {
   opciones(divisa: string): Promise<Result<OpcionesDeRecarga, AppError>>;
+  /** Si el backend puede cobrar con PayPal en este entorno (`GET /payments/methods`). */
+  paypalActivo(): Promise<Result<boolean, AppError>>;
   /**
    * @param claveDeIntento identifica el gesto de recargar, no la petición: la misma mientras no cambie
    * lo que se recarga, para que un doble clic no abra dos cobros.

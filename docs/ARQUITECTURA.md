@@ -67,6 +67,12 @@ un puerto propio con lo que de verdad usa. `auth` lo hace con los almacenes: no 
 almacenes, quiere dos números para una frase, así que define un puerto de un solo método. Poca
 duplicación, cero acoplamiento.
 
+Ejemplo vivo: **qué métodos de pago se ofrecen** lo decide el backend (`GET /payments/methods` →
+`{card, paypal, wallet}`). `checkout` lo lee por `MetodosDePagoPort.activos()` y `wallet` por
+`RecargaPort.paypalActivo()`, cada uno con su puerto. PayPal solo se ve con `paypal: true`; si la petición
+falla (backend sin el endpoint, red caída) queda oculto, y un PayPal guardado tampoco se lista ni se
+preselecciona. Es lo seguro: ofrecerlo donde no hay credenciales termina en un pago fallido.
+
 ## 3. Cómo se verifica, en vez de confiar
 
 Una arquitectura que solo vive en un documento se erosiona en la primera semana con prisa. Aquí hay

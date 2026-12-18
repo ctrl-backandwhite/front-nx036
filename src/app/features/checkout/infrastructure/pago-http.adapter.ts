@@ -2,7 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { CobroConTarjetaGuardada, CobroIniciado, MetodoGuardado } from '../domain/model/pago';
+import {
+  CobroConTarjetaGuardada,
+  CobroIniciado,
+  MetodoGuardado,
+  MetodosActivos,
+} from '../domain/model/pago';
 import { MetodoDePago } from '../domain/model/pedido';
 import {
   ConfiguracionDePasarela,
@@ -129,6 +134,17 @@ export class MetodosDePagoHttpAdapter implements MetodosDePagoPort {
     return mapea(respuesta, (dto) => ({
       clavePublica: dto?.publishableKey,
       habilitada: dto?.enabled === true,
+    }));
+  }
+
+  async activos(): Promise<Result<MetodosActivos, AppError>> {
+    const respuesta = await this.api.get<{ card?: boolean; paypal?: boolean; wallet?: boolean }>(
+      '/payments/methods',
+    );
+    return mapea(respuesta, (dto) => ({
+      tarjeta: dto?.card !== false,
+      paypal: dto?.paypal === true,
+      monedero: dto?.wallet !== false,
     }));
   }
 }

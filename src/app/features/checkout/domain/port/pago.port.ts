@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { CobroConTarjetaGuardada, CobroIniciado, MetodoGuardado } from '../model/pago';
+import { CobroConTarjetaGuardada, CobroIniciado, MetodoGuardado, MetodosActivos } from '../model/pago';
 import { MetodoDePago } from '../model/pedido';
 
 /**
@@ -77,6 +77,8 @@ export interface ConfiguracionDePasarela {
 export interface MetodosDePagoPort {
   guardados(): Promise<Result<readonly MetodoGuardado[], AppError>>;
   configuracion(): Promise<Result<ConfiguracionDePasarela, AppError>>;
+  /** Los métodos con los que el backend puede cobrar en este entorno (`GET /payments/methods`). */
+  activos(): Promise<Result<MetodosActivos, AppError>>;
 }
 
 export const METODOS_DE_PAGO_PORT = new InjectionToken<MetodosDePagoPort>('MetodosDePagoPort');

@@ -15,6 +15,7 @@ describe('casos de uso de la cartera', () => {
   const cartera = { consulta: vi.fn(), movimientos: vi.fn() };
   const recarga = {
     opciones: vi.fn(),
+    paypalActivo: vi.fn(),
     inicia: vi.fn(),
     confirma: vi.fn(),
     capturaPaypal: vi.fn(),
@@ -51,6 +52,18 @@ describe('casos de uso de la cartera', () => {
       exito({ esAfiliado: false, totalFormateado: '', comisiones: [] }),
     );
     expect((await TestBed.inject(ConsultaComisionesPendientes).ejecuta()).ok).toBe(true);
+  });
+
+  it('IniciaRecarga: PayPal activo solo si el backend lo dice', async () => {
+    recarga.paypalActivo.mockResolvedValue(exito(true));
+    expect(await TestBed.inject(IniciaRecarga).paypalActivo()).toBe(true);
+    recarga.paypalActivo.mockResolvedValue(exito(false));
+    expect(await TestBed.inject(IniciaRecarga).paypalActivo()).toBe(false);
+  });
+
+  it('IniciaRecarga: si la consulta falla, PayPal no está activo', async () => {
+    recarga.paypalActivo.mockResolvedValue(fallo(creaError('no-encontrado')));
+    expect(await TestBed.inject(IniciaRecarga).paypalActivo()).toBe(false);
   });
 
   /** La divisa la pone el caso de uso: dos pantallas no pueden enviar monedas distintas. */

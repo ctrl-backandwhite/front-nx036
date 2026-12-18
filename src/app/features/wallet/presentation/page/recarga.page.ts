@@ -74,7 +74,7 @@ const ICONOS: Readonly<Record<MetodoDeRecarga, IconDefinition>> = {
 
       @if (paso() === 1) {
         <form (submit)="alPaso($event, 2)" class="space-y-3">
-          @for (opcion of metodos; track opcion) {
+          @for (opcion of metodos(); track opcion) {
             <label
               class="card p-4 flex items-start gap-3 cursor-pointer transition-colors"
               [class.border-brand-500]="metodo() === opcion"
@@ -217,7 +217,11 @@ export class RecargaPage {
   private readonly traduccion = inject(TraduccionService);
   protected readonly t = this.traduccion.t;
   protected readonly iconos = { siguiente: faChevronRight, aviso: faTriangleExclamation };
-  protected readonly metodos = METODOS_OFRECIDOS;
+  private readonly paypalActivo = signal(false);
+  /** PayPal solo aparece cuando el backend dice que está activo. */
+  protected readonly metodos = computed(() =>
+    METODOS_OFRECIDOS.filter((opcion) => opcion !== 'PAYPAL' || this.paypalActivo()),
+  );
   protected readonly cadenas = CADENAS_USDT;
 
   protected readonly paso = signal<1 | 2 | 3>(1);
@@ -273,6 +277,7 @@ export class RecargaPage {
   }
 
   private async cargaOpciones(): Promise<void> {
+    void this.inicia.paypalActivo().then((activo) => this.paypalActivo.set(activo));
     const resultado = await this.inicia.opciones();
     if (resultado.ok) {
       this.opciones.set(resultado.valor);

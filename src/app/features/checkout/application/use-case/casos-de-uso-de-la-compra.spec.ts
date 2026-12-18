@@ -10,7 +10,7 @@ import { METODOS_DE_PAGO_PORT, PAGO_PORT } from '../../domain/port/pago.port';
 import { PASARELA_DE_PAGO_PORT } from '../../domain/port/pasarela-de-pago.port';
 import { DIRECCIONES_DE_ENVIO_PORT } from '../../domain/port/pedido.port';
 import { REFERIDO_PORT } from '../../domain/port/referido.port';
-import { MetodoGuardado } from '../../domain/model/pago';
+import { MetodoGuardado, MetodosActivos } from '../../domain/model/pago';
 import { DireccionGuardada } from '../../domain/model/pedido';
 import { CompraStore, DIRECCION_NUEVA } from '../state/compra.store';
 import { PreparaLaCompra } from './prepara-la-compra.use-case';
@@ -53,11 +53,15 @@ class CarteraFalsa {
 class MetodosFalsos {
   guardados_: MetodoGuardado[] = [];
   clave = 'pk_test_1';
+  activos_: Result<MetodosActivos, AppError> = exito({ tarjeta: true, paypal: true, monedero: true });
   async guardados() {
     return exito<readonly MetodoGuardado[]>(this.guardados_);
   }
   async configuracion() {
     return exito({ clavePublica: this.clave, habilitada: true });
+  }
+  async activos() {
+    return this.activos_;
   }
 }
 
@@ -213,6 +217,48 @@ describe('PreparaLaCompra', () => {
     expect(estado.claveDelMetodo()).toBe('guardado:pp_1');
     expect(estado.metodoDePago()).toBe('PAYPAL');
     expect(estado.tarjetaGuardada()).toBeNull();
+  });
+
+  describe('PayPal solo si el backend lo activa', () => {
+    const GUARDADOS: MetodoGuardado[] = [
+      { id: 'pm_1', clase: 'CARD', porDefecto: false },
+      { id: 'pp_1', clase: 'PAYPAL', porDefecto: true },
+    ];
+
+    it('activo: se ofrece y el PayPal guardado por defecto puede quedar preseleccionado', async () => {
+      const { metodos, estado } = monta();
+      metodos.guardados_ = GUARDADOS;
+
+      await TestBed.inject(PreparaLaCompra).ejecuta();
+
+      expect(estado.paypalActivo()).toBe(true);
+      expect(estado.metodoDePago()).toBe('PAYPAL');
+    });
+
+    it('inactivo: no se ofrece, no se lista el PayPal guardado y no queda preseleccionado', async () => {
+      const { metodos, estado } = monta();
+      metodos.guardados_ = GUARDADOS;
+      metodos.activos_ = exito({ tarjeta: true, paypal: false, monedero: true });
+
+      await TestBed.inject(PreparaLaCompra).ejecuta();
+
+      expect(estado.paypalActivo()).toBe(false);
+      expect(estado.metodosGuardados().map((m) => m.id)).toEqual(['pm_1']);
+      expect(estado.metodoDePago()).toBe('CARD');
+      expect(estado.claveDelMetodo()).toBe('guardado:pm_1');
+    });
+
+    it('si la petición falla (backend viejo, 404 o red) PayPal queda apagado y lo demás sigue', async () => {
+      const { metodos, estado } = monta();
+      metodos.guardados_ = GUARDADOS;
+      metodos.activos_ = fallo(creaError('no-encontrado'));
+
+      await TestBed.inject(PreparaLaCompra).ejecuta();
+
+      expect(estado.paypalActivo()).toBe(false);
+      expect(estado.metodoDePago()).not.toBe('PAYPAL');
+      expect(estado.clavePublicaDePasarela()).toBe('pk_test_1');
+    });
   });
 
   it('una tarjeta guardada queda elegida con su identificador para el cobro', async () => {

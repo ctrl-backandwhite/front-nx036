@@ -5,7 +5,8 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
-import { exito } from '@shared/result/result';
+import { exito, fallo } from '@shared/result/result';
+import { creaError } from '@shared/error/app-error';
 import { LineaDeCarrito } from '@features/cart/domain/model/linea-de-carrito';
 import { CARRITO_COMPARTIDO_PORT } from '@features/cart/domain/port/carrito-compartido.port';
 import { CotizacionDeEnvio } from '../../domain/model/cotizacion-de-envio';
@@ -60,6 +61,8 @@ interface Opciones {
   lineas?: LineaDeCarrito[];
   cotizacion?: CotizacionDeEnvio;
   saldoCentimos?: number;
+  /** Lo que contesta `GET /payments/methods`: true/false, o `null` si la petición falla. */
+  paypal?: boolean | null;
   /** El total de la línea que devuelve cada valoración sucesiva; por defecto, siempre 13,80 €. */
   totalesDeLinea?: string[];
 }
@@ -111,7 +114,7 @@ async function monta(opciones: Opciones = {}) {
       { provide: PEDIDO_PORT, useValue: pedidos },
       { provide: DIRECCIONES_DE_ENVIO_PORT, useValue: { lista: async () => exito([DIRECCION]), crea: async () => exito(DIRECCION) } },
       { provide: CARTERA_PORT, useValue: { saldo: async () => exito({ disponibleCentimosUsd: opciones.saldoCentimos ?? 100, disponibleFormateado: '1,00 $' }) } },
-      { provide: METODOS_DE_PAGO_PORT, useValue: { guardados: async () => exito([]), configuracion: async () => exito({ habilitada: false }) } },
+      { provide: METODOS_DE_PAGO_PORT, useValue: { guardados: async () => exito([]), configuracion: async () => exito({ habilitada: false }), activos: async () => opciones.paypal === null || opciones.paypal === undefined ? fallo(creaError('no-encontrado')) : exito({ tarjeta: true, paypal: opciones.paypal, monedero: true }) } },
       { provide: PAGO_PORT, useValue: pagos },
       { provide: PAGO_CON_TARJETA_GUARDADA_PORT, useValue: { cobra: vi.fn(), confirma: vi.fn() } },
       { provide: PASARELA_DE_PAGO_PORT, useValue: { prepara: async () => exito(undefined), autentica: async () => exito(undefined), abre: vi.fn() } },
@@ -295,7 +298,7 @@ describe('PagoPage', () => {
    * descargarlo: el bloque del método de pago espera a un gesto.
    */
   it('el método de pago no se carga hasta que se toca, y el marcador dice cuál está elegido', async () => {
-    await monta();
+    await monta({ paypal: true });
 
     expect(screen.queryByRole('button', { name: 'PayPal' })).toBeNull();
     const marcador = screen.getByRole('button', { name: 'Método de pago' });
@@ -306,6 +309,22 @@ describe('PagoPage', () => {
     // El bloque diferido baja su código al tocarlo, así que el selector llega un instante DESPUÉS del
     // gesto: `findByRole` espera a que aparezca en vez de mirar el DOM justo en ese momento.
     expect(await screen.findByRole('button', { name: 'PayPal' })).toBeInTheDocument();
+  });
+
+  it('con PayPal inactivo el selector solo ofrece tarjeta y saldo', async () => {
+    await monta({ paypal: false });
+    await userEvent.click(screen.getByRole('button', { name: 'Método de pago' }));
+
+    expect(await screen.findByTestId('metodo-tarjeta')).toBeInTheDocument();
+    expect(screen.queryByTestId('metodo-paypal')).toBeNull();
+  });
+
+  it('si la petición de métodos falla, PayPal no aparece', async () => {
+    await monta({ paypal: null });
+    await userEvent.click(screen.getByRole('button', { name: 'Método de pago' }));
+
+    expect(await screen.findByTestId('metodo-monedero')).toBeInTheDocument();
+    expect(screen.queryByTestId('metodo-paypal')).toBeNull();
   });
 
   it('el cupón solo viaja al pulsar aplicar', async () => {

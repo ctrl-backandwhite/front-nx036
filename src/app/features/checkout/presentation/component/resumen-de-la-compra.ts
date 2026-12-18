@@ -82,6 +82,7 @@ import { BotonDePago } from './boton-de-pago';
           [idDeTarjeta]="idDeTarjeta()"
           [saldo]="saldo()"
           [alcanza]="alcanzaElSaldo()"
+          [paypalActivo]="paypalActivo()"
           (elige)="eligeMetodo.emit($event)"
         />
       } @placeholder {
@@ -124,6 +125,7 @@ export class ResumenDeLaCompra {
   readonly saldo = input<SaldoDeCartera | null>(null);
   readonly alcanzaElSaldo = input.required<boolean>();
   readonly metodosGuardados = input.required<readonly MetodoGuardado[]>();
+  readonly paypalActivo = input(false);
   readonly claveDelMetodo = input.required<string>();
   readonly metodo = input.required<MetodoDePago>();
   readonly idDeTarjeta = input<string | null>(null);

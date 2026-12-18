@@ -71,6 +71,7 @@ export interface MetodoElegido {
         <button
           type="button"
           class="border rounded-md p-2 flex items-center gap-1.5 min-h-11"
+          [class.col-span-2]="!paypalActivo()"
           [class.border-primary]="clave() === 'new-card'"
           [class.bg-primary/10]="clave() === 'new-card'"
           [class.text-primary]="clave() === 'new-card'"
@@ -83,21 +84,23 @@ export interface MetodoElegido {
           <fa-icon [icon]="iconoTarjeta" />
           <span>{{ t('checkout.pay_card') }}</span>
         </button>
-        <button
-          type="button"
-          class="border rounded-md p-2 flex items-center gap-1.5 min-h-11"
-          [class.border-primary]="clave() === 'paypal'"
-          [class.bg-primary/10]="clave() === 'paypal'"
-          [class.text-primary]="clave() === 'paypal'"
-          [class.font-medium]="clave() === 'paypal'"
-          [class.border-base-300]="clave() !== 'paypal'"
-          [attr.aria-pressed]="clave() === 'paypal'"
-          data-testid="metodo-paypal"
-          (click)="elige.emit({ clave: 'paypal', metodo: 'PAYPAL', idDeTarjeta: null })"
-        >
-          <fa-icon [icon]="iconoPaypal" />
-          <span>PayPal</span>
-        </button>
+        @if (paypalActivo()) {
+          <button
+            type="button"
+            class="border rounded-md p-2 flex items-center gap-1.5 min-h-11"
+            [class.border-primary]="clave() === 'paypal'"
+            [class.bg-primary/10]="clave() === 'paypal'"
+            [class.text-primary]="clave() === 'paypal'"
+            [class.font-medium]="clave() === 'paypal'"
+            [class.border-base-300]="clave() !== 'paypal'"
+            [attr.aria-pressed]="clave() === 'paypal'"
+            data-testid="metodo-paypal"
+            (click)="elige.emit({ clave: 'paypal', metodo: 'PAYPAL', idDeTarjeta: null })"
+          >
+            <fa-icon [icon]="iconoPaypal" />
+            <span>PayPal</span>
+          </button>
+        }
         <button
           type="button"
           class="col-span-2 justify-center border rounded-md p-2 flex items-center gap-1.5 min-h-11"
@@ -169,6 +172,8 @@ export class SelectorDeMetodo {
   readonly idDeTarjeta = input<string | null>(null);
   readonly saldo = input<SaldoDeCartera | null>(null);
   readonly alcanza = input(true);
+  /** PayPal solo se ofrece cuando el backend dice que está activo. */
+  readonly paypalActivo = input(false);
   readonly elige = output<MetodoElegido>();
 
   protected readonly t = inject(TraduccionService).t;
