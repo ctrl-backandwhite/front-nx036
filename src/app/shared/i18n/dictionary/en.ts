@@ -814,6 +814,7 @@ const diccionario: Record<string, string> = {
   'checkout.return.missing': 'Missing payment reference.',
   'checkout.return.err': 'We could not confirm the payment',
   'checkout.return.see_order': 'See order',
+  'checkout.return.notPayable': 'This payment attempt is no longer valid. Go back to your cart to pay again.',
   'checkout.back_to_cart': 'Back to cart',
   'checkout.error_default': 'Could not process the order',
   'checkout.stale_item': 'One item in your cart is no longer available (the catalog was updated). We removed it — please review your cart and try paying again.',

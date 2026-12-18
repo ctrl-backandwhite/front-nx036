@@ -18,6 +18,7 @@ import {
   PAGO_CON_TARJETA_GUARDADA_PORT,
   PAGO_PORT,
 } from '../../domain/port/pago.port';
+import { MEMORIA_DEL_INTENTO_PORT } from '../../domain/port/memoria-del-intento.port';
 import { PASARELA_DE_PAGO_PORT } from '../../domain/port/pasarela-de-pago.port';
 import { DIRECCIONES_DE_ENVIO_PORT, PEDIDO_PORT } from '../../domain/port/pedido.port';
 import { REFERIDO_PORT } from '../../domain/port/referido.port';
@@ -117,6 +118,7 @@ async function monta(opciones: Opciones = {}) {
       { provide: METODOS_DE_PAGO_PORT, useValue: { guardados: async () => exito([]), configuracion: async () => exito({ habilitada: false }), activos: async () => opciones.paypal === null || opciones.paypal === undefined ? fallo(creaError('no-encontrado')) : exito({ tarjeta: true, paypal: opciones.paypal, monedero: true }) } },
       { provide: PAGO_PORT, useValue: pagos },
       { provide: PAGO_CON_TARJETA_GUARDADA_PORT, useValue: { cobra: vi.fn(), confirma: vi.fn() } },
+      { provide: MEMORIA_DEL_INTENTO_PORT, useValue: { lee: () => null, guarda: vi.fn(), borra: vi.fn() } },
       { provide: PASARELA_DE_PAGO_PORT, useValue: { prepara: async () => exito(undefined), autentica: async () => exito(undefined), abre: vi.fn() } },
       { provide: COTIZACION_DE_LA_COMPRA_PORT, useValue: { valora: valoraciones.valora } },
       { provide: REFERIDO_PORT, useValue: { pendiente: () => null, aplica: async () => exito(true) } },
