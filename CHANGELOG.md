@@ -4,6 +4,13 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada entrega sube la `N` en web, servidor y app, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.2] — 2026-12-18
+
+- **Elegir un color pulsando su foto de la galería lo elige de verdad.** Antes solo cambiaba la foto: el selector seguía
+  en el color anterior y «Añadir» metía ese otro en la cesta (dos camisetas blancas en vez de una blanca y una negra). Una
+  foto del producto, o compartida por varios colores, no toca la elección, y el pase automático tampoco.
+- **El aviso de «Añadido» dice la variante**: «Añadido 1× Camiseta (Negro / M) al carrito».
+
 ## [0.1.0-alpha.1] — 2026-12-18
 
 Primera versión alfa.
