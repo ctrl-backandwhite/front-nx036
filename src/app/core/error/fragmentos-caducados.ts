@@ -31,6 +31,11 @@ const SENALES: readonly RegExp[] = [
   /Failed to fetch dynamically imported module/i,
   /Importing a module script failed/i,
   /error loading dynamically imported module/i,
+  // Un bloque `@defer` cuyo fragmento no carga. En producción Angular NO pasa la causa: lanza un error
+  // con el código NG0750 y el mensaje vacío (`_debug_node-chunk.mjs`, `RuntimeError(-750, '')` cuando no
+  // hay bloque `@error`). Sin esta línea, la portada se quedaba sin sus secciones de productos —que van
+  // diferidas— y no recargaba. NG0750 solo sale de ese fallo de carga.
+  /\bNG0750\b/,
 ];
 
 export const CLAVE_RECARGA = 'nx036.recarga-por-fragmento';

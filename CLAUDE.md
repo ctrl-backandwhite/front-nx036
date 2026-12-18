@@ -295,7 +295,8 @@ ningún aviso: el 17-dic-2026 en PRO, la portada sin productos y el botón de Go
 
 `core/error/fragmentos-caducados.ts` sustituye al `ErrorHandler` de Angular (hereda de él: el resto de fallos
 siguen yendo a la consola) y, cuando el fallo es «Failed to fetch dynamically imported module» o sus
-equivalentes de Safari y Firefox, **recarga una vez**. Apunta la hora en `sessionStorage` y no repite antes de
+equivalentes de Safari y Firefox, **recarga una vez**. Ojo con los `@defer`: en producción su fallo de carga llega
+como un `NG0750` SIN mensaje ni causa, y también se reconoce; sin eso, la portada se quedaba sin sus secciones. Apunta la hora en `sessionStorage` y no repite antes de
 un minuto, para no entrar en bucle si el fallo no era de un despliegue. No quites esa guarda.
 
 ### El CSS crítico en línea va APAGADO, y no es un descuido

@@ -56,11 +56,15 @@ describe('esFragmentoCaducado', () => {
     expect(esFragmentoCaducado(new TypeError('Importing a module script failed.'))).toBe(true);
     expect(esFragmentoCaducado(new Error('error loading dynamically imported module: /chunk-X.js'))).toBe(true);
     expect(esFragmentoCaducado(new Error('NG04002: la navegación falló', { cause: CHROME }))).toBe(true);
+    // Así llega en producción el fallo de un `@defer`: código y nada más.
+    expect(esFragmentoCaducado(new Error('NG0750'))).toBe(true);
+    expect(esFragmentoCaducado(new Error('NG0750: Find more at https://angular.dev/errors/NG0750'))).toBe(true);
   });
 
   it('no confunde otros fallos con un fragmento caducado', () => {
     expect(esFragmentoCaducado(new Error('la API no responde'))).toBe(false);
     expect(esFragmentoCaducado(null)).toBe(false);
+    expect(esFragmentoCaducado(new Error('NG07501'))).toBe(false);
     expect(esFragmentoCaducado({ message: 'Failed to fetch dynamically imported module' })).toBe(false);
   });
 });
