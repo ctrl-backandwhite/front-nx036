@@ -58,6 +58,7 @@ import { ResumenDeLaCompra } from '../component/resumen-de-la-compra';
               [elegida]="estado.direccionElegida()"
               [direccionNueva]="estado.direccionNueva()"
               [provincias]="provincias()"
+              [paisesPermitidos]="paisesConEnvio()"
               [guardar]="estado.guardaLaDireccion()"
               (elige)="estado.eligeDireccion($event)"
               (escribe)="estado.escribeDireccion($event)"
@@ -152,6 +153,16 @@ export class PagoPage {
   protected readonly envio = inject(CotizaElEnvio).para(this.items);
   protected readonly valoracion = inject(ValoraLaCompra).para(this.items);
   private readonly cobertura = inject(ConsultaLaCobertura).regiones(this.estado.paisDeEnvio);
+  private readonly destinos = inject(ConsultaLaCobertura).paises();
+
+  /**
+   * Los países a los que se envía, para el desplegable de la dirección. Vacío —aún no ha llegado o el
+   * servidor falló— cuenta como «no se sabe» y el desplegable ofrece todos: no se bloquea la compra.
+   */
+  protected readonly paisesConEnvio = computed(() => {
+    const paises = this.destinos.value();
+    return paises.length > 0 ? paises : null;
+  });
 
   /**
    * Las provincias, traducidas a la forma que espera el sistema de diseño. El dominio las nombra en

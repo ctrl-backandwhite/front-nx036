@@ -66,6 +66,10 @@ interface Opciones {
   paypal?: boolean | null;
   /** El total de la línea que devuelve cada valoración sucesiva; por defecto, siempre 13,80 €. */
   totalesDeLinea?: string[];
+  /** Lo que contesta `GET /shipping/countries`; por defecto, nada (= no se sabe). */
+  paises?: { codigo: string; nombre: string }[];
+  /** Las direcciones guardadas; por defecto, una de Madrid predeterminada. */
+  direcciones?: (typeof DIRECCION)[];
 }
 
 async function monta(opciones: Opciones = {}) {
@@ -111,9 +115,9 @@ async function monta(opciones: Opciones = {}) {
       { provide: ALMACEN_LOCAL, useClass: AlmacenMemoriaAdapter },
       { provide: CARRITO_COMPARTIDO_PORT, useValue: carrito },
       { provide: ENVIO_PORT, useValue: { cotiza: async () => exito(cotizacion) } },
-      { provide: COBERTURA_DE_ENVIO_PORT, useValue: { paises: async () => exito([]), regiones: async () => exito([]) } },
+      { provide: COBERTURA_DE_ENVIO_PORT, useValue: { paises: async () => exito(opciones.paises ?? []), regiones: async () => exito([]) } },
       { provide: PEDIDO_PORT, useValue: pedidos },
-      { provide: DIRECCIONES_DE_ENVIO_PORT, useValue: { lista: async () => exito([DIRECCION]), crea: async () => exito(DIRECCION) } },
+      { provide: DIRECCIONES_DE_ENVIO_PORT, useValue: { lista: async () => exito(opciones.direcciones ?? [DIRECCION]), crea: async () => exito(DIRECCION) } },
       { provide: CARTERA_PORT, useValue: { saldo: async () => exito({ disponibleCentimosUsd: opciones.saldoCentimos ?? 100, disponibleFormateado: '1,00 $' }) } },
       { provide: METODOS_DE_PAGO_PORT, useValue: { guardados: async () => exito([]), configuracion: async () => exito({ habilitada: false }), activos: async () => opciones.paypal === null || opciones.paypal === undefined ? fallo(creaError('no-encontrado')) : exito({ tarjeta: true, paypal: opciones.paypal, monedero: true }) } },
       { provide: PAGO_PORT, useValue: pagos },
@@ -173,6 +177,44 @@ describe('PagoPage', () => {
     expect(estado.direccionElegida()).toBe('d1');
     expect(estado.paisDeEnvio()).toBe('ES');
     expect(screen.getByText('129,72 €')).toBeInTheDocument();
+  });
+
+  /**
+   * En la dirección solo se ofrecen los países a los que se envía (19-dic-2026, petición del titular):
+   * antes salían todos los del mundo y elegir uno sin envío dejaba el checkout sin poder cotizar.
+   */
+  describe('el país de la dirección', () => {
+    const DESTINOS = [
+      { codigo: 'ES', nombre: 'España' },
+      { codigo: 'MX', nombre: 'México' },
+      { codigo: 'DE', nombre: 'Alemania' },
+    ];
+    const opcionesDelPais = () =>
+      [...(screen.getByRole('combobox', { name: 'País' }) as HTMLSelectElement).options]
+        .map((o) => o.value)
+        .filter(Boolean);
+
+    it('solo ofrece los países con envío', async () => {
+      await monta({ paises: DESTINOS, direcciones: [] });
+
+      expect(opcionesDelPais().sort()).toEqual(['DE', 'ES', 'MX']);
+    });
+
+    it('si la lista no llega, ofrece todos en vez de bloquear la compra', async () => {
+      await monta({ paises: [], direcciones: [] });
+
+      expect(opcionesDelPais().length).toBeGreaterThan(DESTINOS.length);
+    });
+
+    it('una dirección con un país sin envío se queda sin país, para que se elija otro', async () => {
+      const { vista, estado } = await monta({ paises: DESTINOS, direcciones: [] });
+      estado.escribeDireccion({ ...estado.direccionNueva(), pais: 'US' });
+      vista.fixture.detectChanges();
+      await vista.fixture.whenStable();
+
+      expect(estado.direccionNueva().pais).toBe('');
+      expect((screen.getByRole('combobox', { name: 'País' }) as HTMLSelectElement).value).toBe('');
+    });
   });
 
   it('los importes de las líneas son los que escribe el servidor', async () => {

@@ -240,6 +240,16 @@ describe('DireccionesHttpAdapter', () => {
     const resultado = await formato;
     expect(resultado.ok && resultado.valor).toEqual({ requerido: true, patron: '\\d{5}', ejemplo: '28001' });
   });
+
+  it('los países con envío salen de la cobertura, sin filas en blanco', async () => {
+    const paises = adaptador.paisesConEnvio();
+    http.expectOne(`${API}/shipping/countries`).flush([
+      { countryCode: 'mx', countryName: 'México' },
+      { countryCode: '', countryName: 'Sin código' },
+    ]);
+    const resultado = await paises;
+    expect(resultado.ok && resultado.valor).toEqual([{ codigo: 'MX', nombre: 'México' }]);
+  });
 });
 
 describe('CobrosHttpAdapter', () => {
