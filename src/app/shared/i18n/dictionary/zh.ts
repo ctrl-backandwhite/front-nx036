@@ -675,6 +675,7 @@ const diccionario: Record<string, string> = {
   'footer.link.withdrawal': '退货与撤销权',
   'footer.link.account_deletion': '删除我的账户',
   'footer.link.cookie_prefs': 'Cookie 偏好设置',
+  'footer.alpha': 'Alpha 版',
   'cookies.table.title': '我们使用的 Cookie',
   'cookies.table.name': '名称',
   'cookies.table.owner': '设置方',

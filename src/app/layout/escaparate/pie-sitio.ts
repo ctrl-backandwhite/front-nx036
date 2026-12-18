@@ -5,6 +5,7 @@ import { faCircleNodes } from '@fortawesome/free-solid-svg-icons';
 import { faInstagram } from '@fortawesome/free-brands-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { AltaBoletin } from '@ds/component/boletin/alta-boletin';
+import { version as versionDelPaquete } from '../../../../package.json';
 import { CONTENEDOR_DE_PAGINA } from './contenedor-de-pagina';
 
 /**
@@ -152,8 +153,9 @@ const REDES = [
           <button type="button" (click)="abreCookies.emit()" class="link link-hover">
             {{ t('footer.link.cookie_prefs') }}
           </button>
-          <span class="hidden md:inline opacity-40">·</span>
-          <span class="hidden md:inline">{{ version() }}</span>
+          <span class="opacity-40">·</span>
+          <span data-testid="version-del-sitio">{{ version() }}</span>
+          <span class="badge bg-amber-100 text-amber-700" data-testid="insignia-alfa">{{ t('footer.alpha') }}</span>
         </p>
       </aside>
     </footer>
@@ -167,7 +169,8 @@ export class PieSitio {
   readonly boletinEnviado = input(false);
   /** Cierto si el correo ya estaba dado de alta. Cambia el texto, no el resultado. */
   readonly yaSuscrito = input(false);
-  readonly version = input('v0.1.0');
+  /** Sale del package.json: una sola fuente, sin número escrito a mano que se quede viejo. */
+  readonly version = input(`v${versionDelPaquete}`);
 
   /** El correo del alta. Mandarlo al backend es de quien monta el pie, no del pie. */
   readonly suscribeAlBoletin = output<string>();

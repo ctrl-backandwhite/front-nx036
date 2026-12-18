@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -310,7 +309,8 @@ import { VisorGaleria } from './visor-galeria';
             type="button"
             (click)="pasa(-1)"
             [attr.aria-label]="t('quickview.prev')"
-            class="hidden sm:flex btn btn-sm btn-circle btn-ghost bg-base-100/80 backdrop-blur absolute left-2 top-1/2 -translate-y-1/2"
+            data-testid="flecha-anterior"
+            class="flex btn btn-circle btn-ghost p-0 h-7 w-7 min-h-7 sm:h-8 sm:w-8 sm:min-h-8 bg-white/80 sm:bg-base-100/80 shadow-sm backdrop-blur absolute top-1/2 -translate-y-1/2 text-xs sm:text-sm left-1.5 sm:left-2"
           >
             <fa-icon [icon]="iconos.izquierda" />
           </button>
@@ -318,7 +318,8 @@ import { VisorGaleria } from './visor-galeria';
             type="button"
             (click)="pasa(1)"
             [attr.aria-label]="t('quickview.next')"
-            class="hidden sm:flex btn btn-sm btn-circle btn-ghost bg-base-100/80 backdrop-blur absolute right-2 top-1/2 -translate-y-1/2"
+            data-testid="flecha-siguiente"
+            class="flex btn btn-circle btn-ghost p-0 h-7 w-7 min-h-7 sm:h-8 sm:w-8 sm:min-h-8 bg-white/80 sm:bg-base-100/80 shadow-sm backdrop-blur absolute top-1/2 -translate-y-1/2 text-xs sm:text-sm right-1.5 sm:right-2"
           >
             <fa-icon [icon]="iconos.derecha" />
           </button>
@@ -377,6 +378,12 @@ export class GaleriaFicha {
   readonly puedeEditar = input(false);
 
   readonly activa = model(0);
+  /**
+   * Contador que la página incrementa en CADA elección de color con foto. Saca del vídeo aunque la
+   * foto elegida ya fuera la de la galería (la señal de la foto no cambia) o esté entre las miniaturas
+   * (entonces la foto de variante se olvida y tampoco cambia nada visible para la galería).
+   */
+  readonly peticionDeFoto = input(0);
   readonly interactua = output<void>();
   readonly borraImagen = output<string>();
 
@@ -400,7 +407,14 @@ export class GaleriaFicha {
     derecha: faChevronRight,
   };
 
-  protected readonly enVideo = signal(false);
+  /**
+   * Vuelve a falso cuando alguien pide otra foto desde fuera: una petición nueva, otra miniatura activa
+   * o otra foto de variante. Al salir, el `@if` del reproductor lo desmonta.
+   */
+  protected readonly enVideo = linkedSignal<readonly [number, number, string | undefined], boolean>({
+    source: () => [this.peticionDeFoto(), this.activa(), this.fotoDeVariante()] as const,
+    computation: () => false,
+  });
 
   /**
    * Las fotos marcadas para quitar.
@@ -478,25 +492,6 @@ export class GaleriaFicha {
   protected readonly cuantas = computed(() => this.fotos().length);
 
   /** Si hay foto de color sin miniatura propia, esa manda; si no, la activa de la galería. */
-  /**
-   * Elegir una variante SACA del vídeo.
-   *
-   * <p>La foto de la variante llega por un input, así que nadie apagaba el vídeo: quien lo estaba
-   * viendo elegía un color y la galería seguía reproduciendo, con la sensación de que el color no se
-   * había aplicado. Pulsar una miniatura sí salía —lo hace `elige`—, pero un cambio que viene de fuera
-   * no pasa por ahí.
-   *
-   * <p>Solo cuando HAY foto de variante: si la variante no trae la suya, no hay nada que enseñar y
-   * cortar el vídeo sería quitar lo único que se estaba viendo.
-   */
-  constructor() {
-    effect(() => {
-      if (this.fotoDeVariante()) {
-        this.enVideo.set(false);
-      }
-    });
-  }
-
   protected readonly principal = computed(
     () => this.fotoDeVariante() ?? this.fotos()[this.activa()]?.direccion,
   );
