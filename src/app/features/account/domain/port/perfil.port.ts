@@ -2,7 +2,6 @@ import { InjectionToken } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { CambioDeContrasena, DatosDePerfil } from '../model/perfil';
-import { FicheroDescargable } from './descarga.port';
 
 /**
  * Editar los datos personales de la cuenta.
@@ -34,18 +33,6 @@ export interface BajaDeCuentaPort {
 
 export const BAJA_DE_CUENTA_PORT = new InjectionToken<BajaDeCuentaPort>('BajaDeCuentaPort');
 
-/**
- * Llevarse una copia de los datos personales (artículo 20 del RGPD, portabilidad).
- *
- * <p>La política de privacidad promete literalmente que se puede descargar desde el perfil. El endpoint
- * existía desde el principio y no había pantalla que lo llamara: la promesa estaba escrita y no se podía
- * cumplir.
- */
-export interface PortabilidadPort {
-  exporta(): Promise<Result<FicheroDescargable, AppError>>;
-}
-
-export const PORTABILIDAD_PORT = new InjectionToken<PortabilidadPort>('PortabilidadPort');
 
 /**
  * Terminar la sesión de este equipo.

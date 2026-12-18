@@ -111,28 +111,6 @@ describe('PerfilHttpAdapter', () => {
     expect((await confirmar).ok).toBe(true);
   });
 
-  /**
-   * La copia de datos se pide con el cliente HTTP para que lleve la credencial: un enlace normal iría
-   * sin identificarse y el servidor no lo autorizaría.
-   */
-  it('la copia de datos se pide como binario y llega con su nombre de fichero', async () => {
-    const promesa = adaptador.exporta();
-
-    const peticion = http.expectOne(`${API}/me/data-export`);
-    expect(peticion.request.responseType).toBe('blob');
-    peticion.flush(new Blob(['{}']));
-
-    const resultado = await promesa;
-    expect(resultado.ok && resultado.valor.nombre).toBe('mis-datos.json');
-  });
-
-  it('si la copia falla, se devuelve el error y no un fichero vacío', async () => {
-    const promesa = adaptador.exporta();
-    http.expectOne(`${API}/me/data-export`).flush(null, { status: 500, statusText: 'Error' });
-
-    expect((await promesa).ok).toBe(false);
-  });
-
   /** Si la red falla al avisar, la sesión se cierra IGUAL: dejar a alguien dentro sería peor. */
   it('salir borra las credenciales aunque el servidor no conteste', async () => {
     const tokens = TestBed.inject(TokenStore);

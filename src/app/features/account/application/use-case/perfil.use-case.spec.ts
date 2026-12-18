@@ -9,9 +9,7 @@ import {
   BAJA_DE_CUENTA_PORT,
   FIN_DE_SESION_PORT,
   PERFIL_PORT,
-  PORTABILIDAD_PORT,
 } from '../../domain/port/perfil.port';
-import { DESCARGA_PORT, FicheroDescargable } from '../../domain/port/descarga.port';
 import { CuentaStore } from '../state/cuenta.store';
 import { RecuperaCuenta } from './recupera-cuenta.use-case';
 import { GuardaPerfil } from './guarda-perfil.use-case';
@@ -20,7 +18,6 @@ import {
   CONTRASENA_DEBIL,
   CambiaContrasena,
 } from './cambia-contrasena.use-case';
-import { DescargaMisDatos } from './descarga-mis-datos.use-case';
 import { ConfirmaBajaDeCuenta, SolicitaBajaDeCuenta } from './baja-de-cuenta.use-case';
 import { APLICACION_DE_ACCOUNT } from '../../account.providers';
 
@@ -174,43 +171,6 @@ describe('CambiaContrasena', () => {
     expect(resultado.ok).toBe(false);
     expect(resultado.ok ? null : resultado.error.codigo).toBe(CONTRASENAS_DISTINTAS);
     expect(cambiaContrasena).not.toHaveBeenCalled();
-  });
-});
-
-describe('DescargaMisDatos', () => {
-  const exporta = vi.fn();
-  const entrega = vi.fn();
-
-  const fichero: FicheroDescargable = { nombre: 'mis-datos.json', contenido: new Blob(['{}']) };
-
-  beforeEach(() => {
-    exporta.mockReset();
-    entrega.mockReset();
-    TestBed.configureTestingModule({
-      providers: [
-        ...APLICACION_DE_ACCOUNT,
-        { provide: PORTABILIDAD_PORT, useValue: { exporta } },
-        { provide: DESCARGA_PORT, useValue: { entrega } },
-      ],
-    });
-  });
-
-  it('pide la copia y se la entrega a quien mira', async () => {
-    exporta.mockResolvedValue(exito(fichero));
-
-    const resultado = await TestBed.inject(DescargaMisDatos).ejecuta();
-
-    expect(resultado.ok).toBe(true);
-    expect(entrega).toHaveBeenCalledWith(fichero);
-  });
-
-  it('si el servidor falla, no se entrega nada', async () => {
-    exporta.mockResolvedValue(fallo(creaError('error-del-servidor')));
-
-    const resultado = await TestBed.inject(DescargaMisDatos).ejecuta();
-
-    expect(resultado.ok).toBe(false);
-    expect(entrega).not.toHaveBeenCalled();
   });
 });
 

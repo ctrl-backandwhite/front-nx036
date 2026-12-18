@@ -20,7 +20,6 @@ import {
   BAJA_DE_CUENTA_PORT,
   FIN_DE_SESION_PORT,
   PERFIL_PORT,
-  PORTABILIDAD_PORT,
 } from '../../domain/port/perfil.port';
 import { DESCARGA_PORT } from '../../domain/port/descarga.port';
 import {
@@ -129,7 +128,6 @@ function puertos(sobrescribe: Record<string, unknown> = {}) {
         useValue: { consulta: vi.fn().mockResolvedValue(exito(TITULAR)), actualiza: vi.fn() },
       },
       { provide: BAJA_DE_CUENTA_PORT, useValue: { solicita: vi.fn(), confirma: vi.fn() } },
-      { provide: PORTABILIDAD_PORT, useValue: { exporta: vi.fn() } },
       { provide: FIN_DE_SESION_PORT, useValue: { termina: vi.fn() } },
       { provide: DESCARGA_PORT, useValue: { entrega: vi.fn() } },
       { provide: DIRECCIONES_PORT, useValue: doble.direcciones },
@@ -247,7 +245,7 @@ describe('PerfilPage', () => {
     await monta('danger');
     const t = TestBed.inject(TraduccionService).t;
 
-    expect(screen.getByText(t('profile.export.title'))).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: new RegExp(t('profile.danger.title')) })).toBeInTheDocument();
   });
 });
 
