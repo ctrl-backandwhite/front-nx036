@@ -84,7 +84,7 @@ describe('colores y nombres del buzón', () => {
      * ver «Order forwarded»: lo segundo se entiende, lo primero parece una avería.
      */
     it('sin traducción humaniza el código en vez de enseñarlo crudo', () => {
-      expect(nombreDelSuceso(traduce, 'ORDER_FORWARDED')).toBe('Order forwarded');
+      expect(nombreDelSuceso(traduce, 'ORDER_TELEPORTED')).toBe('Order teleported');
     });
 
     it('sin código no inventa nada', () => {
@@ -139,6 +139,16 @@ describe('colores y nombres del buzón', () => {
       'PLAN_ACTIVATED',
       'PLAN_CANCEL_REMINDER',
       'PLAN_PAYMENT_FAILED',
+      'AFFILIATE_APPLIED',
+      'AFFILIATE_APPROVED',
+      'AFFILIATE_FRAUD_REVIEW',
+      'ORDER_FORWARDED',
+      // Retirado el 14-dic-2026 (ya no hay fase de recogida), pero sigue en avisos guardados.
+      'ORDER_READY_FOR_PICKUP',
+      // NotificationUseCaseImpl lo compone: "SUPPORT_STATUS_" + estado (solo los que avisan).
+      'SUPPORT_STATUS_IN_PROGRESS',
+      'SUPPORT_STATUS_WAITING',
+      'SUPPORT_STATUS_RESOLVED',
     ];
     const diccionarios: Record<string, Record<string, string>> = {
       es,
