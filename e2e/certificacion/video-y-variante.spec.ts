@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { BASE, aceptaCookies, consienteCookies, ponElIdioma } from './sesion-certificada'
+import { BASE, aceptaCookies, consienteCookies, entra, ponElIdioma } from './sesion-certificada'
 
 /**
  * Certificación: con el vídeo de la ficha abierto, elegir un color SACA del vídeo y enseña la foto
@@ -22,10 +22,13 @@ const FICHA = process.env['CERT_FICHA_CON_VIDEO'] ?? ''
 const CAPTURAS = 'e2e/resultados/video-y-variante'
 
 test.describe('vídeo de la ficha y elección de color', () => {
+  test.describe.configure({ timeout: 240_000 })
   test.skip(!FICHA, 'falta CERT_FICHA_CON_VIDEO (la dirección de una ficha con vídeo y varios colores)')
 
   test('elegir otro color con el vídeo abierto cierra el vídeo y enseña la foto del color', async ({ page }) => {
     await consienteCookies(page)
+    // La ficha exige cuenta (memoria ficha-producto-exige-cuenta): sin sesión redirige al acceso.
+    await entra(page)
     await ponElIdioma(page, 'es')
     await page.goto(`${BASE}${FICHA}`, { waitUntil: 'load' })
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined)
@@ -66,6 +69,8 @@ test.describe('vídeo de la ficha y elección de color', () => {
   test('en móvil (390 px) la foto principal tiene flechas pequeñas que cambian la foto', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await consienteCookies(page)
+    // La ficha exige cuenta (memoria ficha-producto-exige-cuenta): sin sesión redirige al acceso.
+    await entra(page)
     await ponElIdioma(page, 'es')
     await page.goto(`${BASE}${FICHA}`, { waitUntil: 'load' })
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined)
