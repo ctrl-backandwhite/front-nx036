@@ -4,6 +4,7 @@ import {
   ConsultaElPrecioPorCantidad,
   SeleccionACotizar,
 } from '../application/use-case/consulta-el-precio-por-cantidad.use-case';
+import { claveDeImagen } from '../domain/model/galeria';
 import { FichaDeProducto, VarianteDeProducto } from '../domain/model/producto';
 import {
   ImpedimentoParaAnadir,
@@ -251,6 +252,28 @@ export class SeleccionDeLaFicha {
 
   olvidaLaFotoDelColor(): void {
     this._fotoDelColor.set(null);
+  }
+
+  /**
+   * El color al que pertenece una foto de la galería, si es la de UNO solo.
+   *
+   * <p>La galería mezcla fotos del producto con la de cada color, y quien ve la camiseta negra y la
+   * pulsa da por hecho que ha elegido la negra. Sin esto se quedaba el color anterior y «Añadir»
+   * metía en la cesta otro (18-dic-2026: dos blancas en vez de una blanca y una negra).
+   *
+   * <p>Se compara con la misma clave que usa la galería para casar fotos (`claveDeImagen`): el
+   * proveedor sirve la misma foto con otro tamaño para la muestra. Una foto que comparten dos colores,
+   * o que es del producto, no dice nada: entonces se respeta lo que hubiera elegido.
+   */
+  colorDeLaFoto(direccion: string | undefined): string | undefined {
+    if (!direccion) {
+      return undefined;
+    }
+    const clave = claveDeImagen(direccion);
+    const suyos = (this.ejeDeColor()?.valores ?? []).filter(
+      (valor) => !!valor.imagen && claveDeImagen(valor.imagen) === clave,
+    );
+    return suyos.length === 1 ? this.etiquetaDe(suyos[0]) : undefined;
   }
 
   fijaUnidadesDeTalla(talla: string, cantidad: number): void {

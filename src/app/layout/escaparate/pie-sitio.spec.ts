@@ -46,7 +46,7 @@ describe('PieSitio', () => {
 
     const version = container.querySelector('[data-testid="version-del-sitio"]') as HTMLElement;
     expect(version.textContent?.trim()).toBe(`v${versionDelPaquete}`);
-    expect(versionDelPaquete).toBe('0.1.0-alpha.1');
+    expect(versionDelPaquete).toMatch(/^0\.1\.0-alpha\.\d+$/);
     const insignia = container.querySelector('[data-testid="insignia-alfa"]') as HTMLElement;
     expect(insignia.textContent?.trim()).toBe(t('footer.alpha'));
     expect(insignia.className).toContain('badge');

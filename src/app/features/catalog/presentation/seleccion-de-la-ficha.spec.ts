@@ -172,6 +172,69 @@ describe('SeleccionDeLaFicha', () => {
     expect(seleccion.fotoDelColor()).toBeNull();
   });
 
+  /**
+   * Una foto de la galería puede ser la de un color. Pulsarla elige ese color: antes solo cambiaba la
+   * foto, el selector se quedaba en el anterior y «Añadir» metía en la cesta un color que no era.
+   */
+  describe('el color al que pertenece una foto', () => {
+    const conFotos = (): FichaDeProducto =>
+      ficha({
+        ejesDeVariante: [
+          {
+            id: 'color',
+            nombreZh: '颜色',
+            nombre: 'Color',
+            posicion: 0,
+            valores: [
+              { id: 'c1', valorZh: '白色', valor: 'Blanco', imagen: 'https://cdn/blanco.jpg', posicion: 0 },
+              { id: 'c2', valorZh: '黑色', valor: 'Negro', imagen: 'https://cdn/negro.jpg', posicion: 1 },
+              { id: 'c3', valorZh: '灰色', valor: 'Gris', imagen: 'https://cdn/comun.jpg', posicion: 2 },
+              { id: 'c4', valorZh: '蓝色', valor: 'Azul', imagen: 'https://cdn/comun.jpg', posicion: 3 },
+            ],
+          },
+          eje('Talla', ['M']),
+        ],
+        variantes: [
+          { id: 'b', existencias: 1, opciones: { Color: 'Blanco', Talla: 'M' }, activa: true },
+          { id: 'n', existencias: 1, opciones: { Color: 'Negro', Talla: 'M' }, activa: true },
+          { id: 'g', existencias: 1, opciones: { Color: 'Gris', Talla: 'M' }, activa: true },
+          { id: 'a', existencias: 1, opciones: { Color: 'Azul', Talla: 'M' }, activa: true },
+        ],
+      });
+
+    it('la foto de un color dice qué color es', () => {
+      seleccion.empieza(conFotos());
+      expect(seleccion.colorDeLaFoto('https://cdn/negro.jpg')).toBe('Negro');
+    });
+
+    it('casa la misma foto aunque llegue con otro tamaño de miniatura', () => {
+      seleccion.empieza(
+        ficha({
+          ejesDeVariante: [
+            {
+              id: 'color',
+              nombreZh: '颜色',
+              nombre: 'Color',
+              posicion: 0,
+              valores: [
+                { id: 'c1', valorZh: '红色', valor: 'Rojo', imagen: 'https://a/O1CNabc123.cib.jpg', posicion: 0 },
+              ],
+            },
+          ],
+          variantes: [{ id: 'r', existencias: 1, opciones: { Color: 'Rojo' }, activa: true }],
+        }),
+      );
+      expect(seleccion.colorDeLaFoto('https://b/O1CNabc123.jpg')).toBe('Rojo');
+    });
+
+    it('una foto del producto, o compartida por dos colores, no elige ninguno', () => {
+      seleccion.empieza(conFotos());
+      expect(seleccion.colorDeLaFoto('https://cdn/producto.jpg')).toBeUndefined();
+      expect(seleccion.colorDeLaFoto('https://cdn/comun.jpg')).toBeUndefined();
+      expect(seleccion.colorDeLaFoto(undefined)).toBeUndefined();
+    });
+  });
+
   it('sin ficha no hay precio que destacar', () => {
     seleccion.empieza(null);
     expect(seleccion.precioDestacado().importe).toBeNull();
