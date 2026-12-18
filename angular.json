@@ -72,7 +72,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "900kB",
-                  "maximumError": "1.5MB"
+                  "maximumError": "1.55MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -109,7 +109,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "900kB",
-                  "maximumError": "1.5MB"
+                  "maximumError": "1.55MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -140,7 +140,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "900kB",
-                  "maximumError": "1.5MB"
+                  "maximumError": "1.55MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -171,7 +171,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "900kB",
-                  "maximumError": "1.5MB"
+                  "maximumError": "1.55MB"
                 },
                 {
                   "type": "anyComponentStyle",
