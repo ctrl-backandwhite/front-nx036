@@ -25,6 +25,15 @@ export class IniciaRecarga {
   }
 
   /**
+   * Si se puede recargar con PayPal. Ante cualquier fallo, que no: es lo seguro, porque ofrecerlo donde
+   * no funciona termina en un cobro fallido.
+   */
+  async paypalActivo(): Promise<boolean> {
+    const resultado = await this.recarga.paypalActivo();
+    return resultado.ok && resultado.valor;
+  }
+
+  /**
    * Clave del intento de recarga: la misma mientras no cambie lo que se recarga, para que el doble clic
    * —o el reintento del navegador— no abran un segundo cobro. Cambia al cambiar método, divisa o importe,
    * porque eso ya es otra intención.

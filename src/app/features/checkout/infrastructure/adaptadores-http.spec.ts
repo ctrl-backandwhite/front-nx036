@@ -525,6 +525,47 @@ describe('MetodosDePagoHttpAdapter', () => {
   });
 });
 
+describe('MetodosDePagoHttpAdapter.activos', () => {
+  it('traduce lo que el backend tiene activo', async () => {
+    const http = monta();
+    const promesa = TestBed.inject(MetodosDePagoHttpAdapter).activos();
+
+    http.expectOne((r) => r.url.endsWith('/api/payments/methods')).flush({
+      card: true,
+      paypal: true,
+      wallet: true,
+    });
+
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor).toEqual({
+      tarjeta: true,
+      paypal: true,
+      monedero: true,
+    });
+  });
+
+  it('PayPal solo está activo si llega explícitamente a true', async () => {
+    const http = monta();
+    const promesa = TestBed.inject(MetodosDePagoHttpAdapter).activos();
+
+    http.expectOne((r) => r.url.endsWith('/api/payments/methods')).flush({ card: true });
+
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor.paypal).toBe(false);
+  });
+
+  it('con el endpoint ausente (404) devuelve un fallo, no un éxito', async () => {
+    const http = monta();
+    const promesa = TestBed.inject(MetodosDePagoHttpAdapter).activos();
+
+    http
+      .expectOne((r) => r.url.endsWith('/api/payments/methods'))
+      .flush({}, { status: 404, statusText: 'Not Found' });
+
+    expect((await promesa).ok).toBe(false);
+  });
+});
+
 describe('CarteraHttpAdapter', () => {
   /** El disponible llega en céntimos de DÓLAR: la misma unidad que el total del pedido. */
   it('se queda con el disponible y su forma escrita', async () => {

@@ -33,6 +33,25 @@ export interface CobroConTarjetaGuardada {
   readonly idDeCobro?: string;
 }
 
+/**
+ * Con qué métodos se puede cobrar AHORA en este entorno, según el backend.
+ *
+ * <p>PayPal no tiene credenciales en todos los entornos y ofrecerlo donde no funciona termina en un
+ * pago que falla al final. Por eso el valor seguro, y el que se usa si no se sabe, es «apagado».
+ */
+export interface MetodosActivos {
+  readonly tarjeta: boolean;
+  readonly paypal: boolean;
+  readonly monedero: boolean;
+}
+
+/** Lo que se ofrece cuando no se pudo preguntar: tarjeta y saldo, nunca PayPal. */
+export const METODOS_ACTIVOS_POR_DEFECTO: MetodosActivos = {
+  tarjeta: true,
+  paypal: false,
+  monedero: true,
+};
+
 /** Un método de pago que ya está guardado en la cuenta. */
 export interface MetodoGuardado {
   readonly id: string;

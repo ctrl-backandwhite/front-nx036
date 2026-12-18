@@ -109,6 +109,7 @@ import { ResumenDeLaCompra } from '../component/resumen-de-la-compra';
               [saldo]="estado.saldo()"
               [alcanzaElSaldo]="alcanzaElSaldo()"
               [metodosGuardados]="estado.metodosGuardados()"
+              [paypalActivo]="estado.paypalActivo()"
               [claveDelMetodo]="estado.claveDelMetodo()"
               [metodo]="estado.metodoDePago()"
               [idDeTarjeta]="estado.tarjetaGuardada()"

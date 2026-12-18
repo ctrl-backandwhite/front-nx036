@@ -272,6 +272,21 @@ describe('SelectorDeMetodo', () => {
     expect(elegidos[0]).toEqual({ clave: 'guardado:pm_1', metodo: 'CARD', idDeTarjeta: 'pm_1' });
   });
 
+  it('PayPal solo se ofrece cuando está activo', async () => {
+    const inputs = { guardados: [], clave: 'new-card', metodo: 'CARD' as const };
+    await render(SelectorDeMetodo, { inputs: { ...inputs, paypalActivo: true } });
+    expect(screen.getByTestId('metodo-paypal')).toBeInTheDocument();
+  });
+
+  it('con PayPal inactivo (o sin saber) no hay botón de PayPal y quedan tarjeta y saldo', async () => {
+    await render(SelectorDeMetodo, {
+      inputs: { guardados: [], clave: 'new-card', metodo: 'CARD' as const },
+    });
+    expect(screen.queryByTestId('metodo-paypal')).toBeNull();
+    expect(screen.getByTestId('metodo-tarjeta')).toBeInTheDocument();
+    expect(screen.getByTestId('metodo-monedero')).toBeInTheDocument();
+  });
+
   /** Con PayPal guardado no hay tarjeta que cobrar del lado servidor: el identificador no viaja. */
   it('un PayPal guardado no lleva identificador de tarjeta', async () => {
     const vista = await render(SelectorDeMetodo, {
@@ -279,6 +294,7 @@ describe('SelectorDeMetodo', () => {
         guardados: [{ id: 'pp_1', clase: 'PAYPAL' as const, correoDePaypal: 'a***@b.com', porDefecto: false }],
         clave: 'new-card',
         metodo: 'CARD' as const,
+        paypalActivo: true,
       },
     });
     const elegidos: { metodo: string; idDeTarjeta: string | null }[] = [];
