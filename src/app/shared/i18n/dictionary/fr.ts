@@ -2296,6 +2296,7 @@ const diccionario: Record<string, string> = {
   'checkout.return.missing': 'Référence de paiement manquante.',
   'checkout.return.err': 'Impossible de confirmer le paiement',
   'checkout.return.see_order': 'Voir la commande',
+  'checkout.return.notPayable': 'Cette tentative de paiement n\'est plus valide. Retournez à votre panier pour payer à nouveau.',
   'checkout.country_iso': 'Pays',
   'checkout.default': 'Par défaut',
   'checkout.empty.desc': 'Votre panier est vide.',

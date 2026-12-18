@@ -5,12 +5,15 @@ import { render, screen } from '@testing-library/angular';
 import { exito, fallo } from '@shared/result/result';
 import { creaError } from '@shared/error/app-error';
 import { CARRITO_COMPARTIDO_PORT } from '@features/cart/domain/port/carrito-compartido.port';
+import { MEMORIA_DEL_INTENTO_PORT } from '../../domain/port/memoria-del-intento.port';
 import { PAGO_PORT } from '../../domain/port/pago.port';
 import { ConfirmaElPago } from '../../application/use-case/confirma-el-pago.use-case';
 import { RetornoDelPagoPage } from './retorno-del-pago.page';
 
 @Component({ selector: 'nx-vacia', template: '' })
 class Vacia {}
+
+const memoria = { lee: () => null, guarda: vi.fn(), borra: vi.fn() };
 
 function monta(entradas: Record<string, string>, confirma: () => unknown) {
   const carrito = { lineas: () => [], cambiaCantidad: () => undefined, quita: () => undefined, vacia: vi.fn() };
@@ -22,6 +25,7 @@ function monta(entradas: Record<string, string>, confirma: () => unknown) {
         provideRouter([{ path: '**', component: Vacia }]),
         { provide: PAGO_PORT, useValue: { confirma, inicia: async () => exito({}), confirmaSimulado: async () => exito(undefined) } },
         { provide: CARRITO_COMPARTIDO_PORT, useValue: carrito },
+        { provide: MEMORIA_DEL_INTENTO_PORT, useValue: memoria },
         ConfirmaElPago,
       ],
     }),
@@ -48,6 +52,24 @@ describe('RetornoDelPagoPage', () => {
     expect(confirma).toHaveBeenCalledWith('o1', 'c1');
     expect(carrito.vacia).toHaveBeenCalled();
     expect(screen.getByRole('heading')).toBeInTheDocument();
+  });
+
+  it('si el pedido ya no es pagable, lo dice, borra el intento y manda a la cesta', async () => {
+    memoria.borra.mockClear();
+    const confirma = vi
+      .fn()
+      .mockResolvedValue(fallo(creaError('conflicto', 'Order cancelled', { codigo: 'ORDER_NOT_PAYABLE', estado: 409 })));
+    const { carrito, vista } = monta({ orderId: 'o1', paymentId: 'c1', provider: 'stripe', cancelled: '' }, confirma);
+    const montada = await vista;
+    await montada.fixture.whenStable();
+    montada.fixture.detectChanges();
+
+    expect(screen.getByRole('alert').textContent).toMatch(/ya no es válido/i);
+    expect(screen.queryByText('Order cancelled')).toBeNull();
+    expect(memoria.borra).toHaveBeenCalled();
+    expect(carrito.vacia).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: /carrito/i }).getAttribute('href')).toBe('/cart');
+    expect(screen.queryByRole('link', { name: /ver pedido/i })).toBeNull();
   });
 
   it('si la pasarela dice que se canceló, lo cuenta y ofrece reintentar', async () => {

@@ -2295,6 +2295,7 @@ const diccionario: Record<string, string> = {
   'checkout.return.missing': 'Betalingsreferentie ontbreekt.',
   'checkout.return.err': 'We konden de betaling niet bevestigen',
   'checkout.return.see_order': 'Bestelling bekijken',
+  'checkout.return.notPayable': 'Deze betaalpoging is niet meer geldig. Ga terug naar je winkelwagen om opnieuw te betalen.',
   'checkout.country_iso': 'Land',
   'checkout.default': 'Standaard',
   'checkout.empty.desc': 'Je winkelwagen is leeg.',

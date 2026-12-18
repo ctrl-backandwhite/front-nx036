@@ -51,8 +51,12 @@ const ESPERA_MS = 1200;
           <h1>{{ t('checkout.return.err') }}</h1>
           <p role="alert" class="text-sm text-ink-500 mt-2">{{ error() }}</p>
           <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <a routerLink="/checkout" class="btn btn-primary text-sm">{{ t('common.retry') }}</a>
-            @if (orderId()) {
+            @if (noPagable()) {
+              <a routerLink="/cart" class="btn btn-primary text-sm">{{ t('checkout.back_to_cart') }}</a>
+            } @else {
+              <a routerLink="/checkout" class="btn btn-primary text-sm">{{ t('common.retry') }}</a>
+            }
+            @if (orderId() && !noPagable()) {
               <a [routerLink]="['/orders', orderId()]" class="btn btn-ghost text-sm">{{
                 t('checkout.return.see_order')
               }}</a>
@@ -76,6 +80,8 @@ export class RetornoDelPagoPage {
 
   protected readonly situacion = signal<'confirmando' | 'confirmado' | 'error'>('confirmando');
   protected readonly error = signal<string | null>(null);
+  /** El servidor ya canceló o caducó el pedido: volver a pagarlo no sirve. */
+  protected readonly noPagable = signal(false);
 
   protected readonly iconoEspera = faSpinner;
   protected readonly iconoOk = faCircleCheck;
@@ -120,6 +126,7 @@ export class RetornoDelPagoPage {
     if (resultado.tipo === 'error') {
       this.situacion.set('error');
       this.error.set(resultado.mensaje);
+      this.noPagable.set(resultado.noPagable === true);
       return;
     }
     this.situacion.set('confirmado');

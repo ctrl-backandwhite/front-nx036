@@ -6,6 +6,10 @@ import { LineaDeCarrito } from '@features/cart/domain/model/linea-de-carrito';
 import { CARRITO_COMPARTIDO_PORT } from '@features/cart/domain/port/carrito-compartido.port';
 import { CARTERA_PORT, SaldoDeCartera } from '../../domain/port/cartera.port';
 import { COTIZACION_DE_LA_COMPRA_PORT } from '../../domain/port/cotizacion-de-la-compra.port';
+import {
+  IntentoDeCompra,
+  MEMORIA_DEL_INTENTO_PORT,
+} from '../../domain/port/memoria-del-intento.port';
 import { METODOS_DE_PAGO_PORT, PAGO_PORT } from '../../domain/port/pago.port';
 import { PASARELA_DE_PAGO_PORT } from '../../domain/port/pasarela-de-pago.port';
 import { DIRECCIONES_DE_ENVIO_PORT } from '../../domain/port/pedido.port';
@@ -139,6 +143,19 @@ function monta() {
   const carrito = new CarritoFalso();
   const valoracion = new ValoracionFalsa();
   const referido = new ReferidoFalso();
+  const intento: IntentoDeCompra = { firma: 'p1:v1:2', clave: 'k1', idDePedido: 'o1' };
+  const memoria = {
+    guardado: intento as IntentoDeCompra | null,
+    lee() {
+      return this.guardado;
+    },
+    guarda(i: IntentoDeCompra) {
+      this.guardado = i;
+    },
+    borra() {
+      this.guardado = null;
+    },
+  };
   TestBed.configureTestingModule({
     providers: [
       { provide: DIRECCIONES_DE_ENVIO_PORT, useValue: direcciones },
@@ -149,6 +166,7 @@ function monta() {
       { provide: CARRITO_COMPARTIDO_PORT, useValue: carrito },
       { provide: COTIZACION_DE_LA_COMPRA_PORT, useValue: valoracion },
       { provide: REFERIDO_PORT, useValue: referido },
+      { provide: MEMORIA_DEL_INTENTO_PORT, useValue: memoria },
       CompraStore,
       PreparaLaCompra,
       PreparaLaPasarela,
@@ -167,6 +185,7 @@ function monta() {
     carrito,
     valoracion,
     referido,
+    memoria,
     estado: TestBed.inject(CompraStore),
   };
 }
@@ -332,6 +351,35 @@ describe('ConfirmaElPago', () => {
     expect(carrito.vaciado).toBe(true);
   });
 
+  it('al confirmarse el pago borra el intento guardado', async () => {
+    const { memoria } = monta();
+
+    await TestBed.inject(ConfirmaElPago).ejecuta('o1', 'c1', false);
+
+    expect(memoria.guardado).toBeNull();
+  });
+
+  it('si el servidor rechaza la confirmación, el intento NO se borra', async () => {
+    const { pagos, memoria } = monta();
+    pagos.error = creaError('error-del-servidor', 'caído');
+
+    await TestBed.inject(ConfirmaElPago).ejecuta('o1', 'c1', false);
+
+    expect(memoria.guardado).not.toBeNull();
+  });
+
+  it('si el pedido ya no es pagable lo dice, borra el intento y no vacía la cesta', async () => {
+    const { pagos, memoria, carrito } = monta();
+    pagos.error = creaError('conflicto', 'Order cancelled', { codigo: 'ORDER_NOT_PAYABLE', estado: 409 });
+
+    const resultado = await TestBed.inject(ConfirmaElPago).ejecuta('o1', 'c1', false);
+
+    expect(resultado).toMatchObject({ tipo: 'error', noPagable: true });
+    expect(resultado.tipo === 'error' && resultado.mensaje).not.toBe('Order cancelled');
+    expect(memoria.guardado).toBeNull();
+    expect(carrito.vaciado).toBe(false);
+  });
+
   it('si la pasarela dice que se canceló, no se confirma nada', async () => {
     const { pagos, carrito } = monta();
 
@@ -374,10 +422,11 @@ describe('ConfirmaElPago', () => {
 
 describe('ConfirmaElDeposito', () => {
   it('cierra el cobro en cripto y vacía la cesta', async () => {
-    const { pagos, carrito, estado } = monta();
+    const { pagos, carrito, estado, memoria } = monta();
     estado.fijaDepositoEnCripto({ id: 'c1', idDePedido: 'o1' });
 
     expect(await TestBed.inject(ConfirmaElDeposito).ejecuta()).toBe('o1');
+    expect(memoria.guardado).toBeNull();
     expect(pagos.llamadas).toEqual(['simulado:o1:c1']);
     expect(carrito.vaciado).toBe(true);
   });

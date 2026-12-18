@@ -1384,6 +1384,7 @@ const diccionario: Record<string, string> = {
   'checkout.return.missing': 'Falta a referência de pagamento.',
   'checkout.return.err': 'Não foi possível confirmar o pagamento',
   'checkout.return.see_order': 'Ver encomenda',
+  'checkout.return.notPayable': 'Esta tentativa de pagamento já não é válida. Volte ao carrinho para pagar novamente.',
   'checkout.back_to_cart': 'Voltar ao carrinho',
   'checkout.error_default': 'Não foi possível processar a encomenda',
   'checkout.stale_item': 'Um artigo do seu carrinho já não está disponível (o catálogo foi atualizado). Removemo-lo — reveja o carrinho e tente pagar novamente.',
