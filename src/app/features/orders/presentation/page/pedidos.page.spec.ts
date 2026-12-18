@@ -83,6 +83,19 @@ describe('PedidosPage', () => {
     expect(screen.getAllByText('12,00 €').length).toBeGreaterThan(0);
   });
 
+  /**
+   * El listado ocupa el ancho de la página, como «Mis favoritos» (18-dic-2026). Con `max-w-5xl` los filtros
+   * partían en dos filas y a los lados sobraba media pantalla.
+   */
+  it('el listado no se limita a un ancho máximo', async () => {
+    lista.ejecuta.mockResolvedValue(exito(pagina([pedido({})])));
+
+    await monta();
+
+    const listado = await screen.findByTestId('pedidos-listado');
+    expect(listado.className).not.toMatch(/max-w-/);
+  });
+
   /** «Sin pedidos» y «sin resultados» son dos vacíos distintos y se dicen distinto. */
   it('sin ningún pedido invita al catálogo', async () => {
     lista.ejecuta.mockResolvedValue(exito(pagina([])));

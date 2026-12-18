@@ -40,7 +40,7 @@ const PAGINA_VACIA: PaginaDePedidos = { items: [], pagina: 0, total: 0, totalDeP
     @if (cargando()) {
       <p class="text-sm text-ink-500">{{ t('orders.loading') }}</p>
     } @else if (sinNingunPedido()) {
-      <div class="max-w-2xl mx-auto card p-10 text-center">
+      <div class="card p-10 text-center">
         <fa-icon [icon]="iconos.caja" class="text-4xl text-ink-300 mb-3" />
         <h1>{{ t('orders.empty.title') }}</h1>
         <p class="text-sm text-ink-500 mt-2">{{ t('orders.empty.desc') }}</p>
@@ -49,7 +49,7 @@ const PAGINA_VACIA: PaginaDePedidos = { items: [], pagina: 0, total: 0, totalDeP
         </a>
       </div>
     } @else {
-      <div class="max-w-5xl mx-auto space-y-4">
+      <div class="space-y-4" data-testid="pedidos-listado">
         <header>
           <h1>{{ t('orders.title') }}</h1>
           <p class="text-sm text-ink-500 mt-1">{{ t('orders.subtitle') }}</p>
