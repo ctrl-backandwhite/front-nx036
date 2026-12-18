@@ -283,7 +283,7 @@ El nginx no necesitó cambio: `legal` ya está en el `map` de rutas conocidas.
 mismas secciones que en español. La TABLA sale siempre de lo compilado: no pasa por lo publicado, así que
 no hay que republicar nada para verla. El TEXTO sí: el backend devuelve el español cuando falta el idioma
 pedido. Desde el 18-dic-2026 la fila `cookies` está publicada en los ocho idiomas en PRE y en PRO (versión
-2026-12-18); `notice` y `withdrawal` están ya COMPILADOS en los ocho idiomas (rama `feature/legales-ocho-idiomas`, 18-dic-2026), pero lo PUBLICADO sigue solo en es y en hasta que se hagan los `PUT /api/admin/legal/{doc}/{lang}` con el cuerpo generado desde `legal-pages.ts`; mientras tanto quien los lea en otro idioma ve el español. El 61-2397623 es un EIN: los tres documentos lo llaman así en los ocho idiomas (`documentos-legales-ocho-idiomas.spec.ts`).
+2026-12-18); `notice`, `withdrawal` y `terms` están en los ocho idiomas, COMPILADOS y PUBLICADOS en PRE y PRO (18-dic-2026, versión 2026-12-18), con el mismo texto: lo publicado se generó desde `legal-pages.ts`. Al cambiar uno, se cambia aquí y se republica con ese mismo cuerpo, o los dos vuelven a separarse (el aviso legal publicado decía «empresario individual» y «ley española» mientras el compilado ya decía LLC de Wyoming). El 61-2397623 es un EIN: los tres documentos lo llaman así en los ocho idiomas (`documentos-legales-ocho-idiomas.spec.ts`).
 Un idioma nuevo se da de alta desde el panel (guardar crea la fila sin publicar) y sale al pulsar Publicar.
 
 ### Una pestaña de la versión anterior se recarga sola
