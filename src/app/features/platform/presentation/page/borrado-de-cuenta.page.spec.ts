@@ -57,7 +57,15 @@ describe('BorradoDeCuentaPage', () => {
         expect(texto, `${idioma} ${palabra}`).toContain(palabra);
       }
       expect(texto, idioma).toContain('/legal/account-deletion');
-      expect(PRIVACY[idioma].updated, idioma).toBe('2026-12-14');
+      expect(PRIVACY[idioma].updated, idioma).toBe('2026-12-18');
+    }
+  });
+
+  /** 18-dic-2026: ya no hay descarga desde el perfil; la copia de los datos se pide por correo. */
+  it('ni la privacidad ni el borrado prometen una descarga en JSON, en los ocho idiomas', () => {
+    for (const idioma of IDIOMAS) {
+      expect(JSON.stringify(PRIVACY[idioma]), idioma).not.toContain('JSON');
+      expect(JSON.stringify(PRIVACY[idioma]), idioma).toContain('support@nx036.com');
     }
   });
 

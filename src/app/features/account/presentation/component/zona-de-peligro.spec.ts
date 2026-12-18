@@ -10,9 +10,7 @@ import { exito, fallo } from '@shared/result/result';
 import {
   BAJA_DE_CUENTA_PORT,
   FIN_DE_SESION_PORT,
-  PORTABILIDAD_PORT,
 } from '../../domain/port/perfil.port';
-import { DESCARGA_PORT } from '../../domain/port/descarga.port';
 import { CuentaStore } from '../../application/state/cuenta.store';
 import { ZonaDePeligro } from './zona-de-peligro';
 import { APLICACION_DE_ACCOUNT } from '../../account.providers';
@@ -21,17 +19,11 @@ import { APLICACION_DE_ACCOUNT } from '../../account.providers';
 class Vacia {}
 
 describe('ZonaDePeligro', () => {
-  const exporta = vi.fn();
-  const entrega = vi.fn();
   const solicita = vi.fn();
   const confirma = vi.fn();
   const termina = vi.fn();
 
   async function monta() {
-    exporta
-      .mockReset()
-      .mockResolvedValue(exito({ nombre: 'mis-datos.json', contenido: new Blob(['{}']) }));
-    entrega.mockReset();
     solicita.mockReset().mockResolvedValue(exito(undefined));
     confirma.mockReset().mockResolvedValue(exito(undefined));
     termina.mockReset().mockResolvedValue(undefined);
@@ -39,44 +31,19 @@ describe('ZonaDePeligro', () => {
       providers: [
         ...APLICACION_DE_ACCOUNT,
         provideRouter([{ path: '**', component: Vacia }]),
-        { provide: PORTABILIDAD_PORT, useValue: { exporta } },
-        { provide: DESCARGA_PORT, useValue: { entrega } },
         { provide: BAJA_DE_CUENTA_PORT, useValue: { solicita, confirma } },
         { provide: FIN_DE_SESION_PORT, useValue: { termina } },
       ],
     });
   }
 
-  /**
-   * La política de privacidad promete que la copia se descarga desde el perfil. El endpoint existía y
-   * no había pantalla que lo llamara: la promesa estaba escrita y no se podía cumplir.
-   */
-  it('la descarga de datos está antes que el borrado, y funciona', async () => {
-    const usuario = userEvent.setup({ delay: null });
+  /** Sin descarga de datos (18-dic-2026): la copia se pide por correo, como dice la política de privacidad. */
+  it('no ofrece descargar los datos', async () => {
     await monta();
     const t = TestBed.inject(TraduccionService).t;
 
-    await usuario.click(
-      screen.getByRole('button', { name: new RegExp(t('profile.export.action')) }),
-    );
-
-    await waitFor(() => expect(entrega).toHaveBeenCalled());
-  });
-
-  it('si la copia falla, se avisa y no se entrega nada', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    await monta();
-    exporta.mockResolvedValue(fallo(creaError('error-del-servidor', 'No se pudo generar')));
-    const t = TestBed.inject(TraduccionService).t;
-
-    await usuario.click(
-      screen.getByRole('button', { name: new RegExp(t('profile.export.action')) }),
-    );
-
-    await waitFor(() =>
-      expect(TestBed.inject(DialogoStore).actual()?.mensaje).toBe('No se pudo generar'),
-    );
-    expect(entrega).not.toHaveBeenCalled();
+    expect(screen.queryByText(/JSON/)).toBeNull();
+    expect(screen.getByRole('button', { name: new RegExp(t('profile.delete.button')) })).toBeInTheDocument();
   });
 
   it('cerrar la cuenta pide confirmación antes de mandar el código', async () => {

@@ -3,7 +3,6 @@ import {
   BAJA_DE_CUENTA_PORT,
   FIN_DE_SESION_PORT,
   PERFIL_PORT,
-  PORTABILIDAD_PORT,
 } from './domain/port/perfil.port';
 import { AYUDA_DE_DIRECCION_PORT, DIRECCIONES_PORT } from './domain/port/direcciones.port';
 import { METODOS_DE_PAGO_PORT, PASARELA_DE_TARJETA_PORT } from './domain/port/cobros.port';
@@ -39,7 +38,6 @@ import {
   MarcaMetodoPorDefecto,
   PideCodigoDeBajaDeMetodo,
 } from './application/use-case/cobros.use-case';
-import { DescargaMisDatos } from './application/use-case/descarga-mis-datos.use-case';
 import {
   CargaDirecciones,
   EliminaDireccion,
@@ -86,7 +84,6 @@ export const APLICACION_DE_ACCOUNT: Provider[] = [
   MarcaMetodoPorDefecto,
   PideCodigoDeBajaDeMetodo,
   EliminaMetodoDePago,
-  DescargaMisDatos,
   CargaDirecciones,
   GuardaDireccion,
   EliminaDireccion,
@@ -130,7 +127,6 @@ export function proveeAccount(): EnvironmentProviders {
     PerfilHttpAdapter,
     { provide: PERFIL_PORT, useFactory: () => inject(PerfilHttpAdapter) },
     { provide: BAJA_DE_CUENTA_PORT, useFactory: () => inject(PerfilHttpAdapter) },
-    { provide: PORTABILIDAD_PORT, useFactory: () => inject(PerfilHttpAdapter) },
     { provide: FIN_DE_SESION_PORT, useFactory: () => inject(PerfilHttpAdapter) },
 
     DireccionesHttpAdapter,

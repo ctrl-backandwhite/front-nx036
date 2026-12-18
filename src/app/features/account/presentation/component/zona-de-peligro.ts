@@ -2,21 +2,20 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FieldTree, FormField, form, maxLength, validate } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faDownload, faTrashCan, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
+import { faTrashCan, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { DialogoStore } from '@ds/component/dialogo/dialogo.store';
 import { codigoDeBajaSuficiente } from '../../domain/model/perfil';
-import { DescargaMisDatos } from '../../application/use-case/descarga-mis-datos.use-case';
 import {
   ConfirmaBajaDeCuenta,
   SolicitaBajaDeCuenta,
 } from '../../application/use-case/baja-de-cuenta.use-case';
 
 /**
- * Llevarse los datos y cerrar la cuenta.
+ * Cerrar la cuenta.
  *
- * <p>La descarga va ENCIMA del borrado a propósito: quien viene a cerrar la cuenta es quien más necesita
- * llevarse sus datos primero, y el orden inverso convierte el derecho de portabilidad en papel mojado.
+ * <p>Aquí no hay descarga de datos (decisión del titular, 18-dic-2026): la copia de los datos personales se
+ * pide escribiendo a soporte, como dice la política de privacidad, y se atiende en el plazo de un mes.
  *
  * <p>Y una precisión que importa: cerrar la cuenta NO borra nada. El servidor anonimiza los datos
  * personales y apunta la fecha; pedidos, facturas y apuntes contables siguen ahí porque hay que
@@ -33,17 +32,6 @@ import {
   selector: 'nx-zona-de-peligro',
   imports: [FaIconComponent, FormField],
   template: `
-    <section class="card p-5 mb-4">
-      <h3 class="flex items-center gap-2">
-        <fa-icon [icon]="iconos.descargar" /> {{ t('profile.export.title') }}
-      </h3>
-      <p class="text-[13px] text-ink-600 mt-2">{{ t('profile.export.desc') }}</p>
-      <button type="button" class="btn btn-outline btn-sm mt-3" [disabled]="descargando()" (click)="descarga()">
-        <fa-icon [icon]="iconos.descargar" />
-        {{ descargando() ? t('common.processing') : t('profile.export.action') }}
-      </button>
-    </section>
-
     <section class="card p-5 border border-red-200 bg-red-50/40">
       <h3 class="flex items-center gap-2 text-red-700">
         <fa-icon [icon]="iconos.aviso" /> {{ t('profile.danger.title') }}
@@ -91,18 +79,15 @@ export class ZonaDePeligro {
   private readonly traduccion = inject(TraduccionService);
   private readonly dialogo = inject(DialogoStore);
   private readonly router = inject(Router);
-  private readonly descargaMisDatos = inject(DescargaMisDatos);
   private readonly solicita = inject(SolicitaBajaDeCuenta);
   private readonly confirmaBaja = inject(ConfirmaBajaDeCuenta);
 
   protected readonly t = this.traduccion.t;
   protected readonly iconos = {
-    descargar: faDownload,
     borrar: faTrashCan,
     aviso: faTriangleExclamation,
   };
 
-  protected readonly descargando = signal(false);
   protected readonly ocupado = signal(false);
   protected readonly codigoPedido = signal(false);
   protected readonly escrito = signal('');
@@ -139,22 +124,6 @@ export class ZonaDePeligro {
   protected falloDe<T>(campo: FieldTree<T>): string | null {
     const estado = campo();
     return estado.touched() ? (estado.errors()[0]?.message ?? null) : null;
-  }
-
-  protected async descarga(): Promise<void> {
-    this.descargando.set(true);
-    try {
-      const resultado = await this.descargaMisDatos.ejecuta();
-      if (!resultado.ok) {
-        await this.dialogo.alerta(
-          resultado.error.mensaje || this.t('profile.export.error'),
-          undefined,
-          'error',
-        );
-      }
-    } finally {
-      this.descargando.set(false);
-    }
   }
 
   protected async empieza(): Promise<void> {

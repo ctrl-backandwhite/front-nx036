@@ -1,19 +1,14 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
-import { APP_CONFIG } from '@core/config/app-config';
 import { TokenStore } from '@core/auth/token-store';
-import { Result, exito, mapea } from '@shared/result/result';
+import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { CambioDeContrasena, DatosDePerfil } from '../domain/model/perfil';
 import {
   BajaDeCuentaPort,
   FinDeSesionPort,
   PerfilPort,
-  PortabilidadPort,
 } from '../domain/port/perfil.port';
-import { FicheroDescargable } from '../domain/port/descarga.port';
-import { descargaBinaria } from './descarga-binaria';
 
 /** La forma en que habla el backend. Vive aquí y no sale de este fichero. */
 interface CambioDePerfilDto {
@@ -29,17 +24,13 @@ interface CambioDePerfilDto {
 /**
  * El perfil contra nuestro backend.
  *
- * <p>Implementa cuatro puertos porque los cuatro se resuelven contra el mismo servicio; partirlos en
- * cuatro clases idénticas solo añadiría ficheros. Lo que importa es que quien los consume vea cuatro
+ * <p>Implementa tres puertos porque los tres se resuelven contra el mismo servicio; partirlos en
+ * tres clases idénticas solo añadiría ficheros. Lo que importa es que quien los consume vea tres
  * contratos pequeños y no uno grande.
  */
 @Injectable()
-export class PerfilHttpAdapter
-  implements PerfilPort, BajaDeCuentaPort, PortabilidadPort, FinDeSesionPort
-{
+export class PerfilHttpAdapter implements PerfilPort, BajaDeCuentaPort, FinDeSesionPort {
   private readonly api = inject(ApiService);
-  private readonly http = inject(HttpClient);
-  private readonly config = inject(APP_CONFIG);
   private readonly tokens = inject(TokenStore);
 
   async actualiza(datos: DatosDePerfil): Promise<Result<void, AppError>> {
@@ -71,11 +62,6 @@ export class PerfilHttpAdapter
 
   async confirma(codigo: string): Promise<Result<void, AppError>> {
     return mapea(await this.api.post<unknown>('/me/delete/confirm', { code: codigo }), () => undefined);
-  }
-
-  async exporta(): Promise<Result<FicheroDescargable, AppError>> {
-    const contenido = await descargaBinaria(this.http, this.config.apiBase, '/me/data-export');
-    return contenido.ok ? exito({ nombre: 'mis-datos.json', contenido: contenido.valor }) : contenido;
   }
 
   /**
