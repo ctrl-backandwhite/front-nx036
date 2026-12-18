@@ -84,7 +84,7 @@ describe('colores y nombres del buzón', () => {
      * ver «Order forwarded»: lo segundo se entiende, lo primero parece una avería.
      */
     it('sin traducción humaniza el código en vez de enseñarlo crudo', () => {
-      expect(nombreDelSuceso(traduce, 'ORDER_FORWARDED')).toBe('Order forwarded');
+      expect(nombreDelSuceso(traduce, 'ORDER_TELEPORTED')).toBe('Order teleported');
     });
 
     it('sin código no inventa nada', () => {
@@ -117,6 +117,52 @@ describe('colores y nombres del buzón', () => {
       for (const suceso of sucesos) {
         expect(diccionario['notif.type.' + suceso], `${idioma} sin ${suceso}`).toBeTruthy();
         expect(nombreDelSuceso((c) => diccionario[c] ?? c, suceso)).not.toMatch(/_/);
+      }
+    }
+  });
+
+  /**
+   * Los demás tipos que el BACKEND crea hoy (NotificationUseCaseImpl, SubscriptionNotificationService,
+   * PromotionAdminService, AppUpdateAnnouncer). Sin clave, el panel enseñaba el código humanizado en
+   * INGLÉS («Order refunded») con la web en español: lo vio el titular en PRO el 18-dic-2026.
+   */
+  it('los tipos que crea el backend tienen nombre en los ocho idiomas', () => {
+    const sucesos = [
+      'ORDER_PAID',
+      'ORDER_REFUNDED',
+      'ADMIN_BROADCAST',
+      'ADMIN_MESSAGE',
+      'APP_UPDATE',
+      'NEW_PRODUCTS',
+      'VIEWED_PRODUCTS',
+      'PROMOTION_STARTED',
+      'PLAN_ACTIVATED',
+      'PLAN_CANCEL_REMINDER',
+      'PLAN_PAYMENT_FAILED',
+      'AFFILIATE_APPLIED',
+      'AFFILIATE_APPROVED',
+      'AFFILIATE_FRAUD_REVIEW',
+      'ORDER_FORWARDED',
+      // Retirado el 14-dic-2026 (ya no hay fase de recogida), pero sigue en avisos guardados.
+      'ORDER_READY_FOR_PICKUP',
+      // NotificationUseCaseImpl lo compone: "SUPPORT_STATUS_" + estado (solo los que avisan).
+      'SUPPORT_STATUS_IN_PROGRESS',
+      'SUPPORT_STATUS_WAITING',
+      'SUPPORT_STATUS_RESOLVED',
+    ];
+    const diccionarios: Record<string, Record<string, string>> = {
+      es,
+      en,
+      pt,
+      zh,
+      fr,
+      de,
+      it: italiano,
+      nl,
+    };
+    for (const [idioma, diccionario] of Object.entries(diccionarios)) {
+      for (const suceso of sucesos) {
+        expect(diccionario['notif.type.' + suceso], `${idioma} sin ${suceso}`).toBeTruthy();
       }
     }
   });
