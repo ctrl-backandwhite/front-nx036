@@ -57,6 +57,7 @@ const TIPOS_DE_LINEA: Readonly<Record<string, TipoDeLinea>> = {
   ROPA: 'ropa',
   GENERAL: 'general',
   CON_BATERIA: 'con-bateria',
+  MIXTA: 'mixta',
   DESCONOCIDA: 'desconocida',
 };
 

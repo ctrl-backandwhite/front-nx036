@@ -245,7 +245,6 @@ export type ImpedimentoParaAnadir =
   | 'falta-elegir-variante'
   | 'variante-sin-existencias'
   | 'falta-elegir-talla'
-  | 'pedido-minimo'
   | null;
 
 export interface EstadoDeSeleccion {
@@ -277,9 +276,9 @@ export function impedimentoParaAnadir(estado: EstadoDeSeleccion): ImpedimentoPar
   if (estado.tieneEjeDeTalla && estado.unidadesPorTalla === 0) {
     return 'falta-elegir-talla';
   }
-  if (estado.unidadesQueFaltan > 0) {
-    return 'pedido-minimo';
-  }
+  // El pedido mínimo NO impide añadir (19-dic-2026, decisión del titular): se cumple sumando variantes —1 reloj
+  // dorado y 1 negro cumplen un mínimo de 2— y hay que poder meterlas de una en una. Lo que falta se avisa en la
+  // ficha, en la cesta y en el pago, y el pago queda bloqueado hasta completarlo.
   return null;
 }
 

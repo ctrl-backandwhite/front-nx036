@@ -311,6 +311,20 @@ describe('PagoPage', () => {
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
   });
 
+  /**
+   * El pedido mínimo se completa sumando variantes (19-dic-2026) y la cesta puede llegar aquí a medias: no se deja
+   * pagar y se dice qué falta. 1 reloj de mínimo 2 → falta 1.
+   */
+  it('con un producto por debajo de su pedido mínimo no deja pagar y dice cuánto falta', async () => {
+    const { vista } = await monta({
+      lineas: [linea({ titulo: 'Reloj de acero', pedidoMinimo: 2, cantidad: 1 })],
+      cotizacion: { cubierto: true, totalFormateado: '1,00 €' },
+    });
+
+    expect(screen.getByRole('button', { name: 'Pedido con obligación de pago' })).toBeDisabled();
+    expect(vista.fixture.nativeElement.textContent).toContain('Reloj de acero');
+  });
+
   it('un país sin cobertura tampoco deja pagar', async () => {
     await monta({ cotizacion: { cubierto: false } });
 

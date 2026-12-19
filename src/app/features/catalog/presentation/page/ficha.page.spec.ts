@@ -60,6 +60,8 @@ async function monta(
     laFicha?: FichaDeProducto;
     /** Dobles de los gestos de administración. */
     edicion?: Record<string, unknown>;
+    /** Unidades de este producto que ya hay en la cesta (sumando variantes). */
+    yaEnLaCesta?: number;
   } = {},
 ) {
   // Espía la LECTURA de la ficha: es lo que permite afirmar que un gesto no ha recargado la página.
@@ -94,7 +96,12 @@ async function monta(
       // La ficha mete en la MISMA cesta que la insignia de la cabecera: la de «cart», por su puerto.
       {
         provide: ANADIR_AL_CARRITO_PORT,
-        useValue: { unidades: () => 0, anade, abreElCajon: vi.fn() },
+        useValue: {
+          unidades: () => 0,
+          unidadesDelProducto: () => opciones.yaEnLaCesta ?? 0,
+          anade,
+          abreElCajon: vi.fn(),
+        },
       },
       { provide: FAVORITOS_PORT, useValue: { identificadores: async () => exito([]) } },
       { provide: MODERACION_DE_RESENAS_PORT, useValue: {} },
@@ -169,6 +176,38 @@ describe('FichaPage', () => {
   });
 
   /**
+   * Pedido mínimo repartido entre variantes (19-dic-2026). Con 1 unidad de este producto ya en la cesta y un mínimo
+   * de 2, la ficha propone solo la que falta y se puede añadir: 1 reloj dorado + 1 negro cumplen el mínimo.
+   */
+  it('con parte del mínimo en la cesta propone solo lo que falta y deja añadirlo', async () => {
+    const { vista, anade } = await monta({ laFicha: ficha({ moq: 2 }), yaEnLaCesta: 1 });
+    const botones = [...vista.container.querySelectorAll<HTMLElement>('button')];
+    await userEvent.click(botones.find((b) => b.classList.contains('btn-outline'))!);
+    await vista.fixture.whenStable();
+
+    expect(anade).toHaveBeenCalledWith(
+      expect.objectContaining({ eleccion: expect.objectContaining({ cantidad: 1 }) }),
+    );
+    const avisos = vista.fixture.debugElement.injector.get(AvisosStore).avisos();
+    expect(avisos.some((a) => a.tipo === 'warning')).toBe(false);
+  });
+
+  /** Por debajo del mínimo se puede añadir, pero se avisa de cuánto falta (de cualquier variante). */
+  it('añadir por debajo del pedido mínimo se permite y avisa de lo que falta', async () => {
+    const { vista, anade } = await monta({ laFicha: ficha({ moq: 3 }), yaEnLaCesta: 1 });
+    const botones = [...vista.container.querySelectorAll<HTMLElement>('button')];
+    // Propone las 2 que faltan; se baja a 1.
+    // El primer botón del selector de cantidad es «−».
+    await userEvent.click(vista.container.querySelector<HTMLElement>('nx-selector-cantidad button')!);
+    await userEvent.click(botones.find((b) => b.classList.contains('btn-outline'))!);
+    await vista.fixture.whenStable();
+
+    expect(anade).toHaveBeenCalled();
+    const avisos = vista.fixture.debugElement.injector.get(AvisosStore).avisos();
+    expect(avisos.some((a) => a.tipo === 'warning' && /3/.test(a.mensaje))).toBe(true);
+  });
+
+  /**
    * Confirmar una compra que no existe es peor que no confirmarla: quien se lo cree se va sin comprar.
    */
   it('si la cesta rechaza la línea, no se confirma nada', async () => {
@@ -212,7 +251,7 @@ describe('FichaPage', () => {
         { provide: CESTA_PORT, useValue: { productosQueLleva: async () => exito([]) } },
         {
           provide: ANADIR_AL_CARRITO_PORT,
-          useValue: { unidades: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
+          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
         },
         { provide: FAVORITOS_PORT, useValue: { identificadores: async () => exito([]) } },
         { provide: MODERACION_DE_RESENAS_PORT, useValue: {} },
@@ -313,7 +352,7 @@ describe('FichaPage', () => {
         },
         {
           provide: ANADIR_AL_CARRITO_PORT,
-          useValue: { unidades: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
+          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
         },
         {
           provide: FAVORITOS_PORT,
@@ -592,7 +631,7 @@ describe('FichaPage', () => {
         },
         {
           provide: ANADIR_AL_CARRITO_PORT,
-          useValue: { unidades: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
+          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
         },
         { provide: FAVORITOS_PORT, useValue: { identificadores: async () => exito([]) } },
         { provide: MODERACION_DE_RESENAS_PORT, useValue: {} },

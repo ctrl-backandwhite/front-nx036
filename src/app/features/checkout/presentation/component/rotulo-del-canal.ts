@@ -5,6 +5,8 @@ const CLAVE_DE_LINEA: Readonly<Record<string, string>> = {
   ropa: 'checkout.shipping_line.ropa',
   general: 'checkout.shipping_line.general',
   'con-bateria': 'checkout.shipping_line.con_bateria',
+  // Carrito con mercancía general y con batería, repartido en dos envíos, cada uno por su línea (19-dic-2026).
+  mixta: 'checkout.shipping_line.mixta',
 };
 
 /**

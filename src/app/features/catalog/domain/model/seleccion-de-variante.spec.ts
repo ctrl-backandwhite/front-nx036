@@ -313,7 +313,11 @@ describe('impedimentoParaAnadir', () => {
     expect(impedimentoParaAnadir({ ...base, tieneEjeDeTalla: true })).toBe('falta-elegir-talla');
   });
 
-  it('el pedido mínimo es lo último que se comprueba', () => {
+  /**
+   * El pedido mínimo NO impide añadir (19-dic-2026): 1 reloj dorado y 1 negro cumplen un mínimo de 2 y hay que poder
+   * meterlos de uno en uno. Se avisa en la ficha, la cesta y el pago, y es el pago el que se bloquea.
+   */
+  it('el pedido mínimo no impide añadir', () => {
     expect(
       impedimentoParaAnadir({
         ...base,
@@ -321,7 +325,7 @@ describe('impedimentoParaAnadir', () => {
         unidadesPorTalla: 2,
         unidadesQueFaltan: 3,
       }),
-    ).toBe('pedido-minimo');
+    ).toBeNull();
   });
 });
 

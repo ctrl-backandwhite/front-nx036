@@ -744,6 +744,7 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Línea de ropa',
   'checkout.shipping_line.general': 'Mercancía general',
   'checkout.shipping_line.con_bateria': 'Mercancía con batería',
+  'checkout.shipping_line.mixta': 'Mercancía general + con batería (2 envíos)',
   'checkout.shipping_carrier.a': 'Transportista A',
   'checkout.shipping_carrier.b': 'Transportista B',
   'checkout.ship_blocked.no_customs_code': 'Alguno de los productos de tu carrito no tiene todavía partida arancelaria y no podemos calcular su envío. Quítalo del carrito o escríbenos.',

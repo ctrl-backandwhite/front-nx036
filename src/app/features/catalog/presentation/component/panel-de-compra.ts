@@ -195,7 +195,7 @@ import { DesgloseEditable } from './admin/desglose-editable';
           <nx-selector-cantidad
             [cantidad]="seleccion.cantidad()"
             (cantidadChange)="seleccion.fijaCantidad($event)"
-            [minimo]="seleccion.minimoDelSelector()"
+            [minimo]="1"
             [existencias]="seleccion.varianteElegida()?.existencias"
           />
         }

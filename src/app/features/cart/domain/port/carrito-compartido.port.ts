@@ -48,6 +48,12 @@ export interface AnadirAlCarritoPort {
   /** Cuántas unidades hay en total. Es lo que enseña la insignia del icono. */
   readonly unidades: Signal<number>;
 
+  /**
+   * Unidades de UN producto, sumando todas sus variantes. El pedido mínimo se cumple así (1 dorado + 1 negro
+   * cumplen un mínimo de 2), y la ficha lo necesita para proponer solo lo que falta.
+   */
+  unidadesDelProducto(productId: string): number;
+
   anade(producto: ProductoAnadible): Promise<ResultadoAlAnadir>;
 
   /** Abre el cajón lateral. Se usa tras añadir, para confirmar lo que acaba de pasar. */

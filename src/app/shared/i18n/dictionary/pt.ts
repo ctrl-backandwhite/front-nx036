@@ -1338,6 +1338,7 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Linha de roupa',
   'checkout.shipping_line.general': 'Mercadoria geral',
   'checkout.shipping_line.con_bateria': 'Mercadoria com bateria',
+  'checkout.shipping_line.mixta': 'Mercadoria geral + com bateria (2 envios)',
   'checkout.shipping_carrier.a': 'Transportadora A',
   'checkout.shipping_carrier.b': 'Transportadora B',
   'checkout.ship_blocked.no_customs_code': 'Um dos produtos do seu carrinho ainda não tem código aduaneiro e não podemos calcular o envio. Retire-o do carrinho ou fale connosco.',

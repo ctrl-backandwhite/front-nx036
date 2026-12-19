@@ -2337,6 +2337,7 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Linea abbigliamento',
   'checkout.shipping_line.general': 'Merce generale',
   'checkout.shipping_line.con_bateria': 'Merce con batteria',
+  'checkout.shipping_line.mixta': 'Merce generale + con batteria (2 spedizioni)',
   'checkout.shipping_carrier.a': 'Corriere A',
   'checkout.shipping_carrier.b': 'Corriere B',
   'checkout.ship_blocked.no_customs_code': 'Uno dei prodotti nel carrello non ha ancora un codice doganale e non possiamo calcolarne la spedizione. Rimuovilo dal carrello o contattaci.',

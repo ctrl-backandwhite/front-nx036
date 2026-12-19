@@ -2,6 +2,7 @@ import { LineaDeCarrito } from './linea-de-carrito';
 import {
   lineasDelProducto,
   minimoDelProducto,
+  productosPorDebajoDelMinimo,
   puedeBajarUnaUnidad,
   puedeSacarLaLinea,
   unidadesDelProducto,
@@ -97,5 +98,27 @@ describe('pedido mínimo', () => {
     const cesta = [linea({ variantId: 'M' }), linea({ variantId: 'L' }), linea({ productId: 'p2' })];
 
     expect(lineasDelProducto(cesta, 'p1')).toHaveLength(2);
+  });
+});
+
+/** La cesta puede quedarse a medias mientras se compone el mínimo (19-dic-2026): se dice qué falta y de qué. */
+describe('productos por debajo del mínimo', () => {
+  it('1 dorado + 1 negro cumplen un mínimo de 2: no falta nada', () => {
+    const cesta = [
+      linea({ variantId: 'dorado', pedidoMinimo: 2 }),
+      linea({ variantId: 'negro', pedidoMinimo: 2 }),
+    ];
+    expect(productosPorDebajoDelMinimo(cesta)).toEqual([]);
+  });
+
+  it('2 de un mínimo de 3: falta 1, una vez por producto', () => {
+    const cesta = [linea({ variantId: 'dorado', pedidoMinimo: 3 }), linea({ variantId: 'negro', pedidoMinimo: 3 })];
+    expect(productosPorDebajoDelMinimo(cesta)).toEqual([
+      { productId: 'p1', titulo: 'Camiseta', minimo: 3, faltan: 1 },
+    ]);
+  });
+
+  it('sin mínimo no hay nada que avisar', () => {
+    expect(productosPorDebajoDelMinimo([linea({ pedidoMinimo: 1 }), linea({ productId: 'p2' })])).toEqual([]);
   });
 });

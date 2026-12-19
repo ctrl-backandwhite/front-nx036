@@ -4,6 +4,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { LineaDeCarrito } from '@features/cart/domain/model/linea-de-carrito';
 import {
+  productosPorDebajoDelMinimo,
   puedeBajarUnaUnidad,
   puedeSacarLaLinea,
 } from '@features/cart/domain/model/pedido-minimo';
@@ -219,6 +220,16 @@ export class PagoPage {
     }
     if (this.estado.metodoDePago() === 'WALLET' && !this.alcanzaElSaldo()) {
       pendientes.push(this.t('checkout.insufficient'));
+    }
+    // El pedido mínimo se completa sumando variantes y la cesta puede llegar aquí a medias: no se paga hasta
+    // completarlo (el servidor lo rechazaría con MOQ_NOT_REACHED).
+    for (const producto of productosPorDebajoDelMinimo(this.lineas())) {
+      pendientes.push(
+        `${producto.titulo}: ${this.traduccion.tCon('product.moq_remaining', {
+          moq: String(producto.minimo),
+          left: String(producto.faltan),
+        })}`,
+      );
     }
     return pendientes;
   });

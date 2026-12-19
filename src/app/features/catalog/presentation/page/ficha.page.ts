@@ -1,3 +1,4 @@
+import { ANADIR_AL_CARRITO_PORT } from '@features/cart/domain/port/carrito-compartido.port';
 import {
   Component,
   computed,
@@ -220,6 +221,8 @@ export class FichaPage {
   private readonly documento = inject(DOCUMENT);
   private readonly alterna = inject(AlternaFavorito);
   private readonly avisos = inject(AvisosStore);
+  /** El contrato público de la cesta: solo para saber cuánto lleva ya de este producto. */
+  private readonly cesta = inject(ANADIR_AL_CARRITO_PORT);
   private readonly dialogo = inject(DialogoStore);
   private readonly enrutador = inject(Router);
   private readonly preferencias = inject(PreferenciasService);
@@ -509,7 +512,20 @@ export class FichaPage {
       this.avisos.exito(
         this.traduccion.tCon('cart.added', { qty: String(unidades), title: titulo }),
       );
+      // Lo que falta para el pedido mínimo con lo que ACABA de entrar: se mide antes de limpiar, porque después
+      // la cantidad propuesta para la siguiente tanda ya contaría como elegida.
+      const faltan = this.seleccion.unidadesQueFaltan();
       this.seleccion.limpiaCantidades();
+      // Por debajo del pedido mínimo se puede añadir, pero se dice cuánto falta (de cualquier variante).
+      if (faltan > 0) {
+        this.avisos.muestra({
+          tipo: 'warning',
+          mensaje: this.traduccion.tCon('product.moq_remaining', {
+            moq: String(ficha.moq),
+            left: String(faltan),
+          }),
+        });
+      }
       this.anadido.set(true);
       setTimeout(() => this.anadido.set(false), CONFIRMACION_MS);
       return true;
@@ -624,6 +640,10 @@ export class FichaPage {
     }
     this.abierto = ficha.id;
     this.seleccion.empieza(ficha);
+    // Lo que ya hay de este producto en la cesta cuenta para el pedido mínimo (se cumple sumando variantes): la
+    // cantidad propuesta es lo que FALTA, no el lote entero otra vez.
+    this.seleccion.fijaLoQueYaLleva(this.cesta.unidadesDelProducto(ficha.id));
+    this.seleccion.fijaCantidad(this.seleccion.minimoDelSelector());
     this.fotoActiva.set(0);
     this.escribeLasEtiquetas(ficha);
     // Cada ficha estrena su pase: enseña las primeras fotos sin que nadie tenga que pulsar nada.
@@ -639,11 +659,6 @@ export class FichaPage {
         return this.t('product.variant_out_of_stock');
       case 'falta-elegir-talla':
         return this.t('product.pick_size');
-      case 'pedido-minimo':
-        return this.traduccion.tCon('product.moq_remaining', {
-          moq: String(this.ficha()?.moq ?? 1),
-          left: String(this.seleccion.unidadesQueFaltan()),
-        });
       default:
         return '';
     }

@@ -4,6 +4,14 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.6] — 2026-12-19
+
+- **El pedido mínimo se cumple sumando variantes** (decisión del titular): 1 reloj dorado + 1 negro cumplen un mínimo
+  de 2. La ficha propone lo que falta contando lo que ya hay en la cesta y deja añadir variantes sueltas, avisando de lo
+  que falta; la cesta lo dice por producto y el pago queda bloqueado hasta completarlo.
+- **Rótulo «Mercancía general + con batería (2 envíos)»** para la forma de envío que reparte un carrito mixto en dos
+  bultos, cada uno por su línea. Requiere el servidor 0.1.0-alpha.7.
+
 ## [0.1.0-alpha.5] — 2026-12-19
 
 - **«Descuento por tu compra» en el resumen del checkout y en el pedido.** Lo que sobra de la subvención del arancel (el
