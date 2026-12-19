@@ -48,7 +48,12 @@ const CARPETAS: readonly { carpeta: Carpeta; icono: typeof faInbox }[] = [
   selector: 'nx-buzon',
   imports: [FaIconComponent, ListaDeAvisos, LecturaDeAviso, DialogoDeDifusion],
   template: `
-    <div class="space-y-4" [class.max-w-3xl]="!esDeLaCasa()" [class.mx-auto]="!esDeLaCasa()">
+    <!--
+      Al ancho de la página para todos, como «Mis pedidos» y «Mis favoritos» (19-dic-2026). El cliente
+      tenía un tope de 768 px y, con la lista a un lado, la lectura se quedaba en unos 370: títulos
+      cortados y botones apretados. En el móvil no cambia nada: se ve la lista O el mensaje.
+    -->
+    <div class="space-y-4" data-testid="buzon">
       <header class="flex items-end justify-between gap-2 flex-wrap">
         <h1 class="text-2xl font-semibold">{{ t('notif.title') }}</h1>
         <div class="flex gap-2">

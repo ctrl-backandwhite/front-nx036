@@ -165,6 +165,24 @@ describe('WidgetDeChat', () => {
     });
   });
 
+  /**
+   * Cuando el asistente no puede contestar, el aviso no manda a «escribirnos» a quien ya está
+   * escribiendo: ofrece el formulario de contacto con un enlace (19-dic-2026).
+   */
+  it('un turno sin respuesta ofrece el enlace al formulario de contacto; uno con respuesta, no', async () => {
+    const { vista } = await monta();
+    const conversacion = vista.fixture.debugElement.injector.get(ConversacionStore);
+    await abre();
+
+    conversacion.anade({ de: 'asistente', texto: 'Aquí tienes.' });
+    vista.fixture.detectChanges();
+    expect(vista.container.querySelector('a[href="/contact"]')).toBeNull();
+
+    conversacion.anade({ de: 'asistente', texto: 'No disponible.', sinRespuesta: true });
+    vista.fixture.detectChanges();
+    expect(vista.container.querySelector('a[href="/contact"]')).not.toBeNull();
+  });
+
   it('se puede cerrar y volver a abrir sin perder la conversación', async () => {
     const { vista } = await monta();
     await abre();

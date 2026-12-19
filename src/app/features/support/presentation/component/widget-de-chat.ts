@@ -74,6 +74,15 @@ const TOPE_DEL_MENSAJE = 1000;
                 {{ turno.texto }}
               </p>
 
+              @if (turno.sinRespuesta) {
+                <p class="mt-2">
+                  <a routerLink="/contact" (click)="abierto.set(false)"
+                     class="text-[12px] font-medium text-primary hover:underline">
+                    {{ t('contact.title') }} →
+                  </a>
+                </p>
+              }
+
               @if (turno.busqueda && turno.busqueda.total > 0) {
                 <p class="mt-2">
                   <a [routerLink]="['/catalog']" [queryParams]="{ q: turno.busqueda.consulta }"

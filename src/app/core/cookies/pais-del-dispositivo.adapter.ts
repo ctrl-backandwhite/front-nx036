@@ -5,8 +5,9 @@ import { PaisDelDispositivoPort } from './pais-del-dispositivo.port';
 /**
  * El país sacado del idioma del navegador («es-ES» → «ES»).
  *
- * <p>Al PRERENDERIZAR no hay navegador, así que devuelve vacío: el aviso de cookies no forma parte del
- * HTML que se escribe al construir, se decide en el equipo de quien mira.
+ * <p>Al PRERENDERIZAR no hay navegador, así que devuelve vacío. Que el aviso de cookies no entre en el
+ * HTML que se escribe al construir lo garantiza `DecideSobreCookies.arranca()`, que fuera del navegador
+ * no hace nada: hasta el 19-dic-2026 sí arrancaba, el aviso quedaba en el HTML y reaparecía al recargar.
  */
 @Injectable()
 export class PaisDelDispositivoAdapter implements PaisDelDispositivoPort {

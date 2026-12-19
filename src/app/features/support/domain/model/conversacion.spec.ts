@@ -44,6 +44,16 @@ describe('turnoDelAsistente', () => {
     expect(turno.busqueda).toEqual({ consulta: 'calcetines', total: 12 });
   });
 
+  /**
+   * Un turno sin respuesta va MARCADO: el chat pone debajo el enlace al formulario de contacto. Decir
+   * «escríbenos» a quien ya está escribiendo en el chat era la contradicción (19-dic-2026).
+   */
+  it('marca el turno sin respuesta para ofrecer el contacto, y no el que sí respondió', () => {
+    expect(turnoDelAsistente(respuesta({ degradada: true }), 'aviso').sinRespuesta).toBe(true);
+    expect(turnoDelAsistente(respuesta({ texto: null }), 'aviso').sinRespuesta).toBe(true);
+    expect(turnoDelAsistente(respuesta(), 'aviso').sinRespuesta).toBeUndefined();
+  });
+
   it('sin búsqueda no inventa una vacía', () => {
     expect(turnoDelAsistente(respuesta(), 'aviso').busqueda).toBeUndefined();
   });
