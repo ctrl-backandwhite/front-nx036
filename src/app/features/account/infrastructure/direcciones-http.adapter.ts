@@ -3,7 +3,12 @@ import { ApiService } from '@core/http/api.service';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { DatosDeDireccion, Direccion, FormatoPostal } from '../domain/model/direccion';
-import { AyudaDeDireccionPort, DireccionesPort, Provincia } from '../domain/port/direcciones.port';
+import {
+  AyudaDeDireccionPort,
+  DireccionesPort,
+  PaisConEnvio,
+  Provincia,
+} from '../domain/port/direcciones.port';
 
 interface DireccionDto {
   id: string;
@@ -104,6 +109,18 @@ export class DireccionesHttpAdapter implements DireccionesPort, AyudaDeDireccion
   async provincias(pais: string): Promise<Result<readonly Provincia[], AppError>> {
     const respuesta = await this.api.get<ProvinciaDto[]>('/shipping/regions', { country: pais });
     return mapea(respuesta, (lista) => lista.map((p) => ({ codigo: p.code, nombre: p.name })));
+  }
+
+  /** Las filas sin código o sin nombre se descartan: un país «en blanco» no se puede ofrecer. */
+  async paisesConEnvio(): Promise<Result<readonly PaisConEnvio[], AppError>> {
+    const respuesta = await this.api.get<{ countryCode?: string; countryName?: string }[]>(
+      '/shipping/countries',
+    );
+    return mapea(respuesta, (filas) =>
+      (Array.isArray(filas) ? filas : [])
+        .filter((fila) => !!fila?.countryCode && !!fila?.countryName)
+        .map((fila) => ({ codigo: String(fila.countryCode).toUpperCase(), nombre: String(fila.countryName) })),
+    );
   }
 
   async formatoPostal(pais: string): Promise<Result<FormatoPostal, AppError>> {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, model } from '@angular/core';
+import { Component, computed, effect, inject, input, model } from '@angular/core';
 import {
   FieldTree,
   FormField,
@@ -8,7 +8,7 @@ import {
   required,
 } from '@angular/forms/signals';
 import { TraduccionService } from '@core/i18n/traduccion.service';
-import { SelectorPais } from '@ds/component/pais/selector-pais';
+import { PaisPermitido, SelectorPais } from '@ds/component/pais/selector-pais';
 import { Provincia, SelectorProvincia } from '@ds/component/provincia/selector-provincia';
 import { DireccionDeEnvio } from '../../domain/model/pedido';
 
@@ -165,6 +165,7 @@ export type DireccionEditable = Required<DireccionDeEnvio>;
           [valor]="formulario.pais().value()"
           (valorChange)="eligePais($event)"
           [etiqueta]="t('checkout.country_iso')"
+          [permitidos]="paisesPermitidos()"
           clase="input mt-1 w-full"
         />
         @if (falloDe(formulario.pais); as fallo) {
@@ -211,8 +212,25 @@ export class CamposDeDireccion {
    */
   readonly valor = model.required<DireccionEditable>();
   readonly provincias = input<readonly Provincia[]>([]);
+  /**
+   * Los países a los que se envía; `null` mientras no se sepa. Solo se ofrecen esos (19-dic-2026): un
+   * país sin envío lleva a un checkout que no puede cotizar.
+   */
+  readonly paisesPermitidos = input<readonly PaisPermitido[] | null>(null);
 
   protected readonly t = inject(TraduccionService).t;
+
+  constructor() {
+    // Una dirección que trae un país al que ya no se envía —guardada antes, o detectada por la red— se
+    // queda SIN país: así el «obligatorio» pide elegir otro, en vez de enseñar un país que no se ofrece.
+    effect(() => {
+      const permitidos = this.paisesPermitidos();
+      const pais = this.valor().pais;
+      if (permitidos && pais && !permitidos.some((p) => p.codigo.toUpperCase() === pais.toUpperCase())) {
+        this.formulario.pais().value.set('');
+      }
+    });
+  }
 
   /**
    * Lo que el envío exige para poder salir. Coincide con `direccionUtilizable()` del dominio, que es

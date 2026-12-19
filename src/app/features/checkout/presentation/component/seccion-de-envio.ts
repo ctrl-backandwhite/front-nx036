@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faLocationDot, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { PaisPermitido } from '@ds/component/pais/selector-pais';
 import { Provincia } from '@ds/component/provincia/selector-provincia';
 import { DireccionDeEnvio, DireccionGuardada } from '../../domain/model/pedido';
 import { CamposDeDireccion, DireccionEditable } from './campos-de-direccion';
@@ -108,6 +109,7 @@ export const OPCION_NUEVA = 'NUEVA';
           <nx-campos-de-direccion
             [valor]="direccionEditable()"
             [provincias]="provincias()"
+            [paisesPermitidos]="paisesPermitidos()"
             (valorChange)="escribe.emit($event)"
           />
           <label class="text-xs text-ink-600 flex items-center gap-2">
@@ -131,6 +133,8 @@ export class SeccionDeEnvio {
   readonly elegida = input.required<string | null>();
   readonly direccionNueva = input.required<DireccionDeEnvio>();
   readonly provincias = input<readonly Provincia[]>([]);
+  /** Los países a los que se envía, o `null` mientras no se sepa. */
+  readonly paisesPermitidos = input<readonly PaisPermitido[] | null>(null);
   readonly guardar = input.required<boolean>();
 
   readonly elige = output<string>();

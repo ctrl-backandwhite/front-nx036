@@ -86,6 +86,7 @@ function puertos(sobrescribe: Record<string, unknown> = {}) {
     ayuda: {
       provincias: vi.fn().mockResolvedValue(exito([])),
       formatoPostal: vi.fn().mockResolvedValue(fallo(creaError('no-encontrado'))),
+      paisesConEnvio: vi.fn().mockResolvedValue(fallo(creaError('no-encontrado'))),
     },
     metodos: {
       configuracion: vi

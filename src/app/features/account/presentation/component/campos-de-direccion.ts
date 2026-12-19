@@ -10,7 +10,7 @@ import {
 } from '@angular/forms/signals';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { CuentaStore } from '../../application/state/cuenta.store';
-import { SelectorPais } from '@ds/component/pais/selector-pais';
+import { PaisPermitido, SelectorPais } from '@ds/component/pais/selector-pais';
 import { SelectorProvincia } from '@ds/component/provincia/selector-provincia';
 import { Telefono } from '@ds/component/telefono/telefono';
 import {
@@ -115,6 +115,7 @@ const LARGO_DEL_CORREO = 100;
       <nx-selector-pais
         [valor]="formulario.pais().value()"
         (valorChange)="cambiaPais($event)"
+        [permitidos]="paisesConEnvio()"
         [clase]="claseSelect() + ' sm:col-span-2'"
         [marcador]="t('checkout.country_iso') + ' *'"
         [etiqueta]="t('checkout.country_iso')"
@@ -219,6 +220,11 @@ export class CamposDeDireccion {
   );
 
   private readonly provincias = signal<readonly Provincia[]>([]);
+  /**
+   * Los países a los que se envía; `null` mientras no se sepa (o si falla), y entonces el desplegable
+   * ofrece todos. Una dirección solo sirve para comprar si se envía a su país (19-dic-2026).
+   */
+  protected readonly paisesConEnvio = signal<readonly PaisPermitido[] | null>(null);
 
   /**
    * Las provincias con la forma que espera el sistema de diseño.
@@ -309,6 +315,22 @@ export class CamposDeDireccion {
         return;
       }
       void this.consultaAyuda(pais);
+    });
+
+    void this.ayuda.paisesConEnvio().then((resultado) => {
+      if (resultado.ok && resultado.valor.length > 0) {
+        this.paisesConEnvio.set(resultado.valor);
+      }
+    });
+
+    // Una dirección guardada en un país al que ya no se envía se queda SIN país: así el «obligatorio»
+    // pide elegir otro, en vez de guardarla otra vez con un destino que no se puede comprar.
+    effect(() => {
+      const permitidos = this.paisesConEnvio();
+      const pais = this.paisElegido();
+      if (permitidos && pais && !permitidos.some((p) => p.codigo === pais.toUpperCase())) {
+        this.datos.update((actual) => ({ ...actual, pais: '', provincia: '' }));
+      }
     });
   }
 

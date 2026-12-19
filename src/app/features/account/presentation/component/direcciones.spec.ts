@@ -29,12 +29,20 @@ const CASA: Direccion = {
 };
 
 /** El puerto de apoyo del formulario: provincias y formato postal. Por defecto, nada que ofrecer. */
-function ayudaDoble(provincias: unknown[] = [], formato: unknown = null) {
+function ayudaDoble(
+  provincias: unknown[] = [],
+  formato: unknown = null,
+  paisesConEnvio: unknown[] | null = null,
+) {
   return {
     provincias: vi.fn().mockResolvedValue(exito(provincias)),
     formatoPostal: vi
       .fn()
       .mockResolvedValue(formato ? exito(formato) : fallo(creaError('no-encontrado'))),
+    // Sin lista de países con envío el desplegable ofrece todos: es lo que esperan las demás pruebas.
+    paisesConEnvio: vi
+      .fn()
+      .mockResolvedValue(paisesConEnvio ? exito(paisesConEnvio) : fallo(creaError('no-encontrado'))),
   };
 }
 
@@ -229,6 +237,50 @@ describe('CamposDeDireccion', () => {
     await usuario.type(campo, 'no-es-un-correo');
     await usuario.tab();
     expect(screen.getByRole('alert')).toHaveTextContent(t('dialog.field.email'));
+  });
+
+  /**
+   * Solo se ofrecen los países a los que se envía (19-dic-2026, petición del titular): una dirección en
+   * un país sin envío no sirve para comprar.
+   */
+  describe('el país', () => {
+    const DESTINOS = [
+      { codigo: 'ES', nombre: 'España' },
+      { codigo: 'MX', nombre: 'México' },
+    ];
+
+    it('solo ofrece los países con envío', async () => {
+      await render(CamposDeDireccion, {
+        inputs: { datos: VACIA },
+        providers: [
+          ...APLICACION_DE_ACCOUNT,
+          { provide: AYUDA_DE_DIRECCION_PORT, useValue: ayudaDoble([], null, DESTINOS) },
+        ],
+      });
+      const t = TestBed.inject(TraduccionService).t;
+      const desplegable = screen.getByRole('combobox', { name: t('checkout.country_iso') });
+
+      await waitFor(() =>
+        expect(
+          [...(desplegable as HTMLSelectElement).options].map((o) => o.value).filter(Boolean).sort(),
+        ).toEqual(['ES', 'MX']),
+      );
+    });
+
+    it('una dirección guardada en un país sin envío se queda sin país, para elegir otro', async () => {
+      const vista = await render(CamposDeDireccion, {
+        inputs: { datos: { ...VACIA, pais: 'US' } },
+        providers: [
+          ...APLICACION_DE_ACCOUNT,
+          { provide: AYUDA_DE_DIRECCION_PORT, useValue: ayudaDoble([], null, DESTINOS) },
+        ],
+      });
+
+      await waitFor(() => {
+        vista.fixture.detectChanges();
+        expect(vista.fixture.componentRef.instance.datos().pais).toBe('');
+      });
+    });
   });
 
   /** Arrastrar el texto libre del país anterior como si fuera código dejaría el impuesto mal calculado. */
