@@ -2354,6 +2354,7 @@ const diccionario: Record<string, string> = {
   'checkout.referral.invalid': 'Code invalide',
   'checkout.referral.from_link': 'Appliqué depuis votre lien',
   'checkout.discount': 'Remise de parrainage',
+  'checkout.purchase_discount': 'Remise sur votre achat',
   'checkout.title': 'Paiement',
   'welcome.title': 'Acheter sans mauvaise surprise',
   'welcome.intro.title': 'Bienvenue',

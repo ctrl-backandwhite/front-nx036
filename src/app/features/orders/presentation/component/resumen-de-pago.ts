@@ -29,6 +29,12 @@ import { Pedido } from '../../domain/model/pedido';
             <dd>−{{ pedido().descuentoFormateado }}</dd>
           </div>
         }
+        @if (pedido().descuentoPorLaCompraFormateado) {
+          <div class="flex justify-between text-emerald-600" data-testid="pedido-descuento-compra">
+            <dt>{{ t('checkout.purchase_discount') }}</dt>
+            <dd>−{{ pedido().descuentoPorLaCompraFormateado }}</dd>
+          </div>
+        }
         <div class="flex justify-between">
           <dt class="text-ink-500">{{ t('order.detail.shipping') }}</dt>
           <dd data-testid="pedido-envio">{{ envio() }}</dd>

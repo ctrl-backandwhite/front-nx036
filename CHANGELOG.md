@@ -4,6 +4,13 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.5] — 2026-12-19
+
+- **«Descuento por tu compra» en el resumen del checkout y en el pedido.** Lo que sobra de la subvención del arancel (el
+  comprador la paga dentro del precio de cada unidad y la aduana cobra 5 EUR por partida y bulto) vuelve al comprador
+  como descuento antes del IVA. El servidor lo calcula y lo resta del total; la web solo lo pinta en su propia línea, en
+  los 8 idiomas. Requiere el servidor 0.1.0-alpha.6.
+
 ## [0.1.0-alpha.4] — 2026-12-19
 
 - **El aviso de cookies ya no vuelve a salir al recargar.** El servidor lo dejaba dentro del HTML prerenderizado (allí no hay
