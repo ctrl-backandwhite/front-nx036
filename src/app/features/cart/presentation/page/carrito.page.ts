@@ -1,9 +1,10 @@
-import { Component, Injector, inject } from '@angular/core';
+import { Component, Injector, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { CarritoStore } from '../../application/state/carrito.store';
+import { productosPorDebajoDelMinimo } from '../../domain/model/pedido-minimo';
 import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { CotizaElCarrito } from '../../application/use-case/cotiza-el-carrito.use-case';
 import { AccionesDeLinea } from '../acciones-de-linea';
@@ -71,6 +72,16 @@ import { ListaGuardada } from '../component/lista-guardada';
             />
           }
 
+          @for (producto of porDebajoDelMinimo(); track producto.productId) {
+            <!-- El pedido mínimo se completa sumando variantes: la cesta puede estar a medias mientras se
+                 compone, y se dice cuánto falta. El pago no se deja hacer hasta completarlo. -->
+            <p role="status" data-testid="cesta-minimo"
+               class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+              <strong>{{ producto.titulo }}:</strong>
+              {{ tCon('product.moq_remaining', { moq: '' + producto.minimo, left: '' + producto.faltan }) }}
+            </p>
+          }
+
           <nx-tabla-del-carrito [lineas]="estado.lineas()" [cotizacion]="cotizacion" />
           <nx-resumen-del-carrito [subtotal]="cotizacion.subtotal()" />
         }
@@ -97,6 +108,8 @@ import { ListaGuardada } from '../component/lista-guardada';
 export class CarritoPage {
   protected readonly estado = inject(CarritoStore);
   protected readonly acciones = inject(AccionesDeLinea);
+  /** Productos que aún no llegan a su pedido mínimo (sumando variantes): se avisa de cuánto falta. */
+  protected readonly porDebajoDelMinimo = computed(() => productosPorDebajoDelMinimo(this.estado.lineas()));
 
   private readonly traduccion = inject(TraduccionService);
   protected readonly t = this.traduccion.t;

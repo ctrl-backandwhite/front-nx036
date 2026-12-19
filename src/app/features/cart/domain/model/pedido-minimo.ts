@@ -83,3 +83,38 @@ export function lineasDelProducto(
 ): LineaDeCarrito[] {
   return lista.filter((linea) => linea.productId === productId);
 }
+
+/** Un producto de la cesta que todavía no llega a su pedido mínimo. */
+export interface ProductoPorDebajoDelMinimo {
+  readonly productId: string;
+  readonly titulo: string;
+  readonly minimo: number;
+  /** Unidades que faltan, de cualquier variante. */
+  readonly faltan: number;
+}
+
+/**
+ * Los productos que no llegan a su pedido mínimo, sumando todas sus variantes (19-dic-2026).
+ *
+ * <p>Desde que el mínimo se puede completar variante a variante —1 reloj dorado y 1 negro cumplen un mínimo de
+ * dos—, la cesta puede quedarse a medias. No es un error mientras se compone: se avisa en la cesta y en el pago,
+ * y el pago no se deja hacer hasta completarlo (el servidor lo rechaza igualmente).
+ */
+export function productosPorDebajoDelMinimo(
+  lista: readonly LineaDeCarrito[],
+): ProductoPorDebajoDelMinimo[] {
+  const vistos = new Set<string>();
+  const out: ProductoPorDebajoDelMinimo[] = [];
+  for (const linea of lista) {
+    if (vistos.has(linea.productId)) {
+      continue;
+    }
+    vistos.add(linea.productId);
+    const minimo = minimoDelProducto(lista, linea.productId);
+    const faltan = minimo - unidadesDelProducto(lista, linea.productId);
+    if (minimo > 1 && faltan > 0) {
+      out.push({ productId: linea.productId, titulo: linea.titulo, minimo, faltan });
+    }
+  }
+  return out;
+}

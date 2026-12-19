@@ -1,3 +1,4 @@
+import { unidadesDelProducto } from '../../domain/model/pedido-minimo';
 import { Injectable, Signal, inject } from '@angular/core';
 import { LineaDeCarrito, ReferenciaDeLinea } from '../../domain/model/linea-de-carrito';
 import { ProductoAnadible, ResultadoAlAnadir } from '../../domain/model/producto-anadible';
@@ -32,6 +33,10 @@ export class CarritoCompartido implements CarritoCompartidoPort, AnadirAlCarrito
 
   readonly lineas: Signal<readonly LineaDeCarrito[]> = this.estado.lineas;
   readonly unidades: Signal<number> = this.estado.unidades;
+
+  unidadesDelProducto(productId: string): number {
+    return unidadesDelProducto(this.estado.lineas(), productId);
+  }
 
   anade(producto: ProductoAnadible): Promise<ResultadoAlAnadir> {
     return this.anadeUso.ejecuta(producto);

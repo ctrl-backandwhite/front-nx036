@@ -755,6 +755,7 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Clothing line',
   'checkout.shipping_line.general': 'General cargo',
   'checkout.shipping_line.con_bateria': 'Cargo with battery',
+  'checkout.shipping_line.mixta': 'General cargo + with battery (2 parcels)',
   'checkout.shipping_carrier.a': 'Carrier A',
   'checkout.shipping_carrier.b': 'Carrier B',
   'checkout.ship_blocked.no_customs_code': 'One of the products in your cart has no customs tariff code yet, so we cannot work out its shipping. Remove it from the cart or contact us.',
