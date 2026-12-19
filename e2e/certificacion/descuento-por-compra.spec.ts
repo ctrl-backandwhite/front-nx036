@@ -63,11 +63,13 @@ test.describe('descuento por tu compra', () => {
     await page.screenshot({ path: `${CAPTURAS}/checkout-3-unidades.png`, fullPage: true })
   })
 
-  test('la ficha del pedido lo enseña aparte del descuento de referido, también en inglés', async ({ page }) => {
+  // Solo en español: con sesión iniciada manda el idioma de la CUENTA, no la cookie. Los 8 textos los fijan las
+  // pruebas del diccionario.
+  test('la ficha del pedido lo enseña aparte del descuento de referido', async ({ page }) => {
     test.skip(!PEDIDO, 'falta CERT_DC_PEDIDO')
     await consienteCookies(page)
     await entra(page)
-    for (const [idioma, rotulo] of [['es', 'Descuento por tu compra'], ['en', 'Discount on your purchase']]) {
+    for (const [idioma, rotulo] of [['es', 'Descuento por tu compra']]) {
       await ponElIdioma(page, idioma)
       await page.goto(`${BASE}/orders/${PEDIDO}`, { waitUntil: 'load' })
       await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined)
