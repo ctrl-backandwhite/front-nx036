@@ -20,7 +20,7 @@
  * Qué clase de mercancía lleva el canal. `desconocida` no debería llegar a pantalla: significa que el
  * servidor no pudo clasificar la regla del canal, y entonces no se nombra.
  */
-export type TipoDeLinea = 'ropa' | 'general' | 'con-bateria' | 'desconocida';
+export type TipoDeLinea = 'ropa' | 'general' | 'con-bateria' | 'mixta' | 'desconocida';
 
 export interface OpcionDeEnvio {
   readonly codigo: string;

@@ -2337,6 +2337,7 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Kledinglijn',
   'checkout.shipping_line.general': 'Algemene goederen',
   'checkout.shipping_line.con_bateria': 'Goederen met batterij',
+  'checkout.shipping_line.mixta': 'Algemene goederen + met batterij (2 pakketten)',
   'checkout.shipping_carrier.a': 'Vervoerder A',
   'checkout.shipping_carrier.b': 'Vervoerder B',
   'checkout.ship_blocked.no_customs_code': 'Een van de producten in je winkelwagen heeft nog geen douanecode, dus we kunnen de verzending niet berekenen. Haal het uit de winkelwagen of neem contact met ons op.',

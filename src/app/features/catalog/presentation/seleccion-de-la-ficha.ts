@@ -235,7 +235,9 @@ export class SeleccionDeLaFicha {
     this._color.set(null);
     this._unidadesPorTalla.set({});
     this._fotoDelColor.set(null);
-    // La cantidad inicial respeta el pedido mínimo: con «pedido mín. 5» se arranca en 5, no en 1.
+    this._yaEnLaCesta.set(0);
+    // La cantidad inicial PROPONE el pedido mínimo (con «pedido mín. 5» se arranca en 5), pero se puede bajar
+    // hasta 1: el mínimo se completa con otras variantes. Quien abre la ficha fija luego lo que ya lleva.
     this._cantidad.set(Math.max(1, ficha?.moq ?? 1));
   }
 
@@ -281,8 +283,9 @@ export class SeleccionDeLaFicha {
     this._unidadesPorTalla.update((unidades) => ({ ...unidades, [talla]: permitido }));
   }
 
+  /** Nunca menos de 1: el pedido mínimo se puede completar con otras variantes y no bloquea la tanda. */
   fijaCantidad(cantidad: number): void {
-    this._cantidad.set(Math.max(this.minimoDelSelector(), cantidad));
+    this._cantidad.set(Math.max(1, cantidad));
   }
 
   fijaLoQueYaLleva(unidades: number): void {

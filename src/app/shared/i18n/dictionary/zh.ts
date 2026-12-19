@@ -1338,6 +1338,7 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': '服装专线',
   'checkout.shipping_line.general': '普通货物',
   'checkout.shipping_line.con_bateria': '带电货物',
+  'checkout.shipping_line.mixta': '普通货物 + 带电货物（分 2 个包裹）',
   'checkout.shipping_carrier.a': '承运商 A',
   'checkout.shipping_carrier.b': '承运商 B',
   'checkout.ship_blocked.no_customs_code': '您购物车中有商品尚无海关税则编码，我们无法计算其运费。请将其移出购物车或联系我们。',

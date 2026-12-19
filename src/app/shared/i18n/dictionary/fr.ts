@@ -2338,6 +2338,7 @@ const diccionario: Record<string, string> = {
   'checkout.shipping_line.ropa': 'Ligne vêtements',
   'checkout.shipping_line.general': 'Marchandise générale',
   'checkout.shipping_line.con_bateria': 'Marchandise avec batterie',
+  'checkout.shipping_line.mixta': 'Marchandise générale + avec batterie (2 colis)',
   'checkout.shipping_carrier.a': 'Transporteur A',
   'checkout.shipping_carrier.b': 'Transporteur B',
   'checkout.ship_blocked.no_customs_code': 'L’un des produits de votre panier n’a pas encore de code douanier et nous ne pouvons pas calculer son envoi. Retirez-le du panier ou contactez-nous.',

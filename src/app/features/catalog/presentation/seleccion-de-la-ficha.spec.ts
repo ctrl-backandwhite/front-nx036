@@ -119,11 +119,11 @@ describe('SeleccionDeLaFicha', () => {
     seleccion.eligeColor('Rojo');
     expect(seleccion.impedimento()).toBe('falta-elegir-talla');
     seleccion.fijaUnidadesDeTalla('S', 2);
-    expect(seleccion.impedimento()).toBe('pedido-minimo');
+    // Por debajo del pedido mínimo SÍ se puede añadir (19-dic-2026): se completa con otras variantes. Lo que
+    // falta se sigue diciendo con exactitud, para avisar.
+    expect(seleccion.impedimento()).toBeNull();
     expect(seleccion.unidadesQueFaltan()).toBe(4);
     seleccion.fijaUnidadesDeTalla('S', 4);
-    // Cuatro de las seis del lote: sigue faltando, y lo que falta se dice con exactitud.
-    expect(seleccion.impedimento()).toBe('pedido-minimo');
     expect(seleccion.unidadesQueFaltan()).toBe(2);
   });
 
@@ -240,10 +240,13 @@ describe('SeleccionDeLaFicha', () => {
     expect(seleccion.precioDestacado().importe).toBeNull();
   });
 
-  it('la cantidad nunca baja del mínimo', () => {
+  /** El mínimo se completa sumando variantes: una tanda de 1 vale, y nunca menos de 1. */
+  it('la cantidad puede bajar del mínimo, pero nunca de 1', () => {
     seleccion.empieza(CON_TALLAS);
     seleccion.fijaCantidad(1);
-    expect(seleccion.cantidad()).toBe(6);
+    expect(seleccion.cantidad()).toBe(1);
+    seleccion.fijaCantidad(0);
+    expect(seleccion.cantidad()).toBe(1);
   });
 
   it('conoce lo que ya lleva de este producto en la cesta', () => {
