@@ -107,6 +107,28 @@ describe('DesgloseDelPedido', () => {
     expect(screen.getByTestId('desglose-envio')).toHaveTextContent('13,30 €');
   });
 
+  /**
+   * Lo que sobra de la subvención del arancel vuelve al comprador como «descuento por tu compra»
+   * (19-dic-2026). Se pinta tal cual lo escribe el servidor, que ya lo resta del total.
+   */
+  it('el descuento por la compra sale en su propia línea cuando lo hay', async () => {
+    await monta({
+      cotizacion: cotizacion({
+        descuentoPorLaCompraCentimos: 1000,
+        descuentoPorLaCompraFormateado: '10,00 €',
+      }),
+    });
+
+    expect(screen.getByTestId('desglose-descuento-compra')).toHaveTextContent('Descuento por tu compra');
+    expect(screen.getByTestId('desglose-descuento-compra')).toHaveTextContent('−10,00 €');
+  });
+
+  it('sin descuento por la compra no hay línea a cero', async () => {
+    await monta({ cotizacion: cotizacion({ descuentoPorLaCompraCentimos: 0 }) });
+
+    expect(screen.queryByTestId('desglose-descuento-compra')).toBeNull();
+  });
+
   it('el arancel solo aparece cuando lo hay', async () => {
     await monta({ cotizacion: cotizacion({ recargoDeAduanaCentimos: 0 }) });
     expect(screen.queryByText(/arancel|customs/i)).toBeNull();

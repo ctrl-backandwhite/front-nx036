@@ -284,6 +284,32 @@ describe('PedidosHttpAdapter', () => {
     expect(resultado.ok && resultado.valor.descuentoFormateado).toBe('3,50 €');
   });
 
+  it('trae el descuento por la compra aparte del de referido, y sin él no enseña una fila a cero', async () => {
+    const promesa = adaptador.consulta('o1', 'es');
+    red
+      .expectOne((r) => r.url === '/api/me/orders/o1')
+      .flush({
+        id: 'o1',
+        orderNumber: 'NX-1',
+        status: 'PAID',
+        discount: '0',
+        discountFormatted: '0,00 €',
+        purchaseDiscount: '10.00',
+        purchaseDiscountFormatted: '10,00 €',
+        items: [],
+      });
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor.descuentoPorLaCompraFormateado).toBe('10,00 €');
+    expect(resultado.ok && resultado.valor.descuentoFormateado).toBe('');
+
+    const otra = adaptador.consulta('o2', 'es');
+    red
+      .expectOne((r) => r.url === '/api/me/orders/o2')
+      .flush({ id: 'o2', orderNumber: 'NX-2', status: 'PAID', purchaseDiscount: 0, items: [] });
+    const sinDescuento = await otra;
+    expect(sinDescuento.ok && sinDescuento.valor.descuentoPorLaCompraFormateado).toBe('');
+  });
+
   /**
    * Sin importe formateado se deja vacío: la norma del proyecto prohíbe convertir divisas en el
    * navegador, y un número compuesto aquí no coincidiría con lo cobrado.

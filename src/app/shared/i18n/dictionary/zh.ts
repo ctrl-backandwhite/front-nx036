@@ -1320,6 +1320,7 @@ const diccionario: Record<string, string> = {
   'checkout.referral.invalid': '推荐码无效',
   'checkout.referral.from_link': '已通过您的链接应用',
   'checkout.discount': '推荐折扣',
+  'checkout.purchase_discount': '购物优惠',
   'checkout.shipping_included': '已含运费',
   'checkout.ship_days': '天',
   'checkout.shipping_option.title': '配送方式',

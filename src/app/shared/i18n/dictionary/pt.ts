@@ -1320,6 +1320,7 @@ const diccionario: Record<string, string> = {
   'checkout.referral.invalid': 'Código inválido',
   'checkout.referral.from_link': 'Aplicado a partir da sua ligação',
   'checkout.discount': 'Desconto de referência',
+  'checkout.purchase_discount': 'Desconto na sua compra',
   'checkout.shipping_included': 'incluído',
   'checkout.ship_days': 'dias',
   'checkout.shipping_option.title': 'Forma de envio',

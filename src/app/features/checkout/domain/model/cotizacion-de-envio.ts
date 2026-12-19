@@ -68,6 +68,13 @@ export interface CotizacionDeEnvio {
   readonly totalCentimosUsd?: number;
   readonly descuentoCentimos?: number;
   readonly descuentoFormateado?: string;
+  /**
+   * «Descuento por tu compra»: lo que sobró de la subvención del arancel, que el comprador pagó dentro del
+   * precio de cada unidad y la aduana no cobra (va por partida y bulto). El servidor lo resta antes del IVA
+   * y el total ya lo descuenta; aquí solo se pinta.
+   */
+  readonly descuentoPorLaCompraCentimos?: number;
+  readonly descuentoPorLaCompraFormateado?: string;
   /** El valor de los bienes supera el umbral de importación: el envío pasa por despacho formal. */
   readonly umbralDeAduanaSuperado?: boolean;
   /** Ese destino no admite pedidos por encima de su umbral: hay que dividir la cesta. */

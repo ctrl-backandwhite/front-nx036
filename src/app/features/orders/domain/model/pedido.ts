@@ -100,6 +100,8 @@ export interface Pedido {
   readonly impuestosFormateado: string;
   /** Descuento de referido del comprador. Cadena vacía cuando no hay ninguno que enseñar. */
   readonly descuentoFormateado: string;
+  /** «Descuento por tu compra» (lo que sobró de la subvención del arancel). Cadena vacía si no lo hubo. */
+  readonly descuentoPorLaCompraFormateado?: string;
   readonly totalFormateado: string;
   readonly direccionDeEnvio?: DireccionDePedido;
   readonly notas?: string;

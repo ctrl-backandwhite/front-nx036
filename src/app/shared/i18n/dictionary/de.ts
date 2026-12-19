@@ -2353,6 +2353,7 @@ const diccionario: Record<string, string> = {
   'checkout.referral.invalid': 'Ungültiger Code',
   'checkout.referral.from_link': 'Über deinen Link angewendet',
   'checkout.discount': 'Empfehlungsrabatt',
+  'checkout.purchase_discount': 'Rabatt auf deinen Einkauf',
   'checkout.title': 'Kasse',
   'welcome.title': 'Einkaufen ohne Überraschungen',
   'welcome.intro.title': 'Herzlich willkommen',
