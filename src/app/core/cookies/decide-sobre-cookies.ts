@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
+import { Plataforma } from '@core/platform/plataforma';
 import {
   CLAVE_DEL_CONSENTIMIENTO,
   CategoriasAceptadas,
@@ -24,6 +25,7 @@ export class DecideSobreCookies {
   private readonly almacen = inject(ALMACEN_LOCAL);
   private readonly paisDelDispositivo = inject(PAIS_DEL_DISPOSITIVO_PORT);
   private readonly estado = inject(ConsentimientoDeCookiesStore);
+  private readonly plataforma = inject(Plataforma);
 
   /**
    * Arranque: qué régimen aplica y si ya había una decisión tomada.
@@ -35,6 +37,13 @@ export class DecideSobreCookies {
    * decide el texto, nunca las categorías.
    */
   arranca(paisDelPerfil?: string | null): void {
+    // En el SERVIDOR no hay decisión que leer: su almacén está vacío siempre. Si se arrancara aquí, el
+    // aviso quedaría dentro del HTML prerenderizado y, al recargar, esa copia seguiría a la vista hasta
+    // que la app se estabiliza, aunque la decisión estuviera guardada (19-dic-2026). Sin arrancar, el
+    // estado queda «sin resolver» y el aviso solo lo pinta el navegador, y solo si no se decidió antes.
+    if (!this.plataforma.esNavegador) {
+      return;
+    }
     const pais = (paisDelPerfil || this.paisDelDispositivo.codigo() || '').toUpperCase();
     this.estado.fijaRegimen(pais, regimenPara(pais));
 
