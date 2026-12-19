@@ -737,6 +737,7 @@ const diccionario: Record<string, string> = {
   'checkout.referral.invalid': 'Invalid code',
   'checkout.referral.from_link': 'Applied from your link',
   'checkout.discount': 'Referral discount',
+  'checkout.purchase_discount': 'Discount on your purchase',
   'checkout.shipping_included': 'included',
   'checkout.ship_days': 'days',
   'checkout.shipping_option.title': 'Shipping method',

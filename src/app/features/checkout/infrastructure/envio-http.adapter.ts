@@ -37,6 +37,8 @@ interface CotizacionDto {
   totalUsdCents?: number;
   discountCents?: number;
   discountFormatted?: string;
+  purchaseDiscountUsdCents?: number;
+  purchaseDiscountFormatted?: string;
   customsThresholdExceeded?: boolean;
   customsBlocked?: boolean;
   customsLimit?: string;
@@ -111,6 +113,8 @@ export class EnvioHttpAdapter implements EnvioPort {
       totalCentimosUsd: dto.totalUsdCents,
       descuentoCentimos: dto.discountCents,
       descuentoFormateado: dto.discountFormatted,
+      descuentoPorLaCompraCentimos: dto.purchaseDiscountUsdCents,
+      descuentoPorLaCompraFormateado: dto.purchaseDiscountFormatted || undefined,
       umbralDeAduanaSuperado: dto.customsThresholdExceeded,
       aduanaBloqueada: dto.customsBlocked,
       limiteDeAduana: dto.customsLimit,

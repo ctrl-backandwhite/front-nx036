@@ -75,6 +75,9 @@ interface PedidoDto {
   discountFormatted?: string;
   totalFormatted?: string;
   discount?: string;
+  /** «Descuento por tu compra». Ausente en backends antiguos. */
+  purchaseDiscount?: string | number;
+  purchaseDiscountFormatted?: string;
   shippingAddress?: DireccionDto;
   notes?: string;
   trackingCarrier?: string;
@@ -156,6 +159,8 @@ function aPedido(dto: PedidoDto): Pedido {
     // El descuento solo se enseña si de verdad lo hubo: el backend manda «0» cuando no aplica y una
     // línea «Descuento −0,00 €» hace pensar que se perdió una promoción por el camino.
     descuentoFormateado: Number(dto.discount ?? 0) > 0 ? importe(dto.discountFormatted) : '',
+    descuentoPorLaCompraFormateado:
+      Number(dto.purchaseDiscount ?? 0) > 0 ? importe(dto.purchaseDiscountFormatted) : '',
     totalFormateado: importe(dto.totalFormatted),
     direccionDeEnvio: dto.shippingAddress ? aDireccion(dto.shippingAddress) : undefined,
     notas: dto.notes,

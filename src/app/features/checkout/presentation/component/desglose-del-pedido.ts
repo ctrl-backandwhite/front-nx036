@@ -42,6 +42,14 @@ import { rotuloDelCanal } from './rotulo-del-canal';
         </div>
       }
 
+      @if (cubierto() && (cotizacion()?.descuentoPorLaCompraCentimos ?? 0) > 0) {
+        <div class="flex items-baseline text-emerald-600" data-testid="desglose-descuento-compra">
+          <span>{{ t('checkout.purchase_discount') }}</span>
+          <nx-guia-puntos />
+          <span>−{{ cotizacion()?.descuentoPorLaCompraFormateado }}</span>
+        </div>
+      }
+
       <div class="flex items-baseline text-ink-500" data-testid="desglose-envio">
         <!-- El plazo es el del canal con el que se ha cotizado, no el genérico del país: si se elige uno
              más rápido y el resumen sigue diciendo el plazo del más barato, se está anunciando una fecha

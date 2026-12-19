@@ -2353,6 +2353,7 @@ const diccionario: Record<string, string> = {
   'checkout.referral.invalid': 'Codice non valido',
   'checkout.referral.from_link': 'Applicato dal tuo link',
   'checkout.discount': 'Sconto referral',
+  'checkout.purchase_discount': 'Sconto sul tuo acquisto',
   'checkout.title': 'Checkout',
   'welcome.title': 'Comprare senza sorprese',
   'welcome.intro.title': 'Ti diamo il benvenuto',
