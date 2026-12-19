@@ -95,6 +95,7 @@ describe('PreguntaAlAsistente', () => {
     const resultado = await TestBed.inject(PreguntaAlAsistente).ejecuta('hola', 'es', traduce);
 
     expect(conversacion.turnos()[1].texto).toBe('chat.unavailable');
+    expect(conversacion.turnos()[1].sinRespuesta).toBe(true);
     expect(resultado.busqueda).toBeNull();
     expect(conversacion.enviando()).toBe(false);
   });

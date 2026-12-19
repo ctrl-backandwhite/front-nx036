@@ -1,8 +1,21 @@
 # Registro de cambios
 
 Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el titular lo diga, se publican
-versiones **alfa** (`0.1.0-alpha.N`): cada entrega sube la `N` en web, servidor y app, se apunta aquí y se etiqueta en
+versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
+
+## [0.1.0-alpha.4] — 2026-12-19
+
+- **El aviso de cookies ya no vuelve a salir al recargar.** El servidor lo dejaba dentro del HTML prerenderizado (allí no hay
+  decisión que leer) y esa copia seguía a la vista hasta que la página terminaba de cargar, aunque ya se hubiera aceptado.
+  Ahora la decisión solo se lee en el navegador y el aviso solo aparece a quien no ha decidido.
+- **Contacto: «Solemos responder lo antes posible»** en los 8 idiomas, también en «Sobre nosotros» y en la descripción para
+  buscadores. Ya no se promete un plazo de 24–48 h.
+- **La bandeja de notificaciones va al ancho de la página**, como «Mis pedidos» y «Mis favoritos».
+- **El chat no se contradice cuando el asistente no puede contestar:** en vez de «Escríbenos y te atendemos» (a quien ya está
+  escribiendo), remite al formulario de contacto con un enlace.
+
+**Norma de versiones desde el 19-dic-2026:** cada repositorio sube su versión solo cuando cambia.
 
 ## [0.1.0-alpha.3] — 2026-12-19
 

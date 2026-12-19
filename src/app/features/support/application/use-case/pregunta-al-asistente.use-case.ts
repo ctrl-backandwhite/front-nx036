@@ -46,7 +46,7 @@ export class PreguntaAlAsistente {
       );
       if (!resultado.ok) {
         // Un fallo de red se cuenta como lo que es: el asistente no está, no que no sepa contestar.
-        this.conversacion.anade({ de: 'asistente', texto: traduce('chat.unavailable') });
+        this.conversacion.anade({ de: 'asistente', texto: traduce('chat.unavailable'), sinRespuesta: true });
         return { busqueda: null };
       }
       const respuesta = resultado.valor;

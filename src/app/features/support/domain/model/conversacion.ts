@@ -38,6 +38,11 @@ export interface Turno {
   readonly texto: string;
   readonly productos?: readonly ProductoDeLaConversacion[];
   readonly busqueda?: { readonly consulta: string; readonly total: number };
+  /**
+   * El asistente no pudo contestar y el texto es el aviso. El chat pone debajo el enlace al formulario
+   * de contacto: decir «escríbenos» a quien ya está escribiendo aquí se contradecía (19-dic-2026).
+   */
+  readonly sinRespuesta?: boolean;
 }
 
 /**
@@ -60,9 +65,11 @@ export function turnoDelAsistente(
   respuesta: RespuestaDelAsistente,
   avisoTraducido: string,
 ): Omit<Turno, 'id'> {
+  const sinRespuesta = respuesta.degradada || !respuesta.texto;
   return {
     de: 'asistente',
-    texto: respuesta.degradada || !respuesta.texto ? avisoTraducido : respuesta.texto,
+    texto: sinRespuesta ? avisoTraducido : respuesta.texto!,
+    ...(sinRespuesta ? { sinRespuesta: true } : {}),
     productos: respuesta.productos,
     ...(respuesta.busqueda ? { busqueda: respuesta.busqueda } : {}),
   };

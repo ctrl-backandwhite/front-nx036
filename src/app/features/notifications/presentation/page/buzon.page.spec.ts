@@ -113,6 +113,19 @@ describe('BuzonPage', () => {
     document.cookie = 'nx036-locale=es';
   });
 
+  /**
+   * El cliente la ve al ANCHO DE LA PÁGINA, como «Mis pedidos» y «Mis favoritos» (19-dic-2026). Con
+   * `max-w-3xl` la lista se comía 340-400 px de 768 y la lectura se quedaba en unos 370: títulos
+   * cortados y los botones de archivar y borrar montados unos sobre otros.
+   */
+  it('el cliente la ve al ancho de la página, sin tope de 768 px', async () => {
+    const { vista } = await monta({ esDeLaCasa: false });
+    const raiz = vista.container.querySelector('[data-testid="buzon"]') as HTMLElement;
+
+    expect(raiz).not.toBeNull();
+    expect(raiz.className).not.toContain('max-w-3xl');
+  });
+
   it('carga la bandeja al entrar', async () => {
     const { buzonPuerto } = await monta();
 

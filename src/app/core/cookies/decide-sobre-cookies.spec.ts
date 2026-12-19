@@ -1,3 +1,4 @@
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ALMACEN_LOCAL, AlmacenPort } from '@core/storage/almacen.port';
 import {
@@ -55,6 +56,31 @@ describe('DecideSobreCookies', () => {
     });
     estado = TestBed.inject(ConsentimientoDeCookiesStore);
     caso = TestBed.inject(DecideSobreCookies);
+  });
+
+  /**
+   * En el SERVIDOR no se decide nada (19-dic-2026): allí no hay almacenamiento del navegador, así que
+   * el arranque creía que nadie había decidido y el aviso se quedaba dentro del HTML prerenderizado. Al
+   * recargar, esa copia muerta seguía a la vista hasta que la app se estabilizaba, aunque la decisión
+   * estuviera guardada: «sale el aviso de cookies cada vez que recargo».
+   */
+  it('en el servidor no da nada por decidido ni deja el aviso a la vista', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        ConsentimientoDeCookiesStore,
+        DecideSobreCookies,
+        { provide: PLATFORM_ID, useValue: 'server' },
+        { provide: ALMACEN_LOCAL, useValue: new AlmacenEnMemoria() },
+        { provide: PAIS_DEL_DISPOSITIVO_PORT, useValue: new PaisFalso() },
+      ],
+    });
+    const enServidor = TestBed.inject(DecideSobreCookies);
+    const estadoEnServidor = TestBed.inject(ConsentimientoDeCookiesStore);
+
+    enServidor.arranca('ES');
+
+    expect(estadoEnServidor.visible()).toBe(false);
   });
 
   describe('al arrancar', () => {
