@@ -32,6 +32,7 @@ interface ProductoDto {
   trendScore?: number;
   status: string;
   verified?: boolean;
+  stockCountries?: string[] | null;
 }
 
 interface PaginaDto<T> {
@@ -76,6 +77,7 @@ function aProducto(dto: ProductoDto): ProductoDeListado {
     tendencia: dto.trendScore,
     estado: dto.status,
     verificado: !!dto.verified,
+    paisesConStock: (dto.stockCountries ?? []).map((c) => c.toUpperCase()),
   };
 }
 
@@ -103,6 +105,7 @@ function aParametros(criterio: CriterioDeCatalogo): Parametros {
     sort: criterio.orden,
     q: criterio.texto?.trim() || undefined,
     verified: criterio.verificado,
+    stockCountry: criterio.paisConStock,
     minCost: criterio.costeMinimo,
     maxCost: criterio.costeMaximo,
     minSales: criterio.ventasMinimas,

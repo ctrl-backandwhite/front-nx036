@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CategoriasAdminHttpAdapter } from './categorias-admin-http.adapter';
-import { TransferenciaDeCatalogoHttpAdapter } from './transferencia-de-catalogo-http.adapter';
+import { TransferenciaDeCatalogoHttpAdapter, aParametros } from './transferencia-de-catalogo-http.adapter';
 import { CatalogoComunHttpAdapter } from './catalogo-comun-http.adapter';
 
 describe('adaptadores de transferencia y apoyo', () => {
@@ -145,5 +145,12 @@ describe('adaptadores de transferencia y apoyo', () => {
       activo: true,
       porDefecto: false,
     });
+  });
+});
+
+describe('parámetros del filtro de exportación', () => {
+  it('el país viaja como stockCountry, igual en contar, tramo y volcado', () => {
+    expect(aParametros({ paisConStock: 'ES' })['stockCountry']).toBe('ES');
+    expect(aParametros({})['stockCountry']).toBeUndefined();
   });
 });

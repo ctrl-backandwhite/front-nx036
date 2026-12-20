@@ -63,6 +63,7 @@ const CAMPOS_DE_PRODUCTO: readonly CampoDeImportacion[] = [
   { clave: 'specifications', tipo: 'objects', descripcion: 'admin.catalog.bulk.fd.specifications' },
   { clave: 'reviews', tipo: 'objects', descripcion: 'admin.catalog.bulk.fd.reviews' },
   { clave: 'videoUrls', tipo: 'urls', descripcion: 'admin.catalog.bulk.fd.videoUrls' },
+  { clave: 'stockCountries', tipo: 'list', descripcion: 'admin.catalog.bulk.fd.stockCountries' },
   { clave: 'salesRegions', tipo: 'list', descripcion: 'admin.catalog.bulk.fd.salesRegions' },
   { clave: 'ratingBreakdown', tipo: 'map', descripcion: 'admin.catalog.bulk.fd.ratingBreakdown' },
   { clave: 'crossBorderSupport', tipo: 'map', descripcion: 'admin.catalog.bulk.fd.crossBorderSupport' },

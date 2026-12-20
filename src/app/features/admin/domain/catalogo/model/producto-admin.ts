@@ -31,6 +31,8 @@ export interface ProductoDeListado {
   readonly estado: string;
   /** Revisión manual del administrador. Falso o ausente = pendiente o con error. */
   readonly verificado: boolean;
+  /** Países (ISO alfa-2) donde está físicamente. Vacío = sin asignar. */
+  readonly paisesConStock?: readonly string[];
 }
 
 export interface PaginaDeProductos {
@@ -48,6 +50,8 @@ export interface CriterioDeCatalogo {
   readonly categoriaId?: string;
   readonly texto?: string;
   readonly verificado?: boolean;
+  /** País (ISO alfa-2) donde está el producto. */
+  readonly paisConStock?: string;
   readonly orden?: OrdenDeCatalogo;
   readonly pagina: number;
   readonly tamano: number;

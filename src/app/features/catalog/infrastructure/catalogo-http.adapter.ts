@@ -15,7 +15,7 @@ import {
   PaginaDeProductos,
   ResumenDeProducto,
 } from '../domain/model/producto';
-import { Categoria, Portada, Proveedor } from '../domain/model/catalogo-auxiliar';
+import { Categoria, PaisConStock, Portada, Proveedor } from '../domain/model/catalogo-auxiliar';
 import { CriterioDeBusqueda, GRUPO_DEL_CARRITO } from '../domain/model/criterio-de-busqueda';
 import {
   CategoriaDto,
@@ -142,6 +142,13 @@ export class CatalogoHttpAdapter implements CatalogoPort, TaxonomiaPort, Portada
     return mapea(respuesta, (lista) => lista.map(aProveedor));
   }
 
+  async paisesConStock(): Promise<Result<readonly PaisConStock[], AppError>> {
+    const respuesta = await this.api.get<{ code: string; count: number }[]>('/catalog/stock-countries');
+    return mapea(respuesta, (lista) =>
+      lista.map((p) => ({ codigo: p.code.toUpperCase(), cuantos: p.count })),
+    );
+  }
+
   async secciones(porSeccion: number): Promise<Result<Portada, AppError>> {
     const respuesta = await this.api.get<Parameters<typeof aPortada>[0]>('/catalog/home/sections', {
       lang: this.idioma,
@@ -162,6 +169,7 @@ export class CatalogoHttpAdapter implements CatalogoPort, TaxonomiaPort, Portada
       hasVideo: criterio.conVideo || undefined,
       minRating: criterio.valoracionMinima,
       certification: criterio.certificacion,
+      stockCountry: criterio.paisConStock,
       verified: criterio.verificado || undefined,
       sort: criterio.orden,
       promotionId: criterio.promocion,

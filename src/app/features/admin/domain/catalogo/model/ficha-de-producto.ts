@@ -57,6 +57,8 @@ export interface FichaDeProducto {
   readonly idExterno: string;
   readonly estado: string;
   readonly moq: number;
+  /** Países (ISO alfa-2) donde está físicamente el producto. Vacío = sin asignar. */
+  readonly paisesConStock?: readonly string[];
   readonly marca?: string;
   readonly categoriaId?: string;
   /** COSTE de origen. Lo que paga el cliente es `precioDeVentaFormateado`. */
@@ -97,6 +99,8 @@ export interface CambiosDeFicha {
   readonly metaTitulo?: string;
   readonly metaDescripcion?: string;
   readonly verificado?: boolean;
+  /** Si no se toca, NO se pone (no se envía); un array vacío quita todos los países. */
+  readonly paisesConStock?: readonly string[];
   readonly yuanes?: Readonly<Partial<Record<ImporteEnYuanes, number>>>;
   /**
    * Se mandan SIEMPRE, aunque estén vacíos: el backend trata la cadena vacía como borrado y el nulo

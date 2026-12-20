@@ -4,6 +4,22 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.7] — 2026-12-20
+
+- **Países donde está físicamente cada producto.** El país sirve SOLO para mostrar y filtrar: sin filtro el catálogo
+  enseña todos los productos, igual que antes.
+  - Catálogo: filtro «País» en la barra de filtros (opciones de `/catalog/stock-countries`, con bandera y nombre), que
+    viaja en la dirección como `pais` y al servidor como `stockCountry`; convive con el resto de filtros y con la
+    búsqueda por texto.
+  - Ficha pública: línea «Está en: 🇪🇸 España · 🇨🇳 China» cuando el producto tiene países; sin países no se pinta. La
+    tarjeta del listado no cambia.
+  - Panel: selector múltiple de países (sistema de diseño, con buscador sin tildes) en la edición rápida; columna
+    «Países» con banderas en el listado; filtro por país con la dirección espejada; `stockCountries` en el importador
+    JSON y en su plantilla. Si no se tocan los países, no se envían; `[]` los quita todos.
+  - Los nombres salen de `Intl.DisplayNames` en el idioma activo sobre la lista ISO 3166-1 completa (249 códigos):
+    no se añaden nombres de país a los diccionarios. `nombreDePais` cae a esa misma fuente (faltaban CN, HK y JP).
+  - Requiere el servidor 0.1.0-alpha.9 o posterior (`stockCountries`, `stockCountry`, `/catalog/stock-countries`).
+
 ## [0.1.0-alpha.6] — 2026-12-19
 
 - **El pedido mínimo se cumple sumando variantes** (decisión del titular): 1 reloj dorado + 1 negro cumplen un mínimo

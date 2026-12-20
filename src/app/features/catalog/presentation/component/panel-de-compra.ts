@@ -9,6 +9,9 @@ import {
   faStar,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faCorazonVacio } from '@fortawesome/free-regular-svg-icons';
+import { PreferenciasService } from '@core/preferences/preferencias';
+import { banderaDePais } from '@ds/component/pais/paises';
+import { nombreDePaisEnIdioma } from '@ds/component/pais/nombres-de-paises';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { FichaDeProducto, hayExistencias } from '../../domain/model/producto';
 import { SeleccionDeLaFicha } from '../seleccion-de-la-ficha';
@@ -94,6 +97,18 @@ import { DesgloseEditable } from './admin/desglose-editable';
                bloque de administración, que además solo se descarga para el administrador. -->
         </div>
         <h1 class="text-lg sm:text-2xl font-medium mt-1.5 leading-snug">{{ ficha().titulo }}</h1>
+        <!-- Dónde está el producto. Sin países, nada: la línea no existe, no se pinta vacía. -->
+        @if (paises().length > 0) {
+          <p class="mt-1 text-[13px] text-ink-500" data-testid="esta-en">
+            {{ t('product.stock_in') }}:
+            @for (pais of paises(); track pais.codigo; let ultimo = $last) {
+              <span class="whitespace-nowrap">{{ pais.bandera }} {{ pais.nombre }}</span
+              >@if (!ultimo) {
+                <span aria-hidden="true"> · </span>
+              }
+            }
+          </p>
+        }
       </header>
 
       @if (sesion.puedeRevisarFichas()) {
@@ -302,6 +317,17 @@ export class PanelDeCompra {
     corazonLleno: faCorazonLleno,
     corazonVacio: faCorazonVacio,
   };
+
+  private readonly preferencias = inject(PreferenciasService);
+
+  /** Los países donde está el producto, ya con bandera y nombre en el idioma de quien mira. */
+  protected readonly paises = computed(() =>
+    (this.ficha().paisesConStock ?? []).map((codigo) => ({
+      codigo,
+      bandera: banderaDePais(codigo),
+      nombre: nombreDePaisEnIdioma(codigo, this.preferencias.idioma()),
+    })),
+  );
 
   protected readonly valoracion = computed(() => Number(this.ficha().valoracion ?? 0).toFixed(1));
   protected readonly esFavorito = computed(() => this.favoritos.ids().has(this.ficha().id));

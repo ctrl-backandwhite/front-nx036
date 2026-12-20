@@ -23,6 +23,12 @@ export interface Proveedor {
   readonly pais?: string;
 }
 
+/** Un país con productos físicamente en él (ISO alfa-2) y cuántos son. */
+export interface PaisConStock {
+  readonly codigo: string;
+  readonly cuantos: number;
+}
+
 /**
  * Aplana el árbol de categorías.
  *

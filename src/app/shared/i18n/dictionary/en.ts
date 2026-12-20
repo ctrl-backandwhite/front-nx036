@@ -2224,6 +2224,7 @@ const diccionario: Record<string, string> = {
   'admin.catalog.bulk.fd.reviews': 'Real reviews, each with its language: [{authorName, authorCountry, rating, title, body, language, verifiedPurchase}]',
   'admin.catalog.bulk.fd.videoUrls': 'Additional video URLs',
   'admin.catalog.bulk.fd.salesRegions': 'Sales regions, e.g. ["EU","LATAM"]',
+  'admin.catalog.bulk.fd.stockCountries': 'Countries where the product is located (ISO), e.g. ["ES","CN"]',
   'admin.catalog.bulk.fd.ratingBreakdown': 'Reviews by stars: {"5":120,"4":30}',
   'admin.catalog.bulk.fd.crossBorderSupport': 'Cross-border support: {labeling,foreignManual,foreignPackaging,boxMark}',
   'admin.catalog.bulk.fd.dropshipShipped30d': 'Units shipped in 30 days',
@@ -2315,6 +2316,7 @@ const diccionario: Record<string, string> = {
   // DROP-635/636 storefront + cart
   'product.moq_required': 'Minimum order is {moq} units.',
   'product.moq_remaining': 'Minimum order is {moq} units. Add {left} more — any color or size counts.',
+  'product.stock_in': 'Located in',
   'product.moq_notice_title': 'Minimum order',
   'product.moq_notice_body': 'This product is sold in a minimum quantity of {moq} units per order.',
   'product.select_variant': 'Please select a variant before adding to cart.',
@@ -2532,6 +2534,7 @@ const diccionario: Record<string, string> = {
   'admin.catalog.compress.error_404': 'This panel is newer than the server: the compression endpoint is not deployed yet.',
   'admin.catalog.col.status': 'Status',
   'admin.catalog.col.verified': 'Verified',
+  'admin.catalog.col.stock_countries': 'Countries',
   'pdp.seller.label': 'Sold and shipped by',
   'pdp.seller.verified': 'Verified supplier',
   'pdp.seller.warehouses': 'Warehouses in',

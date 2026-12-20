@@ -107,6 +107,43 @@ describe('adaptadores de la ficha de producto', () => {
     await pendiente;
   });
 
+  it('los países de la ficha llegan en mayúsculas; ausente o nulo es lista vacía', async () => {
+    const con = ficha.consulta('p1', 'es');
+    http.expectOne((r) => r.url.endsWith('/api/admin/catalog/products/p1')).flush({
+      id: 'p1', slug: 'a', title: 'A', stockCountries: ['es', 'CN'],
+    });
+    const sin = ficha.consulta('p2', 'es');
+    http.expectOne((r) => r.url.endsWith('/api/admin/catalog/products/p2')).flush({ id: 'p2', slug: 'b', title: 'B' });
+    const nulo = ficha.consulta('p3', 'es');
+    http.expectOne((r) => r.url.endsWith('/api/admin/catalog/products/p3')).flush({
+      id: 'p3', slug: 'c', title: 'C', stockCountries: null,
+    });
+    const [a, b, c] = await Promise.all([con, sin, nulo]);
+    expect(a.ok && a.valor.paisesConStock).toEqual(['ES', 'CN']);
+    expect(b.ok && b.valor.paisesConStock).toEqual([]);
+    expect(c.ok && c.valor.paisesConStock).toEqual([]);
+  });
+
+  it('los países se envían como stockCountries; si no se tocan, no viajan; [] los quita todos', async () => {
+    const asigna = ficha.actualiza('p1', { paisesConStock: ['ES', 'CN'] }, 'es');
+    const uno = http.expectOne((r) => r.url.includes('/api/admin/catalog/products/p1'));
+    expect(uno.request.body).toEqual({ stockCountries: ['ES', 'CN'] });
+    uno.flush({});
+    await asigna;
+
+    const quita = ficha.actualiza('p1', { paisesConStock: [] }, 'es');
+    const dos = http.expectOne((r) => r.url.includes('/api/admin/catalog/products/p1'));
+    expect(dos.request.body).toEqual({ stockCountries: [] });
+    dos.flush({});
+    await quita;
+
+    const intacto = ficha.actualiza('p1', { titulo: 'X' }, 'es');
+    const tres = http.expectOne((r) => r.url.includes('/api/admin/catalog/products/p1'));
+    expect('stockCountries' in (tres.request.body as object)).toBe(false);
+    tres.flush({});
+    await intacto;
+  });
+
   /** Los tres campos del fabricante van SIEMPRE: la cadena vacía es lo que borra un dato mal metido. */
   it('el fabricante viaja completo aunque esté vacío', async () => {
     const pendiente = ficha.actualiza(

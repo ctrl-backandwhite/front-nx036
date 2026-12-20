@@ -65,6 +65,7 @@ export interface FichaDto {
   externalId?: string;
   status: string;
   moq?: number;
+  stockCountries?: string[] | null;
   brand?: string;
   categoryId?: string;
   basePrice?: number;

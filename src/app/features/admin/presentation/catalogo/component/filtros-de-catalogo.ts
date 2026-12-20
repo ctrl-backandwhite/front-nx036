@@ -3,6 +3,11 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 import { BarraFiltros } from '@ds/component/filtros/barra-filtros';
 import { FiltroDesplegable, OpcionDeFiltro } from '@ds/component/filtros/filtro-desplegable';
 import { CampoBusqueda } from '@ds/component/campo-busqueda/campo-busqueda';
+import { banderaDePais } from '@ds/component/pais/paises';
+import {
+  CODIGOS_ISO_DE_PAISES,
+  nombreDePaisEnIdioma,
+} from '@ds/component/pais/nombres-de-paises';
 import { CatalogoAdminStore } from '../../../application/catalogo/state/catalogo-admin.store';
 import {
   ESTADOS_DE_PRODUCTO,
@@ -59,6 +64,13 @@ import { RangoNumerico, RangoPublicado } from '@ds/component/filtros/rango-numer
         [opciones]="opcionesDeVerificacion()"
         [marcador]="t('filters.all')"
       />
+      <nx-filtro-desplegable
+        [etiqueta]="t('filters.country')"
+        [valor]="almacen.paisConStock() || null"
+        (valorChange)="cambiaPais($event)"
+        [opciones]="opcionesDePais()"
+        [marcador]="t('filters.all')"
+      />
       <!-- El precio es un RANGO, y ahora se dice así: eran dos campos sueltos rotulados «≥» y «≤», sin
            ninguna regla, de modo que teclear un mínimo por encima del máximo dejaba la tabla en blanco
            sin explicar por qué. El componente del sistema de diseño trae ese aviso, y es el mismo que
@@ -91,7 +103,8 @@ export class FiltrosDeCatalogo {
   readonly mostrados = input(0);
   readonly total = input(0);
 
-  protected readonly t = inject(TraduccionService).t;
+  private readonly traduccion = inject(TraduccionService);
+  protected readonly t = this.traduccion.t;
   protected readonly almacen = inject(CatalogoAdminStore);
 
   protected readonly opcionesDeEstado = computed<readonly OpcionDeFiltro[]>(() =>
@@ -110,6 +123,15 @@ export class FiltrosDeCatalogo {
     { valor: 'false', etiqueta: this.t('admin.catalog.verified.no') },
   ]);
 
+  /** Todos los países ISO: el panel ve también borradores, que no salen en las opciones públicas. */
+  protected readonly opcionesDePais = computed<readonly OpcionDeFiltro[]>(() => {
+    const idioma = this.traduccion.idioma();
+    return CODIGOS_ISO_DE_PAISES.map((codigo) => ({
+      valor: codigo,
+      etiqueta: `${banderaDePais(codigo)} ${nombreDePaisEnIdioma(codigo, idioma)}`,
+    })).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, idioma));
+  });
+
   /** Cuántos filtros hay puestos: es el número que el móvil enseña sobre el botón de filtros. */
   protected readonly cuantosFiltros = computed(
     () =>
@@ -118,6 +140,7 @@ export class FiltrosDeCatalogo {
         this.almacen.estado(),
         this.almacen.categoriaId(),
         this.almacen.verificado(),
+        this.almacen.paisConStock(),
         this.almacen.precioMinimo(),
         this.almacen.precioMaximo(),
         this.almacen.ventasMinimas(),
@@ -149,6 +172,10 @@ export class FiltrosDeCatalogo {
 
   protected cambiaCategoria(valor: string | null): void {
     this.almacen.fijaFiltro(() => this.almacen.categoriaId.set(valor));
+  }
+
+  protected cambiaPais(valor: string | null): void {
+    this.almacen.fijaFiltro(() => this.almacen.paisConStock.set(valor ?? ''));
   }
 
   protected cambiaVerificado(valor: string | null): void {

@@ -69,6 +69,16 @@ describe('CatalogoAdminStore', () => {
     expect(almacen.hayFiltros()).toBe(true);
   });
 
+  it('el país es un filtro: viaja en el criterio, cuenta y se limpia', () => {
+    expect(almacen.criterio().paisConStock).toBeUndefined();
+    almacen.paisConStock.set('CN');
+    expect(almacen.criterio().paisConStock).toBe('CN');
+    expect(almacen.hayFiltros()).toBe(true);
+    almacen.limpiaFiltros();
+    expect(almacen.paisConStock()).toBe('');
+    expect(almacen.criterio().paisConStock).toBeUndefined();
+  });
+
   it('limpiar los filtros los deja todos vacíos y vuelve a la primera página', () => {
     almacen.texto.set('gorro');
     almacen.estado.set('ACTIVE');

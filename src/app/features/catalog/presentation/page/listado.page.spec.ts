@@ -172,6 +172,7 @@ async function monta(
               },
             ]),
           proveedores: async () => exito([]),
+          paisesConStock: async () => exito([]),
           categoriasRaiz: vi.fn(),
         },
       },

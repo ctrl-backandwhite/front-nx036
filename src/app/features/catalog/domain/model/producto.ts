@@ -254,6 +254,8 @@ export interface FichaDeProducto extends ResumenDeProducto {
   readonly descripcion?: string;
   readonly marca?: string;
   readonly moq: number;
+  /** Países (ISO alfa-2) donde está físicamente el producto. Vacío = no se sabe; no se enseña nada. */
+  readonly paisesConStock?: readonly string[];
   readonly numeroDeResenas: number;
   readonly imagenes: readonly ImagenDeProducto[];
   readonly variantes: readonly VarianteDeProducto[];

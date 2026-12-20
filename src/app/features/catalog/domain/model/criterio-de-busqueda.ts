@@ -53,6 +53,8 @@ export interface CriterioDeBusqueda {
   readonly conVideo: boolean;
   readonly valoracionMinima?: string;
   readonly certificacion?: string;
+  /** País (ISO alfa-2) donde está físicamente el producto. Solo filtra: sin él salen todos. */
+  readonly paisConStock?: string;
   /** Solo administrador: el backend lo ignora para el resto. '' = todos. */
   readonly verificado: string;
   readonly orden: OrdenDelCatalogo;
@@ -102,6 +104,7 @@ const PARAMETROS_DE_TEXTO = {
   maxPrice: 'precioMaximo',
   minRating: 'valoracionMinima',
   certification: 'certificacion',
+  pais: 'paisConStock',
   promotionId: 'promocion',
   promo: 'nombreDePromocion',
   grupo: 'grupoDeArancel',
@@ -119,6 +122,8 @@ export function desdeParametros(parametros: URLSearchParams): CriterioDeBusqueda
   for (const [parametro, campo] of Object.entries(PARAMETROS_DE_TEXTO)) {
     criterio[campo] = parametros.get(parametro) ?? undefined;
   }
+  // El código ISO va en mayúsculas: `?pais=es` filtra en el servidor y el desplegable tiene que reconocerlo.
+  criterio['paisConStock'] = (criterio['paisConStock'] as string | undefined)?.toUpperCase() || undefined;
   return criterio as unknown as CriterioDeBusqueda;
 }
 
@@ -160,6 +165,7 @@ export function cuantosFiltros(criterio: CriterioDeBusqueda): number {
     criterio.conVideo || undefined,
     criterio.valoracionMinima,
     criterio.certificacion,
+    criterio.paisConStock,
     criterio.verificado || undefined,
     criterio.promocion,
     criterio.grupoDeArancel,

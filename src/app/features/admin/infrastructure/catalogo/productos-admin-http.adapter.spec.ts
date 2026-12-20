@@ -53,7 +53,31 @@ describe('ProductosAdminHttpAdapter', () => {
         tendencia: undefined,
         estado: 'ACTIVE',
         verificado: true,
+        paisesConStock: [],
       });
+    });
+
+    it('los países del producto llegan en mayúsculas y el filtro viaja como stockCountry', async () => {
+      const pendiente = adaptador.lista({ pagina: 0, tamano: 30, idioma: 'es', paisConStock: 'ES' });
+      const peticion = http.expectOne((r) => r.url.endsWith('/api/admin/catalog/products'));
+      expect(peticion.request.params.get('stockCountry')).toBe('ES');
+      peticion.flush({
+        items: [{ id: 'p1', slug: 'a', title: 'A', status: 'ACTIVE', stockCountries: ['es', 'CN'] }],
+        page: 0,
+        size: 30,
+        totalElements: 1,
+        totalPages: 1,
+      });
+      const resultado = await pendiente;
+      expect(resultado.ok && resultado.valor.productos[0].paisesConStock).toEqual(['ES', 'CN']);
+    });
+
+    it('sin país no viaja stockCountry', async () => {
+      const pendiente = adaptador.lista({ pagina: 0, tamano: 30, idioma: 'es' });
+      const peticion = http.expectOne((r) => r.url.endsWith('/api/admin/catalog/products'));
+      expect(peticion.request.params.has('stockCountry')).toBe(false);
+      peticion.flush({ items: [], page: 0, size: 30, totalElements: 0, totalPages: 0 });
+      await pendiente;
     });
 
     /** Un filtro sin valor no puede llegar al servidor como filtro puesto. */

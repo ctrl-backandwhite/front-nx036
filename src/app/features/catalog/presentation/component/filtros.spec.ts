@@ -354,6 +354,61 @@ describe('BarraDeFiltros', () => {
     expect(vista.container.querySelector('[role=alert]')).not.toBeNull();
   });
 
+  /** Sin países con producto no hay nada que ofrecer: un desplegable vacío sería un control muerto. */
+  it('el filtro de país solo aparece cuando hay países con producto', async () => {
+    const { vista } = await monta();
+    const sinPaises = chips(vista).length;
+    await vista.rerender({
+      inputs: {
+        criterio: CRITERIO_VACIO,
+        categorias: CATEGORIAS,
+        proveedores: PROVEEDORES,
+        esAdministrador: false,
+        paises: [{ codigo: 'ES', cuantos: 12 }],
+      },
+    });
+    expect(chips(vista).length).toBe(sinPaises + 1);
+  });
+
+  it('elegir un país lo pone en el criterio, con bandera y nombre en la opción', async () => {
+    const { vista } = await monta();
+    await vista.rerender({
+      inputs: {
+        criterio: CRITERIO_VACIO,
+        categorias: CATEGORIAS,
+        proveedores: PROVEEDORES,
+        esAdministrador: false,
+        paises: [
+          { codigo: 'ES', cuantos: 12 },
+          { codigo: 'CN', cuantos: 3 },
+        ],
+      },
+    });
+    // Orden de la barra: categoría, proveedor, PAÍS, certificación…
+    const pais = chips(vista)[2];
+    const opciones = await abre(pais);
+    expect(opciones[1].textContent).toContain('🇪🇸');
+    expect(opciones[2].textContent).toContain('🇨🇳');
+    await userEvent.click(opciones[2]);
+    vista.fixture.detectChanges();
+    expect(vista.fixture.componentInstance.criterio().paisConStock).toBe('CN');
+  });
+
+  it('con un país elegido que no está en las opciones, el filtro sigue visible para poder quitarlo', async () => {
+    const { vista } = await monta();
+    const sin = chips(vista).length;
+    await vista.rerender({
+      inputs: {
+        criterio: { ...CRITERIO_VACIO, paisConStock: 'JP' },
+        categorias: CATEGORIAS,
+        proveedores: PROVEEDORES,
+        esAdministrador: false,
+        paises: [],
+      },
+    });
+    expect(chips(vista).length).toBe(sin + 1);
+  });
+
   /** Callado hasta que se toca: un filtro recién abierto no tiene nada que reprochar a nadie. */
   it('recién abierta, la barra no acusa a nadie', async () => {
     const { vista } = await monta();

@@ -13,6 +13,7 @@ import {
   FichaDeProducto,
 } from '../../../domain/catalogo/model/ficha-de-producto';
 import { CategoriaParaElegir } from '../../../domain/catalogo/port/categorias-admin.port';
+import { SelectorDePaises } from '@ds/component/pais/selector-de-paises';
 import { EstadoDeCampo, falloDelCampo } from '../etiquetas';
 import { VentanaModal } from './ventana-modal';
 
@@ -37,6 +38,7 @@ interface FormularioDeEdicionRapida {
   moq: number | null;
   recargo: number | null;
   urlVideo: string;
+  paisesConStock: readonly string[];
   fabricanteNombre: string;
   fabricanteDireccion: string;
   fabricanteCorreo: string;
@@ -58,6 +60,7 @@ function camposDeLaFicha(ficha: FichaDeProducto): FormularioDeEdicionRapida {
     moq: ficha.moq ?? 1,
     recargo: ficha.yuanes.recargo ?? null,
     urlVideo: comoTexto(ficha.urlVideo),
+    paisesConStock: ficha.paisesConStock ?? [],
     fabricanteNombre: comoTexto(ficha.fabricante?.nombre),
     fabricanteDireccion: comoTexto(ficha.fabricante?.direccion),
     fabricanteCorreo: comoTexto(ficha.fabricante?.correo),
@@ -76,7 +79,7 @@ function camposDeLaFicha(ficha: FichaDeProducto): FormularioDeEdicionRapida {
  */
 @Component({
   selector: 'nx-dialogo-edicion-rapida',
-  imports: [FormField, VentanaModal],
+  imports: [FormField, SelectorDePaises, VentanaModal],
   template: `
     <nx-ventana-modal [titulo]="t('admin.catalog.edit.title')" (cierra)="cierra.emit()">
       <div class="space-y-3">
@@ -142,6 +145,18 @@ function camposDeLaFicha(ficha: FichaDeProducto): FormularioDeEdicionRapida {
             <span class="text-[11px] text-error mt-0.5 block">{{ texto }}</span>
           }
         </label>
+
+        <div class="block">
+          <label class="text-xs text-ink-500" for="edicion-paises">
+            {{ t('admin.catalog.col.stock_countries') }}
+          </label>
+          <nx-selector-de-paises
+            idCampo="edicion-paises"
+            [marcador]="t('filters.search')"
+            [elegidos]="modelo().paisesConStock"
+            (cambia)="eligePaises($event)"
+          />
+        </div>
 
         <fieldset class="border-t border-base-200 pt-3 mt-1">
           <legend class="text-xs font-semibold text-ink-700">
@@ -230,6 +245,17 @@ export class DialogoEdicionRapida {
     return falloDelCampo(this.t, estado);
   }
 
+  protected eligePaises(codigos: readonly string[]): void {
+    this.modelo.update((valores) => ({ ...valores, paisesConStock: codigos }));
+  }
+
+  /** ¿Cambió la lista de países? Se compara sin orden: marcar lo mismo en otro orden no es un cambio. */
+  private paisesCambiaron(actuales: readonly string[]): boolean {
+    const antes = [...(this.ficha().paisesConStock ?? [])].sort();
+    const ahora = [...actuales].sort();
+    return antes.length !== ahora.length || antes.some((codigo, i) => codigo !== ahora[i]);
+  }
+
   protected confirma(): void {
     const valores = this.modelo();
     this.guarda.emit({
@@ -240,6 +266,8 @@ export class DialogoEdicionRapida {
       // El pedido mínimo son unidades enteras: el campo numérico admite decimales y el backend no.
       moq: valores.moq === null ? undefined : Math.trunc(valores.moq),
       urlVideo: valores.urlVideo,
+      // Solo viaja si se tocó: sin cambio no se envía y el servidor deja los países como están.
+      paisesConStock: this.paisesCambiaron(valores.paisesConStock) ? valores.paisesConStock : undefined,
       categoriaId: valores.categoriaId || undefined,
       // Cero se manda para poder QUITAR el recargo; sin valor significa «no lo edito».
       yuanes: { recargo: valores.recargo ?? 0 },
