@@ -47,6 +47,7 @@ export function aParametros(
     verified: filtro.verificado,
     status: filtro.estado,
     categoryId: filtro.categoriaId,
+    stockCountry: filtro.paisConStock,
     q: filtro.texto,
     minCost: filtro.costeMinimo,
     maxCost: filtro.costeMaximo,

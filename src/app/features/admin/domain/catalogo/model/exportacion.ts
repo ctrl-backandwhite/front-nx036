@@ -23,6 +23,8 @@ export interface FiltroDeExportacion {
   readonly verificado?: boolean;
   readonly estado?: EstadoDeProducto;
   readonly categoriaId?: string;
+  /** País (ISO alfa-2) donde está el producto. */
+  readonly paisConStock?: string;
   readonly texto?: string;
   /** Coste YA en yuanes, que es como lo guarda el backend; la columna del panel lo convierte al pintar. */
   readonly costeMinimo?: number;
@@ -48,6 +50,7 @@ export function filtroDesdeLaLista(
     verificado: criterio.verificado,
     estado: criterio.estado,
     categoriaId: criterio.categoriaId,
+    paisConStock: criterio.paisConStock,
     texto: criterio.texto,
     costeMinimo: criterio.costeMinimo,
     costeMaximo: criterio.costeMaximo,

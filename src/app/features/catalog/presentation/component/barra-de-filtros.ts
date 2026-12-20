@@ -147,7 +147,7 @@ const ORDENES: readonly OrdenDelCatalogo[] = [
             />
           }
           <!-- Solo se ofrece si hay países con producto: sin opciones sería un desplegable vacío. -->
-          @if (opcionesDePais().length > 0) {
+          @if (opcionesDePais().length > 0 || criterio().paisConStock) {
             <nx-filtro-desplegable
               [etiqueta]="t('filters.country')"
               [marcador]="t('filters.all')"
@@ -291,9 +291,15 @@ export class BarraDeFiltros {
   );
   protected readonly opcionesDePais = computed<readonly OpcionDeFiltro[]>(() => {
     const idioma = this.preferencias.idioma();
-    return this.paises().map((p) => ({
-      valor: p.codigo,
-      etiqueta: `${banderaDePais(p.codigo)} ${nombreDePaisEnIdioma(p.codigo, idioma)}`,
+    const codigos = this.paises().map((p) => p.codigo);
+    // El país elegido se ofrece aunque ya no tenga productos: si no, no habría forma de quitar el filtro.
+    const elegido = this.criterio().paisConStock;
+    if (elegido && !codigos.includes(elegido)) {
+      codigos.push(elegido);
+    }
+    return codigos.map((codigo) => ({
+      valor: codigo,
+      etiqueta: `${banderaDePais(codigo)} ${nombreDePaisEnIdioma(codigo, idioma)}`,
     }));
   });
   protected readonly opcionesDeProveedor = computed<readonly OpcionDeFiltro[]>(() =>

@@ -122,6 +122,8 @@ export function desdeParametros(parametros: URLSearchParams): CriterioDeBusqueda
   for (const [parametro, campo] of Object.entries(PARAMETROS_DE_TEXTO)) {
     criterio[campo] = parametros.get(parametro) ?? undefined;
   }
+  // El código ISO va en mayúsculas: `?pais=es` filtra en el servidor y el desplegable tiene que reconocerlo.
+  criterio['paisConStock'] = (criterio['paisConStock'] as string | undefined)?.toUpperCase() || undefined;
   return criterio as unknown as CriterioDeBusqueda;
 }
 

@@ -394,6 +394,21 @@ describe('BarraDeFiltros', () => {
     expect(vista.fixture.componentInstance.criterio().paisConStock).toBe('CN');
   });
 
+  it('con un país elegido que no está en las opciones, el filtro sigue visible para poder quitarlo', async () => {
+    const { vista } = await monta();
+    const sin = chips(vista).length;
+    await vista.rerender({
+      inputs: {
+        criterio: { ...CRITERIO_VACIO, paisConStock: 'JP' },
+        categorias: CATEGORIAS,
+        proveedores: PROVEEDORES,
+        esAdministrador: false,
+        paises: [],
+      },
+    });
+    expect(chips(vista).length).toBe(sin + 1);
+  });
+
   /** Callado hasta que se toca: un filtro recién abierto no tiene nada que reprochar a nadie. */
   it('recién abierta, la barra no acusa a nadie', async () => {
     const { vista } = await monta();

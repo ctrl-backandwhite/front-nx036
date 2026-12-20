@@ -55,6 +55,10 @@ describe('filtro de país donde está el producto', () => {
     expect(aParametros(criterio)).toEqual({ q: 'gorro', pais: 'ES' });
   });
 
+  it('el país de la dirección se normaliza a mayúsculas', () => {
+    expect(desdeParametros(new URLSearchParams('pais=es')).paisConStock).toBe('ES');
+  });
+
   it('sin país no hay parámetro: el catálogo enseña todo', () => {
     expect(desdeParametros(new URLSearchParams('')).paisConStock).toBeUndefined();
     expect(aParametros(CRITERIO_VACIO)['pais']).toBeUndefined();
