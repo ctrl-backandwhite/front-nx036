@@ -274,6 +274,20 @@ describe('PanelDeCompra', () => {
     });
   });
 
+  it('dice dónde está el producto, con bandera y nombre', async () => {
+    const { vista } = await monta(ficha({ paisesConStock: ['ES', 'CN'] }));
+    const linea = vista.container.querySelector('[data-testid=esta-en]');
+    expect(linea).not.toBeNull();
+    expect(linea!.textContent).toContain('🇪🇸');
+    expect(linea!.textContent).toContain('🇨🇳');
+    expect(linea!.textContent).toContain(' · ');
+  });
+
+  it('sin países no pinta la línea, ni vacía', async () => {
+    const vacia = await monta(ficha({ paisesConStock: [] }));
+    expect(vacia.vista.container.querySelector('[data-testid=esta-en]')).toBeNull();
+  });
+
   it('el bloque de administración solo existe para el administrador', async () => {
     const sinAdmin = await monta(ficha());
     expect(sinAdmin.vista.container.textContent).not.toContain('EXT');

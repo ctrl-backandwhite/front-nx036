@@ -8,7 +8,7 @@ import {
   PaginaDeProductos,
   ResumenDeProducto,
 } from '../model/producto';
-import { Categoria, Portada, Proveedor } from '../model/catalogo-auxiliar';
+import { Categoria, PaisConStock, Portada, Proveedor } from '../model/catalogo-auxiliar';
 
 /** Lo que hace falta para pedir una página del listado. */
 export interface PeticionDeListado {
@@ -61,6 +61,8 @@ export interface TaxonomiaPort {
    */
   migaDeCategoria(idOrSlug: string): Promise<Result<readonly Categoria[], AppError>>;
   proveedores(): Promise<Result<readonly Proveedor[], AppError>>;
+  /** Los países donde hay producto, con cuántos: son las opciones del filtro «País». */
+  paisesConStock(): Promise<Result<readonly PaisConStock[], AppError>>;
 }
 
 export const TAXONOMIA_PORT = new InjectionToken<TaxonomiaPort>('TaxonomiaPort');

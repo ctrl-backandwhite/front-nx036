@@ -117,6 +117,57 @@ describe('CatalogoHttpAdapter', () => {
     peticion.flush({ items: [], page: 0, size: 36, totalElements: 0, totalPages: 0 });
   });
 
+  it('envía el país como stockCountry, junto a la búsqueda con texto y otros filtros', async () => {
+    void TestBed.inject(CatalogoHttpAdapter).busca({
+      criterio: { ...CRITERIO_VACIO, texto: 'gorro', paisConStock: 'ES', conVideo: true },
+      pagina: 0,
+      tamano: 36,
+    });
+    const peticion = http.expectOne((r) => r.url === `${BASE}/api/catalog/products`);
+    expect(peticion.request.params.get('stockCountry')).toBe('ES');
+    expect(peticion.request.params.get('q')).toBe('gorro');
+    expect(peticion.request.params.get('hasVideo')).toBe('true');
+    peticion.flush({ items: [], page: 0, size: 36, totalElements: 0, totalPages: 0 });
+  });
+
+  it('sin país no manda stockCountry', async () => {
+    void TestBed.inject(CatalogoHttpAdapter).busca({ criterio: CRITERIO_VACIO, pagina: 0, tamano: 36 });
+    const peticion = http.expectOne((r) => r.url === `${BASE}/api/catalog/products`);
+    expect(peticion.request.params.has('stockCountry')).toBe(false);
+    peticion.flush({ items: [], page: 0, size: 36, totalElements: 0, totalPages: 0 });
+  });
+
+  it('las opciones del filtro de país salen de /catalog/stock-countries', async () => {
+    const promesa = TestBed.inject(CatalogoHttpAdapter).paisesConStock();
+    http.expectOne(`${BASE}/api/catalog/stock-countries`).flush([
+      { code: 'es', count: 12 },
+      { code: 'CN', count: 3 },
+    ]);
+    const resultado = await promesa;
+    expect(resultado.ok && resultado.valor).toEqual([
+      { codigo: 'ES', cuantos: 12 },
+      { codigo: 'CN', cuantos: 3 },
+    ]);
+  });
+
+  it('la ficha trae los países, y ausente o nulo es lista vacía', async () => {
+    const adaptador = TestBed.inject(CatalogoHttpAdapter);
+    const con = adaptador.ficha('con');
+    http.expectOne((r) => r.url === `${BASE}/api/catalog/products/con`).flush({
+      id: 'p1', slug: 'con', title: 'Con', stockCountries: ['ES', 'cn'],
+    });
+    const sin = adaptador.ficha('sin');
+    http.expectOne((r) => r.url === `${BASE}/api/catalog/products/sin`).flush({ id: 'p2', slug: 'sin', title: 'Sin' });
+    const nulo = adaptador.ficha('nulo');
+    http.expectOne((r) => r.url === `${BASE}/api/catalog/products/nulo`).flush({
+      id: 'p3', slug: 'nulo', title: 'Nulo', stockCountries: null,
+    });
+    const [a, b, c] = await Promise.all([con, sin, nulo]);
+    expect(a.ok && a.valor.paisesConStock).toEqual(['ES', 'CN']);
+    expect(b.ok && b.valor.paisesConStock).toEqual([]);
+    expect(c.ok && c.valor.paisesConStock).toEqual([]);
+  });
+
   it('la dirección de una foto es la del CDN cuando existe', async () => {
     const promesa = TestBed.inject(CatalogoHttpAdapter).ficha('gorro');
     http.expectOne((r) => r.url === `${BASE}/api/catalog/products/gorro`).flush({

@@ -59,6 +59,18 @@ describe('TablaDeProductos', () => {
     document.cookie = 'nx036-locale=es';
   });
 
+  it('enseña las banderas de los países del producto, y un guion si no tiene', async () => {
+    await pinta([
+      producto({ id: 'a', titulo: 'Con países', paisesConStock: ['ES', 'CN'] }),
+      producto({ id: 'b', titulo: 'Sin países', paisesConStock: [] }),
+    ]);
+    const celdas = screen.getAllByTestId('paises-del-producto');
+    expect(celdas[0].textContent).toContain('🇪🇸');
+    expect(celdas[0].textContent).toContain('🇨🇳');
+    expect(celdas[1].textContent!.trim()).toBe('—');
+    expect(screen.getByText(t('admin.catalog.col.stock_countries'))).toBeInTheDocument();
+  });
+
   it('enseña el producto con su coste convertido, sus ventas y su tendencia', async () => {
     await pinta([producto()]);
 

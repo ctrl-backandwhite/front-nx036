@@ -72,6 +72,7 @@ function identidadDe(dto: FichaDto) {
     idExterno: dto.externalId ?? '',
     estado: dto.status,
     moq: dto.moq ?? 1,
+    paisesConStock: (dto.stockCountries ?? []).map((c) => c.toUpperCase()),
     marca: dto.brand,
     categoriaId: dto.categoryId,
     coste: dto.basePrice,
@@ -156,6 +157,7 @@ function aCuerpo(cambios: CambiosDeFicha): Record<string, unknown> {
     metaTitle: cambios.metaTitulo,
     metaDescription: cambios.metaDescripcion,
     verified: cambios.verificado,
+    stockCountries: cambios.paisesConStock,
   };
   for (const [nombre, importe] of Object.entries(cambios.yuanes ?? {})) {
     cuerpo[NOMBRE_EN_BACKEND[nombre as ImporteEnYuanes]] = importe;

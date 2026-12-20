@@ -2201,6 +2201,7 @@ const diccionario: Record<string, string> = {
   'admin.catalog.bulk.fd.reviews': 'Reseñas reales, cada una con su idioma: [{authorName, authorCountry, rating, title, body, language, verifiedPurchase}]',
   'admin.catalog.bulk.fd.videoUrls': 'URLs de vídeos adicionales',
   'admin.catalog.bulk.fd.salesRegions': 'Regiones de venta, ej. ["EU","LATAM"]',
+  'admin.catalog.bulk.fd.stockCountries': 'Países donde está el producto (ISO), ej. ["ES","CN"]',
   'admin.catalog.bulk.fd.ratingBreakdown': 'Reseñas por estrellas: {"5":120,"4":30}',
   'admin.catalog.bulk.fd.crossBorderSupport': 'Soporte transfronterizo: {labeling,foreignManual,foreignPackaging,boxMark}',
   'admin.catalog.bulk.fd.dropshipShipped30d': 'Unidades despachadas en 30 días',
@@ -2292,6 +2293,7 @@ const diccionario: Record<string, string> = {
   // DROP-635/636 storefront + carrito
   'product.moq_required': 'El pedido mínimo es de {moq} unidades.',
   'product.moq_remaining': 'El pedido mínimo es de {moq} unidades. Añade {left} más: valen de cualquier color o talla.',
+  'product.stock_in': 'Está en',
   'product.moq_notice_title': 'Pedido mínimo',
   'product.moq_notice_body': 'Este producto se vende en una cantidad mínima de {moq} unidades por pedido.',
   'product.select_variant': 'Selecciona una variante antes de añadir al carrito.',
@@ -2509,6 +2511,7 @@ const diccionario: Record<string, string> = {
   'admin.catalog.compress.error_404': 'El panel es más nuevo que el servidor: el endpoint de compresión aún no está desplegado.',
   'admin.catalog.col.status': 'Estado',
   'admin.catalog.col.verified': 'Verificado',
+  'admin.catalog.col.stock_countries': 'Países',
   'pdp.seller.label': 'Vendido y enviado por',
   'pdp.seller.verified': 'Proveedor verificado',
   'pdp.seller.warehouses': 'Almacenes en',

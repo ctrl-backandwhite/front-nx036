@@ -15,6 +15,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { EsqueletoDeFila } from '@ds/component/marcador/esqueleto-de-fila';
+import { banderaDePais } from '@ds/component/pais/paises';
+import { nombreDePaisEnIdioma } from '@ds/component/pais/nombres-de-paises';
 import { ImagenSegura } from '@ds/component/marcador/imagen-segura';
 import { CatalogoAdminStore } from '../../../application/catalogo/state/catalogo-admin.store';
 import {
@@ -84,6 +86,7 @@ export interface AccionSobreProducto {
               <th class="px-4 py-2 font-medium text-right">{{ t('admin.catalog.col.sales') }}</th>
               <th class="px-4 py-2 font-medium text-right">{{ t('admin.catalog.col.trend') }}</th>
               <th class="px-4 py-2 font-medium">{{ t('admin.catalog.col.status') }}</th>
+              <th class="px-4 py-2 font-medium">{{ t('admin.catalog.col.stock_countries') }}</th>
               <th class="px-4 py-2 font-medium text-center">{{ t('admin.catalog.col.verified') }}</th>
               <th class="px-4 py-2 font-medium">{{ t('admin.catalog.col.actions') }}</th>
             </tr>
@@ -91,7 +94,7 @@ export interface AccionSobreProducto {
           <tbody>
             @if (cargando() && productos().length === 0) {
               @for (fila of esqueletos; track fila) {
-                <nx-esqueleto-de-fila [columnas]="8" />
+                <nx-esqueleto-de-fila [columnas]="9" />
               }
             }
             @for (producto of productos(); track producto.id) {
@@ -134,6 +137,13 @@ export interface AccionSobreProducto {
                 </td>
                 <td class="px-4 py-2">
                   <span class="badge bg-ink-100 text-ink-700">{{ estado(producto.estado) }}</span>
+                </td>
+                <td class="px-4 py-2 text-[15px] whitespace-nowrap" data-testid="paises-del-producto">
+                  @for (codigo of producto.paisesConStock ?? []; track codigo) {
+                    <span [title]="nombreDelPais(codigo)" [attr.aria-label]="nombreDelPais(codigo)">{{ bandera(codigo) }}</span>
+                  } @empty {
+                    <span class="text-ink-300">—</span>
+                  }
                 </td>
                 <td class="px-4 py-2 text-center">
                   <input
@@ -233,7 +243,8 @@ export class TablaDeProductos {
   readonly alternaOrden = output<void>();
   readonly acciona = output<AccionSobreProducto>();
 
-  protected readonly t = inject(TraduccionService).t;
+  private readonly traduccion = inject(TraduccionService);
+  protected readonly t = this.traduccion.t;
   private readonly almacen = inject(CatalogoAdminStore);
 
   protected readonly esqueletos = Array.from({ length: 8 }, (_, i) => i);
@@ -261,6 +272,12 @@ export class TablaDeProductos {
 
   protected marcado(id: string): boolean {
     return this.almacen.seleccion().has(id);
+  }
+
+  protected readonly bandera = banderaDePais;
+
+  protected nombreDelPais(codigo: string): string {
+    return nombreDePaisEnIdioma(codigo, this.traduccion.idioma());
   }
 
   protected estado(valor: string): string {

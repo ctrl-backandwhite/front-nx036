@@ -213,6 +213,7 @@ export class CatalogoPage {
     this.almacen.categoriaId.set(parametros.get('categoryId'));
     this.almacen.texto.set(parametros.get('q') ?? '');
     this.almacen.verificado.set(parametros.get('verified') ?? '');
+    this.almacen.paisConStock.set(parametros.get('stockCountry') ?? '');
     this.almacen.precioMinimo.set(parametros.get('minPrice') ?? '');
     this.almacen.precioMaximo.set(parametros.get('maxPrice') ?? '');
     this.almacen.ventasMinimas.set(parametros.get('minSales') ?? '');
@@ -225,6 +226,7 @@ export class CatalogoPage {
       categoryId: this.almacen.categoriaId(),
       q: this.almacen.texto() || null,
       verified: this.almacen.verificado() || null,
+      stockCountry: this.almacen.paisConStock() || null,
       minPrice: this.almacen.precioMinimo() || null,
       maxPrice: this.almacen.precioMaximo() || null,
       minSales: this.almacen.ventasMinimas() || null,

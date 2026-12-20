@@ -48,6 +48,24 @@ describe('desdeParametros y aParametros', () => {
   });
 });
 
+describe('filtro de país donde está el producto', () => {
+  it('va en la dirección como «pais» y se lee de vuelta', () => {
+    const criterio = desdeParametros(new URLSearchParams('pais=ES&q=gorro'));
+    expect(criterio.paisConStock).toBe('ES');
+    expect(aParametros(criterio)).toEqual({ q: 'gorro', pais: 'ES' });
+  });
+
+  it('sin país no hay parámetro: el catálogo enseña todo', () => {
+    expect(desdeParametros(new URLSearchParams('')).paisConStock).toBeUndefined();
+    expect(aParametros(CRITERIO_VACIO)['pais']).toBeUndefined();
+  });
+
+  it('cuenta como un filtro más y convive con los demás', () => {
+    expect(cuantosFiltros({ ...CRITERIO_VACIO, paisConStock: 'CN' })).toBe(1);
+    expect(cuantosFiltros({ ...CRITERIO_VACIO, paisConStock: 'CN', texto: 'gorro', conVideo: true })).toBe(3);
+  });
+});
+
 describe('cuantosFiltros', () => {
   it('no cuenta el orden por defecto', () => {
     expect(cuantosFiltros(CRITERIO_VACIO)).toBe(0);

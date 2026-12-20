@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { TAXONOMIA_PORT } from '../../domain/port/catalogo.port';
-import { Categoria, Proveedor } from '../../domain/model/catalogo-auxiliar';
+import { Categoria, PaisConStock, Proveedor } from '../../domain/model/catalogo-auxiliar';
 
 /**
  * Las categorías y los proveedores, pedidos UNA vez por visita.
@@ -24,8 +24,11 @@ export class TaxonomiaStore {
   private readonly _categorias = signal<readonly Categoria[] | null>(null);
   private readonly _proveedores = signal<readonly Proveedor[] | null>(null);
 
+  private readonly _paises = signal<readonly PaisConStock[] | null>(null);
+
   readonly categorias = this._categorias.asReadonly();
   readonly proveedores = this._proveedores.asReadonly();
+  readonly paises = this._paises.asReadonly();
 
   /**
    * Trae lo que falte, y solo lo que falte.
@@ -35,7 +38,7 @@ export class TaxonomiaStore {
    * no supiera que hubo un fallo pensaría que el catálogo no tiene categorías.
    */
   async asegura(): Promise<void> {
-    await Promise.all([this.aseguraCategorias(), this.aseguraProveedores()]);
+    await Promise.all([this.aseguraCategorias(), this.aseguraProveedores(), this.aseguraPaises()]);
   }
 
   private async aseguraCategorias(): Promise<void> {
@@ -55,6 +58,16 @@ export class TaxonomiaStore {
     const resultado = await this.puerto.proveedores();
     if (resultado.ok) {
       this._proveedores.set(resultado.valor);
+    }
+  }
+
+  private async aseguraPaises(): Promise<void> {
+    if (this._paises() !== null) {
+      return;
+    }
+    const resultado = await this.puerto.paisesConStock();
+    if (resultado.ok) {
+      this._paises.set(resultado.valor);
     }
   }
 }

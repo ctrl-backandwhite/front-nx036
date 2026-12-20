@@ -8,15 +8,18 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { PreferenciasService } from '@core/preferences/preferencias';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { CampoBusqueda } from '@ds/component/campo-busqueda/campo-busqueda';
-import { Categoria, Proveedor } from '../../domain/model/catalogo-auxiliar';
+import { Categoria, PaisConStock, Proveedor } from '../../domain/model/catalogo-auxiliar';
 import {
   CriterioDeBusqueda,
   OrdenDelCatalogo,
   cuantosFiltros,
 } from '../../domain/model/criterio-de-busqueda';
 import { FiltroDesplegable, OpcionDeFiltro } from '@ds/component/filtros/filtro-desplegable';
+import { banderaDePais } from '@ds/component/pais/paises';
+import { nombreDePaisEnIdioma } from '@ds/component/pais/nombres-de-paises';
 import { FiltroInterruptor } from './filtro-interruptor';
 import { RangoNumerico, RangoPublicado } from '@ds/component/filtros/rango-numerico';
 
@@ -143,6 +146,16 @@ const ORDENES: readonly OrdenDelCatalogo[] = [
               (valorChange)="cambia({ proveedor: $event ?? undefined })"
             />
           }
+          <!-- Solo se ofrece si hay países con producto: sin opciones sería un desplegable vacío. -->
+          @if (opcionesDePais().length > 0) {
+            <nx-filtro-desplegable
+              [etiqueta]="t('filters.country')"
+              [marcador]="t('filters.all')"
+              [opciones]="opcionesDePais()"
+              [valor]="criterio().paisConStock ?? null"
+              (valorChange)="cambia({ paisConStock: $event ?? undefined })"
+            />
+          }
           <nx-filtro-desplegable
             [etiqueta]="t('catalog.filters.certification')"
             [marcador]="t('filters.all')"
@@ -236,6 +249,8 @@ export class BarraDeFiltros {
   readonly criterio = model.required<CriterioDeBusqueda>();
   readonly categorias = input.required<readonly Categoria[]>();
   readonly proveedores = input.required<readonly Proveedor[]>();
+  /** Los países con producto, con cuántos: salen de `/catalog/stock-countries`. */
+  readonly paises = input<readonly PaisConStock[]>([]);
   readonly esAdministrador = input(false);
   readonly mostrados = input(0);
   readonly total = input(0);
@@ -243,6 +258,7 @@ export class BarraDeFiltros {
   readonly cargando = input(false);
   readonly limpia = output<void>();
 
+  private readonly preferencias = inject(PreferenciasService);
   protected readonly t = inject(TraduccionService).t;
   protected readonly iconos = {
     camion: faTruckFast,
@@ -273,6 +289,13 @@ export class BarraDeFiltros {
   protected readonly opcionesDeCategoria = computed<readonly OpcionDeFiltro[]>(() =>
     this.categorias().map((c) => ({ valor: c.id, etiqueta: c.nombre })),
   );
+  protected readonly opcionesDePais = computed<readonly OpcionDeFiltro[]>(() => {
+    const idioma = this.preferencias.idioma();
+    return this.paises().map((p) => ({
+      valor: p.codigo,
+      etiqueta: `${banderaDePais(p.codigo)} ${nombreDePaisEnIdioma(p.codigo, idioma)}`,
+    }));
+  });
   protected readonly opcionesDeProveedor = computed<readonly OpcionDeFiltro[]>(() =>
     this.proveedores().map((p) => ({ valor: p.id, etiqueta: p.nombre })),
   );

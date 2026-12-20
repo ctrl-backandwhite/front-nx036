@@ -171,6 +171,7 @@ let barajaDeLaVisita: number | null = null;
         (criterioChange)="fija($event)"
         [categorias]="categoriasConProductos()"
         [proveedores]="proveedores()"
+        [paises]="paises()"
         [esAdministrador]="sesion.esAdministrador()"
         [mostrados]="productos().length"
         [total]="total()"
@@ -317,6 +318,7 @@ export class ListadoPage {
   private readonly categorias = computed(() => aplanaCategorias(this.taxonomiaStore.categorias() ?? []));
 
   protected readonly proveedores = computed(() => this.taxonomiaStore.proveedores() ?? []);
+  protected readonly paises = computed(() => this.taxonomiaStore.paises() ?? []);
   protected readonly categoriasConProductos = computed(() =>
     categoriasConProductos(this.categorias()),
   );

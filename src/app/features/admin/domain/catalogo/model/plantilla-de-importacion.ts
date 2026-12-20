@@ -73,6 +73,7 @@ const PLANTILLA_DE_PRODUCTOS = `[
     "videoUrl": "https://cdn.example.com/video/headset-x.mp4",
     "videoUrls": ["https://cdn.example.com/video/headset-x-2.mp4"],
     "salesRegions": ["EU", "US", "LATAM"],
+    "stockCountries": ["ES", "CN"],
     "tieredPricing": [
       { "minQty": 1, "maxQty": 9, "unitPrice": 18.5, "currency": "CNY" },
       { "minQty": 10, "unitPrice": 15.0, "currency": "CNY" }

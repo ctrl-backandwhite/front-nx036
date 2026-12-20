@@ -90,6 +90,7 @@ export interface FichaDto extends ResumenDto {
   description?: string;
   brand?: string;
   moq?: number;
+  stockCountries?: string[] | null;
   reviewCount?: number;
   baseFormatted?: string;
   margenInternoFormatted?: string;
@@ -424,6 +425,7 @@ export function aFicha(dto: FichaDto): FichaDeProducto {
     descripcion: dto.description,
     marca: dto.brand,
     moq: Number(dto.moq ?? 1),
+    paisesConStock: (dto.stockCountries ?? []).map((c) => c.toUpperCase()),
     numeroDeResenas: Number(dto.reviewCount ?? 0),
     imagenes: aImagenes(dto),
     variantes: aVariantes(dto),

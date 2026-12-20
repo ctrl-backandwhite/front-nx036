@@ -34,6 +34,8 @@ export class CatalogoAdminStore {
   readonly texto = signal('');
   /** Cadena vacía = todos; `'true'` = certificados; `'false'` = pendientes. Es lo que viaja en la URL. */
   readonly verificado = signal('');
+  /** Código ISO del país donde está el producto; vacío = todos. */
+  readonly paisConStock = signal('');
   readonly orden = signal<OrdenDeCatalogo | undefined>(undefined);
   readonly precioMinimo = signal('');
   readonly precioMaximo = signal('');
@@ -54,6 +56,7 @@ export class CatalogoAdminStore {
       this.estado() !== undefined ||
       !!this.categoriaId() ||
       !!this.verificado() ||
+      !!this.paisConStock() ||
       !!this.precioMinimo() ||
       !!this.precioMaximo() ||
       !!this.ventasMinimas() ||
@@ -90,6 +93,7 @@ export class CatalogoAdminStore {
     categoriaId: this.categoriaId() ?? undefined,
     texto: this.texto() || undefined,
     verificado: this.verificado() === '' ? undefined : this.verificado() === 'true',
+    paisConStock: this.paisConStock() || undefined,
     orden: this.orden(),
     pagina: this.pagina(),
     tamano: PRODUCTOS_POR_PAGINA,
@@ -111,6 +115,7 @@ export class CatalogoAdminStore {
     this.estado.set(undefined);
     this.categoriaId.set(null);
     this.verificado.set('');
+    this.paisConStock.set('');
     this.precioMinimo.set('');
     this.precioMaximo.set('');
     this.ventasMinimas.set('');
