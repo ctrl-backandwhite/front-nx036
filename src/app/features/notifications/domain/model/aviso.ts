@@ -150,3 +150,87 @@ export function filtraPorCategoria(
 export function categoriasPresentes(avisos: readonly Aviso[]): readonly Categoria[] {
   return Array.from(new Set(avisos.map((a) => categoriaDe(a.tipoDeSuceso))));
 }
+
+/** Un producto de los que enseña un aviso de novedades o de «sigue donde lo dejaste». */
+export interface ProductoDelAviso {
+  readonly slug: string;
+  readonly title: string;
+  readonly image: string;
+  /** Ya formateado por el servidor en la divisa de quien lo recibe; el precio del DÍA del aviso. */
+  readonly price: string;
+}
+
+export interface GrupoDeProductos {
+  /** Nombre de la categoría (solo novedades). */
+  readonly name?: string;
+  /** Identificador de la categoría (UUID), para enlazar al catálogo filtrado. */
+  readonly categoryId?: string;
+  readonly products: readonly ProductoDelAviso[];
+}
+
+const MAX_GRUPOS = 20;
+const MAX_PRODUCTOS_POR_GRUPO = 12;
+const SLUG = /^[\w-]{1,200}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function texto(valor: unknown, maximo: number): string {
+  return typeof valor === 'string' ? valor.trim().slice(0, maximo) : '';
+}
+
+function productoValido(crudo: unknown): ProductoDelAviso | null {
+  if (!crudo || typeof crudo !== 'object') {
+    return null;
+  }
+  const dato = crudo as Record<string, unknown>;
+  const slug = texto(dato['slug'], 201);
+  const title = texto(dato['title'], 300);
+  const price = texto(dato['price'], 40);
+  const image = texto(dato['image'], 2000);
+  return SLUG.test(slug) && title && price && /^https?:\/\//i.test(image)
+    ? { slug, title, image, price }
+    : null;
+}
+
+/**
+ * Los productos que trae el aviso en `datos.groups`, depurados.
+ *
+ * <p>El payload viene del servidor pero acaba en rutas, imágenes y texto de la página: se descarta todo lo
+ * que no cuadre (slug sin forma de slug, imagen que no sea http(s), título o precio que no sean texto) y
+ * los grupos que se quedan sin productos. Un aviso antiguo, sin `groups`, devuelve `[]`.
+ */
+export function productosDelAviso(aviso: Aviso): readonly GrupoDeProductos[] {
+  const grupos = aviso.datos?.['groups'];
+  if (!Array.isArray(grupos)) {
+    return [];
+  }
+  const salida: GrupoDeProductos[] = [];
+  for (const crudo of grupos.slice(0, MAX_GRUPOS)) {
+    if (!crudo || typeof crudo !== 'object') {
+      continue;
+    }
+    const grupo = crudo as Record<string, unknown>;
+    const lista = Array.isArray(grupo['products']) ? grupo['products'] : [];
+    const products = lista
+      .slice(0, MAX_PRODUCTOS_POR_GRUPO)
+      .map(productoValido)
+      .filter((p): p is ProductoDelAviso => p !== null);
+    if (products.length === 0) {
+      continue;
+    }
+    const name = texto(grupo['name'], 200);
+    const categoryId = texto(grupo['categoryId'], 40);
+    salida.push({
+      ...(name ? { name } : {}),
+      ...(UUID.test(categoryId) ? { categoryId } : {}),
+      products,
+    });
+  }
+  return salida;
+}
+
+/** Qué botón final lleva el aviso de productos, o `null` si no es de ese tipo. */
+export function destinoDeProductos(aviso: Aviso): 'novedades' | 'historial' | null {
+  if (aviso.tipoDeSuceso === 'NEW_PRODUCTS') return 'novedades';
+  if (aviso.tipoDeSuceso === 'VIEWED_PRODUCTS') return 'historial';
+  return null;
+}

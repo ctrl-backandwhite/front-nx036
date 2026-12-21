@@ -4,6 +4,18 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.8] — 2026-12-21
+
+- **Los avisos de productos enseñan los productos, como el correo.** En la bandeja (`/notifications`), «Nuevos productos
+  disponibles hoy» (`NEW_PRODUCTS`) y «Sigue donde lo dejaste» (`VIEWED_PRODUCTS`) pintan bajo el texto los productos de
+  `datos.groups`: un bloque por categoría (el nombre enlaza a `/catalog?categoryId=…`) con tarjetas de foto, título a 2
+  líneas y precio, que llevan a `/catalog/{slug}`; 2 columnas en móvil y 3 desde `sm`. Botón final «Ver todas las
+  novedades» (`/catalog?sort=newest`) o «Ver tu historial» (`/history`) y una nota: el precio es el del día del aviso.
+  - `productosDelAviso` depura el payload (slug con forma de slug, imagen solo http(s), título y precio de texto,
+    categoría UUID, tope de 20 grupos × 12 productos). Los avisos antiguos, sin `groups`, siguen saliendo solo con texto.
+  - 3 claves nuevas en los 8 idiomas (`notif.products.*`).
+  - Requiere el servidor que mande `groups` en el aviso; sin él, nada cambia.
+
 ## [0.1.0-alpha.7] — 2026-12-20
 
 - **Países donde está físicamente cada producto.** El país sirve SOLO para mostrar y filtrar: sin filtro el catálogo

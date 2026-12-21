@@ -17,10 +17,13 @@ import {
   Carpeta,
   ESTADOS_DE_GESTION,
   EstadoDeGestion,
+  GrupoDeProductos,
   asuntoDeRespuesta,
   categoriaDe,
   correoDeRespuesta,
+  destinoDeProductos,
   esAccionable,
+  productosDelAviso,
   rutaDelAviso,
 } from '../../domain/model/aviso';
 import { Movimiento } from '../../application/use-case/mueve-avisos.use-case';
@@ -138,6 +141,48 @@ import {
           } @else {
             <p class="text-sm opacity-70 italic">{{ t('notif.no_body') }}</p>
           }
+          @if (grupos(); as grupos) {
+            @if (grupos.length) {
+              <div class="mt-5 max-w-3xl space-y-6" data-productos-del-aviso>
+                @for (grupo of grupos; track $index) {
+                  <section>
+                    @if (grupo.name) {
+                      <h3 class="text-sm font-semibold mb-2">
+                        @if (grupo.categoryId) {
+                          <a class="link link-hover" [routerLink]="'/catalog'"
+                             [queryParams]="{ categoryId: grupo.categoryId }" data-categoria-del-aviso>{{ grupo.name }}</a>
+                        } @else {
+                          {{ grupo.name }}
+                        }
+                      </h3>
+                    }
+                    <ul class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      @for (producto of grupo.products; track producto.slug) {
+                        <li>
+                          <a [routerLink]="['/catalog', producto.slug]" data-producto-del-aviso
+                             class="block rounded-box border border-base-300 bg-base-100 overflow-hidden hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
+                            <img [src]="producto.image" [alt]="producto.title" loading="lazy"
+                                 class="aspect-square w-full object-cover bg-base-200" />
+                            <span class="block p-2">
+                              <span class="block text-[13px] leading-snug line-clamp-2">{{ producto.title }}</span>
+                              <span class="block mt-1 text-sm font-semibold">{{ producto.price }}</span>
+                            </span>
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+                <p class="text-[12px] text-base-content/70">{{ t('notif.products.price_note') }}</p>
+                @if (destinoDe(abierto) === 'novedades') {
+                  <a routerLink="/catalog" [queryParams]="{ sort: 'newest' }" class="btn btn-primary btn-sm"
+                     data-ver-novedades>{{ t('notif.products.all_new') }}</a>
+                } @else if (destinoDe(abierto) === 'historial') {
+                  <a routerLink="/history" class="btn btn-primary btn-sm" data-ver-historial>{{ t('notif.products.history') }}</a>
+                }
+              </div>
+            }
+          }
           @if (rutaDelPedido(abierto); as ruta) {
             <a [routerLink]="ruta" class="btn btn-primary btn-sm mt-4" data-ver-pedido>
               {{ t('notif.view_order') }}
@@ -192,6 +237,16 @@ export class LecturaDeAviso {
     return rutaDelAviso(aviso, this.esDeLaCasa());
   }
   readonly enviando = input(false);
+
+  /** Calculado una vez por aviso abierto: así las tarjetas no se recrean en cada pasada. */
+  protected readonly grupos = computed<readonly GrupoDeProductos[]>(() => {
+    const abierto = this.aviso();
+    return abierto ? productosDelAviso(abierto) : [];
+  });
+
+  protected destinoDe(aviso: Aviso): 'novedades' | 'historial' | null {
+    return destinoDeProductos(aviso);
+  }
 
   readonly cierra = output<void>();
   readonly mueve = output<Movimiento>();
