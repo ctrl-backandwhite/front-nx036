@@ -5,9 +5,11 @@ import {
   categoriaDe,
   categoriasPresentes,
   correoDeRespuesta,
+  destinoDeProductos,
   esAccionable,
   filtraPorCategoria,
   pedidoDelAviso,
+  productosDelAviso,
   rutaDelAviso,
   sinLeer,
 } from './aviso';
@@ -159,5 +161,68 @@ describe('el pedido al que apunta un aviso', () => {
 
   it('un aviso de pedido del personal que no es incidencia sigue yendo al pedido propio', () => {
     expect(rutaDelAviso({ ...base, datos: { orderId: 'o1' } }, true)).toBe('/orders/o1');
+  });
+});
+
+describe('productosDelAviso', () => {
+  const producto = { slug: 'reloj-dorado', title: 'Reloj dorado', image: 'https://cdn.nx036.com/a.jpg', price: '12,34 €' };
+  const uuid = '3f2b8c1e-5a4d-4e2f-9c1a-0b7d6e5f4a3b';
+  const con = (groups: unknown) => aviso({ tipoDeSuceso: 'NEW_PRODUCTS', datos: { groups } });
+
+  it('un aviso viejo sin groups no trae productos', () => {
+    expect(productosDelAviso(aviso())).toEqual([]);
+    expect(productosDelAviso(aviso({ datos: {} }))).toEqual([]);
+    expect(productosDelAviso(con('no es una lista'))).toEqual([]);
+    expect(productosDelAviso(con(null))).toEqual([]);
+  });
+
+  it('conserva lo válido, con nombre y categoría', () => {
+    expect(productosDelAviso(con([{ name: ' Relojes ', categoryId: uuid, products: [producto] }]))).toEqual([
+      { name: 'Relojes', categoryId: uuid, products: [producto] },
+    ]);
+  });
+
+  it('los de «sigue donde lo dejaste» no llevan nombre ni categoría', () => {
+    expect(productosDelAviso(con([{ products: [producto] }]))).toEqual([{ products: [producto] }]);
+  });
+
+  it('descarta el producto raro y el grupo que se queda vacío', () => {
+    const malos = [
+      null,
+      'texto',
+      { ...producto, slug: '../admin' },
+      { ...producto, slug: 'a b' },
+      { ...producto, slug: '' },
+      { ...producto, image: 'javascript:alert(1)' },
+      { ...producto, image: '//cdn/a.jpg' },
+      { ...producto, title: 5 },
+      { ...producto, title: '  ' },
+      { ...producto, price: undefined },
+    ];
+    expect(productosDelAviso(con([{ name: 'X', products: malos }, 7, { products: 'x' }, null]))).toEqual([]);
+    expect(productosDelAviso(con([{ products: [...malos, producto] }]))).toEqual([{ products: [producto] }]);
+  });
+
+  it('una categoría que no es UUID se descarta pero el grupo se queda', () => {
+    expect(productosDelAviso(con([{ name: 'A', categoryId: '../x?y', products: [producto] }]))).toEqual([
+      { name: 'A', products: [producto] },
+    ]);
+  });
+
+  it('pone tope a grupos y a productos por grupo', () => {
+    const grupos = Array.from({ length: 50 }, () => ({
+      products: Array.from({ length: 50 }, () => producto),
+    }));
+    const salida = productosDelAviso(con(grupos));
+    expect(salida.length).toBe(20);
+    expect(salida[0].products.length).toBe(12);
+  });
+});
+
+describe('destinoDeProductos', () => {
+  it('distingue novedades, historial y el resto', () => {
+    expect(destinoDeProductos(aviso({ tipoDeSuceso: 'NEW_PRODUCTS' }))).toBe('novedades');
+    expect(destinoDeProductos(aviso({ tipoDeSuceso: 'VIEWED_PRODUCTS' }))).toBe('historial');
+    expect(destinoDeProductos(aviso())).toBeNull();
   });
 });
