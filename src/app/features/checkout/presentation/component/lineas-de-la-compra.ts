@@ -61,7 +61,9 @@ import { VistaDeValoracion } from '../../application/use-case/valora-la-compra.u
               @if (linea.etiquetaDeVariante) {
                 <div class="text-xs text-ink-500">{{ linea.etiquetaDeVariante }}</div>
               }
-              <div class="text-xs text-ink-500">{{ valoracion().unitario(aItem(linea)) }} /ud</div>
+              <div class="text-xs text-ink-500">
+                {{ valoracion().unitario(aItem(linea)) }} {{ t('order.per_unit') }}
+              </div>
               <div class="mt-1 flex items-center gap-1.5">
                 <button
                   type="button"

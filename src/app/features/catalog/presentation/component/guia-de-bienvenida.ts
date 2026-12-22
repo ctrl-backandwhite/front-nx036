@@ -31,7 +31,7 @@ import { ImagenSegura } from '@ds/component/marcador/imagen-segura';
 import { GUIA_DE_BIENVENIDA_PORT } from '../../domain/port/guia-de-bienvenida.port';
 
 /** Marca de que ya se ha visto. Lleva versión: si la guía cambia de fondo, se vuelve a ofrecer. */
-export const CLAVE_VISTA = 'nx036.welcome.v1';
+export const CLAVE_VISTA = 'nx036.welcome.v2';
 /** Tope de unidades por producto: más allá deja de ser un ejemplo creíble. */
 const MAXIMO_UNIDADES = 6;
 /** Espera antes de pedir la simulación: subir de 1 a 5 son cinco pulsaciones, no cinco peticiones. */
@@ -197,16 +197,16 @@ const ICONO: Record<Paso, IconDefinition> = {
             }
           }
 
-          <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex gap-1" aria-hidden="true">
               @for (paso of pasos; track paso; let i = $index) {
                 <span
-                  class="h-1.5 w-6 rounded-full"
+                  class="h-1.5 w-3 rounded-full sm:w-6"
                   [class]="i <= indice() ? 'bg-brand-500' : 'bg-base-300'"
                 ></span>
               }
             </div>
-            <div class="flex gap-2">
+            <div class="ml-auto flex gap-2">
               @if (indice() > 0) {
                 <button type="button" class="btn btn-sm btn-ghost" (click)="atras()">
                   <fa-icon [icon]="iconos.izquierda" /> {{ t('welcome.back') }}

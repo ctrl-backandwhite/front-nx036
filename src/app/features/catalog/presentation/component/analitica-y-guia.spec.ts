@@ -243,7 +243,7 @@ describe('GuiaDeBienvenida', () => {
     vista.fixture.detectChanges();
     await userEvent.click(vista.container.querySelector<HTMLElement>('button.btn-ghost')!);
     vista.fixture.detectChanges();
-    expect(guarda).toHaveBeenCalledWith('nx036.welcome.v1', expect.any(String));
+    expect(guarda).toHaveBeenCalledWith('nx036.welcome.v2', expect.any(String));
     expect(vista.container.querySelector('[role=dialog]')).toBeNull();
   });
 

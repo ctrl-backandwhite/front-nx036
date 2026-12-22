@@ -229,7 +229,7 @@ export async function apartaAlAsistente(page: Page): Promise<void> {
    * sobrevive a las recargas, que es donde la capa volvía a aparecer a mitad de prueba.
    */
   await page
-    .evaluate(() => window.localStorage.setItem('nx036.welcome.v1', '1'))
+    .evaluate(() => window.localStorage.setItem('nx036.welcome.v2', '1'))
     .catch(() => undefined);
 
   const ahoraNo = page.getByRole('button', { name: /ahora no|not now|minimizar|minimize/i }).first();

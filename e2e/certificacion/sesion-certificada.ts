@@ -84,7 +84,7 @@ export async function consienteCookies(page: Page) {
       // pantalla completa (`fixed inset-0`) y se come los clics de los filtros. No es un aviso que se
       // pueda ignorar: intercepta los eventos de puntero, así que Playwright reintenta el clic hasta
       // agotar el tiempo y el fallo sale como «no se pudo pulsar», sin mencionar al asistente.
-      window.localStorage.setItem('nx036.welcome.v1', '1')
+      window.localStorage.setItem('nx036.welcome.v2', '1')
       window.localStorage.setItem('nx036.avatar.greeted', '1')
     } catch {
       // Sin almacenamiento el aviso saldrá y lo retirará `aceptaCookies`.

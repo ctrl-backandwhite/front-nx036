@@ -4,6 +4,12 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.14] — 2026-12-22
+
+- **La guía «Cómo comprar» cabe en el móvil**: los botones se salían y aparecía una barra horizontal. Como se ha
+  reescrito, el asistente la vuelve a ofrecer a quien ya la había visto.
+- El precio por unidad del pedido y del pago ya no dice «/ud» en los ocho idiomas.
+
 ## [0.1.0-alpha.13] — 2026-12-22
 
 - **La ficha del pedido enseña cinco pasos** —realizado, pagado, en preparación, en camino y entregado— en vez de siete: la
