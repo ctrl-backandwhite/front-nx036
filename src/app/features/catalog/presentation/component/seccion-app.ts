@@ -28,7 +28,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
   imports: [FaIconComponent],
   template: `
     <section class="card card-border bg-base-100">
-      <div class="card-body p-5 md:p-10 md:flex-row md:items-center md:justify-between gap-6 md:gap-12">
+      <div class="card-body p-5 md:p-10 md:flex-row md:items-center md:justify-center gap-6 md:gap-16">
         <div class="max-w-xl">
           <h2 class="flex items-center gap-3 text-xl md:text-2xl font-medium tracking-tight">
             <fa-icon [icon]="iconos.movil" class="text-primary" />
