@@ -54,10 +54,20 @@ export interface LineaDeCompra {
   readonly cantidad: number;
 }
 
+/** De quién es el pedido: la persona que compró o, si entró por la API de socios, el socio. */
+export interface Comprador {
+  readonly id: string;
+  readonly nombre?: string;
+  readonly correo?: string;
+  /** Cuántas compras tiene en TODA la cola, no solo en la página que se mira. */
+  readonly comprasEnLaCola?: number;
+}
+
 export interface CompraAProveedor {
   readonly id: string;
   readonly pedidoId: string;
   readonly numeroDePedido?: string;
+  readonly comprador?: Comprador;
   readonly estado: EstadoDeCompra;
   readonly proveedor?: string;
   /** Dirección china completa con el código de cliente, lista para pegar en 1688. */
@@ -126,6 +136,12 @@ export interface PaginaDeCompras {
   readonly totalPaginas: number;
 }
 
+/** Un pedido con sus compras, una por proveedor. */
+export interface PedidoConCompras {
+  readonly pedido: string;
+  readonly compras: readonly CompraAProveedor[];
+}
+
 /** Los pasos que se pueden dar sobre una compra. Cada uno es un endpoint distinto. */
 export type PasoDeCompra =
   | 'bought'
@@ -172,7 +188,7 @@ export function enRiesgo(compras: readonly CompraAProveedor[]): readonly CompraA
  */
 export function agrupaPorPedido(
   compras: readonly CompraAProveedor[],
-): readonly { readonly pedido: string; readonly compras: readonly CompraAProveedor[] }[] {
+): readonly PedidoConCompras[] {
   const porPedido = new Map<string, CompraAProveedor[]>();
   for (const compra of compras) {
     // Sin número de pedido se agrupa por su propio id: mejor una tarjeta suelta que meterlas todas
@@ -186,6 +202,48 @@ export function agrupaPorPedido(
     }
   }
   return [...porPedido.entries()].map(([pedido, lista]) => ({ pedido, compras: lista }));
+}
+
+/** Las compras de una persona, repartidas en sus pedidos. */
+export interface ComprasDeUnComprador {
+  readonly clave: string;
+  /** Ausente si el pedido no tiene dueño conocido. */
+  readonly comprador?: Comprador;
+  readonly cuantas: number;
+  /** Las que tiene en otra página de la cola. */
+  readonly enOtraPagina: number;
+  readonly pedidos: readonly PedidoConCompras[];
+}
+
+/**
+ * Junta los pedidos de cada persona, en el orden en que llega la cola, para procesarlos de una vez.
+ *
+ * <p>Es solo la vista: cada pedido sigue llevando su propia guía y su dirección.
+ */
+export function agrupaPorComprador(
+  compras: readonly CompraAProveedor[],
+): readonly ComprasDeUnComprador[] {
+  const porComprador = new Map<string, CompraAProveedor[]>();
+  for (const compra of compras) {
+    // Sin dueño, cada pedido va solo: juntarlos diría que son de la misma persona.
+    const clave = compra.comprador?.id ?? compra.pedidoId;
+    const existentes = porComprador.get(clave);
+    if (existentes) {
+      existentes.push(compra);
+    } else {
+      porComprador.set(clave, [compra]);
+    }
+  }
+  return [...porComprador.entries()].map(([clave, lista]) => {
+    const comprador = lista[0].comprador;
+    return {
+      clave,
+      comprador,
+      cuantas: lista.length,
+      enOtraPagina: Math.max(0, (comprador?.comprasEnLaCola ?? 0) - lista.length),
+      pedidos: agrupaPorPedido(lista),
+    };
+  });
 }
 
 /**

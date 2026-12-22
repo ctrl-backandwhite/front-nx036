@@ -15,6 +15,8 @@ export const environment: Entorno = {
   origenDeImagenes: 'https://img.nx036.com',
   muestraCuentasDeEjemplo: false,
   permitePedidosDeEjemplo: false,
+  // Apagado hasta que haya productos situados en otros países (titular, 22-dic-2026): activarlo es poner `true`.
+  filtroPorPais: false,
   // Apagado hasta que la app esté publicada en producción: activarlo es poner `visible: true`.
   appAndroid: {
     visible: false,

@@ -20,6 +20,7 @@ export const environment: Entorno = {
   origenDeImagenes: 'http://localhost:9000',
   muestraCuentasDeEjemplo: true,
   permitePedidosDeEjemplo: true,
+  filtroPorPais: true,
   // DATOS DE PRUEBA: el enlace de la prueba cerrada, que solo abre a los testers apuntados.
   appAndroid: {
     visible: true,

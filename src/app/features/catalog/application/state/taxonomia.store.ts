@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { APP_CONFIG } from '@core/config/app-config';
 import { TAXONOMIA_PORT } from '../../domain/port/catalogo.port';
 import { Categoria, PaisConStock, Proveedor } from '../../domain/model/catalogo-auxiliar';
 
@@ -20,6 +21,7 @@ import { Categoria, PaisConStock, Proveedor } from '../../domain/model/catalogo-
 @Injectable()
 export class TaxonomiaStore {
   private readonly puerto = inject(TAXONOMIA_PORT);
+  private readonly filtroPorPais = inject(APP_CONFIG).filtroPorPais;
 
   private readonly _categorias = signal<readonly Categoria[] | null>(null);
   private readonly _proveedores = signal<readonly Proveedor[] | null>(null);
@@ -62,7 +64,7 @@ export class TaxonomiaStore {
   }
 
   private async aseguraPaises(): Promise<void> {
-    if (this._paises() !== null) {
+    if (!this.filtroPorPais || this._paises() !== null) {
       return;
     }
     const resultado = await this.puerto.paisesConStock();

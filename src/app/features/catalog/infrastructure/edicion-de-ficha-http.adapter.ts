@@ -45,6 +45,19 @@ export class EdicionDeFichaHttpAdapter implements EdicionDeFichaPort {
     );
   }
 
+  async guardaPaises(
+    idDelProducto: string,
+    paises: readonly string[],
+  ): Promise<Result<FichaDeProducto, AppError>> {
+    return mapea(
+      await this.api.put<FichaDto>(
+        `/admin/catalog/products/${idDelProducto}?lang=${this.preferencias.idioma()}`,
+        { stockCountries: [...paises] },
+      ),
+      aFicha,
+    );
+  }
+
   /**
    * Guarda UN importe por su nombre de campo.
    *

@@ -12,6 +12,7 @@ import { FichaDeProducto } from '../../domain/model/producto';
 import { AccionesDeAdmin } from '../acciones-de-admin';
 import { PanelDeOrigen } from './admin/panel-de-origen';
 import { DesgloseEditable } from './admin/desglose-editable';
+import { PaisesEditables } from './admin/paises-editables';
 import { FotosDeVariante } from './admin/fotos-de-variante';
 import { APLICACION_DEL_CATALOGO } from '../../catalog.providers';
 import { ANADIR_AL_CARRITO_PORT } from '@features/cart/domain/port/carrito-compartido.port';
@@ -193,6 +194,58 @@ describe('PanelDeOrigen', () => {
     await vista.fixture.whenStable();
     expect(borraProducto).toHaveBeenCalledWith('p1');
     expect(borrada).toHaveBeenCalled();
+  });
+});
+
+describe('PaisesEditables', () => {
+  async function monta(respuesta: unknown = exito(ficha({ paisesConStock: ['CN', 'ES'] }))) {
+    document.cookie = 'nx036-locale=es';
+    const guardaPaises = vi.fn().mockResolvedValue(respuesta);
+    const cambiada = vi.fn();
+    const vista = await render(PaisesEditables, {
+      inputs: { ficha: ficha({ paisesConStock: ['CN'] }) },
+      on: { cambiada },
+      providers: [
+        ...APLICACION_DEL_CATALOGO,
+        CESTA_DE_OTRO_CONTEXTO,
+        { provide: EDICION_DE_FICHA_PORT, useValue: { guardaPaises } },
+      ],
+    });
+    const boton = (texto: string) => screen.getByText(texto, { selector: 'button' });
+    return {
+      guardaPaises,
+      cambiada,
+      boton,
+      guarda: () => boton('Guardar'),
+      espana: () => vista.container.querySelector<HTMLInputElement>('input[value=ES]')!,
+    };
+  }
+
+  it('guarda los que quedan marcados y devuelve la ficha para pintarla sin recargar', async () => {
+    const { guardaPaises, cambiada, guarda, espana } = await monta();
+    expect(guarda()).toBeDisabled();
+    await userEvent.click(espana());
+    await userEvent.click(guarda());
+    expect(guardaPaises).toHaveBeenCalledWith('p1', ['CN', 'ES']);
+    expect(cambiada).toHaveBeenCalledWith(expect.objectContaining({ paisesConStock: ['CN', 'ES'] }));
+  });
+
+  it('todos y ninguno también se guardan', async () => {
+    const { guardaPaises, guarda, boton } = await monta();
+    await userEvent.click(boton('Marcar todos'));
+    await userEvent.click(guarda());
+    expect(guardaPaises.mock.lastCall![1]).toHaveLength(249);
+    await userEvent.click(boton('Quitar todos'));
+    await userEvent.click(guarda());
+    expect(guardaPaises).toHaveBeenLastCalledWith('p1', []);
+  });
+
+  it('si falla no da el cambio por hecho', async () => {
+    const { cambiada, guarda, espana } = await monta(fallo(creaError('conflicto', 'No se pudo')));
+    await userEvent.click(espana());
+    await userEvent.click(guarda());
+    expect(cambiada).not.toHaveBeenCalled();
+    expect(guarda()).toBeEnabled();
   });
 });
 

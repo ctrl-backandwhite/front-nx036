@@ -25,6 +25,7 @@ const serverConfig: ApplicationConfig = {
         produccion: environment.produccion,
         urlPublica: String(environment.urlPublica ?? '').replace(/\/+$/, ''),
         entorno: environment.nombre,
+        filtroPorPais: environment.filtroPorPais,
         appAndroid: environment.appAndroid,
       } satisfies AppConfig,
     },

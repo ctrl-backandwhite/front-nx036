@@ -49,6 +49,14 @@ export interface Entorno {
   readonly permitePedidosDeEjemplo: boolean;
 
   /**
+   * Ofrecer en el catálogo el filtro por el país donde está el producto.
+   *
+   * <p>Con `false` no se pinta, no se piden sus países y se ignora `?pais=` en la dirección: el catálogo enseña
+   * siempre todos los productos. El panel de administración conserva su filtro.
+   */
+  readonly filtroPorPais: boolean;
+
+  /**
    * La app de Android que se presenta en la portada.
    *
    * <p>Es configuración y no código para que pasar a la ficha definitiva de Google Play sea cambiar un

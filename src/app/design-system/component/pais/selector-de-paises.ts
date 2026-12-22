@@ -11,26 +11,30 @@ function sinTildes(texto: string): string {
 
 interface OpcionDePais {
   readonly codigo: string;
+  /** Por él se ordena: con la bandera delante, el orden era el de los emojis. */
+  readonly nombre: string;
   readonly etiqueta: string;
   /** Lo que se compara con el buscador: nombre y código, sin tildes. */
   readonly clave: string;
 }
 
 /**
- * Buscador + lista múltiple con todos los países ISO 3166-1, para marcar dónde está un producto.
+ * Buscador y casillas con todos los países ISO 3166-1, para marcar dónde está un producto: uno, varios o todos.
  *
- * <p>Mismo patrón que el selector de categorías del panel: el texto del buscador es solo de la pantalla
- * y NUNCA sale de aquí; lo que sale por `cambia` son los códigos marcados. Lo ya elegido se queda
- * visible aunque no case con el buscador, porque la elección se lee de las opciones marcadas del DOM:
- * una opción filtrada fuera dejaría de contar y se perdería al guardar sin que nadie lo viera.
+ * <p>Son casillas y no una lista múltiple del navegador: aquella exigía Ctrl+clic, que en el móvil no existe, y un
+ * clic normal borraba lo que ya había elegido.
+ *
+ * <p>El texto del buscador es solo de la pantalla: lo que sale por `cambia` son los códigos marcados, también los que
+ * el buscador esconde. «Marcar todos» y «Quitar todos» valen para TODOS los países, no solo para los que se ven.
  *
  * <p>Los nombres salen de `Intl.DisplayNames` en el idioma activo, no de los diccionarios.
  *
- * <p>`idCampo` es el id de la lista (el `label` del padre apunta a él); el buscador es `{idCampo}-filtro`.
+ * <p>`idCampo` es el id del grupo; el buscador es `{idCampo}-filtro`.
  */
 @Component({
   selector: 'nx-selector-de-paises',
   imports: [FormField],
+  host: { class: 'block' },
   template: `
     <input
       [id]="idCampo() + '-filtro'"
@@ -40,18 +44,39 @@ interface OpcionDePais {
       [attr.aria-label]="marcador()"
       [formField]="formulario.texto"
     />
-    <select
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1 text-xs">
+      <button type="button" class="btn btn-xs btn-ghost" (click)="marcaTodos()">
+        {{ t('countries.mark_all') }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-xs btn-ghost"
+        [disabled]="elegidos().length === 0"
+        (click)="cambia.emit([])"
+      >
+        {{ t('countries.clear_all') }}
+      </button>
+      <span class="ml-auto opacity-70" data-testid="paises-marcados">{{ elegidos().length }} / {{ total }}</span>
+    </div>
+    <div
       [id]="idCampo()"
-      multiple
-      class="select select-bordered text-sm w-full h-40"
-      (change)="elige($event)"
+      role="group"
+      [attr.aria-label]="t('product.stock_in')"
+      class="h-48 overflow-y-auto rounded-lg border border-base-300 p-1"
     >
       @for (opcion of visibles(); track opcion.codigo) {
-        <option [value]="opcion.codigo" [selected]="elegidos().includes(opcion.codigo)">
+        <label class="flex items-center gap-2 px-2 py-1.5 text-sm rounded cursor-pointer hover:bg-base-200">
+          <input
+            type="checkbox"
+            class="checkbox checkbox-sm"
+            [value]="opcion.codigo"
+            [checked]="marcados().has(opcion.codigo)"
+            (change)="alterna(opcion.codigo)"
+          />
           {{ opcion.etiqueta }}
-        </option>
+        </label>
       }
-    </select>
+    </div>
   `,
 })
 export class SelectorDePaises {
@@ -64,8 +89,12 @@ export class SelectorDePaises {
   readonly cambia = output<readonly string[]>();
 
   private readonly traduccion = inject(TraduccionService);
+  protected readonly t = this.traduccion.t;
+  protected readonly total = CODIGOS_ISO_DE_PAISES.length;
   private readonly modelo = signal({ texto: '' });
   protected readonly formulario = form(this.modelo);
+
+  protected readonly marcados = computed(() => new Set(this.elegidos()));
 
   private readonly opciones = computed<readonly OpcionDePais[]>(() => {
     const idioma = this.traduccion.idioma();
@@ -73,27 +102,26 @@ export class SelectorDePaises {
       const nombre = nombreDePaisEnIdioma(codigo, idioma);
       return {
         codigo,
+        nombre,
         etiqueta: `${banderaDePais(codigo)} ${nombre}`,
         clave: sinTildes(`${nombre} ${codigo}`),
       };
-    }).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, idioma));
+    }).sort((a, b) => a.nombre.localeCompare(b.nombre, idioma));
   });
 
   protected readonly visibles = computed(() => {
     const buscado = sinTildes(this.modelo().texto.trim());
-    if (buscado === '') {
-      return this.opciones();
-    }
-    const elegidos = this.elegidos();
-    return this.opciones().filter(
-      (o) => elegidos.includes(o.codigo) || o.clave.includes(buscado),
-    );
+    return buscado === '' ? this.opciones() : this.opciones().filter((o) => o.clave.includes(buscado));
   });
 
-  protected elige(evento: Event): void {
-    const marcados = Array.from((evento.target as HTMLSelectElement).selectedOptions).map(
-      (opcion) => opcion.value,
+  protected alterna(codigo: string): void {
+    const actuales = this.elegidos();
+    this.cambia.emit(
+      actuales.includes(codigo) ? actuales.filter((c) => c !== codigo) : [...actuales, codigo],
     );
-    this.cambia.emit(marcados);
+  }
+
+  protected marcaTodos(): void {
+    this.cambia.emit([...CODIGOS_ISO_DE_PAISES]);
   }
 }

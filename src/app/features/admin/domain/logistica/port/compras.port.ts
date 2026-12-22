@@ -27,6 +27,8 @@ export interface DatosDeReempaquetado {
 /** El filtro del tablero: un estado (lo que eran las columnas del Kanban) y la página pedida. */
 export interface FiltroDeColaDeCompras {
   readonly estado?: EstadoDeCompra;
+  /** Nombre o correo del comprador, o número de pedido. */
+  readonly busca?: string;
   readonly pagina?: number;
   readonly tamano?: number;
 }

@@ -46,6 +46,10 @@ export interface EdicionDeFichaPort {
 
   /** Igual que la anterior: el enlace de origen se guarda y vuelve la ficha, no un simple «vale». */
   guardaUrlDeOrigen(idDelProducto: string, url: string): Promise<Result<FichaDeProducto, AppError>>;
+
+  /** Sustituye los países donde está el producto (ISO-3166 alfa-2). Vacía los quita todos. */
+  guardaPaises(idDelProducto: string, paises: readonly string[]): Promise<Result<FichaDeProducto, AppError>>;
+
   /**
    * Guarda uno o VARIOS importes (en la unidad de cada campo) y devuelve la ficha ya recalculada.
    *

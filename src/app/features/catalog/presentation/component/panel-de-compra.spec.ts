@@ -6,6 +6,7 @@ import { EDICION_DE_FICHA_PORT } from '../../domain/port/edicion-de-ficha.port';
 import { EjeDeVariante, FichaDeProducto } from '../../domain/model/producto';
 import { SeleccionDeLaFicha } from '../seleccion-de-la-ficha';
 import { PanelDeCompra } from './panel-de-compra';
+import { CODIGOS_ISO_DE_PAISES } from '@ds/component/pais/nombres-de-paises';
 import { exito } from '@shared/result/result';
 import { APLICACION_DEL_CATALOGO } from '../../catalog.providers';
 import { PRECIO_POR_CANTIDAD_PORT } from '../../domain/port/precio-por-cantidad.port';
@@ -286,6 +287,28 @@ describe('PanelDeCompra', () => {
   it('sin países no pinta la línea, ni vacía', async () => {
     const vacia = await monta(ficha({ paisesConStock: [] }));
     expect(vacia.vista.container.querySelector('[data-testid=esta-en]')).toBeNull();
+  });
+
+  it('con todos los países lo dice en palabras, sin 249 banderas', async () => {
+    document.cookie = 'nx036-locale=es';
+    const { vista } = await monta(ficha({ paisesConStock: [...CODIGOS_ISO_DE_PAISES] }));
+    const linea = vista.container.querySelector('[data-testid=esta-en]')!;
+    expect(linea.textContent).toContain('Todos los países');
+    expect(linea.textContent).not.toContain('🇪🇸');
+  });
+
+  /** Titular, 22-dic-2026: los países se ponen desde la propia ficha. */
+  it.each([undefined, 'USER', 'OPERATOR', 'REVIEWER'] as const)('quien no administra (%s) no puede editar los países', async (rol) => {
+    const { vista } = await monta(ficha({ paisesConStock: ['CN'] }), rol);
+    expect(vista.container.querySelector('[data-testid=edita-paises]')).toBeNull();
+  });
+
+  it('el administrador ve el lápiz también cuando el producto no tiene ningún país', async () => {
+    const { vista } = await monta(ficha({ paisesConStock: [] }), 'ADMIN');
+    expect(vista.container.querySelector('[data-testid=esta-en]')!.textContent).toContain('—');
+    const lapiz = vista.container.querySelector<HTMLElement>('[data-testid=edita-paises]')!;
+    await userEvent.click(lapiz);
+    expect(lapiz.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('el bloque de administración solo existe para el administrador', async () => {

@@ -9,6 +9,7 @@ import { AppError } from '@shared/error/app-error';
 import {
   AvanceDeHoja,
   CompraAProveedor,
+  Comprador,
   EstadoDeCompra,
   LineaDeCompra,
   PaginaDeCompras,
@@ -40,6 +41,10 @@ interface CompraDto {
   id: string;
   orderId: string;
   orderNumber?: string;
+  buyerId?: string | null;
+  buyerName?: string | null;
+  buyerEmail?: string | null;
+  buyerPurchases?: number | null;
   status: string;
   supplierName?: string;
   warehouseAddress?: string;
@@ -115,11 +120,23 @@ function aDetalleRegistrado(dto: CompraDto): Partial<CompraAProveedor> {
   };
 }
 
+function aComprador(dto: CompraDto): Comprador | undefined {
+  return dto.buyerId
+    ? {
+        id: dto.buyerId,
+        nombre: dto.buyerName ?? undefined,
+        correo: dto.buyerEmail ?? undefined,
+        comprasEnLaCola: dto.buyerPurchases ?? undefined,
+      }
+    : undefined;
+}
+
 function aCompra(dto: CompraDto): CompraAProveedor {
   return {
     id: dto.id,
     pedidoId: dto.orderId,
     numeroDePedido: dto.orderNumber,
+    comprador: aComprador(dto),
     estado: dto.status as EstadoDeCompra,
     proveedor: dto.supplierName,
     direccionDeAlmacen: dto.warehouseAddress,
@@ -161,6 +178,9 @@ export class ComprasHttpAdapter implements ComprasPort, AvanceDeCompraPort, Hoja
     const params = new URLSearchParams();
     if (filtro.estado) {
       params.set('status', filtro.estado);
+    }
+    if (filtro.busca) {
+      params.set('search', filtro.busca);
     }
     params.set('page', String(filtro.pagina ?? 0));
     params.set('size', String(filtro.tamano ?? 25));

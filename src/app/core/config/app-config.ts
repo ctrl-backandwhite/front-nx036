@@ -32,6 +32,9 @@ export interface AppConfig {
   /** Cómo se llama este entorno. Aparece en diagnósticos. */
   readonly entorno: string;
 
+  /** Si el catálogo ofrece el filtro por el país donde está el producto. */
+  readonly filtroPorPais: boolean;
+
   /** La app de Android de la portada: si se anuncia, su ficha y su QR. */
   readonly appAndroid: Entorno['appAndroid'];
 }
@@ -43,6 +46,7 @@ export const APP_CONFIG = new InjectionToken<AppConfig>('AppConfig', {
     produccion: environment.produccion,
     urlPublica: String(environment.urlPublica ?? '').replace(/\/+$/, ''),
     entorno: environment.nombre,
+    filtroPorPais: environment.filtroPorPais,
     appAndroid: environment.appAndroid,
   }),
 });

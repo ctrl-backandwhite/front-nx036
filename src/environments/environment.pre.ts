@@ -15,6 +15,7 @@ export const environment: Entorno = {
   origenDeImagenes: 'https://img-pre.nx036.com',
   muestraCuentasDeEjemplo: false,
   permitePedidosDeEjemplo: false,
+  filtroPorPais: true,
   // DATOS DE PRUEBA: el enlace de la prueba cerrada, que solo abre a los testers apuntados.
   appAndroid: {
     visible: true,

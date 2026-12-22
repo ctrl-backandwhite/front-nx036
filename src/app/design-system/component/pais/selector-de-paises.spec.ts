@@ -12,8 +12,10 @@ async function monta(elegidos: string[] = []) {
     inputs: { idCampo: 'paises', marcador: 'Buscar…', elegidos },
     on: { cambia },
   });
-  const lista = screen.getByRole('listbox') as HTMLSelectElement;
-  return { vista, cambia, lista };
+  // Por selector y no por rol: calcular el nombre accesible de 249 casillas tarda segundos en cada búsqueda.
+  const casillas = () => Array.from(vista.container.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
+  const casilla = (codigo: string) => casillas().find((c) => c.value === codigo)!;
+  return { vista, cambia, casillas, casilla };
 }
 
 describe('nombres de países', () => {
@@ -43,41 +45,44 @@ describe('nombres de países', () => {
 });
 
 describe('SelectorDePaises', () => {
-  it('ofrece todos los países con bandera y nombre', async () => {
-    const { lista } = await monta();
-    expect(lista.options.length).toBe(249);
-    const china = Array.from(lista.options).find((o) => o.value === 'CN')!;
-    expect(china.textContent).toContain('🇨🇳');
-    expect(china.textContent).toContain('China');
+  it('ofrece todos los países con bandera y nombre, por orden alfabético', async () => {
+    const { casillas, casilla } = await monta();
+    expect(casillas()).toHaveLength(249);
+    expect(casilla('CN').parentElement).toHaveTextContent('🇨🇳 China');
+    expect(casillas()[0].parentElement!.textContent).toContain('Afganistán');
   });
 
-  it('marca lo que ya estaba elegido', async () => {
-    const { lista } = await monta(['ES', 'CN']);
-    expect(Array.from(lista.selectedOptions).map((o) => o.value).sort()).toEqual(['CN', 'ES']);
+  it('marca lo que ya estaba elegido y dice cuántos son', async () => {
+    const { casillas } = await monta(['ES', 'CN']);
+    expect(casillas().filter((c) => c.checked).map((c) => c.value).sort()).toEqual(['CN', 'ES']);
+    expect(screen.getByTestId('paises-marcados')).toHaveTextContent('2 / 249');
   });
 
   it('el buscador no distingue tildes ni mayúsculas', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    const { lista } = await monta();
-    await usuario.type(screen.getByRole('searchbox'), 'ESPANA');
-    const valores = Array.from(lista.options).map((o) => o.value);
-    expect(valores).toContain('ES');
-    expect(valores.length).toBeLessThan(10);
+    const { casillas } = await monta();
+    await userEvent.type(screen.getByRole('searchbox'), 'ESPANA');
+    expect(casillas().map((c) => c.value)).toEqual(['ES']);
   });
 
-  it('lo elegido se queda visible aunque el buscador no lo case', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    const { lista } = await monta(['CN']);
-    await usuario.type(screen.getByRole('searchbox'), 'espana');
-    expect(Array.from(lista.options).map((o) => o.value)).toEqual(expect.arrayContaining(['ES', 'CN']));
+  it('marcar uno con el buscador puesto conserva los que no se ven', async () => {
+    const { cambia, casilla } = await monta(['CN']);
+    await userEvent.type(screen.getByRole('searchbox'), 'espana');
+    await userEvent.click(casilla('ES'));
+    expect(cambia).toHaveBeenLastCalledWith(['CN', 'ES']);
   });
 
-  it('emite los códigos marcados, y [] si se desmarca todo', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    const { lista, cambia } = await monta();
-    await usuario.selectOptions(lista, ['ES', 'CN']);
-    expect(cambia).toHaveBeenLastCalledWith(expect.arrayContaining(['ES', 'CN']));
-    await usuario.deselectOptions(lista, ['ES', 'CN']);
+  it('desmarcar quita solo ese', async () => {
+    const { cambia, casilla } = await monta(['CN', 'ES']);
+    await userEvent.click(casilla('CN'));
+    expect(cambia).toHaveBeenLastCalledWith(['ES']);
+  });
+
+  it('«Marcar todos» son los 249, aunque el buscador enseñe uno, y «Quitar todos» deja la lista vacía', async () => {
+    const { cambia } = await monta(['CN']);
+    await userEvent.type(screen.getByRole('searchbox'), 'espana');
+    await userEvent.click(screen.getByRole('button', { name: 'Marcar todos' }));
+    expect(cambia.mock.lastCall![0]).toHaveLength(249);
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar todos' }));
     expect(cambia).toHaveBeenLastCalledWith([]);
   });
 });

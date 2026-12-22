@@ -1,17 +1,18 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faBolt,
   faCartPlus,
   faCircleCheck,
   faCircleInfo,
+  faPencil,
   faHeart as faCorazonLleno,
   faStar,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faCorazonVacio } from '@fortawesome/free-regular-svg-icons';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { banderaDePais } from '@ds/component/pais/paises';
-import { nombreDePaisEnIdioma } from '@ds/component/pais/nombres-de-paises';
+import { CODIGOS_ISO_DE_PAISES, nombreDePaisEnIdioma } from '@ds/component/pais/nombres-de-paises';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { FichaDeProducto, hayExistencias } from '../../domain/model/producto';
 import { SeleccionDeLaFicha } from '../seleccion-de-la-ficha';
@@ -27,6 +28,7 @@ import { DistintivoArancel } from './distintivo-arancel';
 import { BloqueSubsidios } from './bloque-subsidios';
 import { PanelDeOrigen } from './admin/panel-de-origen';
 import { DesgloseEditable } from './admin/desglose-editable';
+import { PaisesEditables } from './admin/paises-editables';
 
 /**
  * La columna con la que se decide la compra: título, precio, variantes, envío y los dos botones.
@@ -73,6 +75,7 @@ import { DesgloseEditable } from './admin/desglose-editable';
     BloqueSubsidios,
     PanelDeOrigen,
     DesgloseEditable,
+    PaisesEditables,
   ],
   template: `
     <aside class="contents lg:flex lg:flex-col lg:gap-4">
@@ -97,17 +100,46 @@ import { DesgloseEditable } from './admin/desglose-editable';
                bloque de administración, que además solo se descarga para el administrador. -->
         </div>
         <h1 class="text-lg sm:text-2xl font-medium mt-1.5 leading-snug">{{ ficha().titulo }}</h1>
-        <!-- Dónde está el producto. Sin países, nada: la línea no existe, no se pinta vacía. -->
-        @if (paises().length > 0) {
+        <!-- Dónde está el producto. Sin países, quien compra no ve nada: la línea no se pinta vacía. El
+             administrador sí la ve, porque es donde los pone. -->
+        @if (paises().length > 0 || sesion.esAdministrador()) {
           <p class="mt-1 text-[13px] text-ink-500" data-testid="esta-en">
             {{ t('product.stock_in') }}:
-            @for (pais of paises(); track pais.codigo; let ultimo = $last) {
-              <span class="whitespace-nowrap">{{ pais.bandera }} {{ pais.nombre }}</span
-              >@if (!ultimo) {
-                <span aria-hidden="true"> · </span>
+            @if (estaEnTodos()) {
+              <span>{{ t('product.stock_everywhere') }}</span>
+            } @else {
+              @for (pais of paises(); track pais.codigo; let ultimo = $last) {
+                <span class="whitespace-nowrap">{{ pais.bandera }} {{ pais.nombre }}</span
+                >@if (!ultimo) {
+                  <span aria-hidden="true"> · </span>
+                }
+              } @empty {
+                <span>—</span>
               }
             }
+            @if (sesion.esAdministrador()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs ml-1"
+                data-testid="edita-paises"
+                [title]="t('product.stock_edit')"
+                [attr.aria-label]="t('product.stock_edit')"
+                [attr.aria-expanded]="editandoPaises()"
+                (click)="editandoPaises.set(!editandoPaises())"
+              >
+                <fa-icon [icon]="iconos.lapiz" class="text-[11px]" />
+              </button>
+            }
           </p>
+          @if (sesion.esAdministrador() && editandoPaises()) {
+            @defer (on immediate) {
+              <nx-paises-editables
+                [ficha]="ficha()"
+                (cambiada)="paisesGuardados($event)"
+                (cancela)="editandoPaises.set(false)"
+              />
+            }
+          }
         }
       </header>
 
@@ -314,6 +346,7 @@ export class PanelDeCompra {
     rayo: faBolt,
     hecho: faCircleCheck,
     informacion: faCircleInfo,
+    lapiz: faPencil,
     corazonLleno: faCorazonLleno,
     corazonVacio: faCorazonVacio,
   };
@@ -328,6 +361,15 @@ export class PanelDeCompra {
       nombre: nombreDePaisEnIdioma(codigo, this.preferencias.idioma()),
     })),
   );
+
+  /** Todos marcados: 249 banderas no dicen más que «todos los países». */
+  protected readonly estaEnTodos = computed(() => this.paises().length >= CODIGOS_ISO_DE_PAISES.length);
+  protected readonly editandoPaises = signal(false);
+
+  protected paisesGuardados(ficha: FichaDeProducto): void {
+    this.editandoPaises.set(false);
+    this.actualizada.emit(ficha);
+  }
 
   protected readonly valoracion = computed(() => Number(this.ficha().valoracion ?? 0).toFixed(1));
   protected readonly esFavorito = computed(() => this.favoritos.ids().has(this.ficha().id));
