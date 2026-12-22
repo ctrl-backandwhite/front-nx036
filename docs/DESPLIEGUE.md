@@ -15,19 +15,36 @@ Una rama sin entorno asignado **falla a propósito** en vez de desplegar a un si
 
 ## Qué hace el CI
 
-1. **Puertas de calidad**: `npm ci`, `npm run lint` —que verifica las fronteras del hexágono, no
-   solo el estilo—, `npm test` y `npm audit --omit=dev --audit-level=critical`. En rojo, no se
-   publica imagen. La puerta de `audit` mira solo las dependencias de PRODUCCIÓN (lo que viaja al
-   navegador) y bloquea por CRÍTICA —el umbral está en `critical` y no en `high` a propósito: hay dos
-   avisos ALTOS de Angular SSR que no se cierran sin un `ng update` con migraciones, y su riesgo real
-   aquí es bajo porque no hay servidor Node vivo; el detalle y cuándo subir a `high` está en el
-   comentario del propio `imagen.yml`—. Es la puerta que habría parado el XSS crítico de DOMPurify.
+1. **Puertas de calidad** (trabajo `pruebas`, sin ninguna llave): `npm ci`, `npm run lint` —que
+   verifica las fronteras del hexágono, no solo el estilo—, `npm test` y
+   `npm audit --omit=dev --audit-level=high`. En rojo, no se publica imagen.
 2. **Construye y publica** `registry.nx036.com/nexadrop/frontend:<entorno>-sha-<commit>`. El tag
    lleva **el entorno y el SHA**, nunca `latest`: el mismo commit produce imágenes distintas para
    PRE y PRO porque la API se cocina DENTRO al construir.
 3. **Escribe el tag** en `nexadrop-deploy` y **Argo CD** sincroniza en unos minutos.
 
 Se construye con **Node 22**.
+
+### Quién tiene las llaves
+
+Las de Harbor, el testigo del prerenderizado y la llave de despliegue solo existen en el trabajo
+`publicar`, que no instala dependencias en la máquina. El testigo de GitHub es de solo lectura. Las
+acciones van fijadas por **SHA de commit** (la versión, en el comentario), las imágenes base del
+`Dockerfile` por **digest**, y la huella de `github.com` va escrita en el flujo.
+
+## La política de contenido y los scripts en línea
+
+El `Dockerfile` sustituye `'unsafe-inline'` de `script-src` por las huellas de los scripts que Angular
+escribe en el HTML (`scripts/csp-hashes.mjs`). La construcción **falla** si aparece otro script en
+línea, un manejador `on…` o un `javascript:`. El `nginx.conf` del repositorio conserva
+`'unsafe-inline'` para poder montarlo sin compilar (pasarela local): lo servido por la imagen no es
+ese fichero.
+
+**Vuelta atrás**: definir la variable de repositorio `CSP_SCRIPTS=unsafe-inline` y relanzar el flujo
+(o `--build-arg CSP_SCRIPTS=unsafe-inline`). Quitarla devuelve las huellas.
+
+Ojo con Cloudflare: si se activan funciones que inyectan scripts en la página (Rocket Loader,
+detecciones de JavaScript), el navegador los bloqueará. Se ve en la consola, no en pantalla.
 
 ### Las dos variables que, si faltan, NO fallan
 
