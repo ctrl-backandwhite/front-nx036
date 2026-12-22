@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { destinoPorDefecto, destinoSeguro, pareceCredencial } from './acceso-social';
-
-describe('pareceCredencial', () => {
-  it('acepta lo que tiene forma de credencial firmada', () => {
-    expect(pareceCredencial('cabecera.contenido.firma')).toBe(true);
-    expect(pareceCredencial('a-b_c.d-e_f.g-h_i')).toBe(true);
-  });
-
-  it('rechaza lo que alguien podría sembrar a mano en el fragmento', () => {
-    expect(pareceCredencial(null)).toBe(false);
-    expect(pareceCredencial('')).toBe(false);
-    expect(pareceCredencial('sin-puntos')).toBe(false);
-    expect(pareceCredencial('solo.dos')).toBe(false);
-    expect(pareceCredencial('con espacio.en.medio')).toBe(false);
-  });
-});
+import { destinoPorDefecto, destinoSeguro } from './acceso-social';
 
 describe('destinoSeguro', () => {
   it('deja volver a una ruta interna', () => {

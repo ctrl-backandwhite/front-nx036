@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { USUARIO_ACTUAL_PORT } from '@features/auth/domain/port/autenticacion.port';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { CuentaStore } from '../state/cuenta.store';
 
 /**
@@ -16,7 +16,7 @@ import { CuentaStore } from '../state/cuenta.store';
 @Injectable()
 export class RecuperaCuenta {
   private readonly usuarioActual = inject(USUARIO_ACTUAL_PORT);
-  private readonly tokens = inject(TokenStore);
+  private readonly navegador = inject(SesionDelNavegador);
   private readonly cuenta = inject(CuentaStore);
 
   /**
@@ -37,7 +37,7 @@ export class RecuperaCuenta {
   }
 
   async ejecuta(): Promise<void> {
-    if (!this.tokens.acceso()) {
+    if (!this.navegador.haySesion()) {
       this.cuenta.fija(null);
       return;
     }

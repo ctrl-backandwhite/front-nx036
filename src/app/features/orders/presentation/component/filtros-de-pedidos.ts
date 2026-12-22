@@ -3,7 +3,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 import { BarraFiltros } from '@ds/component/filtros/barra-filtros';
 import { FiltroDesplegable, OpcionDeFiltro } from '@ds/component/filtros/filtro-desplegable';
 import { CampoBusqueda } from '@ds/component/campo-busqueda/campo-busqueda';
-import { ESTADOS_DE_PEDIDO } from '../../domain/model/pedido';
+import { ESTADOS_DE_PEDIDO, claveDeEstado } from '../../domain/model/pedido';
 import {
   CRITERIO_VACIO,
   CriterioDePedidos,
@@ -107,7 +107,7 @@ export class FiltrosDePedidos {
   protected readonly opcionesDeEstado = computed<readonly OpcionDeFiltro[]>(() =>
     ESTADOS_DE_PEDIDO.map((estado) => ({
       valor: estado,
-      etiqueta: this.t(`orders.status.${estado}`),
+      etiqueta: this.t(claveDeEstado(estado)),
     })),
   );
 

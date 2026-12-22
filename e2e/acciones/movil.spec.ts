@@ -9,7 +9,7 @@ import {
   sinDesplazamientoHorizontal,
   vigilaLaConsola,
 } from '../util/comparador';
-import { ADMIN, CLIENTE, entra, olvida } from '../util/sesion';
+import { ADMIN, cabecerasDeSesion, CLIENTE, entra, olvida } from '../util/sesion';
 import { RUTAS_DE_PANEL } from '../util/rutas';
 import {
   buscaEnElCatalogo,
@@ -123,14 +123,10 @@ test.describe('acciones del cliente en el móvil', () => {
 
   /** Quita un favorito por la API: desde «Mis favoritos» no siempre se puede desmarcar. */
   async function desmarcaPorLaApi(page: Page, enlace: string): Promise<void> {
-    const testigo = ((await page.evaluate(() => localStorage.getItem('nx-access-token'))) ?? '').replace(
-      /^"|"$/g,
-      '',
-    );
-    if (!testigo) {
+    const cabeceras = await cabecerasDeSesion(page);
+    if (!cabeceras) {
       return;
     }
-    const cabeceras = { Authorization: `Bearer ${testigo}` };
     const lista = await page.request
       .get(`${ANGULAR}/api/me/favorites?size=100`, { headers: cabeceras })
       .catch(() => null);
@@ -851,14 +847,10 @@ test.describe('acciones de administración en el móvil', () => {
   });
 
   async function desmarcaPorLaApi(page: Page, enlace: string): Promise<void> {
-    const testigo = ((await page.evaluate(() => localStorage.getItem('nx-access-token'))) ?? '').replace(
-      /^"|"$/g,
-      '',
-    );
-    if (!testigo) {
+    const cabeceras = await cabecerasDeSesion(page);
+    if (!cabeceras) {
       return;
     }
-    const cabeceras = { Authorization: `Bearer ${testigo}` };
     const lista = await page.request
       .get(`${ANGULAR}/api/me/favorites?size=100`, { headers: cabeceras })
       .catch(() => null);

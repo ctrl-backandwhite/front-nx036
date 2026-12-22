@@ -228,28 +228,6 @@ describe('PedidosHttpAdapter', () => {
     expect(resultadoSin.ok && resultadoSin.valor.conFactura).toBeUndefined();
   });
 
-  it('lee la etapa de la compra, y sin el dato queda sin decidir', async () => {
-    const con = adaptador.consulta('o1', 'es');
-    red
-      .expectOne((r) => r.url === '/api/me/orders/o1')
-      .flush({
-        id: 'o1',
-        orderNumber: 'NX-1',
-        status: 'FORWARDED',
-        sourcingStage: 'TO_WAREHOUSE',
-        items: [],
-      });
-    const resultadoCon = await con;
-    expect(resultadoCon.ok && resultadoCon.valor.etapaDeCompra).toBe('TO_WAREHOUSE');
-
-    const sin = adaptador.consulta('o1', 'es');
-    red
-      .expectOne((r) => r.url === '/api/me/orders/o1')
-      .flush({ id: 'o1', orderNumber: 'NX-1', status: 'FORWARDED', items: [] });
-    const resultadoSin = await sin;
-    expect(resultadoSin.ok && resultadoSin.valor.etapaDeCompra).toBeUndefined();
-  });
-
   it('sin arancel no enseña una fila a cero', async () => {
     const promesa = adaptador.consulta('o1', 'es');
     red

@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { BASE, consienteCookies, cotizacionDelCheckout, entra, ponElIdioma } from './sesion-certificada'
 
 /**
@@ -71,9 +72,9 @@ type Linea = [keyof typeof PRODUCTOS, number]
 
 let page: Page
 let api: APIRequestContext
-let testigo = ''
+let sesion: Record<string, string> | null = null
 
-const cabeceras = () => ({ Authorization: `Bearer ${testigo}` })
+const cabeceras = () => sesion ?? {}
 
 /** Lo que el servidor ofrece para esas líneas en ese país, con la opción indicada si se elige una. */
 async function cotiza(pais: string, lineas: Linea[], opcion?: string): Promise<Cotizacion> {
@@ -154,8 +155,8 @@ test.describe('Cada transportista cumple lo contratado en cada línea', () => {
     await consienteCookies(page)
     await entra(page)
     await ponElIdioma(page, 'es')
-    testigo = (await page.evaluate(() => window.localStorage.getItem('nx-access-token'))) ?? ''
-    expect(testigo, 'no hay testigo de sesión: ¿falló el acceso?').toBeTruthy()
+    sesion = await cabecerasDeSesion(page)
+    expect(sesion, 'no hay sesión: ¿falló el acceso?').toBeTruthy()
     await limpiaLasDireccionesDeCertificacion()
     await cobertura4pxEnReinoUnido(true)
   })

@@ -36,16 +36,15 @@ async function accede(page: import('@playwright/test').Page): Promise<void> {
   await page.locator('input[type="email"]').first().fill(CLIENTE.correo);
   await page.locator('input[type="password"]').first().fill(CLIENTE.clave);
   await page.locator('button[type="submit"]').first().click();
-  // Se espera a la CREDENCIAL y no a la navegación: es lo que necesitan las llamadas de abajo, y
+  // Se espera a la SESIÓN y no a la navegación: es lo que necesitan las llamadas de abajo, y
   // esperar a que cargue la pantalla siguiente agotaba el plazo con el catálogo lleno.
-  await page.waitForFunction(() => !!localStorage.getItem('nx-access-token'), null, { timeout: 40_000 });
+  await page.waitForFunction(() => !!document.cookie.includes('__Host-nx_csrf='), null, { timeout: 40_000 });
 }
 
 async function consulta(page: import('@playwright/test').Page, filtro: string): Promise<Respuesta> {
   return page.evaluate(async (q: string) => {
-    const credencial = localStorage.getItem('nx-access-token');
     const respuesta = await fetch(`/api/catalog/products?lang=es&size=24&${q}`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${credencial}` },
+      headers: { Accept: 'application/json' },
     });
     if (!respuesta.ok) {
       throw new Error(`el catálogo respondió ${respuesta.status} a «${q}»`);
@@ -138,11 +137,8 @@ test.describe('filtros del catálogo', () => {
     await accede(page);
 
     const categoria = await page.evaluate(async () => {
-      const credencial = localStorage.getItem('nx-access-token');
       const arbol = await (
-        await fetch('/api/catalog/categories/tree?lang=es', {
-          headers: { Authorization: `Bearer ${credencial}` },
-        })
+        await fetch('/api/catalog/categories/tree?lang=es')
       ).json();
       const plano: { id: string; name: string }[] = [];
       const recorre = (ramas: Record<string, unknown>[]): void => {

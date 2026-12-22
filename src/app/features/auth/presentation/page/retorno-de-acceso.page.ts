@@ -8,13 +8,11 @@ import { CompletaAccesoSocial } from '../../application/use-case/completa-acceso
 /**
  * El retorno del acceso con Google o GitHub.
  *
- * <p>El backend devuelve aquí con los testigos en el FRAGMENTO de la dirección
- * (`/auth/callback#token=…&refresh=…`), que no viaja al servidor. Esta pantalla no decide nada: lee el
- * fragmento, se lo entrega al caso de uso y navega adonde este diga.
+ * <p>El backend ya ha dejado la sesión en una cookie y vuelve aquí con `#sesion=1&nonce=…`. Esta pantalla
+ * no decide nada: lee el fragmento, se lo entrega al caso de uso y navega adonde este diga.
  *
- * <p>Lo PRIMERO que hace es limpiar la barra de direcciones, antes incluso de guardar nada: dejar
- * testigos a la vista —y en el historial, y en lo que se comparte al copiar la dirección— es un
- * problema aunque la sesión acabe bien.
+ * <p>Lo PRIMERO que hace es limpiar la barra de direcciones, para que el testigo de un solo
+ * uso no se quede en el historial ni en lo que se comparte al copiar la dirección.
  *
  * <p>Se atiende UNA sola vez: al hidratar, la página se monta con el HTML ya pintado y un segundo
  * intento sobre un fragmento ya borrado acabaría mandando a la pantalla de acceso con un error falso.
@@ -54,7 +52,7 @@ export class RetornoDeAccesoPage {
     const bruto = ventana?.location.hash ?? '';
     const fragmento = bruto.startsWith('#') ? bruto.slice(1) : bruto;
 
-    // Se limpia ANTES de nada: aunque falle todo lo demás, los testigos no se quedan a la vista.
+    // Se limpia ANTES de nada: aunque falle todo lo demás, el testigo de un solo uso no se queda a la vista.
     ventana?.history.replaceState(null, '', '/auth/callback');
 
     const destino = await this.completa.ejecuta(fragmento);

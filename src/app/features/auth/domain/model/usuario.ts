@@ -74,10 +74,3 @@ export interface SolicitudDeAlta {
   /** Consentimiento comercial, SEPARADO del alta: nunca va implícito en aceptar las condiciones. */
   readonly aceptaComunicaciones?: boolean;
 }
-
-/** Lo que devuelve una entrada correcta: con quién se ha entrado y las credenciales de la sesión. */
-export interface SesionIniciada {
-  readonly usuario: Usuario;
-  readonly token: string;
-  readonly tokenDeRefresco: string;
-}

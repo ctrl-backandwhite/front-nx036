@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  claveDeEstado,
   EstadoDePedido,
   estaCancelado,
   pasoActivo,
@@ -32,8 +33,8 @@ describe('reglas del pedido', () => {
       expect(pasoActivo({ estado: 'AWAITING_PAYMENT' })).toBe(0);
       expect(pasoActivo({ estado: 'PAID' })).toBe(1);
       expect(pasoActivo({ estado: 'FORWARDED' })).toBe(2);
-      expect(pasoActivo({ estado: 'SHIPPED' })).toBe(5);
-      expect(pasoActivo({ estado: 'DELIVERED' })).toBe(6);
+      expect(pasoActivo({ estado: 'SHIPPED' })).toBe(3);
+      expect(pasoActivo({ estado: 'DELIVERED' })).toBe(4);
     });
 
     /**
@@ -41,25 +42,16 @@ describe('reglas del pedido', () => {
      * dudar del resto del seguimiento.
      */
     it('la fecha de entrega gana al estado que aún no se ha movido', () => {
-      expect(pasoActivo({ estado: 'PAID', entregadoEl: '2026-09-01T10:00:00Z' })).toBe(6);
-      expect(pasoActivo({ estado: 'PAID', enviadoEl: '2026-09-01T10:00:00Z' })).toBe(5);
-      expect(
-        pasoActivo({
-          estado: 'FORWARDED',
-          etapaDeCompra: 'AT_WAREHOUSE',
-          enviadoEl: '2026-09-01T10:00:00Z',
-        }),
-      ).toBe(5);
+      expect(pasoActivo({ estado: 'PAID', entregadoEl: '2026-09-01T10:00:00Z' })).toBe(4);
+      expect(pasoActivo({ estado: 'PAID', enviadoEl: '2026-09-01T10:00:00Z' })).toBe(3);
+      expect(pasoActivo({ estado: 'FORWARDED', enviadoEl: '2026-09-01T10:00:00Z' })).toBe(3);
     });
+  });
 
-    it('un pedido reenviado avanza por la etapa de la compra; sin ella se queda en el proveedor', () => {
-      expect(pasoActivo({ estado: 'FORWARDED' })).toBe(2);
-      expect(pasoActivo({ estado: 'FORWARDED', etapaDeCompra: null })).toBe(2);
-      expect(pasoActivo({ estado: 'FORWARDED', etapaDeCompra: 'PENDING' })).toBe(2);
-      expect(pasoActivo({ estado: 'FORWARDED', etapaDeCompra: 'PURCHASED' })).toBe(2);
-      expect(pasoActivo({ estado: 'FORWARDED', etapaDeCompra: 'TO_WAREHOUSE' })).toBe(3);
-      expect(pasoActivo({ estado: 'FORWARDED', etapaDeCompra: 'AT_WAREHOUSE' })).toBe(4);
-      expect(pasoActivo({ estado: 'CANCELLED', etapaDeCompra: 'AT_WAREHOUSE' })).toBe(-1);
+  describe('claveDeEstado', () => {
+    it('a quien compra no se le habla del proveedor: el pedido está en preparación', () => {
+      expect(claveDeEstado('FORWARDED')).toBe('order.detail.timeline.preparing');
+      expect(claveDeEstado('SHIPPED')).toBe('orders.status.SHIPPED');
     });
   });
 

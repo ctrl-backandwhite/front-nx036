@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { BASE, consienteCookies, entra } from './sesion-certificada'
 
 /**
@@ -20,8 +21,8 @@ test('cada destino habilitado ofrece al menos un canal para mercancía general',
   const page = await contexto.newPage()
   await consienteCookies(page)
   await entra(page)
-  const testigo = (await page.evaluate(() => window.localStorage.getItem('nx-access-token'))) ?? ''
-  expect(testigo).toBeTruthy()
+  const cabeceras = await cabecerasDeSesion(page)
+  expect(cabeceras).toBeTruthy()
   const api = contexto.request
   const paises = (await (await api.get(`${BASE}/api/shipping/countries`)).json()) as { code?: string; countryCode?: string }[]
   const foto: Record<string, unknown> = {}
@@ -30,7 +31,7 @@ test('cada destino habilitado ofrece al menos un canal para mercancía general',
     const codigo = (p.code ?? p.countryCode ?? '') as string
     if (!codigo) continue
     const r = await api.post(`${BASE}/api/shipping/quote`, {
-      headers: { Authorization: `Bearer ${testigo}` },
+      headers: cabeceras!,
       data: { country: codigo, items: [{ productId: BOLSO.productId, variantId: BOLSO.variantId, quantity: 1 }] },
     })
     if (!r.ok()) { foto[codigo] = { http: r.status() }; sinCanal.push(`${codigo}(http ${r.status()})`); continue }

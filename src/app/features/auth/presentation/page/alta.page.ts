@@ -320,7 +320,7 @@ export class AltaPage {
     // enlace con unos testigos dentro» — sin él, cualquiera secuestraba la sesión con un enlace.
     const testigo = crypto.randomUUID();
     this.destinoTrasAcceso.recuerdaTestigo(testigo);
-    location.href = `${this.config.apiBase}/oauth2/authorization/${proveedor}?nonce=${testigo}`;
+    location.href = `${this.config.apiBase}/oauth2/authorization/${proveedor}?client=web&nonce=${testigo}`;
   }
 
   protected async envia(evento: Event): Promise<void> {

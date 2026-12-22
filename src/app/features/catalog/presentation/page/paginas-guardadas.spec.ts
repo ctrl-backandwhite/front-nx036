@@ -1,9 +1,10 @@
 import { inject } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import { describe, expect, it, vi } from 'vitest';
+import { APP_CONFIG } from '@core/config/app-config';
 import { exito, fallo } from '@shared/result/result';
 import { creaError } from '@shared/error/app-error';
 import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
@@ -17,6 +18,8 @@ import { CIFRAS_DEL_SITIO_PORT } from '../../domain/port/cifras-del-sitio.port';
 import { PaginaDeProductos } from '../../domain/model/producto';
 import { FavoritosPage } from './favoritos.page';
 import { HistorialPage } from './historial.page';
+import { ALTA_EN_EL_BOLETIN_PORT } from '../../domain/port/alta-en-el-boletin.port';
+import { PAISES_DE_ENVIO_PORT } from '../../domain/port/paises-de-envio.port';
 import { PortadaPage } from './portada.page';
 import { APLICACION_DEL_CATALOGO } from '../../catalog.providers';
 import { ANADIR_AL_CARRITO_PORT } from '@features/cart/domain/port/carrito-compartido.port';
@@ -224,9 +227,19 @@ describe('HistorialPage', () => {
 });
 
 describe('PortadaPage', () => {
-  async function monta(haySesion: boolean) {
+  async function monta(haySesion: boolean, hayApp = true) {
     const vista = await render(PortadaPage, {
+      // Los bloques van diferidos «on viewport» y aquí nadie se desplaza: se pintan a mano.
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
+        {
+          provide: APP_CONFIG,
+          useValue: {
+            apiBase: '',
+            urlPublica: 'https://nx036.com',
+            appAndroid: { visible: hayApp, url: 'https://play.example/app', qr: '/app/qr.svg' },
+          },
+        },
         ...APLICACION_DEL_CATALOGO,
         CESTA_DE_OTRO_CONTEXTO,
         provideRouter([]),
@@ -256,6 +269,8 @@ describe('PortadaPage', () => {
         },
         { provide: CATALOGO_PORT, useValue: { ficha: vi.fn() } },
         { provide: CESTA_PORT, useValue: { anade: vi.fn(), productosQueLleva: vi.fn() } },
+        { provide: ALTA_EN_EL_BOLETIN_PORT, useValue: { suscribe: vi.fn() } },
+        { provide: PAISES_DE_ENVIO_PORT, useValue: { lista: async () => exito([]) } },
         { provide: FAVORITOS_PORT, useValue: { identificadores: async () => exito([]) } },
       ],
     });
@@ -269,6 +284,37 @@ describe('PortadaPage', () => {
     vista.fixture.detectChanges();
     return vista;
   }
+
+  /* Tras las hileras de producto y antes del boletín: quien entra desde el móvil llega a comprar. */
+  async function montaEntera(hayApp: boolean) {
+    const vista = await monta(false, hayApp);
+    for (const bloque of await vista.fixture.getDeferBlocks()) {
+      await bloque.render(DeferBlockState.Complete);
+    }
+    return vista;
+  }
+
+  /* Tras las hileras de producto y antes del boletín: quien entra desde el móvil llega a comprar. */
+  it('presenta la app tras los productos y antes del boletín', async () => {
+    const vista = await montaEntera(true);
+    const app = vista.container.querySelector('nx-seccion-app')!;
+    const hileras = vista.container.querySelector('nx-secciones-portada')!;
+    const boletin = vista.container.querySelector('nx-seccion-boletin')!;
+    const siguiente = Node.DOCUMENT_POSITION_FOLLOWING;
+
+    expect(hileras.compareDocumentPosition(app) & siguiente).toBeTruthy();
+    expect(app.compareDocumentPosition(boletin) & siguiente).toBeTruthy();
+    // Se ve también en el móvil: su envoltorio no lo esconde, como sí pasa con el boletín.
+    expect(app.parentElement).not.toHaveClass('hidden');
+  });
+
+  it('con la app apagada en la configuración no se pinta nada de ella', async () => {
+    const vista = await montaEntera(false);
+
+    expect(vista.container.querySelector('nx-seccion-boletin')).not.toBeNull();
+    expect(vista.container.querySelector('nx-seccion-app')).toBeNull();
+    expect(vista.container.innerHTML).not.toContain('play.example');
+  });
 
   it('enseña el número REAL de productos del catálogo', async () => {
     const vista = await monta(false);

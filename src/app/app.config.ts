@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -16,7 +16,8 @@ import { proveeNotifications } from '@features/notifications/notifications.provi
 import { proveeSupport } from '@features/support/support.providers';
 import { PrecargaSelectiva } from '@core/performance/precarga-selectiva';
 import { proveeHidratacion } from '@core/preferences/hidratacion-por-idioma';
-import { authInterceptor } from '@core/http/interceptor/auth.interceptor';
+import { sesionInterceptor } from '@core/http/interceptor/sesion.interceptor';
+import { CABECERA_CSRF, COOKIE_CSRF } from '@core/auth/sesion-del-navegador';
 import { captchaInterceptor } from '@core/http/interceptor/captcha.interceptor';
 import { preferenciasInterceptor } from '@core/http/interceptor/preferencias.interceptor';
 import { reintentoAlConstruirInterceptor } from '@core/http/interceptor/reintento-al-construir.interceptor';
@@ -52,19 +53,22 @@ export const appConfig: ApplicationConfig = {
       // y el navegador las reaproveche al hidratar, en vez de repetirlas nada más arrancar.
       withFetch(),
       // El ORDEN es el de ejecución. El reintento del 429 va EL PRIMERO porque su reintento tiene que
-      // rehacer la petición entera —con sus preferencias, su testigo, su captcha y su credencial—, no
+      // rehacer la petición entera —con sus preferencias, su testigo y su captcha—, no
       // repetir una petición a medio montar; en el navegador se aparta solo y no cuesta nada. Justo
       // después el testigo de compilación, para que cada reintento vuelva a llevarlo. Luego las
-      // preferencias, porque las necesitan todas; el captcha antes que la credencial porque puede
-      // tardar; y la guardia de HTML la última, para ver la respuesta ya definitiva.
+      // preferencias, porque las necesitan todas; el captcha; la sesión, que solo mira la respuesta;
+      // y la guardia de HTML la última, para ver la respuesta ya definitiva.
       withInterceptors([
         reintentoAlConstruirInterceptor,
         testigoDeCompilacionInterceptor,
         preferenciasInterceptor,
         captchaInterceptor,
-        authInterceptor,
+        sesionInterceptor,
         respuestaHtmlInterceptor,
       ]),
+      // La sesión viaja en una cookie, que el navegador manda solo. En lo que cambia algo se añade este
+      // testigo, que otra web no puede leer: es lo que distingue una petición nuestra de una ajena.
+      withXsrfConfiguration({ cookieName: COOKIE_CSRF, headerName: CABECERA_CSRF }),
     ),
 
     /**

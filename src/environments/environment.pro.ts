@@ -15,4 +15,10 @@ export const environment: Entorno = {
   origenDeImagenes: 'https://img.nx036.com',
   muestraCuentasDeEjemplo: false,
   permitePedidosDeEjemplo: false,
+  // Apagado hasta que la app esté publicada en producción: activarlo es poner `visible: true`.
+  appAndroid: {
+    visible: false,
+    url: 'https://play.google.com/store/apps/details?id=com.nx036.app',
+    qr: '/app/qr-play.svg',
+  },
 };

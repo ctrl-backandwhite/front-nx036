@@ -16,7 +16,7 @@ import {
 import { VentanaModal } from './ventana-modal';
 
 /** En qué punto del alta o de la baja estamos. Nulo mientras no haya ninguna ventana abierta. */
-type Paso = 'verificar' | 'codigos' | 'desactivar' | null;
+type Paso = 'confirmar' | 'verificar' | 'codigos' | 'desactivar' | null;
 
 /**
  * El segundo factor de la cuenta.
@@ -53,6 +53,24 @@ type Paso = 'verificar' | 'codigos' | 'desactivar' | null;
         />
       </div>
     </div>
+
+    @if (paso() === 'confirmar') {
+      <nx-ventana-modal [titulo]="t('admin.profile.2fa.title')" ancho="max-w-sm" (cierra)="cierra()">
+        <div class="space-y-3">
+          <p class="text-[12px] text-ink-500">{{ t('admin.profile.2fa.disable_body') }}</p>
+          <input type="password" autocomplete="current-password" nxEnfocaAlAparecer class="input w-full"
+                 [attr.aria-label]="t('profile.current_password')" [placeholder]="t('profile.current_password')"
+                 [formField]="formulario.contrasena" />
+          <div class="flex justify-end gap-2">
+            <button type="button" class="btn btn-outline text-[12px]" (click)="cierra()">{{ t('actions.cancel') }}</button>
+            <button type="button" class="btn btn-primary text-[12px]" [disabled]="formulario.contrasena().invalid() || ocupado()"
+                    (click)="empieza(modelo().contrasena)">
+              {{ t('admin.profile.2fa.enable') }}
+            </button>
+          </div>
+        </div>
+      </nx-ventana-modal>
+    }
 
     @if (paso() === 'verificar') {
       <nx-ventana-modal [titulo]="t('admin.profile.2fa.scan_title')" ancho="max-w-md" (cierra)="cierra()">
@@ -145,6 +163,8 @@ export class DobleFactor {
   protected readonly alta = signal<AltaDibujada | null>(null);
   protected readonly respaldo = signal<readonly string[]>([]);
   protected readonly ocupado = signal(false);
+  /** La contraseña con la que se confirmó el alta: verificar la vuelve a pedir. Se olvida al cerrar. */
+  private confirmada: string | undefined;
 
   protected readonly modelo = signal({ codigo: '', contrasena: '' });
 
@@ -202,21 +222,33 @@ export class DobleFactor {
     void this.empieza();
   }
 
-  private async empieza(): Promise<void> {
-    const resultado = await this.activa.ejecuta();
-    if (!resultado.ok) {
-      await this.avisa(resultado.error.mensaje, 'admin.profile.2fa.setup_error');
-      return;
+  /** Sin contraseña solo vale si se acaba de entrar; si no, el servidor pide confirmarla y se vuelve a intentar. */
+  protected async empieza(contrasena?: string): Promise<void> {
+    this.ocupado.set(true);
+    try {
+      const resultado = await this.activa.ejecuta(contrasena);
+      if (!resultado.ok) {
+        if (!contrasena && resultado.error.codigo === 'REAUTH_REQUIRED') {
+          this.limpiaElFormulario();
+          this.paso.set('confirmar');
+          return;
+        }
+        await this.avisa(resultado.error.mensaje, 'admin.profile.2fa.setup_error');
+        return;
+      }
+      this.confirmada = contrasena;
+      this.alta.set(resultado.valor);
+      this.limpiaElFormulario();
+      this.paso.set('verificar');
+    } finally {
+      this.ocupado.set(false);
     }
-    this.alta.set(resultado.valor);
-    this.limpiaElFormulario();
-    this.paso.set('verificar');
   }
 
   protected async verifica(): Promise<void> {
     this.ocupado.set(true);
     try {
-      const resultado = await this.confirma.ejecuta(this.modelo().codigo);
+      const resultado = await this.confirma.ejecuta(this.modelo().codigo, this.confirmada);
       if (!resultado.ok) {
         await this.avisa(resultado.error.mensaje, 'admin.profile.2fa.verify_error');
         return;
@@ -226,6 +258,7 @@ export class DobleFactor {
       this.paso.set('codigos');
       // Ya verificado: el secreto y su dibujo no tienen por qué seguir en memoria.
       this.alta.set(null);
+      this.confirmada = undefined;
       this.limpiaElFormulario();
     } finally {
       this.ocupado.set(false);
@@ -252,6 +285,7 @@ export class DobleFactor {
   protected cierra(): void {
     this.paso.set(null);
     this.limpiaElFormulario();
+    this.confirmada = undefined;
     this.alta.set(null);
   }
 

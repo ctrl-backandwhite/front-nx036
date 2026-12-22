@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { aceptaCookies, BASE, consienteCookies, cotizacionDelCheckout, entra, ponElIdioma } from './sesion-certificada'
 
 /**
@@ -29,8 +30,8 @@ const GRAMOS_BOLSO = Math.max(350, (250 * 180 * 100) / 8000)
 
 let page: Page
 let api: APIRequestContext
-let testigo = ''
-const cabeceras = () => ({ Authorization: `Bearer ${testigo}` })
+let sesion: Record<string, string> | null = null
+const cabeceras = () => sesion ?? {}
 const clave = (c: string, p: string, h: number) => `${c}|${p}|${h}`
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
@@ -45,8 +46,8 @@ test.describe('La tarifa de 4PX es la de la hoja vigente', () => {
     await consienteCookies(page)
     await entra(page)
     await ponElIdioma(page, 'es')
-    testigo = (await page.evaluate(() => window.localStorage.getItem('nx-access-token'))) ?? ''
-    expect(testigo, 'no hay testigo de sesión: ¿falló el acceso?').toBeTruthy()
+    sesion = await cabecerasDeSesion(page)
+    expect(sesion, 'no hay sesión: ¿falló el acceso?').toBeTruthy()
   })
 
   test.afterAll(async () => {

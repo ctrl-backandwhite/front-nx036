@@ -1,15 +1,14 @@
 import { Service, inject } from '@angular/core';
-import { USUARIO_ACTUAL_PORT } from '../../domain/port/autenticacion.port';
-import { TokenStore } from '@core/auth/token-store';
+import { AUTENTICACION_PORT, USUARIO_ACTUAL_PORT } from '../../domain/port/autenticacion.port';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { RecuperadorDeSesionPort } from '@core/auth/recuperador-de-sesion.port';
 import { SesionStore } from '../state/sesion.store';
 
 /**
  * Averigua quién está dentro al arrancar la aplicación.
  *
- * <p>Sin credencial guardada NO se pregunta al backend. Parece un detalle y no lo es: preguntarlo
- * provocaba un rechazo por sesión caducada, y con él un intento de renovación inútil, en cada arranque
- * en frío de cualquier visitante anónimo — que son la mayoría.
+ * <p>Sin sesión NO se pregunta al backend: sería una llamada inútil en cada arranque en frío de
+ * cualquier visitante anónimo, que son la mayoría.
  *
  * <p>Cumple `RecuperadorDeSesionPort`, el contrato que declara el NÚCLEO para su guardián de rutas. El
  * guardián protege zonas de ocho contextos y por eso no puede vivir aquí dentro; lo que sí vive aquí es
@@ -18,7 +17,8 @@ import { SesionStore } from '../state/sesion.store';
 @Service()
 export class RecuperaSesion implements RecuperadorDeSesionPort {
   private readonly usuarioActual = inject(USUARIO_ACTUAL_PORT);
-  private readonly tokens = inject(TokenStore);
+  private readonly autenticacion = inject(AUTENTICACION_PORT);
+  private readonly navegador = inject(SesionDelNavegador);
   private readonly sesion = inject(SesionStore);
 
   /**
@@ -35,13 +35,19 @@ export class RecuperaSesion implements RecuperadorDeSesionPort {
   }
 
   async ejecuta(): Promise<void> {
-    if (!this.tokens.acceso()) {
+    if (this.navegador.salidaPendiente()) {
+      // La última vez se pulsó «salir» y el servidor no contestó: se le vuelve a pedir antes de nada.
+      this.navegador.cerrada((await this.autenticacion.sal()).ok);
+    }
+    if (!this.navegador.haySesion()) {
       this.sesion.fija(null);
       return;
     }
     this.sesion.marcaCargando(true);
     try {
       const resultado = await this.usuarioActual.consulta();
+      // Si la sesión había caducado, esa respuesta ha retirado las cookies.
+      this.navegador.relee();
       this.sesion.fija(resultado.ok ? resultado.valor : null);
     } finally {
       this.sesion.marcaCargando(false);

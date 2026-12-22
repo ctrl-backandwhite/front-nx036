@@ -154,6 +154,22 @@ describe('GuiaDeBienvenida', () => {
     topeDePedidoFormateado: '150,00 €',
   };
 
+  const DESGLOSE = {
+    subtotalFormateado: '19,80 €',
+    arancelFormateado: '3,00 €',
+    partidas: 1,
+    envioFormateado: '5,00 €',
+    subsidioDeEnvioFormateado: '2,00 €',
+    envioNetoFormateado: '3,00 €',
+    subsidioDeArancelFormateado: '',
+    arancelNetoFormateado: '3,00 €',
+    impuestoFormateado: '4,00 €',
+    totalFormateado: '29,80 €',
+    pesoGramos: 400,
+    superaElTope: true,
+    topeFormateado: '150,00 €',
+  };
+
   async function monta(ejemplos = async () => exito(EJEMPLOS), simula = vi.fn()) {
     const vista = await render(GuiaDeBienvenida, {
       inputs: { abrir: true },
@@ -181,15 +197,34 @@ describe('GuiaDeBienvenida', () => {
     expect(puntos()).toBeGreaterThan(antes);
   });
 
-  /**
-   * Contarle el arancel por partida a quien compra desde fuera de la Unión sería explicarle una regla
-   * que no le aplica y dejarle esperando un cobro que no existe. Se reconoce por el mismo dato que
-   * decide todo lo demás del arancel, para no mantener una segunda lista de países.
-   */
-  it('sin derecho por artículo, el paso del arancel no existe', async () => {
-    const vista = await monta(async () => exito({ ...EJEMPLOS, derechoPorPartidaFormateado: '' }));
-    // Un punto por paso: sin arancel son cuatro en vez de cinco.
-    expect(vista.container.querySelectorAll('[aria-hidden="true"] > span')).toHaveLength(4);
+  /** La explicación del arancel es de la Unión: contársela a quien compra desde fuera le haría esperar un cobro. */
+  it.each([
+    ['3,00 €', true],
+    ['', false],
+  ])('con un derecho por partida de «%s», la nota del arancel se enseña: %s', async (derecho, visible) => {
+    const vista = await monta(
+      async () => exito({ ...EJEMPLOS, derechoPorPartidaFormateado: derecho }),
+      vi.fn().mockResolvedValue(exito(DESGLOSE)),
+    );
+    await userEvent.click(screen.getByText(/welcome.next|Next|Siguiente/i));
+    await new Promise((sigue) => setTimeout(sigue, 600));
+    await vista.fixture.whenStable();
+    vista.fixture.detectChanges();
+    expect(vista.container.textContent).toContain('29,80 €');
+    expect(/European Union customs|derecho de aduana/.test(vista.container.textContent ?? '')).toBe(visible);
+  });
+
+  it('recorre los cinco pasos y termina con el botón de empezar a comprar', async () => {
+    const vista = await monta();
+    expect(vista.container.querySelectorAll('[aria-hidden="true"] > span')).toHaveLength(5);
+    for (let paso = 1; paso < 5; paso++) {
+      await userEvent.click(screen.getByText(/welcome.next|Next|Siguiente/i));
+      vista.fixture.detectChanges();
+    }
+    expect(screen.queryByText(/welcome.next|Next|Siguiente/i)).toBeNull();
+    await userEvent.click(vista.container.querySelector<HTMLElement>('button.btn-primary')!);
+    vista.fixture.detectChanges();
+    expect(vista.container.querySelector('[role=dialog]')).toBeNull();
   });
 
   it('al cerrarse deja constancia de que ya se ha visto', async () => {
@@ -208,7 +243,7 @@ describe('GuiaDeBienvenida', () => {
     vista.fixture.detectChanges();
     await userEvent.click(vista.container.querySelector<HTMLElement>('button.btn-ghost')!);
     vista.fixture.detectChanges();
-    expect(guarda).toHaveBeenCalledWith('nx036.welcome.v1', expect.any(String));
+    expect(guarda).toHaveBeenCalledWith('nx036.welcome.v2', expect.any(String));
     expect(vista.container.querySelector('[role=dialog]')).toBeNull();
   });
 
@@ -217,41 +252,22 @@ describe('GuiaDeBienvenida', () => {
    * entender la regla. El desglose lo calcula el SERVIDOR, con el mismo servicio que el pago.
    */
   it('cambiar las unidades pide otro desglose al servidor', async () => {
-    const simula = vi.fn().mockResolvedValue(
-      exito({
-        subtotalFormateado: '19,80 €',
-        arancelFormateado: '3,00 €',
-        partidas: 1,
-        envioFormateado: '5,00 €',
-        subsidioDeEnvioFormateado: '2,00 €',
-        envioNetoFormateado: '3,00 €',
-        subsidioDeArancelFormateado: '',
-        arancelNetoFormateado: '3,00 €',
-        impuestoFormateado: '4,00 €',
-        totalFormateado: '29,80 €',
-        pesoGramos: 400,
-        superaElTope: true,
-        topeFormateado: '150,00 €',
-      }),
-    );
+    const simula = vi.fn().mockResolvedValue(exito(DESGLOSE));
     const vista = await monta(async () => exito(EJEMPLOS), simula);
-    // Hasta el paso del arancel, que es donde se ven los productos y su contador.
-    await userEvent.click(screen.getByText(/welcome.next|Next|Siguiente/i));
-    vista.fixture.detectChanges();
+    // Hasta el paso del precio, que es donde se ven los productos y su contador.
     await userEvent.click(screen.getByText(/welcome.next|Next|Siguiente/i));
     vista.fixture.detectChanges();
 
-    const sumar = [...vista.container.querySelectorAll<HTMLElement>('button.btn-ghost')].at(-1)!;
-    await userEvent.click(sumar);
+    await userEvent.click(screen.getByLabelText(/Gorro/, { selector: 'button:last-of-type' }));
     vista.fixture.detectChanges();
     await new Promise((sigue) => setTimeout(sigue, 600));
     await vista.fixture.whenStable();
     vista.fixture.detectChanges();
 
-    expect(simula).toHaveBeenCalled();
+    expect(simula).toHaveBeenLastCalledWith([{ productId: 'e1', quantity: 2 }]);
     expect(vista.container.textContent).toContain('29,80 €');
-    // Por encima del tope del transportista hay que avisar: el pedido no saldría.
-    expect(vista.container.querySelector('[role=alert]')).not.toBeNull();
+    // Por encima del tope hay que avisar, y con la cifra: antes se leía «{limite}» tal cual.
+    expect(vista.container.querySelector('[role=alert]')?.textContent).toContain('150,00 €');
   });
 
   /** Sin ninguna unidad puesta no hay nada que simular: no se molesta al servidor. */

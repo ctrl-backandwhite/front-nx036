@@ -16,6 +16,8 @@ import {
   faArrowRight,
   faBoxOpen,
   faCircleCheck,
+  faHeadset,
+  faLocationDot,
   faMinus,
   faPlus,
   faReceipt,
@@ -29,34 +31,33 @@ import { ImagenSegura } from '@ds/component/marcador/imagen-segura';
 import { GUIA_DE_BIENVENIDA_PORT } from '../../domain/port/guia-de-bienvenida.port';
 
 /** Marca de que ya se ha visto. Lleva versión: si la guía cambia de fondo, se vuelve a ofrecer. */
-export const CLAVE_VISTA = 'nx036.welcome.v1';
+export const CLAVE_VISTA = 'nx036.welcome.v2';
 /** Tope de unidades por producto: más allá deja de ser un ejemplo creíble. */
 const MAXIMO_UNIDADES = 6;
 /** Espera antes de pedir la simulación: subir de 1 a 5 son cinco pulsaciones, no cinco peticiones. */
 const ESPERA_MS = 500;
 
-const PASOS = ['intro', 'precio', 'arancel', 'envio', 'tope'] as const;
+const PASOS = ['intro', 'precio', 'envio', 'seguimiento', 'ayuda'] as const;
 type Paso = (typeof PASOS)[number];
 
 const ICONO: Record<Paso, IconDefinition> = {
   intro: faBoxOpen,
   precio: faReceipt,
-  arancel: faReceipt,
   envio: faTruckFast,
-  tope: faCircleCheck,
+  seguimiento: faLocationDot,
+  ayuda: faHeadset,
 };
 
 /**
- * La guía de bienvenida: qué se paga al comprar fuera de la Unión, enseñado con números que se tocan.
+ * La guía «Cómo comprar»: qué es la tienda, qué incluye el precio, cuánto tarda, cómo se sigue el pedido y qué
+ * hacer si algo sale mal. Escrita para quien no ha comprado nunca fuera, sin términos de aduana.
  *
- * <p>Comprar transfronterizo tiene tres reglas que nadie conoce hasta que le sorprenden en la factura
- * —el arancel se paga por artículo distinto y no por unidad, el envío se paga por pedido, y el
- * transportista no acepta pedidos por encima de cierto valor—. Contarlas en un texto no sirve de nada;
- * se entienden cuando se mueve una cantidad y se ve cambiar el importe.
+ * <p>El precio se enseña con números que se tocan: mover una cantidad y ver cambiar el total explica más que
+ * un párrafo. El desglose lo calcula el SERVIDOR, con el mismo servicio que la vista previa del pago: la guía
+ * no puede prometer una cifra y el pago cobrar otra.
  *
- * <p>El desglose lo calcula el SERVIDOR, con el mismo servicio que la vista previa del pago: la guía no
- * puede prometer una cifra y el pago cobrar otra. Además, la parte de la subvención que depende de la
- * ganancia del pedido no sale del servidor y el navegador no podría calcularla.
+ * <p>Cada frase es un compromiso con el comprador: si cambian los plazos, las devoluciones o los avisos que se
+ * mandan, cambia también aquí.
  *
  * <p>REGLA QUE NO SE CRUZA: aquí no se sugiere jamás repartir un pedido en varios. Además de no ahorrar
  * arancel —son las mismas líneas declaradas—, la Unión agrega los envíos de un mismo remitente a un
@@ -102,7 +103,7 @@ const ICONO: Record<Paso, IconDefinition> = {
             {{ t('welcome.' + pasoActual() + '.body') }}
           </p>
 
-          @if (pasoActual() === 'arancel' || pasoActual() === 'envio') {
+          @if (pasoActual() === 'precio') {
             @if (productos().length > 0) {
               <div class="mt-2 rounded-md border border-base-200 px-3">
                 @for (producto of productos(); track producto.id; let i = $index) {
@@ -146,68 +147,66 @@ const ICONO: Record<Paso, IconDefinition> = {
                 }
               </div>
             }
-            <p class="text-[12px] text-ink-500 mt-2">
-              {{ t(pasoActual() === 'arancel' ? 'welcome.arancel.regla' : 'welcome.envio.regla') }}
-            </p>
-          }
-
-          @if (cuenta(); as desglose) {
-            <div class="mt-3 rounded-md bg-base-200/60 p-3 text-sm space-y-1">
-              <div class="flex justify-between">
-                <span class="opacity-70">{{ t('welcome.sim.subtotal') }}</span>
-                <span>{{ desglose.subtotalFormateado }}</span>
-              </div>
-              <!-- Sin derecho por artículo en el país que mira, esta línea NO existe: pintar «0,00 €»
-                   de aduana haría pensar que hay un trámite donde no lo hay. -->
-              @if (hayArancel()) {
+            @if (cuenta(); as desglose) {
+              <div class="mt-3 rounded-md bg-base-200/60 p-3 text-sm space-y-1">
                 <div class="flex justify-between">
-                  <span class="opacity-70">{{ t('welcome.sim.duty') }}</span>
-                  <span class="font-medium">{{ desglose.arancelFormateado }}</span>
+                  <span class="opacity-70">{{ t('welcome.sim.subtotal') }}</span>
+                  <span>{{ desglose.subtotalFormateado }}</span>
                 </div>
-              }
-              <div class="flex justify-between">
-                <span class="opacity-70">{{ t('welcome.sim.shipping') }}</span>
-                <span>{{ desglose.envioFormateado }}</span>
-              </div>
-              <!-- Lo que ponemos nosotros del porte cuando se repiten unidades. Se enseña porque es la
-                   mitad de lo que hace inteligente una compra: la segunda unidad viaja casi gratis. -->
-              @if (desglose.subsidioDeEnvioFormateado) {
-                <div class="flex justify-between text-emerald-600">
-                  <span class="pl-3">{{ t('welcome.sim.descuento_envio') }}</span>
-                  <span>−{{ desglose.subsidioDeEnvioFormateado }}</span>
+                <!-- Sin derecho por artículo en el país que mira, esta línea NO existe: pintar «0,00 €»
+                     de aduana haría pensar que hay un trámite donde no lo hay. -->
+                @if (hayArancel()) {
+                  <div class="flex justify-between">
+                    <span class="opacity-70">{{ t('welcome.sim.duty') }}</span>
+                    <span class="font-medium">{{ desglose.arancelFormateado }}</span>
+                  </div>
+                }
+                <div class="flex justify-between">
+                  <span class="opacity-70">{{ t('welcome.sim.shipping') }}</span>
+                  <span>{{ desglose.envioFormateado }}</span>
                 </div>
-              }
-              <div class="flex justify-between">
-                <span class="opacity-70">{{ t('welcome.sim.tax') }}</span>
-                <span>{{ desglose.impuestoFormateado }}</span>
+                <!-- Lo que ponemos nosotros del porte cuando se repiten unidades. Se enseña porque es la
+                     mitad de lo que hace inteligente una compra: la segunda unidad viaja casi gratis. -->
+                @if (desglose.subsidioDeEnvioFormateado) {
+                  <div class="flex justify-between text-emerald-600">
+                    <span class="pl-3">{{ t('welcome.sim.descuento_envio') }}</span>
+                    <span>−{{ desglose.subsidioDeEnvioFormateado }}</span>
+                  </div>
+                }
+                <div class="flex justify-between">
+                  <span class="opacity-70">{{ t('welcome.sim.tax') }}</span>
+                  <span>{{ desglose.impuestoFormateado }}</span>
+                </div>
+                <div class="flex justify-between border-t border-base-300 pt-1 mt-1 font-medium">
+                  <span>{{ t('welcome.sim.total') }}</span>
+                  <span>{{ desglose.totalFormateado }}</span>
+                </div>
+                @if (desglose.superaElTope) {
+                  <p
+                    role="alert"
+                    class="text-[12px] text-warning-content/90 bg-warning/10 border border-warning/30 rounded p-2 mt-2"
+                  >
+                    {{ tCon('welcome.tope.aviso', { limite: desglose.topeFormateado }) }}
+                  </p>
+                }
               </div>
-              <div class="flex justify-between border-t border-base-300 pt-1 mt-1 font-medium">
-                <span>{{ t('welcome.sim.total') }}</span>
-                <span>{{ desglose.totalFormateado }}</span>
-              </div>
-              @if (desglose.superaElTope) {
-                <p
-                  role="alert"
-                  class="text-[12px] text-warning-content/90 bg-warning/10 border border-warning/30 rounded p-2 mt-2"
-                >
-                  {{ t('welcome.tope.aviso') }}
-                </p>
+              @if (hayArancel()) {
+                <p class="text-xs text-ink-500">{{ t('welcome.precio.arancel') }}</p>
               }
-            </div>
+              <p class="text-xs text-ink-500">{{ t('welcome.disclaimer') }}</p>
+            }
           }
 
-          <p class="text-xs text-ink-500">{{ t('welcome.disclaimer') }}</p>
-
-          <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex gap-1" aria-hidden="true">
-              @for (paso of pasos(); track paso; let i = $index) {
+              @for (paso of pasos; track paso; let i = $index) {
                 <span
-                  class="h-1.5 w-6 rounded-full"
+                  class="h-1.5 w-3 rounded-full sm:w-6"
                   [class]="i <= indice() ? 'bg-brand-500' : 'bg-base-300'"
                 ></span>
               }
             </div>
-            <div class="flex gap-2">
+            <div class="ml-auto flex gap-2">
               @if (indice() > 0) {
                 <button type="button" class="btn btn-sm btn-ghost" (click)="atras()">
                   <fa-icon [icon]="iconos.izquierda" /> {{ t('welcome.back') }}
@@ -238,7 +237,9 @@ export class GuiaDeBienvenida {
   private readonly puerto = inject(GUIA_DE_BIENVENIDA_PORT);
   private readonly almacen = inject(ALMACEN_LOCAL);
 
-  protected readonly t = inject(TraduccionService).t;
+  private readonly traduccion = inject(TraduccionService);
+  protected readonly t = this.traduccion.t;
+  protected readonly tCon = this.traduccion.tCon;
   protected readonly maximo = MAXIMO_UNIDADES;
   protected readonly iconos = {
     aspa: faXmark,
@@ -283,22 +284,10 @@ export class GuiaDeBienvenida {
     () => !!this.ejemplos.value()?.derechoPorPartidaFormateado,
   );
 
-  /**
-   * Los pasos que tocan a este visitante. El arancel por partida es del derecho de la Unión:
-   * contárselo a quien compra desde fuera sería explicarle una regla que no le aplica y dejarle
-   * esperando un cobro que no existe. Se reconoce por el mismo dato que decide todo lo demás del
-   * arancel, para no mantener una segunda lista de países.
-   */
-  protected readonly pasos = computed<readonly Paso[]>(() =>
-    this.hayArancel() ? PASOS : PASOS.filter((paso) => paso !== 'arancel'),
-  );
-
-  /** Si la lista se acorta al llegar la respuesta, el índice podría quedar fuera: se acota al pintar. */
-  protected readonly pasoActual = computed(
-    () => this.pasos()[Math.min(this.indice(), this.pasos().length - 1)],
-  );
+  protected readonly pasos = PASOS;
+  protected readonly pasoActual = computed<Paso>(() => PASOS[this.indice()]);
   protected readonly icono = computed(() => ICONO[this.pasoActual()]);
-  protected readonly esUltimo = computed(() => this.indice() >= this.pasos().length - 1);
+  protected readonly esUltimo = computed(() => this.indice() >= PASOS.length - 1);
 
   private readonly lineas = computed(() =>
     this.productos()
@@ -344,7 +333,7 @@ export class GuiaDeBienvenida {
   }
 
   protected adelante(): void {
-    this.indice.update((i) => Math.min(this.pasos().length - 1, i + 1));
+    this.indice.update((i) => Math.min(PASOS.length - 1, i + 1));
   }
 
   protected cierra(): void {

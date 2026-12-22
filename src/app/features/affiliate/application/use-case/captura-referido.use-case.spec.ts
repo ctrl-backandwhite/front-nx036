@@ -1,13 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exito, fallo } from '@shared/result/result';
 import { creaError } from '@shared/error/app-error';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
-import { TokenStore } from '@core/auth/token-store';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { USUARIO_ACTUAL_PORT } from '@features/auth/domain/port/autenticacion.port';
 import { ATRIBUCION_DE_REFERIDO_PORT } from '../../domain/port/referido.port';
 import { CapturaReferido } from './captura-referido.use-case';
+
+/** Abre la sesión con el módulo ya montado, como cuando se acaba de entrar. */
+function abreSesion(): void {
+  conSesionDePrueba(true);
+  TestBed.inject(SesionDelNavegador).relee();
+}
+
+afterEach(() => conSesionDePrueba(false));
 
 const usuario = (rol: string) => ({
   id: 'u1',
@@ -83,7 +92,7 @@ describe('CapturaReferido', () => {
     });
 
     it('sin referido pendiente tampoco', async () => {
-      TestBed.inject(TokenStore).guarda('token');
+      abreSesion();
 
       await captura.vincula();
 
@@ -91,7 +100,7 @@ describe('CapturaReferido', () => {
     });
 
     it('con credencial y referido pendiente ata el testigo a la cuenta', async () => {
-      TestBed.inject(TokenStore).guarda('token');
+      abreSesion();
       almacen.guarda('nx036-aff-ref', 'ANA');
       almacen.guarda('nx036-aff-visitor', 'testigo');
       usuarioActual.consulta.mockResolvedValue(exito(usuario('USER')));
@@ -104,7 +113,7 @@ describe('CapturaReferido', () => {
 
     /** El personal de la casa no puede traerse a sí mismo por un enlace de referido. */
     it('no ata nada si quien entra es del personal', async () => {
-      TestBed.inject(TokenStore).guarda('token');
+      abreSesion();
       almacen.guarda('nx036-aff-ref', 'ANA');
       usuarioActual.consulta.mockResolvedValue(exito(usuario('ADMIN')));
 
@@ -114,7 +123,7 @@ describe('CapturaReferido', () => {
     });
 
     it('si no se puede saber quién entra, no se ata nada', async () => {
-      TestBed.inject(TokenStore).guarda('token');
+      abreSesion();
       almacen.guarda('nx036-aff-ref', 'ANA');
       usuarioActual.consulta.mockResolvedValue(fallo(creaError('no-autenticado')));
 

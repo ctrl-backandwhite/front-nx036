@@ -62,7 +62,7 @@ export async function preparaElMovil(page: Page, base: string): Promise<void> {
   ]);
   await page.addInitScript(() => {
     try {
-      localStorage.setItem('nx036.welcome.v1', '1');
+      localStorage.setItem('nx036.welcome.v2', '1');
     } catch {
       /* una ventana privada puede negarse; la prueba de la capa lo dirá por su cuenta */
     }

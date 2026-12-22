@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { aceptaCookies, BASE, consienteCookies, entra, ponElIdioma } from './sesion-certificada'
 
 /**
@@ -60,9 +61,9 @@ async function llenaLaCesta(page: Page) {
   // las de todos los anteriores. El 19-nov-2026 llevaba 30 unidades y 158 USD tras un día de tandas,
   // por encima del tope de valor de Chile, y Chile respondía «envío no disponible» —lo correcto—
   // mientras la prueba acusaba al checkout de no cobrar el IVA.
-  const testigo = await page.evaluate(() => window.localStorage.getItem('nx-access-token'))
-  expect(testigo, 'no hay testigo de sesión: ¿falló el acceso?').toBeTruthy()
-  const vaciado = await page.request.delete(`${BASE}/api/me/cart`, { headers: { Authorization: `Bearer ${testigo}` } })
+  const cabeceras = await cabecerasDeSesion(page)
+  expect(cabeceras, 'no hay sesión: ¿falló el acceso?').toBeTruthy()
+  const vaciado = await page.request.delete(`${BASE}/api/me/cart`, { headers: cabeceras! })
   expect(vaciado.ok(), `no se pudo vaciar la cesta: ${vaciado.status()}`).toBe(true)
 
   const r = await page.request.get(`${BASE}/api/catalog/welcome/examples?lang=es`)
@@ -88,13 +89,10 @@ async function llenaLaCesta(page: Page) {
 
 /** Deja una sola dirección predeterminada en ese país y recarga el checkout. */
 async function entregaEn(page: Page, p: (typeof PAISES)[number]) {
-  // El testigo va en `Authorization`, no en una cookie: el front lo guarda en el almacenamiento del
-  // navegador (`nx-access-token`). Sin esta cabecera el alta responde 401, y el fallo parece de
-  // permisos cuando lo que falta es el testigo.
-  const testigo = await page.evaluate(() => window.localStorage.getItem('nx-access-token'))
-  expect(testigo, 'no hay testigo de sesión: ¿falló el acceso?').toBeTruthy()
+  const cabeceras = await cabecerasDeSesion(page)
+  expect(cabeceras, 'no hay sesión: ¿falló el acceso?').toBeTruthy()
   const alta = await page.request.post(`${BASE}/api/me/addresses`, {
-    headers: { Authorization: `Bearer ${testigo}` },
+    headers: cabeceras!,
     data: {
       label: `cert-${p.codigo}`, fullName: 'Certificacion NX036', phone: '+34600000000',
       line1: 'Calle de la Certificacion 1', city: p.ciudad, postalCode: p.cp,

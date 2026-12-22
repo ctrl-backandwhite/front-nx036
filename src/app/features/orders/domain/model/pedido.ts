@@ -71,9 +71,6 @@ export interface ResumenDePedido {
   readonly realizadoEl?: string;
 }
 
-/** Etapa de la compra al proveedor, que afina el paso del estado FORWARDED. */
-export type EtapaDeCompra = 'PENDING' | 'PURCHASED' | 'TO_WAREHOUSE' | 'AT_WAREHOUSE';
-
 export interface Pedido {
   readonly id: string;
   readonly numero: string;
@@ -85,11 +82,6 @@ export interface Pedido {
    * {@link tieneFactura}, la regla por estado.
    */
   readonly conFactura?: boolean;
-  /**
-   * Por dónde va la compra al proveedor. Ausente en un backend antiguo: entonces el pedido reenviado se
-   * queda en el paso «pedido al proveedor», como antes.
-   */
-  readonly etapaDeCompra?: EtapaDeCompra | null;
   readonly subtotalFormateado: string;
   readonly envioFormateado: string;
   /**
@@ -121,16 +113,11 @@ export interface ArchivoDescargable {
   readonly nombre: string;
 }
 
-/** Los pasos que recorre un pedido en la línea de tiempo de la ficha, en orden. */
-export const PASOS_DEL_PEDIDO = [
-  'placed',
-  'paid',
-  'forwarded',
-  'toWarehouse',
-  'atWarehouse',
-  'shipped',
-  'delivered',
-] as const;
+/**
+ * Los pasos que recorre un pedido en la línea de tiempo de la ficha, en orden. Son los que le interesan a
+ * quien compra: la compra al proveedor y el paso por el almacén son «en preparación».
+ */
+export const PASOS_DEL_PEDIDO = ['placed', 'paid', 'preparing', 'shipped', 'delivered'] as const;
 
 export type PasoDelPedido = (typeof PASOS_DEL_PEDIDO)[number];
 
@@ -147,7 +134,7 @@ export function estaCancelado(estado: EstadoDePedido): boolean {
  * casa es el tipo de detalle que hace desconfiar del resto del seguimiento.
  */
 export function pasoActivo(
-  pedido: Pick<Pedido, 'estado' | 'enviadoEl' | 'entregadoEl' | 'etapaDeCompra'>,
+  pedido: Pick<Pedido, 'estado' | 'enviadoEl' | 'entregadoEl'>,
 ): number {
   if (estaCancelado(pedido.estado)) {
     return -1;
@@ -155,9 +142,7 @@ export function pasoActivo(
   return PASOS_DEL_PEDIDO.indexOf(pasoDe(pedido));
 }
 
-function pasoDe(
-  pedido: Pick<Pedido, 'estado' | 'enviadoEl' | 'entregadoEl' | 'etapaDeCompra'>,
-): PasoDelPedido {
+function pasoDe(pedido: Pick<Pedido, 'estado' | 'enviadoEl' | 'entregadoEl'>): PasoDelPedido {
   if (pedido.entregadoEl || pedido.estado === 'DELIVERED') {
     return 'delivered';
   }
@@ -165,12 +150,14 @@ function pasoDe(
     return 'shipped';
   }
   if (pedido.estado === 'FORWARDED') {
-    if (pedido.etapaDeCompra === 'AT_WAREHOUSE') {
-      return 'atWarehouse';
-    }
-    return pedido.etapaDeCompra === 'TO_WAREHOUSE' ? 'toWarehouse' : 'forwarded';
+    return 'preparing';
   }
   return pedido.estado === 'PAID' ? 'paid' : 'placed';
+}
+
+/** La clave del nombre de un estado para quien compra. El panel usa la suya, que sí nombra al proveedor. */
+export function claveDeEstado(estado: string): string {
+  return estado === 'FORWARDED' ? 'order.detail.timeline.preparing' : `orders.status.${estado}`;
 }
 
 /** Estados con actividad de envío: son los que merecen el acceso directo al seguimiento. */

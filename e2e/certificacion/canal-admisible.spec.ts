@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { BASE, consienteCookies, cotizacionDelCheckout, entra, ponElIdioma } from './sesion-certificada'
 
 /**
@@ -26,9 +27,9 @@ interface Articulo { productId: string; variantId: string }
 
 let page: Page
 let api: APIRequestContext
-let testigo = ''
+let sesion: Record<string, string> | null = null
 const direcciones: Record<string, string> = {}
-const cabeceras = () => ({ Authorization: `Bearer ${testigo}` })
+const cabeceras = () => sesion ?? {}
 
 async function cotiza(pais: string, articulo: Articulo): Promise<Cotizacion> {
   const r = await api.post(`${BASE}/api/shipping/quote`, { headers: cabeceras(), data: { country: pais, items: [{ ...articulo, quantity: 1 }] } })
@@ -63,8 +64,8 @@ test.describe('Ningún pedido sale por un canal que no admite su mercancía', ()
     await consienteCookies(page)
     await entra(page)
     await ponElIdioma(page, 'es')
-    testigo = (await page.evaluate(() => window.localStorage.getItem('nx-access-token'))) ?? ''
-    expect(testigo, 'no hay testigo de sesión').toBeTruthy()
+    sesion = await cabecerasDeSesion(page)
+    expect(sesion, 'no hay sesión').toBeTruthy()
     direcciones['RS'] = await direccion('RS', 'Belgrado', '11000')
     direcciones['ES'] = await direccion('ES', 'Madrid', '28001')
   })

@@ -90,7 +90,7 @@ describe('AvatarStore', () => {
     expect(avatar.guiaPendiente()).toBe(false);
     // La marca es lo que hace que la decisión sobreviva: sin ella la invitación volvía en cada
     // recarga, y su capa a pantalla completa tapa el contenido e impide pulsar hasta responderla.
-    expect(almacen.lee('nx036.welcome.v1')).not.toBeNull();
+    expect(almacen.lee('nx036.welcome.v2')).not.toBeNull();
 
     // Otra visita: ya no se ofrece.
     TestBed.resetTestingModule();

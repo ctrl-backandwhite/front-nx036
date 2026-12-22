@@ -21,7 +21,7 @@ const SOLO_CIFRAS = new RegExp(`^[0-9]{${LARGO_DEL_CODIGO}}$`);
 let contador = 0;
 
 /** Qué ventana está abierta, si alguna. */
-type Paso = 'verifica' | 'codigos' | 'desactiva' | null;
+type Paso = 'confirma' | 'verifica' | 'codigos' | 'desactiva' | null;
 
 /**
  * El segundo factor de la propia cuenta: activarlo, verificarlo y quitarlo.
@@ -58,6 +58,24 @@ type Paso = 'verifica' | 'codigos' | 'desactiva' | null;
                (change)="alterna($event)" />
       </div>
     </div>
+
+    @if (paso() === 'confirma') {
+      <nx-ventana-modal [titulo]="t('admin.profile.2fa.title')" ancho="sm:max-w-sm" (cierra)="cierra()">
+        <p class="text-[12px] text-ink-500">{{ t('admin.profile.2fa.disable_body') }}</p>
+        <label [attr.for]="idDeLaContrasena"
+               class="text-xs text-ink-500 block">{{ t('admin.profile.pw.current') }}</label>
+        <input [id]="idDeLaContrasena" type="password" class="input" autocomplete="current-password"
+               [placeholder]="t('admin.profile.pw.current')"
+               [formField]="formularioDeLaClave.contrasena" />
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn btn-outline text-[12px]"
+                  (click)="cierra()">{{ t('actions.cancel') }}</button>
+          <button type="button" class="btn btn-primary text-[12px]"
+                  [disabled]="formularioDeLaClave().invalid() || ocupado()"
+                  (click)="empiezaElAlta(contrasena().contrasena)">{{ t('admin.profile.2fa.enable') }}</button>
+        </div>
+      </nx-ventana-modal>
+    }
 
     @if (paso() === 'verifica') {
       <nx-ventana-modal [titulo]="t('admin.profile.2fa.scan_title')" (cierra)="cierra()">
@@ -175,6 +193,8 @@ export class PerfilSegundoFactor {
   });
 
   protected readonly codigosEnTexto = signal('');
+  /** La contraseña con la que se confirmó el alta: verificar la vuelve a pedir. Se olvida al terminar o cerrar. */
+  private confirmada: string | undefined;
 
   constructor() {
     void this.consulta.ejecuta().then((estado) => this.activo.set(estado));
@@ -210,12 +230,20 @@ export class PerfilSegundoFactor {
     this.olvidaElSecreto();
   }
 
-  private async empiezaElAlta(): Promise<void> {
-    const resultado = await this.inicia.ejecuta();
+  /** Sin contraseña solo vale si se acaba de entrar; si no, el servidor pide confirmarla y se vuelve a intentar. */
+  protected async empiezaElAlta(contrasena?: string): Promise<void> {
+    const resultado = await this.inicia.ejecuta(contrasena);
     if (!resultado.ok) {
+      if (!contrasena && resultado.error.codigo === 'REAUTH_REQUIRED') {
+        this.contrasena.set({ contrasena: '' });
+        this.paso.set('confirma');
+        return;
+      }
       await this.avisa(resultado.error.mensaje, 'admin.profile.2fa.setup_error');
       return;
     }
+    this.confirmada = contrasena;
+    this.contrasena.set({ contrasena: '' });
     this.secreto.set(resultado.valor.secreto);
     // El QR se dibuja AQUÍ, en el navegador. La dirección `otpauth` lleva la semilla dentro y no sale
     // del dispositivo: antes se mandaba a un generador de imágenes público, que es filtrarla.
@@ -227,7 +255,7 @@ export class PerfilSegundoFactor {
   protected async verifica(): Promise<void> {
     this.ocupado.set(true);
     try {
-      const resultado = await this.verificaUso.ejecuta(this.codigo().codigo);
+      const resultado = await this.verificaUso.ejecuta(this.codigo().codigo, this.confirmada);
       if (!resultado.ok) {
         await this.avisa(resultado.error.mensaje, 'admin.profile.2fa.verify_error');
         return;
@@ -275,6 +303,7 @@ export class PerfilSegundoFactor {
   }
 
   private olvidaElSecreto(): void {
+    this.confirmada = undefined;
     this.secreto.set('');
     this.qr.set('');
     this.codigo.set({ codigo: '' });

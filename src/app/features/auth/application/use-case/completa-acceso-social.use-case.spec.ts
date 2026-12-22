@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exito, fallo } from '@shared/result/result';
 import { creaError } from '@shared/error/app-error';
-import { TokenStore } from '@core/auth/token-store';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
 import { USUARIO_ACTUAL_PORT, UsuarioActualPort } from '../../domain/port/autenticacion.port';
@@ -14,8 +15,7 @@ import { Usuario } from '../../domain/model/usuario';
 import { SesionStore } from '../state/sesion.store';
 import { CompletaAccesoSocial } from './completa-acceso-social.use-case';
 
-const CREDENCIAL = 'cabecera.contenido.firma';
-const REFRESCO = 'otra.credencial.firma';
+afterEach(() => conSesionDePrueba(false));
 
 const cliente: Usuario = {
   id: 'u-1',
@@ -30,7 +30,9 @@ describe('CompletaAccesoSocial', () => {
   let usuarioActual: UsuarioActualPort;
   let destino: DestinoTrasAccesoPort & { guardado: string | null; testigo: string | null };
 
+  // La cookie la ha puesto el servidor antes de devolver aquí.
   beforeEach(() => {
+    conSesionDePrueba(true);
     usuarioActual = {
       consulta: vi.fn().mockResolvedValue(exito(cliente)),
       actualiza: vi.fn(),
@@ -65,39 +67,26 @@ describe('CompletaAccesoSocial', () => {
     });
   });
 
-  it('guarda el par de credenciales y publica quién ha entrado', async () => {
+  it('da la sesión por abierta y publica quién ha entrado', async () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
     destino.recuerdaTestigo('t-1');
 
-    const ruta = await caso.ejecuta(`token=${CREDENCIAL}&refresh=${REFRESCO}&nonce=t-1`);
+    const ruta = await caso.ejecuta(`sesion=1&nonce=t-1`);
 
-    expect(TestBed.inject(TokenStore).acceso()).toBe(CREDENCIAL);
+    expect(TestBed.inject(SesionDelNavegador).haySesion()).toBe(true);
     expect(TestBed.inject(SesionStore).usuario()?.email).toBe('alguien@ejemplo.com');
     expect(ruta).toBe('/');
   });
 
-  /**
-   * El ataque que esto cierra: FIJACIÓN DE SESIÓN por el retorno del acceso social.
-   *
-   * <p>La única comprobación que había era que los testigos TUVIERAN FORMA de JWT, y eso no distingue
-   * basura de un JWT auténtico de OTRA cuenta. El atacante entra con la suya, copia sus dos credenciales
-   * —las tiene a mano— y publica un enlace a `/auth/callback#token=…&refresh=…`. La víctima lo abre: la
-   * pantalla limpia la barra de direcciones antes de nada, así que no queda rastro visible, y a partir
-   * de ahí la víctima navega DENTRO de la cuenta del atacante. La dirección de envío que teclee, el
-   * pedido que haga y la tarjeta que guarde quedan en esa cuenta, que el atacante lee cuando quiera. Y
-   * como también se le planta el refresco, el secuestro sobrevive a la caducidad del acceso.
-   *
-   * <p>El testigo lo genera ESTA pestaña antes de saltar al proveedor. Quien fabrique el enlace no
-   * puede acertar con uno que la víctima haya guardado.
-   */
-  it('rechaza unas credenciales auténticas que no vengan de un flujo abierto en esta pestaña', async () => {
+  /** Un enlace ajeno al retorno no puede hacerse pasar por un acceso que empezó en esta pestaña. */
+  it('rechaza un retorno que no venga de un flujo abierto en esta pestaña', async () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
     // Esta pestaña no ha arrancado ningún acceso social: no hay testigo anotado.
 
-    const ruta = await caso.ejecuta(`token=${CREDENCIAL}&refresh=${REFRESCO}&nonce=el-del-atacante`);
+    const ruta = await caso.ejecuta(`sesion=1&nonce=el-del-atacante`);
 
     expect(ruta).toBeNull();
-    expect(TestBed.inject(TokenStore).acceso()).toBeNull();
+    expect(TestBed.inject(SesionStore).haySesion()).toBe(false);
     expect(usuarioActual.consulta).not.toHaveBeenCalled();
   });
 
@@ -105,31 +94,30 @@ describe('CompletaAccesoSocial', () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
     destino.recuerdaTestigo('el-mio');
 
-    const ruta = await caso.ejecuta(`token=${CREDENCIAL}&refresh=${REFRESCO}&nonce=otro`);
+    const ruta = await caso.ejecuta(`sesion=1&nonce=otro`);
 
     expect(ruta).toBeNull();
-    expect(TestBed.inject(TokenStore).acceso()).toBeNull();
+    expect(TestBed.inject(SesionStore).haySesion()).toBe(false);
   });
 
   /** Un testigo vale UNA vez: reutilizar un destino de éxito ya consumido no entra. */
   it('el testigo se consume: el mismo retorno no vale dos veces', async () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
     destino.recuerdaTestigo('t-1');
-    const fragmento = `token=${CREDENCIAL}&refresh=${REFRESCO}&nonce=t-1`;
+    const fragmento = `sesion=1&nonce=t-1`;
 
     expect(await caso.ejecuta(fragmento)).not.toBeNull();
-    TestBed.inject(TokenStore).limpia();
 
     expect(await caso.ejecuta(fragmento)).toBeNull();
   });
 
-  it('rechaza un fragmento sembrado a mano sin tocar la sesión', async () => {
+  it('ignora los testigos que alguien escriba en la dirección', async () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
 
-    const ruta = await caso.ejecuta('token=basura');
+    const ruta = await caso.ejecuta('token=cabecera.contenido.firma&nonce=t-1');
 
     expect(ruta).toBeNull();
-    expect(TestBed.inject(TokenStore).acceso()).toBeNull();
+    expect(TestBed.inject(SesionStore).haySesion()).toBe(false);
     expect(usuarioActual.consulta).not.toHaveBeenCalled();
   });
 
@@ -138,7 +126,7 @@ describe('CompletaAccesoSocial', () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
 
     destino.recuerdaTestigo('t-1');
-    expect(await caso.ejecuta(`token=${CREDENCIAL}&nonce=t-1`)).toBe('/checkout');
+    expect(await caso.ejecuta(`sesion=1&nonce=t-1`)).toBe('/checkout');
     expect(destino.recoge()).toBeNull();
   });
 
@@ -147,7 +135,7 @@ describe('CompletaAccesoSocial', () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
 
     destino.recuerdaTestigo('t-1');
-    expect(await caso.ejecuta(`token=${CREDENCIAL}&nonce=t-1`)).toBe('/');
+    expect(await caso.ejecuta(`sesion=1&nonce=t-1`)).toBe('/');
   });
 
   it('lleva al panel a quien es del personal de la casa', async () => {
@@ -155,25 +143,15 @@ describe('CompletaAccesoSocial', () => {
     const caso = TestBed.inject(CompletaAccesoSocial);
 
     destino.recuerdaTestigo('t-1');
-    expect(await caso.ejecuta(`token=${CREDENCIAL}&nonce=t-1`)).toBe('/admin');
+    expect(await caso.ejecuta(`sesion=1&nonce=t-1`)).toBe('/admin');
   });
 
-  it('si el perfil no responde sigue adelante: la sesión ya está guardada', async () => {
+  it('si el perfil no responde sigue adelante: la sesión ya está abierta', async () => {
     vi.mocked(usuarioActual.consulta).mockResolvedValue(fallo(creaError('sin-conexion')));
     const caso = TestBed.inject(CompletaAccesoSocial);
 
     destino.recuerdaTestigo('t-1');
-    expect(await caso.ejecuta(`token=${CREDENCIAL}&nonce=t-1`)).toBe('/');
-    expect(TestBed.inject(TokenStore).acceso()).toBe(CREDENCIAL);
-  });
-
-  it('ignora un testigo de refresco con mala forma pero conserva el de acceso', async () => {
-    const caso = TestBed.inject(CompletaAccesoSocial);
-
-    destino.recuerdaTestigo('t-1');
-    await caso.ejecuta(`token=${CREDENCIAL}&refresh=basura&nonce=t-1`);
-
-    expect(TestBed.inject(TokenStore).acceso()).toBe(CREDENCIAL);
-    expect(TestBed.inject(TokenStore).refresco()).toBeNull();
+    expect(await caso.ejecuta(`sesion=1&nonce=t-1`)).toBe('/');
+    expect(TestBed.inject(SesionDelNavegador).haySesion()).toBe(true);
   });
 });

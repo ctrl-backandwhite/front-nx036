@@ -43,7 +43,8 @@ const IMAGEN_DE_RELLENO = /via\.placeholder|placehold\.co|dummyimage|fakeimg|pic
                 <div class="text-xs text-ink-500">{{ linea.variante }}</div>
               }
               <div class="text-xs text-ink-500">
-                {{ linea.precioUnitarioFormateado || '—' }} /ud · {{ linea.cantidad }}
+                {{ linea.precioUnitarioFormateado || '—' }} {{ t('order.per_unit') }} ·
+                {{ linea.cantidad }}
               </div>
             </div>
             <div class="font-medium">{{ linea.totalDeLineaFormateado || '—' }}</div>

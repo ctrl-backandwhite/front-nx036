@@ -96,6 +96,76 @@ describe('LecturaDeAviso', () => {
     expect(screen.getByText('(Sin contenido)')).toBeInTheDocument();
   });
 
+  describe('los productos del aviso', () => {
+    const producto = (n: number) => ({
+      slug: `producto-${n}`,
+      title: `Producto ${n}`,
+      image: `https://cdn.nx036.com/${n}.jpg`,
+      price: `${n},00 €`,
+    });
+    const uuid = '3f2b8c1e-5a4d-4e2f-9c1a-0b7d6e5f4a3b';
+
+    it('pinta tarjetas con foto, título, precio y enlace a la ficha', async () => {
+      const { anfitrion, asienta } = await monta();
+      anfitrion.aviso.set(
+        aviso({
+          tipoDeSuceso: 'NEW_PRODUCTS',
+          datos: { groups: [{ name: 'Relojes', categoryId: uuid, products: [producto(1), producto(2)] }] },
+        }),
+      );
+      await asienta();
+
+      const tarjetas = document.querySelectorAll<HTMLAnchorElement>('[data-producto-del-aviso]');
+      expect(tarjetas.length).toBe(2);
+      expect(tarjetas[0].getAttribute('href')).toBe('/catalog/producto-1');
+      const foto = tarjetas[0].querySelector('img')!;
+      expect(foto.getAttribute('alt')).toBe('Producto 1');
+      expect(foto.getAttribute('loading')).toBe('lazy');
+      expect(screen.getByText('1,00 €')).toBeInTheDocument();
+      expect(document.querySelector('[data-categoria-del-aviso]')!.getAttribute('href')).toBe(
+        `/catalog?categoryId=${uuid}`,
+      );
+      expect(document.querySelector('[data-ver-novedades]')!.getAttribute('href')).toBe('/catalog?sort=newest');
+      expect(document.querySelector('[data-ver-historial]')).toBeNull();
+      expect(screen.getByText(/precio es el del día del aviso/)).toBeInTheDocument();
+    });
+
+    it('«sigue donde lo dejaste» lleva al historial y sin nombre de categoría', async () => {
+      const { anfitrion, asienta } = await monta();
+      anfitrion.aviso.set(
+        aviso({ tipoDeSuceso: 'VIEWED_PRODUCTS', datos: { groups: [{ products: [producto(3)] }] } }),
+      );
+      await asienta();
+
+      expect(document.querySelectorAll('[data-producto-del-aviso]').length).toBe(1);
+      expect(document.querySelector('[data-categoria-del-aviso]')).toBeNull();
+      expect(document.querySelector('[data-ver-historial]')!.getAttribute('href')).toBe('/history');
+      expect(document.querySelector('[data-ver-novedades]')).toBeNull();
+    });
+
+    it('un aviso viejo, sin groups, sale solo con texto y sin errores', async () => {
+      const { anfitrion, asienta } = await monta();
+      anfitrion.aviso.set(aviso({ tipoDeSuceso: 'NEW_PRODUCTS', datos: {} }));
+      await asienta();
+
+      expect(screen.getByText('¿Cuándo llega?')).toBeInTheDocument();
+      expect(document.querySelector('[data-productos-del-aviso]')).toBeNull();
+    });
+
+    it('un payload con basura no pinta nada ni enlaza a rutas raras', async () => {
+      const { anfitrion, asienta } = await monta();
+      anfitrion.aviso.set(
+        aviso({
+          tipoDeSuceso: 'NEW_PRODUCTS',
+          datos: { groups: [{ name: 'X', products: [{ ...producto(1), slug: '../admin', image: 'javascript:1' }] }] },
+        }),
+      );
+      await asienta();
+
+      expect(document.querySelector('[data-productos-del-aviso]')).toBeNull();
+    });
+  });
+
   describe('la respuesta', () => {
     it('el asunto llega con el prefijo de respuesta ya puesto', async () => {
       const { anfitrion, asienta } = await monta();

@@ -39,6 +39,12 @@ describe('seguimiento del envío', () => {
       ).toBe(false);
     });
 
+    /** Todo el viaje llega con el mismo estado y sin frase: sin mirar la fase, el envío quedaba en un solo paso. */
+    it('dos fases distintas son dos pasos aunque lleguen sin descripción', () => {
+      expect(esElMismoHito(hito({ fase: 'EN_ADUANA' }), hito({ fase: 'EN_REPARTO' }))).toBe(false);
+      expect(esElMismoHito(hito({ fase: 'EN_ADUANA' }), hito({ fase: 'EN_ADUANA' }))).toBe(true);
+    });
+
     it('una descripción contenida en la otra es el mismo hecho', () => {
       expect(
         esElMismoHito(

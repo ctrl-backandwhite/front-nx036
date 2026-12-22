@@ -1,3 +1,5 @@
+import { claveDeEstado } from './pedido';
+
 /**
  * El seguimiento de un envío: dónde está el paquete y por dónde ha pasado.
  *
@@ -135,6 +137,10 @@ export function esElMismoHito(a: HitoDeSeguimiento, b: HitoDeSeguimiento): boole
   if ((a.estado ?? '') !== (b.estado ?? '')) {
     return false;
   }
+  // Dos fases distintas nunca son el mismo hecho, aunque compartan estado: todo el viaje llega como SHIPPED.
+  if (a.fase && b.fase && a.fase !== b.fase) {
+    return false;
+  }
   const da = normalizaDescripcion(a.descripcion);
   const db = normalizaDescripcion(b.descripcion);
   if (!da || !db) {
@@ -207,5 +213,5 @@ export function estaEntregado(seguimiento: Seguimiento | null): boolean {
  * la del estado del pedido. Sin esto el paso se pintaba como una viñeta vacía.
  */
 export function claveDeRespaldoDelHito(hito: HitoDeSeguimiento): string {
-  return hito.fase ? claveDeFase(hito.fase) : 'orders.status.' + hito.estado;
+  return hito.fase ? claveDeFase(hito.fase) : claveDeEstado(hito.estado);
 }

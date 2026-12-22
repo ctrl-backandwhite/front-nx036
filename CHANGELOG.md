@@ -4,6 +4,70 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.14] — 2026-12-22
+
+- **La guía «Cómo comprar» cabe en el móvil**: los botones se salían y aparecía una barra horizontal. Como se ha
+  reescrito, el asistente la vuelve a ofrecer a quien ya la había visto.
+- El precio por unidad del pedido y del pago ya no dice «/ud» en los ocho idiomas.
+
+## [0.1.0-alpha.13] — 2026-12-22
+
+- **La ficha del pedido enseña cinco pasos** —realizado, pagado, en preparación, en camino y entregado— en vez de siete: la
+  compra al proveedor y el almacén son cosa nuestra. «Mis pedidos» y su filtro dicen lo mismo; el panel conserva su detalle.
+- «Tracking» pasa a «Número de seguimiento», traducido en los ocho idiomas.
+
+## [0.1.0-alpha.12] — 2026-12-22
+
+- **La bandeja de avisos se desplaza**: se llega a los antiguos en escritorio y en móvil, y la lectura usa el ancho libre.
+  Las fechas salen en el idioma de la tienda, no en el del navegador.
+- **Seguimiento con los pasos clave**: un paso por fase. Dos fases distintas ya no se juntan cuando llegan sin frase.
+- **Guía «Cómo comprar» nueva** en los 8 idiomas: qué es NX036, qué incluye el precio, cómo viaja, cómo se sigue y dónde
+  pedir ayuda. Corrige dos cosas que no eran ciertas: el origen («de todo el mundo») y que nunca se paga nada al recibir.
+- **Activar la verificación en dos pasos pide la contraseña** si hace más de 15 minutos que se entró.
+- Fuera los textos de los avisos que ya no se mandan (almacén, aduana, llegada al país).
+- **Seguridad**: la política de contenido autoriza los scripts en línea por su huella, sin `unsafe-inline`;
+  `Permissions-Policy` en todas las respuestas; la ficha para compartir se pide sin sesión y el backend no recibe las
+  cabeceras de reenvío del visitante. Dependencias sin avisos conocidos.
+- **CI**: pruebas y publicación separadas, acciones e imágenes fijadas por huella.
+- Necesita el backend `0.1.0-alpha.14`.
+
+## [0.1.0-alpha.11] — 2026-12-22
+
+- **La web ya no guarda los testigos de acceso.** Estaban en `localStorage`, donde cualquier script colado en la página
+  podía llevárselos. Ahora la sesión es una cookie que la web no puede leer y los testigos no salen del servidor.
+  `SesionDelNavegador` solo sabe si hay sesión. Necesita el backend `0.1.0-alpha.13`. **Hay que volver a entrar una vez.**
+- La renovación la hace el servidor: desaparece `RefrescoDeSesion`. Ante un 401 se pregunta a `/api/me` si la sesión
+  sigue; un corte de red no echa a nadie, y si se acabó, la cabecera se entera sin recargar.
+- Si en otra pestaña se entra con otra cuenta, esta se recarga al volver a ella.
+- Salir sin conexión queda anotado y se completa en el siguiente arranque.
+- Política de cookies al día en los 8 idiomas.
+
+## [0.1.0-alpha.10] — 2026-12-22
+
+- **El bloque de la app en la portada, centrado.** En escritorio el texto y el QR iban cada uno a un extremo de la
+  tarjeta, con un hueco enorme en medio. Ahora van juntos en el centro, a 64 px. El móvil no cambia.
+
+## [0.1.0-alpha.9] — 2026-12-22
+
+- **La app de Android en la portada.** Tras las hileras de productos y antes del boletín, una tarjeta presenta
+  la app con el botón «Disponible en Google Play»; en escritorio, además, un QR para escanearlo con el móvil.
+  - Se gobierna por entorno (`appAndroid`: `visible`, `url`, `qr`). Local, DES y PRE van con DATOS DE PRUEBA
+    (el enlace de la prueba cerrada); PRO la lleva apagada con la dirección definitiva ya escrita.
+  - El QR es un SVG estático en `public/app/`, generado con `npm run genera:qr`.
+  - 8 claves nuevas en los 8 idiomas (`home.app.*`).
+
+## [0.1.0-alpha.8] — 2026-12-21
+
+- **Los avisos de productos enseñan los productos, como el correo.** En la bandeja (`/notifications`), «Nuevos productos
+  disponibles hoy» (`NEW_PRODUCTS`) y «Sigue donde lo dejaste» (`VIEWED_PRODUCTS`) pintan bajo el texto los productos de
+  `datos.groups`: un bloque por categoría (el nombre enlaza a `/catalog?categoryId=…`) con tarjetas de foto, título a 2
+  líneas y precio, que llevan a `/catalog/{slug}`; 2 columnas en móvil y 3 desde `sm`. Botón final «Ver todas las
+  novedades» (`/catalog?sort=newest`) o «Ver tu historial» (`/history`) y una nota: el precio es el del día del aviso.
+  - `productosDelAviso` depura el payload (slug con forma de slug, imagen solo http(s), título y precio de texto,
+    categoría UUID, tope de 20 grupos × 12 productos). Los avisos antiguos, sin `groups`, siguen saliendo solo con texto.
+  - 3 claves nuevas en los 8 idiomas (`notif.products.*`).
+  - Requiere el servidor que mande `groups` en el aviso; sin él, nada cambia.
+
 ## [0.1.0-alpha.7] — 2026-12-20
 
 - **Países donde está físicamente cada producto.** El país sirve SOLO para mostrar y filtrar: sin filtro el catálogo

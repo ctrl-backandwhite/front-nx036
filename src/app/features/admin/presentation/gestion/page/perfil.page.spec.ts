@@ -251,6 +251,23 @@ describe('PerfilPage', () => {
     );
   }, PLAZO_MS);
 
+  it('activarlo pide la contraseña si el servidor exige confirmar la identidad', async () => {
+    factor.inicia.mockResolvedValueOnce(
+      fallo(creaError('peticion-invalida', 'Confirma tu contraseña', { codigo: 'REAUTH_REQUIRED' })),
+    );
+    await monta();
+
+    await userEvent.click(await screen.findByRole('switch'));
+    const ventana = within(await screen.findByRole('dialog'));
+    await userEvent.type(ventana.getByLabelText('Contraseña actual'), 'mi-clave');
+    await userEvent.click(ventana.getByText('Activar', boton));
+    await userEvent.type(await screen.findByLabelText(/c[oó]digo de 6 d[ií]gitos/), '123456');
+    await userEvent.click(screen.getByText('Activar', boton));
+
+    await waitFor(() => expect(factor.verifica).toHaveBeenCalledWith('123456', 'mi-clave'));
+    expect(factor.inicia).toHaveBeenLastCalledWith('mi-clave');
+  }, PLAZO_MS);
+
   it('quitar el segundo factor no se puede sin la contraseña', async () => {
     factor.estado.mockResolvedValue(exito(true));
     await monta();

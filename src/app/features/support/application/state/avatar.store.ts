@@ -10,7 +10,7 @@ const CLAVE_ESTADO = 'nx036.avatar.state';
 const CLAVE_POSICION = 'nx036.avatar.pos';
 const CLAVE_VOZ = 'nx036.avatar.voice';
 /** La misma marca que usaba la guía cuando se abría sola: quien ya la vio no la vuelve a ver. */
-const CLAVE_GUIA = 'nx036.welcome.v1';
+const CLAVE_GUIA = 'nx036.welcome.v2';
 /** Se presenta una sola vez, la primera. Un acompañante que se presenta cada visita cansa. */
 const CLAVE_SALUDO = 'nx036.avatar.greeted';
 

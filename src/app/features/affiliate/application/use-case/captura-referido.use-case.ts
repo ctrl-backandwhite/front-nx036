@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { USUARIO_ACTUAL_PORT } from '@features/auth/domain/port/autenticacion.port';
 import { direccionSinReferido, seLePuedeAtribuir } from '../../domain/model/referido';
 import { ATRIBUCION_DE_REFERIDO_PORT } from '../../domain/port/referido.port';
@@ -22,7 +22,7 @@ const CLAVE_TESTIGO = 'nx036-aff-visitor';
 export class CapturaReferido {
   private readonly atribucion = inject(ATRIBUCION_DE_REFERIDO_PORT);
   private readonly almacen = inject(ALMACEN_LOCAL);
-  private readonly tokens = inject(TokenStore);
+  private readonly navegador = inject(SesionDelNavegador);
   private readonly usuarioActual = inject(USUARIO_ACTUAL_PORT);
 
   /**
@@ -56,7 +56,7 @@ export class CapturaReferido {
    * evita una llamada al backend en cada arranque de cualquier visitante anónimo, que son la mayoría.
    */
   async vincula(): Promise<void> {
-    if (!this.tokens.haySesion() || !this.almacen.lee(CLAVE_REFERIDO)) {
+    if (!this.navegador.haySesion() || !this.almacen.lee(CLAVE_REFERIDO)) {
       return;
     }
     const usuario = await this.usuarioActual.consulta();

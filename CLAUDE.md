@@ -348,6 +348,13 @@ parpadeo visible por una espera que no se nota.
 Es el mismo fallo, con otra cara, que el de los iconos que se pintaban gigantes en el primer render:
 CSS que llega después del HTML que lo necesita.
 
+### Ningún script en línea nuevo
+
+La imagen sirve una política de contenido sin `'unsafe-inline'` en los scripts (ver
+`docs/DESPLIEGUE.md`). En `index.html` y en las plantillas no se escriben `<script>`, atributos
+`on…` ni direcciones `javascript:`: la construcción de la imagen falla. Y un origen externo nuevo se
+añade al `map` de la política en `nginx.conf`.
+
 ---
 
 ## 7. Rendimiento: no se replica lo lento

@@ -3,7 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
-import { TokenStore } from '@core/auth/token-store';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { DIRECCION_VACIA } from '../domain/model/direccion';
 import { PerfilHttpAdapter } from './perfil-http.adapter';
 import { DireccionesHttpAdapter } from './direcciones-http.adapter';
@@ -112,15 +113,18 @@ describe('PerfilHttpAdapter', () => {
   });
 
   /** Si la red falla al avisar, la sesión se cierra IGUAL: dejar a alguien dentro sería peor. */
-  it('salir borra las credenciales aunque el servidor no conteste', async () => {
-    const tokens = TestBed.inject(TokenStore);
-    tokens.guarda('testigo', 'refresco');
+  it('salir cierra la sesión aunque el servidor no conteste, y lo deja pendiente', async () => {
+    conSesionDePrueba(true);
+    const navegador = TestBed.inject(SesionDelNavegador);
+    navegador.relee();
 
     const promesa = adaptador.termina();
     http.expectOne(`${API}/auth/logout`).flush(null, { status: 500, statusText: 'Error' });
     await promesa;
 
-    expect(tokens.acceso()).toBeNull();
+    expect(navegador.haySesion()).toBe(false);
+    expect(navegador.salidaPendiente()).toBe(true);
+    conSesionDePrueba(false);
   });
 });
 

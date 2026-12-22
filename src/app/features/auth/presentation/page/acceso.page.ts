@@ -295,7 +295,7 @@ export class AccesoPage {
     // enlace con unos testigos dentro» — sin él, cualquiera secuestraba la sesión con un enlace.
     const testigo = crypto.randomUUID();
     this.destinoTrasAcceso.recuerdaTestigo(testigo);
-    location.href = `${this.config.apiBase}/oauth2/authorization/${proveedor}?nonce=${testigo}`;
+    location.href = `${this.config.apiBase}/oauth2/authorization/${proveedor}?client=web&nonce=${testigo}`;
   }
 
   /** Adónde quería ir quien fue desviado hasta aquí. Se comprueba que sea una ruta interna. */

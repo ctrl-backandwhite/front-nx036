@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { USUARIO_ACTUAL_PORT } from '@features/auth/domain/port/autenticacion.port';
-import { TokenStore } from '@core/auth/token-store';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
 import { creaError } from '@shared/error/app-error';
@@ -20,6 +21,14 @@ import {
 } from './cambia-contrasena.use-case';
 import { ConfirmaBajaDeCuenta, SolicitaBajaDeCuenta } from './baja-de-cuenta.use-case';
 import { APLICACION_DE_ACCOUNT } from '../../account.providers';
+
+/** Abre la sesión con el módulo ya montado, como cuando se acaba de entrar. */
+function abreSesion(): void {
+  conSesionDePrueba(true);
+  TestBed.inject(SesionDelNavegador).relee();
+}
+
+afterEach(() => conSesionDePrueba(false));
 
 const TITULAR = {
   id: 'u-1',
@@ -67,7 +76,7 @@ describe('RecuperaCuenta', () => {
   });
 
   it('con credencial pregunta y publica el titular', async () => {
-    TestBed.inject(TokenStore).guarda('testigo');
+    abreSesion();
     consulta.mockResolvedValue(exito(TITULAR));
 
     await TestBed.inject(RecuperaCuenta).ejecuta();
@@ -76,7 +85,7 @@ describe('RecuperaCuenta', () => {
   });
 
   it('si la consulta falla, se queda sin titular pero RESUELTA', async () => {
-    TestBed.inject(TokenStore).guarda('testigo');
+    abreSesion();
     consulta.mockResolvedValue(fallo(creaError('no-autenticado')));
 
     await TestBed.inject(RecuperaCuenta).ejecuta();
@@ -109,7 +118,7 @@ describe('GuardaPerfil', () => {
    */
   it('tras guardar vuelve a leer el titular', async () => {
     actualiza.mockResolvedValue(exito(undefined));
-    TestBed.inject(TokenStore).guarda('testigo');
+    abreSesion();
 
     const resultado = await TestBed.inject(GuardaPerfil).ejecuta(DATOS);
 

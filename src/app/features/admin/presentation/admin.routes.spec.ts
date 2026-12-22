@@ -3,7 +3,7 @@ import { provideRouter, ActivatedRouteSnapshot, RouterStateSnapshot, Route } fro
 import { describe, expect, it, beforeEach } from 'vitest';
 import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
 import { RolDeSesion, SesionActual } from '@core/auth/sesion-actual';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { USUARIO_ACTUAL_PORT } from '@features/auth/domain/port/autenticacion.port';
 import { Usuario } from '@features/auth/domain/model/usuario';
 import { QuienMiraStore } from '../application/logistica/state/quien-mira.store';
@@ -87,7 +87,7 @@ describe('permisos de las rutas del panel', () => {
       providers: [
         provideRouter([]),
         { provide: RECUPERADOR_DE_SESION, useValue: { asegura: async () => undefined } },
-        { provide: TokenStore, useValue: { acceso: () => 'jwt' } },
+        { provide: SesionDelNavegador, useValue: { haySesion: () => true } },
         { provide: USUARIO_ACTUAL_PORT, useValue: { consulta: async () => ({ ok: false }) } },
       ],
     });
