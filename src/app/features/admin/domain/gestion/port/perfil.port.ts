@@ -29,8 +29,9 @@ export const PERFIL_PORT = new InjectionToken<PerfilPort>('PerfilPort');
  */
 export interface SegundoFactorPort {
   estado(): Promise<Result<boolean, AppError>>;
-  inicia(): Promise<Result<AltaDeSegundoFactor, AppError>>;
-  verifica(codigo: string): Promise<Result<readonly string[], AppError>>;
+  /** Sin contraseña solo sirve recién identificado; si no, el servidor responde `REAUTH_REQUIRED`. */
+  inicia(contrasena?: string): Promise<Result<AltaDeSegundoFactor, AppError>>;
+  verifica(codigo: string, contrasena?: string): Promise<Result<readonly string[], AppError>>;
   desactiva(contrasena: string): Promise<Result<void, AppError>>;
 }
 

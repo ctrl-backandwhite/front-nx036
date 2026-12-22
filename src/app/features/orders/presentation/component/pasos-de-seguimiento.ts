@@ -46,7 +46,8 @@ export class PasosDeSeguimiento {
   readonly hitos = input.required<readonly HitoDeSeguimiento[]>();
 
   protected readonly iconoUbicacion = faLocationDot;
-  private readonly t = inject(TraduccionService).t;
+  private readonly traduccion = inject(TraduccionService);
+  private readonly t = this.traduccion.t;
 
   /**
    * Lo que se lee en el paso. Un hito que llega sin descripción no puede quedar como una viñeta vacía:
@@ -67,6 +68,9 @@ export class PasosDeSeguimiento {
   }
 
   protected fechaYHora(valor: string): string {
-    return new Date(valor).toLocaleString();
+    return new Date(valor).toLocaleString(this.traduccion.idioma(), {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
   }
 }

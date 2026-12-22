@@ -224,6 +224,20 @@ describe('SeguridadHttpAdapter', () => {
     expect(resultado.ok && resultado.valor).toEqual({ secreto: 'ABC', urlOtpauth: 'otpauth://totp/NX036' });
   });
 
+  it('la contraseña con la que se confirma viaja en los dos pasos del alta', async () => {
+    const alta = adaptador.inicia('secreta');
+    const setup = http.expectOne(`${API}/me/2fa/setup`);
+    expect(setup.request.body).toEqual({ password: 'secreta' });
+    setup.flush({ base32Secret: 'ABC', otpauthUrl: 'x' });
+    await alta;
+
+    const codigos = adaptador.verifica('123456', 'secreta');
+    const verify = http.expectOne(`${API}/me/2fa/verify`);
+    expect(verify.request.body).toEqual({ otp: '123456', password: 'secreta' });
+    verify.flush({});
+    await codigos;
+  });
+
   it('verificar devuelve los códigos de respaldo, o una lista vacía si no vinieron', async () => {
     const conCodigos = adaptador.verifica('123456');
     const peticion = http.expectOne(`${API}/me/2fa/verify`);

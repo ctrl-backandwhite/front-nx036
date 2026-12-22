@@ -22,16 +22,18 @@ export class SeguridadHttpAdapter implements DobleFactorPort, SesionesActivasPor
     return mapea(await this.api.get<{ enabled: boolean }>('/me/2fa/status'), (dto) => !!dto.enabled);
   }
 
-  async inicia(): Promise<Result<AltaDeDobleFactor, AppError>> {
+  async inicia(contrasena?: string): Promise<Result<AltaDeDobleFactor, AppError>> {
     const respuesta = await this.api.post<{ base32Secret: string; otpauthUrl: string }>(
       '/me/2fa/setup',
+      contrasena ? { password: contrasena } : undefined,
     );
     return mapea(respuesta, (dto) => ({ secreto: dto.base32Secret, urlOtpauth: dto.otpauthUrl }));
   }
 
-  async verifica(codigo: string): Promise<Result<readonly string[], AppError>> {
+  async verifica(codigo: string, contrasena?: string): Promise<Result<readonly string[], AppError>> {
     const respuesta = await this.api.post<{ backupCodes?: string[] }>('/me/2fa/verify', {
       otp: codigo,
+      ...(contrasena ? { password: contrasena } : {}),
     });
     return mapea(respuesta, (dto) => dto.backupCodes ?? []);
   }

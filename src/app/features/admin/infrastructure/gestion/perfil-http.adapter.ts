@@ -78,13 +78,19 @@ export class SegundoFactorHttpAdapter implements SegundoFactorPort {
     return mapea(respuesta, (dto) => !!dto?.enabled);
   }
 
-  async inicia(): Promise<Result<AltaDeSegundoFactor, AppError>> {
-    const respuesta = await this.api.post<{ base32Secret: string; otpauthUrl: string }>('/me/2fa/setup');
+  async inicia(contrasena?: string): Promise<Result<AltaDeSegundoFactor, AppError>> {
+    const respuesta = await this.api.post<{ base32Secret: string; otpauthUrl: string }>(
+      '/me/2fa/setup',
+      contrasena ? { password: contrasena } : undefined,
+    );
     return mapea(respuesta, (dto) => ({ secreto: dto.base32Secret, urlOtpauth: dto.otpauthUrl }));
   }
 
-  async verifica(codigo: string): Promise<Result<readonly string[], AppError>> {
-    const respuesta = await this.api.post<{ backupCodes?: string[] }>('/me/2fa/verify', { otp: codigo });
+  async verifica(codigo: string, contrasena?: string): Promise<Result<readonly string[], AppError>> {
+    const respuesta = await this.api.post<{ backupCodes?: string[] }>('/me/2fa/verify', {
+      otp: codigo,
+      ...(contrasena ? { password: contrasena } : {}),
+    });
     return mapea(respuesta, (dto) => dto?.backupCodes ?? []);
   }
 

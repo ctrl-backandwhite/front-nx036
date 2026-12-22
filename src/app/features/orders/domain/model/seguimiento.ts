@@ -135,6 +135,10 @@ export function esElMismoHito(a: HitoDeSeguimiento, b: HitoDeSeguimiento): boole
   if ((a.estado ?? '') !== (b.estado ?? '')) {
     return false;
   }
+  // Dos fases distintas nunca son el mismo hecho, aunque compartan estado: todo el viaje llega como SHIPPED.
+  if (a.fase && b.fase && a.fase !== b.fase) {
+    return false;
+  }
   const da = normalizaDescripcion(a.descripcion);
   const db = normalizaDescripcion(b.descripcion);
   if (!da || !db) {

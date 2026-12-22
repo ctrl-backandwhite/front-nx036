@@ -151,7 +151,8 @@ import { COLOR_DE_CATEGORIA, COLOR_DE_ESTADO, claveDeEstado } from './colores-de
   `,
 })
 export class ListaDeAvisos {
-  protected readonly t = inject(TraduccionService).t;
+  private readonly traduccion = inject(TraduccionService);
+  protected readonly t = this.traduccion.t;
 
   readonly avisos = input.required<readonly Aviso[]>();
   readonly carpeta = input.required<Carpeta>();
@@ -208,7 +209,7 @@ export class ListaDeAvisos {
     const fecha = new Date(iso);
     const hoy = fecha.toDateString() === new Date().toDateString();
     return hoy
-      ? fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      : fecha.toLocaleDateString();
+      ? fecha.toLocaleTimeString(this.traduccion.idioma(), { hour: '2-digit', minute: '2-digit' })
+      : fecha.toLocaleDateString(this.traduccion.idioma());
   }
 }

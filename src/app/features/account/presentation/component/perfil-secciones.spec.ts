@@ -304,7 +304,29 @@ describe('DobleFactor', () => {
     expect(verificar).toBeEnabled();
 
     await usuario.click(verificar);
-    await waitFor(() => expect(verifica).toHaveBeenCalledWith('123456'));
+    await waitFor(() => expect(verifica).toHaveBeenCalledWith('123456', undefined));
+  });
+
+  /** Pasados unos minutos desde que se entró, el servidor pide confirmar quién es antes de tocar el segundo factor. */
+  it('si hay que confirmar la identidad, pide la contraseña y la usa en los dos pasos', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    const vista = await monta(false);
+    inicia.mockResolvedValueOnce(
+      fallo(creaError('peticion-invalida', 'Confirma tu contraseña', { codigo: 'REAUTH_REQUIRED' })),
+    );
+    const t = TestBed.inject(TraduccionService).t;
+
+    await usuario.click(screen.getByRole('switch', { name: t('admin.profile.2fa.enable') }));
+    const casilla = await screen.findByLabelText(t('profile.current_password'));
+    expect(dibuja).not.toHaveBeenCalled();
+    await usuario.type(casilla, 'secreta');
+    await usuario.click(screen.getByRole('button', { name: t('admin.profile.2fa.enable') }));
+    await waitFor(() => expect(inicia).toHaveBeenLastCalledWith('secreta'));
+    vista.fixture.detectChanges();
+
+    await usuario.type(await screen.findByLabelText(t('admin.profile.2fa.otp_label')), '123456');
+    await usuario.click(screen.getByRole('button', { name: t('admin.profile.2fa.enable') }));
+    await waitFor(() => expect(verifica).toHaveBeenCalledWith('123456', 'secreta'));
   });
 
   it('quitarlo exige la contraseña', async () => {

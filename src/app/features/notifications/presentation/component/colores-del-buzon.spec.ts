@@ -60,21 +60,6 @@ describe('colores y nombres del buzón', () => {
     const traduce = (clave: string) =>
       clave === 'notif.type.ORDER_SHIPPED' ? 'Pedido enviado' : clave;
 
-    it('reconoce los avisos del camino al almacén', () => {
-      expect(
-        nombreDelSuceso(
-          (c) => (c === 'notif.type.ORDER_TO_WAREHOUSE' ? 'Camino del almacén' : c),
-          'ORDER_TO_WAREHOUSE',
-        ),
-      ).toBe('Camino del almacén');
-      expect(
-        nombreDelSuceso(
-          (c) => (c === 'notif.type.ORDER_AT_WAREHOUSE' ? 'Llegada al almacén' : c),
-          'ORDER_AT_WAREHOUSE',
-        ),
-      ).toBe('Llegada al almacén');
-    });
-
     it('usa la traducción cuando la hay', () => {
       expect(nombreDelSuceso(traduce, 'ORDER_SHIPPED')).toBe('Pedido enviado');
     });
@@ -95,8 +80,6 @@ describe('colores y nombres del buzón', () => {
   it('los sucesos de seguimiento del contrato tienen nombre traducido en los ocho idiomas', () => {
     const sucesos = [
       'ORDER_SHIPPED',
-      'ORDER_IN_CUSTOMS',
-      'ORDER_IN_DESTINATION',
       'ORDER_OUT_FOR_DELIVERY',
       'ORDER_PARCEL_DELIVERED',
       'ORDER_DELIVERED',

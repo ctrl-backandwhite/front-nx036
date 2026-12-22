@@ -96,7 +96,7 @@ describe('casos de uso de seguridad', () => {
   it('verificar devuelve los códigos de respaldo, que solo se ven una vez', async () => {
     const resultado = await TestBed.inject(ConfirmaDobleFactor).ejecuta(' 123456 ');
 
-    expect(verifica).toHaveBeenCalledWith('123456');
+    expect(verifica).toHaveBeenCalledWith('123456', undefined);
     expect(resultado.ok && resultado.valor).toEqual(['aaa', 'bbb']);
   });
 

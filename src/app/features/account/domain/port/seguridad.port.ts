@@ -6,9 +6,10 @@ import { AltaDeDobleFactor, SesionActiva } from '../model/seguridad';
 /** El segundo factor de la cuenta: activarlo, verificarlo y quitarlo. */
 export interface DobleFactorPort {
   estaActivo(): Promise<Result<boolean, AppError>>;
-  inicia(): Promise<Result<AltaDeDobleFactor, AppError>>;
+  /** Sin contraseña solo sirve recién identificado; si no, el servidor responde `REAUTH_REQUIRED`. */
+  inicia(contrasena?: string): Promise<Result<AltaDeDobleFactor, AppError>>;
   /** Devuelve los códigos de respaldo, que solo se enseñan UNA vez. */
-  verifica(codigo: string): Promise<Result<readonly string[], AppError>>;
+  verifica(codigo: string, contrasena?: string): Promise<Result<readonly string[], AppError>>;
   /** Quitarlo exige la contraseña: si no, bastaría un descuido para dejar la cuenta a un solo factor. */
   desactiva(contrasena: string): Promise<Result<void, AppError>>;
 }

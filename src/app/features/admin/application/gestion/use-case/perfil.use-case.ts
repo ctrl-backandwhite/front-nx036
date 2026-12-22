@@ -97,8 +97,8 @@ export class ConsultaElSegundoFactor {
 export class IniciaElSegundoFactor {
   private readonly factor = inject(SEGUNDO_FACTOR_PORT);
 
-  ejecuta(): Promise<Result<AltaDeSegundoFactor, AppError>> {
-    return this.factor.inicia();
+  ejecuta(contrasena?: string): Promise<Result<AltaDeSegundoFactor, AppError>> {
+    return this.factor.inicia(contrasena);
   }
 }
 
@@ -107,8 +107,8 @@ export class IniciaElSegundoFactor {
 export class VerificaElSegundoFactor {
   private readonly factor = inject(SEGUNDO_FACTOR_PORT);
 
-  ejecuta(codigo: string): Promise<Result<readonly string[], AppError>> {
-    return this.factor.verifica(codigo);
+  ejecuta(codigo: string, contrasena?: string): Promise<Result<readonly string[], AppError>> {
+    return this.factor.verifica(codigo, contrasena);
   }
 }
 

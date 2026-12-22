@@ -39,8 +39,8 @@ export class ActivaDobleFactor {
   private readonly dobleFactor = inject(DOBLE_FACTOR_PORT);
   private readonly qr = inject(CODIGO_QR_PORT);
 
-  async ejecuta(): Promise<Result<AltaDibujada, AppError>> {
-    const alta = await this.dobleFactor.inicia();
+  async ejecuta(contrasena?: string): Promise<Result<AltaDibujada, AppError>> {
+    const alta = await this.dobleFactor.inicia(contrasena);
     if (!alta.ok) {
       return alta;
     }
@@ -59,8 +59,8 @@ export class ActivaDobleFactor {
 export class ConfirmaDobleFactor {
   private readonly dobleFactor = inject(DOBLE_FACTOR_PORT);
 
-  async ejecuta(codigo: string): Promise<Result<readonly string[], AppError>> {
-    return this.dobleFactor.verifica(codigo.trim());
+  async ejecuta(codigo: string, contrasena?: string): Promise<Result<readonly string[], AppError>> {
+    return this.dobleFactor.verifica(codigo.trim(), contrasena);
   }
 }
 
