@@ -4,6 +4,21 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.12] — 2026-12-22
+
+- **La bandeja de avisos se desplaza**: se llega a los antiguos en escritorio y en móvil, y la lectura usa el ancho libre.
+  Las fechas salen en el idioma de la tienda, no en el del navegador.
+- **Seguimiento con los pasos clave**: un paso por fase. Dos fases distintas ya no se juntan cuando llegan sin frase.
+- **Guía «Cómo comprar» nueva** en los 8 idiomas: qué es NX036, qué incluye el precio, cómo viaja, cómo se sigue y dónde
+  pedir ayuda. Corrige dos cosas que no eran ciertas: el origen («de todo el mundo») y que nunca se paga nada al recibir.
+- **Activar la verificación en dos pasos pide la contraseña** si hace más de 15 minutos que se entró.
+- Fuera los textos de los avisos que ya no se mandan (almacén, aduana, llegada al país).
+- **Seguridad**: la política de contenido autoriza los scripts en línea por su huella, sin `unsafe-inline`;
+  `Permissions-Policy` en todas las respuestas; la ficha para compartir se pide sin sesión y el backend no recibe las
+  cabeceras de reenvío del visitante. Dependencias sin avisos conocidos.
+- **CI**: pruebas y publicación separadas, acciones e imágenes fijadas por huella.
+- Necesita el backend `0.1.0-alpha.14`.
+
 ## [0.1.0-alpha.11] — 2026-12-22
 
 - **La web ya no guarda los testigos de acceso.** Estaban en `localStorage`, donde cualquier script colado en la página
