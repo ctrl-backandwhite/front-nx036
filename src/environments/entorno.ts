@@ -47,4 +47,19 @@ export interface Entorno {
 
   /** Permitir crear pedidos de ejemplo desde el panel. Solo donde los datos son desechables. */
   readonly permitePedidosDeEjemplo: boolean;
+
+  /**
+   * La app de Android que se presenta en la portada.
+   *
+   * <p>Es configuración y no código para que pasar a la ficha definitiva de Google Play sea cambiar un
+   * dato. Si cambia una `url`, hay que regenerar su QR con `npm run genera:qr`.
+   */
+  readonly appAndroid: {
+    /** Con `false` el bloque no se pinta, tampoco en el prerenderizado. */
+    readonly visible: boolean;
+    /** La ficha de Google Play que abre el botón y que codifica el QR. */
+    readonly url: string;
+    /** Ruta del SVG del QR, dentro de `public/`. */
+    readonly qr: string;
+  };
 }

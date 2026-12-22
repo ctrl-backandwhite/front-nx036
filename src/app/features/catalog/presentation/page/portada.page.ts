@@ -12,6 +12,7 @@ import {
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 import { EtiquetasService } from '@core/seo/etiquetas.service';
+import { APP_CONFIG } from '@core/config/app-config';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { PORTADA_PORT, TAXONOMIA_PORT } from '../../domain/port/catalogo.port';
 import { CIFRAS_DEL_SITIO_PORT } from '../../domain/port/cifras-del-sitio.port';
@@ -22,6 +23,7 @@ import { SeccionesPortada } from '../component/secciones-portada';
 import { CartelPromociones } from '../component/cartel-promociones';
 import { SeccionBoletin } from '../component/seccion-boletin';
 import { BandaDePaises } from '../component/banda-de-paises';
+import { SeccionApp } from '../component/seccion-app';
 
 /**
  * La portada de la tienda.
@@ -51,6 +53,7 @@ import { BandaDePaises } from '../component/banda-de-paises';
     CartelPromociones,
     SeccionBoletin,
     BandaDePaises,
+    SeccionApp,
   ],
   template: `
     <div class="space-y-8 md:space-y-20">
@@ -182,6 +185,18 @@ import { BandaDePaises } from '../component/banda-de-paises';
       }
 
       <!--
+        La app de Android, tras los productos y antes del boletín, también en el móvil. La condición va
+        FUERA del bloque diferido: apagada en el entorno, no deja hueco ni HTML ni descarga.
+      -->
+      @if (hayApp) {
+        @defer (on viewport; hydrate on viewport) {
+          <nx-seccion-app />
+        } @placeholder {
+          <div class="h-64"></div>
+        }
+      }
+
+      <!--
         El cierre de la portada, las dos secciones que le faltaban al porte.
 
         El BOLETÍN, en escritorio nada más: en el móvil el pie grande tampoco se pinta, y pedir un
@@ -220,6 +235,8 @@ export class PortadaPage {
 
   protected readonly sesion = inject(SesionActual);
   protected readonly t = this.traduccion.t;
+
+  protected readonly hayApp = inject(APP_CONFIG).appAndroid.visible;
 
   protected readonly iconos = { flecha: faArrowRight };
   protected readonly sellos = [

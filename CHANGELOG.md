@@ -4,6 +4,15 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.9] — 2026-12-22
+
+- **La app de Android en la portada.** Tras las hileras de productos y antes del boletín, una tarjeta presenta
+  la app con el botón «Disponible en Google Play»; en escritorio, además, un QR para escanearlo con el móvil.
+  - Se gobierna por entorno (`appAndroid`: `visible`, `url`, `qr`). Local, DES y PRE van con DATOS DE PRUEBA
+    (el enlace de la prueba cerrada); PRO la lleva apagada con la dirección definitiva ya escrita.
+  - El QR es un SVG estático en `public/app/`, generado con `npm run genera:qr`.
+  - 8 claves nuevas en los 8 idiomas (`home.app.*`).
+
 ## [0.1.0-alpha.8] — 2026-12-21
 
 - **Los avisos de productos enseñan los productos, como el correo.** En la bandeja (`/notifications`), «Nuevos productos

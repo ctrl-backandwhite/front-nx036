@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { environment } from '@env/environment';
+import type { Entorno } from '@env/entorno';
 
 /**
  * La configuración de la aplicación, inyectable.
@@ -30,6 +31,9 @@ export interface AppConfig {
 
   /** Cómo se llama este entorno. Aparece en diagnósticos. */
   readonly entorno: string;
+
+  /** La app de Android de la portada: si se anuncia, su ficha y su QR. */
+  readonly appAndroid: Entorno['appAndroid'];
 }
 
 export const APP_CONFIG = new InjectionToken<AppConfig>('AppConfig', {
@@ -39,5 +43,6 @@ export const APP_CONFIG = new InjectionToken<AppConfig>('AppConfig', {
     produccion: environment.produccion,
     urlPublica: String(environment.urlPublica ?? '').replace(/\/+$/, ''),
     entorno: environment.nombre,
+    appAndroid: environment.appAndroid,
   }),
 });
