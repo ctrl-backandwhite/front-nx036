@@ -31,14 +31,19 @@ import { COLOR_DE_CATEGORIA, COLOR_DE_ESTADO, claveDeEstado } from './colores-de
  * caben las dos cosas—; a partir de `sm` convive con el panel de lectura en una columna fija.
  */
 @Component({
-  // Nace en BLOQUE: un elemento personalizado es `inline` por defecto y un inline ignora
-  // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
-  host: { class: 'block' },
+  // La altura la recibe ESTE elemento, no el <aside> de dentro: sin ser columna flex con `min-h-0`, el
+  // <aside> crece con sus avisos, la tarjeta recorta lo que sobra y no hay forma de llegar a los antiguos.
+  // En el móvil, con un mensaje abierto se esconde entero para que no se quede con media altura.
+  host: {
+    class: 'min-h-0 flex-1 flex-col sm:flex sm:flex-none',
+    '[class.flex]': '!hayAbierto()',
+    '[class.hidden]': 'hayAbierto()',
+  },
   selector: 'nx-lista-de-avisos',
   imports: [FaIconComponent],
   template: `
     <aside
-      class="w-full sm:w-[340px] lg:w-[400px] shrink-0 sm:border-r border-base-200 overflow-y-auto"
+      class="min-h-0 flex-1 w-full sm:w-[340px] lg:w-[400px] sm:border-r border-base-200 overflow-y-auto"
       [class.hidden]="hayAbierto()"
       [class.sm:block]="true"
     >
@@ -48,11 +53,12 @@ import { COLOR_DE_CATEGORIA, COLOR_DE_ESTADO, claveDeEstado } from './colores-de
           <p class="text-sm">{{ t('notif.empty') }}</p>
         </div>
       } @else {
-        <label class="flex items-center gap-2 px-4 py-2 border-b border-base-200 text-xs opacity-70
+        <!-- La opacidad va en el texto: puesta en la cabecera fija, los avisos se transparentan por debajo. -->
+        <label class="flex items-center gap-2 px-4 py-2 border-b border-base-200 text-xs
                       cursor-pointer sticky top-0 bg-base-100 z-10">
           <input type="checkbox" class="checkbox checkbox-xs" [checked]="todosMarcados()"
                  (change)="alternaTodos.emit()" />
-          {{ t('notif.select_all') }}
+          <span class="opacity-70">{{ t('notif.select_all') }}</span>
         </label>
 
         @for (aviso of avisos(); track aviso.id) {

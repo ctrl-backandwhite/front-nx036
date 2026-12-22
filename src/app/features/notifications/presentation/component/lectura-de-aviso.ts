@@ -44,13 +44,16 @@ import {
  * —que en escritorio no existe, porque las dos cosas se ven a la vez.
  */
 @Component({
-  // Nace en BLOQUE: un elemento personalizado es `inline` por defecto y un inline ignora
-  // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
-  host: { class: 'block' },
+  // Igual que la lista: la altura y el ancho libre los recibe este elemento, y es él quien los reparte.
+  host: {
+    class: 'min-h-0 min-w-0 flex-1 flex-col sm:flex',
+    '[class.flex]': '!!aviso()',
+    '[class.hidden]': '!aviso()',
+  },
   selector: 'nx-lectura-de-aviso',
   imports: [FaIconComponent, RouterLink],
   template: `
-    <section class="flex-1 flex-col overflow-y-auto bg-base-100"
+    <section class="min-h-0 flex-1 flex-col overflow-y-auto bg-base-100"
              [class.flex]="!!aviso()" [class.hidden]="!aviso()" [class.sm:flex]="true">
       @if (aviso(); as abierto) {
         <div class="px-5 py-4 border-b border-base-200 flex items-start gap-3">
