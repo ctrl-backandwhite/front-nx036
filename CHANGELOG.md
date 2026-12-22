@@ -4,6 +4,11 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.10] — 2026-12-22
+
+- **El bloque de la app en la portada, centrado.** En escritorio el texto y el QR iban cada uno a un extremo de la
+  tarjeta, con un hueco enorme en medio. Ahora van juntos en el centro, a 64 px. El móvil no cambia.
+
 ## [0.1.0-alpha.9] — 2026-12-22
 
 - **La app de Android en la portada.** Tras las hileras de productos y antes del boletín, una tarjeta presenta
