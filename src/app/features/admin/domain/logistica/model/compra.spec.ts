@@ -1,5 +1,6 @@
 import {
   COLUMNAS_DE_COMPRA,
+  agrupaPorComprador,
   agrupaPorPedido,
   enRiesgo,
   estaCancelada,
@@ -73,6 +74,29 @@ describe('agrupación por pedido', () => {
 
   it('sin compras no hay grupos', () => {
     expect(agrupaPorPedido([])).toEqual([]);
+  });
+});
+
+describe('compras por comprador', () => {
+  const ana = { id: 'u1', nombre: 'Ana Ruiz', correo: 'ana@x.es', comprasEnLaCola: 5 };
+
+  it('junta los pedidos de una persona y dice cuántas compras le quedan en otra página', () => {
+    const grupos = agrupaPorComprador([
+      compra({ id: 'a', pedidoId: 'p1', numeroDePedido: 'NX-1', comprador: ana }),
+      compra({ id: 'b', pedidoId: 'p1', numeroDePedido: 'NX-1', comprador: ana }),
+      compra({ id: 'c', pedidoId: 'p2', numeroDePedido: 'NX-2', comprador: ana }),
+      compra({ id: 'd', pedidoId: 'p3', numeroDePedido: 'NX-3', comprador: { id: 'u2', comprasEnLaCola: 1 } }),
+    ]);
+    expect(grupos.map((g) => g.clave)).toEqual(['u1', 'u2']);
+    expect(grupos[0]).toMatchObject({ comprador: ana, cuantas: 3, enOtraPagina: 2 });
+    expect(grupos[0].pedidos.map((p) => p.pedido)).toEqual(['NX-1', 'NX-2']);
+    expect(grupos[1].enOtraPagina).toBe(0);
+  });
+
+  it('dos pedidos sin dueño no se juntan: no son de la misma persona', () => {
+    const grupos = agrupaPorComprador([compra({ id: 'a', pedidoId: 'p1' }), compra({ id: 'b', pedidoId: 'p2' })]);
+    expect(grupos).toHaveLength(2);
+    expect(grupos[0].comprador).toBeUndefined();
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "name": "front-nx036",
-  "version": "0.1.0-alpha.15",
+  "version": "0.1.0-alpha.16",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

@@ -168,6 +168,12 @@ describe('el resto de los adaptadores', () => {
     void editor.marcaVerificado('p1', true);
     http.expectOne((r) => r.url.startsWith(`${BASE}/api/admin/catalog/products/p1`)).flush({});
 
+    void editor.guardaPaises('p1', ['ES', 'CN']);
+    const paises = http.expectOne((r) => r.url.includes('/admin/catalog/products/p1'));
+    // Solo viajan los países: cualquier otra clave pisaría un dato que nadie tocaba.
+    expect(paises.request.body).toEqual({ stockCountries: ['ES', 'CN'] });
+    paises.flush({});
+
     void editor.guardaUrlDeOrigen('p1', 'https://detail.1688.com/offer/1.html');
     http.expectOne((r) => r.url.includes('/source-url')).flush({});
 

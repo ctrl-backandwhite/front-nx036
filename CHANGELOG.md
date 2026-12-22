@@ -4,6 +4,15 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.16] — 2026-12-22
+
+- **Compras dice de quién es cada pedido** y junta los de una misma persona (nombre, correo, pedidos y compras), con buscador
+  por comprador, correo o número de pedido. Si le quedan compras en otra página, lo avisa. Necesita el backend alpha.17.
+- **El filtro por país del catálogo se puede apagar por entorno** (`filtroPorPais`) y **en producción está apagado**: se ven
+  siempre todos los productos, también con un enlace que traiga `?pais=`. El panel conserva el suyo.
+- **Los países del producto se editan desde la ficha** (lápiz en «Está en», solo administración): uno, varios, todos o ninguno.
+  El selector pasa a casillas, con «Marcar todos» y «Quitar todos», y se puede usar en el móvil.
+
 ## [0.1.0-alpha.15] — 2026-12-22
 
 - **`domutils` 4.1.2**: seis avisos de seguridad publicados hoy (consumo excesivo con documentos muy anidados). Solo se usa

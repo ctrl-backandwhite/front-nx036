@@ -9,6 +9,7 @@ import { exito, fallo } from '@shared/result/result';
 import { creaError } from '@shared/error/app-error';
 import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
+import { APP_CONFIG } from '@core/config/app-config';
 import { Plataforma } from '@core/platform/plataforma';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { CATALOGO_PORT, TAXONOMIA_PORT } from '../../domain/port/catalogo.port';
@@ -197,6 +198,23 @@ describe('ListadoPage', () => {
   it('pinta los productos que devuelve la búsqueda', async () => {
     await monta();
     expect(screen.getByText('Producto p0')).toBeInTheDocument();
+  });
+
+  /** Titular, 22-dic-2026: en PRO se enseñan siempre todos los productos, también con un enlace que traiga el país. */
+  it('con el filtro por país apagado, «?pais=» se ignora y el resto de filtros sigue valiendo', async () => {
+    const criterioCon = async (filtroPorPais: boolean) => {
+      const { vista, busca } = await monta(undefined, [
+        { provide: APP_CONFIG, useValue: { filtroPorPais, appAndroid: { visible: false } } },
+      ]);
+      await TestBed.inject(Router).navigateByUrl('/?pais=ES&hasVideo=1');
+      vista.fixture.detectChanges();
+      await vi.waitFor(() => expect(busca.mock.calls.at(-1)?.[0].criterio.conVideo).toBe(true), { timeout: 15_000 });
+      TestBed.resetTestingModule();
+      return busca.mock.calls.at(-1)?.[0].criterio;
+    };
+
+    expect((await criterioCon(true)).paisConStock).toBe('ES');
+    expect((await criterioCon(false)).paisConStock).toBeUndefined();
   });
 
   /** El listado se conserva al ir a una ficha y volver, así que hace falta refrescar a mano. */

@@ -147,7 +147,7 @@ function camposDeLaFicha(ficha: FichaDeProducto): FormularioDeEdicionRapida {
         </label>
 
         <div class="block">
-          <label class="text-xs text-ink-500" for="edicion-paises">
+          <label class="text-xs text-ink-500" for="edicion-paises-filtro">
             {{ t('admin.catalog.col.stock_countries') }}
           </label>
           <nx-selector-de-paises

@@ -202,6 +202,40 @@ describe('ComprasPage', () => {
     expect(screen.getByRole('button', { name: /Descargar fichero/ })).toBeInTheDocument();
   });
 
+  describe('por comprador', () => {
+    const ana = { id: 'u1', nombre: 'Ana Ruiz', correo: 'ana@x.es', comprasEnLaCola: 4 };
+
+    it('dice de quién es cada pedido y junta los de la misma persona', async () => {
+      await monta({
+        compras: [
+          compra({ id: 'a', pedidoId: 'o1', numeroDePedido: 'NX-1', comprador: ana }),
+          compra({ id: 'b', pedidoId: 'o2', numeroDePedido: 'NX-2', comprador: ana }),
+          compra({ id: 'c', pedidoId: 'o3', numeroDePedido: 'NX-3' }),
+        ],
+      });
+
+      const [deAna, sinDueno] = screen.getAllByTestId('comprador');
+      expect(deAna).toHaveTextContent('Ana Ruiz');
+      expect(deAna).toHaveTextContent('ana@x.es');
+      expect(deAna).toHaveTextContent('Pedidos: 2');
+      expect(deAna).toHaveTextContent('NX-1');
+      expect(deAna).toHaveTextContent('NX-2');
+      expect(deAna).toHaveTextContent('2 más en otra página');
+      expect(sinDueno).toHaveTextContent('Sin comprador asociado');
+      expect(sinDueno).toHaveTextContent('NX-3');
+    });
+
+    it('buscar lo pide al servidor desde la primera página', async () => {
+      const { consulta, pantalla, asienta } = await monta({ totalPaginas: 3 });
+      await pantalla['siguiente']();
+      await asienta();
+      await pantalla['buscaComprador'](' ana@x.es ' as never);
+      await asienta();
+
+      expect(consulta.cola).toHaveBeenLastCalledWith(expect.objectContaining({ busca: 'ana@x.es', pagina: 0 }));
+    });
+  });
+
   describe('bandeja de pendientes del almacén', () => {
     it('se pinta con su pedido y sus botones cuando el registro por API está encendido', async () => {
       const { bandeja } = await monta();

@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faList, faRotateRight, faTableCells } from '@fortawesome/free-solid-svg-icons';
+import { APP_CONFIG } from '@core/config/app-config';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
@@ -262,6 +263,8 @@ export class ListadoPage {
     lista: faList,
   };
 
+  private readonly filtroPorPais = inject(APP_CONFIG).filtroPorPais;
+
   /** Los parámetros de la dirección, como signal: cambiarlos vuelve a pedir sin remontar la página. */
   private readonly parametros = toSignal(this.ruta.queryParamMap, {
     initialValue: this.ruta.snapshot.queryParamMap,
@@ -271,6 +274,10 @@ export class ListadoPage {
     const mapa = this.parametros();
     const parametros = new URLSearchParams();
     for (const clave of mapa.keys) {
+      // Con el filtro por país apagado, un enlace viejo con `?pais=` enseña todo el catálogo.
+      if (clave === 'pais' && !this.filtroPorPais) {
+        continue;
+      }
       parametros.set(clave, mapa.get(clave) ?? '');
     }
     return desdeParametros(parametros);

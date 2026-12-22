@@ -34,6 +34,11 @@ export class EditaLaFicha {
     return this.puerto.guardaUrlDeOrigen(idDelProducto, url);
   }
 
+  /** Los países donde está el producto. La lista sustituye a la que había; vacía los quita todos. */
+  guardaPaises(idDelProducto: string, paises: readonly string[]): Promise<Result<FichaDeProducto, AppError>> {
+    return this.puerto.guardaPaises(idDelProducto, paises);
+  }
+
   guardaImporte(
     idDelProducto: string,
     campo: CampoDeImporte,

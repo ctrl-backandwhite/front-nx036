@@ -6,9 +6,11 @@ import {
   faCircleCheck,
   faFileExcel,
   faTriangleExclamation,
+  faUser,
 } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { AvisosStore } from '@ds/component/avisos/avisos.store';
+import { CampoBusqueda } from '@ds/component/campo-busqueda/campo-busqueda';
 import { DialogoStore } from '@ds/component/dialogo/dialogo.store';
 import {
   AvanceDeHoja,
@@ -17,7 +19,7 @@ import {
   DIAS_HASTA_DESTRUCCION,
   EstadoDeCompra,
   PasoDeCompra,
-  agrupaPorPedido,
+  agrupaPorComprador,
   pedidosBloqueados,
 } from '../../../domain/logistica/model/compra';
 import {
@@ -46,12 +48,15 @@ const TAMANO_PAGINA = 25;
  * Ahora es una lista PAGINADA en servidor, filtrable por estado (lo que eran las columnas). Los avisos
  * de «en riesgo» y «bloqueados» se piden aparte, acotados, para que no dependan de la página mirada.
  *
+ * <p>Va agrupada por COMPRADOR (22-dic-2026), para procesar juntos los pedidos de una misma persona; el orden lo pone el
+ * servidor, porque agrupar solo la página dejaría a una persona partida en dos.
+ *
  * <p>Un fallo se explica: el caso frecuente es que la pantalla lleve rato abierta y la fila ya no
  * exista; entonces se dice eso y se recarga.
  */
 @Component({
   selector: 'nx-compras-page',
-  imports: [FaIconComponent, TarjetaDeCompra, BandejaDeAlmacen],
+  imports: [FaIconComponent, CampoBusqueda, TarjetaDeCompra, BandejaDeAlmacen],
   template: `
     <div class="space-y-6">
       <header class="flex flex-wrap items-center justify-between gap-3">
@@ -80,7 +85,11 @@ const TAMANO_PAGINA = 25;
           <ul class="mt-2 space-y-1 text-sm">
             @for (compra of enPeligro(); track compra.id) {
               <li class="text-red-800">
-                {{ compra.numeroDePedido }} · {{ compra.seguimientoDomestico }} ·
+                {{ compra.numeroDePedido }} ·
+                @if (compra.comprador?.nombre ?? compra.comprador?.correo; as comprador) {
+                  {{ comprador }} ·
+                }
+                {{ compra.seguimientoDomestico }} ·
                 {{ compra.diasEnAlmacen }} {{ t('admin.purchases.days') }}
               </li>
             }
@@ -130,32 +139,65 @@ const TAMANO_PAGINA = 25;
         }
       </div>
 
+      <nx-campo-busqueda
+        class="block max-w-md"
+        clase="w-full"
+        [marcador]="t('admin.purchases.search')"
+        (busca)="buscaComprador($event)"
+      />
+
       <p class="text-sm text-ink-500">{{ rotuloDeTotal() }}</p>
 
       <div class="space-y-4">
-        @for (grupo of grupos(); track grupo.pedido) {
-          <div class="rounded-lg border border-ink-200">
-            <div
-              class="flex items-center justify-between gap-2 border-b border-ink-200 px-3 py-2"
-            >
-              <span class="font-mono text-xs text-ink-500">{{ grupo.pedido }}</span>
-              @if (grupo.compras.length > 1) {
-                <span class="rounded-full bg-ink-100 px-2 text-[11px] text-ink-500">
-                  {{ grupo.compras.length }}
-                </span>
-              }
-            </div>
+        @for (grupo of grupos(); track grupo.clave) {
+          <section class="rounded-lg border border-ink-200" data-testid="comprador">
+            <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-ink-200 bg-ink-100/60 px-3 py-2">
+              <div class="min-w-0 flex items-start gap-2">
+                <fa-icon [icon]="iconos.comprador" class="mt-0.5 text-ink-500" />
+                <div class="min-w-0">
+                  <h3 class="text-sm font-semibold break-words">
+                    {{ grupo.comprador?.nombre ?? grupo.comprador?.correo ?? t('admin.purchases.buyer_none') }}
+                  </h3>
+                  @if (grupo.comprador?.nombre && grupo.comprador?.correo; as correo) {
+                    <p class="text-xs text-ink-500 break-all">{{ correo }}</p>
+                  }
+                </div>
+              </div>
+              <p class="text-xs text-ink-500">
+                {{ t('admin.purchases.buyer_orders') }}: {{ grupo.pedidos.length }} ·
+                {{ t('admin.purchases.buyer_purchases') }}: {{ grupo.cuantas }}
+                @if (grupo.enOtraPagina > 0) {
+                  <span class="font-medium text-amber-700">
+                    · {{ t('admin.purchases.buyer_more').replace('{n}', '' + grupo.enOtraPagina) }}
+                  </span>
+                }
+              </p>
+            </header>
             <div class="divide-y divide-ink-200">
-              @for (compra of grupo.compras; track compra.id) {
-                <nx-tarjeta-de-compra
-                  [compra]="compra"
-                  [ocupado]="ocupada() === compra.id"
-                  (pide)="avanza(compra, $event)"
-                  (copia)="copiaDireccion(compra)"
-                />
+              @for (pedido of grupo.pedidos; track pedido.pedido) {
+                <div>
+                  <div class="flex items-center justify-between gap-2 px-3 pt-2">
+                    <span class="font-mono text-xs text-ink-500">{{ pedido.pedido }}</span>
+                    @if (pedido.compras.length > 1) {
+                      <span class="rounded-full bg-ink-100 px-2 text-[11px] text-ink-500">
+                        {{ pedido.compras.length }}
+                      </span>
+                    }
+                  </div>
+                  <div class="divide-y divide-ink-200">
+                    @for (compra of pedido.compras; track compra.id) {
+                      <nx-tarjeta-de-compra
+                        [compra]="compra"
+                        [ocupado]="ocupada() === compra.id"
+                        (pide)="avanza(compra, $event)"
+                        (copia)="copiaDireccion(compra)"
+                      />
+                    }
+                  </div>
+                </div>
               }
             </div>
-          </div>
+          </section>
         } @empty {
           <p class="py-10 text-center text-sm text-ink-400">{{ t('admin.purchases.empty') }}</p>
         }
@@ -205,6 +247,7 @@ export class ComprasPage {
   protected readonly iconos = {
     hoja: faFileExcel,
     aviso: faTriangleExclamation,
+    comprador: faUser,
     correcto: faCircleCheck,
     anterior: faChevronLeft,
     siguiente: faChevronRight,
@@ -226,17 +269,21 @@ export class ComprasPage {
   private readonly dialogo = inject(DialogoStore);
   private readonly avisos = inject(AvisosStore);
 
+  /** Qué petición de la cola es la última. */
+  private turno = 0;
+
   protected readonly compras = signal<readonly CompraAProveedor[]>([]);
   protected readonly avance = signal<AvanceDeHoja | null>(null);
   protected readonly enPeligro = signal<readonly CompraAProveedor[]>([]);
   protected readonly ocupada = signal<string | null>(null);
   protected readonly descargando = signal(false);
   protected readonly filtroEstado = signal<EstadoDeCompra | null>(null);
+  protected readonly busqueda = signal('');
   protected readonly pagina = signal(0);
   protected readonly total = signal(0);
   protected readonly totalPaginas = signal(0);
 
-  protected readonly grupos = computed(() => agrupaPorPedido(this.compras()));
+  protected readonly grupos = computed(() => agrupaPorComprador(this.compras()));
   protected readonly exportables = computed(() => this.avance()?.exportables ?? 0);
   /** Sin dato del preview se asume encendido: solo un false explícito apaga la bandeja. */
   protected readonly registroActivo = computed(() => this.avance()?.registroPorApiActivo ?? true);
@@ -270,15 +317,21 @@ export class ComprasPage {
   }
 
   protected async recarga(): Promise<void> {
+    const turno = ++this.turno;
     const [pagina, avance, riesgo] = await Promise.all([
       this.consulta.cola({
         estado: this.filtroEstado() ?? undefined,
+        busca: this.busqueda() || undefined,
         pagina: this.pagina(),
         tamano: TAMANO_PAGINA,
       }),
       this.consulta.avanceDeLaHoja(),
       this.consulta.enRiesgo(),
     ]);
+    // Una búsqueda anterior que responde tarde no pisa a la última.
+    if (turno !== this.turno) {
+      return;
+    }
     if (pagina.ok) {
       this.compras.set(pagina.valor.items);
       this.total.set(pagina.valor.total);
@@ -295,6 +348,13 @@ export class ComprasPage {
   /** Alterna el filtro de estado: volver a pulsar el activo lo quita. Vuelve a la primera página. */
   protected filtra(estado: EstadoDeCompra): void {
     this.filtroEstado.set(this.filtroEstado() === estado ? null : estado);
+    this.pagina.set(0);
+    void this.recarga();
+  }
+
+  /** Por nombre, correo o número de pedido. Vuelve a la primera página. */
+  protected buscaComprador(texto: string): void {
+    this.busqueda.set(texto.trim());
     this.pagina.set(0);
     void this.recarga();
   }
