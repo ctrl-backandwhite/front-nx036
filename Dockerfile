@@ -9,7 +9,12 @@
 # `@tailwindcss/oxide-linux-x64-gnu`, compilada contra glibc; sobre musl la
 # construcción se cae al resolver el complemento de Tailwind. Comprobado en el
 # `package-lock.json` antes de escribir esto, no heredado a ciegas del React.
-FROM node:22 AS construccion
+#
+# Las dos imágenes base van fijadas por DIGEST: una etiqueta la puede mover quien la publica, y entonces
+# se compilaría o se serviría con algo que nadie ha revisado. La etiqueta queda en el comentario; para
+# subir de versión, `docker buildx imagetools inspect node:22` y se copia el digest del índice.
+# node:22 (v22.24.0, 22-dic-2026)
+FROM node:22@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63 AS construccion
 
 # A qué entorno apunta la imagen: `des`, `pre` o `pro`.
 #
@@ -132,6 +137,14 @@ RUN --mount=type=secret,id=nexadrop_prerender_token \
 # fallar: al construir la imagen, no en producción.
 RUN npm run verifica:prerender
 
+# La política de contenido sin `'unsafe-inline'` en los scripts: las huellas de los que Angular escribe en
+# línea dependen de lo que se acaba de compilar, así que se calculan aquí y se escriben en la configuración
+# de nginx que copia la etapa final. Falla si hay un script en línea no contemplado, un manejador `on…` o un
+# `javascript:`. Vuelta atrás sin tocar código: `--build-arg CSP_SCRIPTS=unsafe-inline`.
+ARG CSP_SCRIPTS=hashes
+RUN CSP_SCRIPTS=${CSP_SCRIPTS} node scripts/csp-hashes.mjs \
+    dist/front-nx036/browser nginx.conf /app/nginx.generado.conf
+
 # ══════════════════════════════════════════════════════════════════════════════
 # Etapa 2 · Imagen final
 # ══════════════════════════════════════════════════════════════════════════════
@@ -143,7 +156,8 @@ RUN npm run verifica:prerender
 # así que la restricción glibc-frente-a-musl de arriba no alcanza a esta etapa
 # —el binario de Tailwind solo hace falta al CONSTRUIR el CSS—. La imagen final
 # baja de cientos de megas a unas decenas.
-FROM nginx:alpine AS final
+# nginx:alpine (1.31.11, 22-dic-2026)
+FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS final
 
 # ── Por qué el servidor NO corre como root ────────────────────────────────────
 #
@@ -178,7 +192,8 @@ RUN apk add --no-cache nginx-module-njs \
  && sed -i '/^http {/a\    client_body_temp_path /tmp/nginx-client;\n    proxy_temp_path /tmp/nginx-proxy;\n    fastcgi_temp_path /tmp/nginx-fastcgi;\n    uwsgi_temp_path /tmp/nginx-uwsgi;\n    scgi_temp_path /tmp/nginx-scgi;' /etc/nginx/nginx.conf
 
 COPY seo-ficha.js /etc/nginx/njs/seo-ficha.js
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# No el del repositorio, sino el que lleva las huellas de ESTA compilación.
+COPY --from=construccion /app/nginx.generado.conf /etc/nginx/conf.d/default.conf
 
 # Solo la carpeta `browser`. La salida de `ng build` tiene también
 # `prerendered-routes.json` y `3rdpartylicenses.txt`, que son artefactos de la
