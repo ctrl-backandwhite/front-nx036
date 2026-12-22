@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { AUTENTICACION_PORT } from '../../domain/port/autenticacion.port';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { SesionStore } from '../state/sesion.store';
 
 /**
@@ -13,12 +13,12 @@ import { SesionStore } from '../state/sesion.store';
 @Service()
 export class CierraSesion {
   private readonly autenticacion = inject(AUTENTICACION_PORT);
-  private readonly tokens = inject(TokenStore);
+  private readonly navegador = inject(SesionDelNavegador);
   private readonly sesion = inject(SesionStore);
 
   async ejecuta(): Promise<void> {
-    await this.autenticacion.sal();
-    this.tokens.limpia();
+    const aviso = await this.autenticacion.sal();
+    this.navegador.cerrada(aviso.ok);
     this.sesion.limpia();
   }
 }

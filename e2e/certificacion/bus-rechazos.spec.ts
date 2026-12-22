@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { aceptaCookies, BASE, consienteCookies, entra, ponElIdioma } from './sesion-certificada'
 
 /**
@@ -18,10 +19,10 @@ test('el panel enseña los productos que producción rechazó, con su motivo', a
   await consienteCookies(page)
   await entra(page)
   await ponElIdioma(page, 'es')
-  const testigo = (await page.evaluate(() => window.localStorage.getItem('nx-access-token'))) ?? ''
-  expect(testigo).toBeTruthy()
+  const cabeceras = await cabecerasDeSesion(page)
+  expect(cabeceras).toBeTruthy()
 
-  const r = await contexto.request.get(`${BASE}/api/admin/catalog/bus/anuncios-fallidos`, { headers: { Authorization: `Bearer ${testigo}` } })
+  const r = await contexto.request.get(`${BASE}/api/admin/catalog/bus/anuncios-fallidos`, { headers: cabeceras! })
   expect(r.ok(), `el listado de anuncios fallidos respondió ${r.status()}`).toBe(true)
   const lista = (await r.json()) as Anuncio[]
   const porEstado = new Map<string, number>()

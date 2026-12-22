@@ -2,11 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { TokenStore } from '@core/auth/token-store';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
 import { ContactoHttpAdapter } from './contacto-http.adapter';
 import { QuienEscribeHttpAdapter } from './quien-escribe-http.adapter';
+
+/** Abre la sesión con el módulo ya montado, como cuando se acaba de entrar. */
+function abreSesion(): void {
+  conSesionDePrueba(true);
+  TestBed.inject(SesionDelNavegador).relee();
+}
+
+afterEach(() => conSesionDePrueba(false));
 
 describe('ContactoHttpAdapter y QuienEscribeHttpAdapter', () => {
   let http: HttpTestingController;
@@ -59,7 +68,7 @@ describe('ContactoHttpAdapter y QuienEscribeHttpAdapter', () => {
   });
 
   it('con sesión devuelve solo el nombre y el correo', async () => {
-    TestBed.inject(TokenStore).guarda('credencial');
+    abreSesion();
 
     const promesa = TestBed.inject(QuienEscribeHttpAdapter).consulta();
     http.expectOne('/api/me').flush({
@@ -72,7 +81,7 @@ describe('ContactoHttpAdapter y QuienEscribeHttpAdapter', () => {
   });
 
   it('sin nombre visible se conforma con el de pila', async () => {
-    TestBed.inject(TokenStore).guarda('credencial');
+    abreSesion();
 
     const promesa = TestBed.inject(QuienEscribeHttpAdapter).consulta();
     http.expectOne('/api/me').flush({ email: 'ana@ejemplo.com', firstName: 'Anabel' });

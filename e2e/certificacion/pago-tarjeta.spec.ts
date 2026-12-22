@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { aceptaCookies, BASE, consienteCookies, entra, ponElIdioma } from './sesion-certificada'
 
 /**
@@ -61,11 +62,10 @@ async function totalDelCheckout(page: Page): Promise<{ valor: number; simbolo: s
   return { valor: aNumero(texto), simbolo: texto.includes('$') ? '$' : '€' }
 }
 
-/** El testigo vive en el almacenamiento del navegador, no en una cookie. */
-async function testigo(page: Page): Promise<string> {
-  const t = await page.evaluate(() => window.localStorage.getItem('nx-access-token'))
-  expect(t, 'no hay testigo de sesión: ¿falló el acceso?').toBeTruthy()
-  return t as string
+async function cabeceras(page: Page): Promise<Record<string, string>> {
+  const sesion = await cabecerasDeSesion(page)
+  expect(sesion, 'no hay sesión: ¿falló el acceso?').toBeTruthy()
+  return sesion!
 }
 
 /**
@@ -77,7 +77,7 @@ async function testigo(page: Page): Promise<string> {
  */
 async function preparaElCheckout(page: Page) {
   const alta = await page.request.post(`${BASE}/api/me/addresses`, {
-    headers: { Authorization: `Bearer ${await testigo(page)}` },
+    headers: await cabeceras(page),
     data: {
       label: 'cert-pago', fullName: 'Certificacion NX036', phone: '+34600000000',
       line1: 'Calle de la Certificacion 1', city: 'Madrid', postalCode: '28001',
@@ -259,7 +259,7 @@ async function pagaCon(page: Page, numero: string) {
 /** Pregunta por el pedido a la API: la pantalla puede decir misa, lo que manda es el estado. */
 async function estadoDelPedido(page: Page, idDePedido: string): Promise<string> {
   const r = await page.request.get(`${BASE}/api/me/orders/${idDePedido}`, {
-    headers: { Authorization: `Bearer ${await testigo(page)}` },
+    headers: await cabeceras(page),
   })
   expect(r.ok(), `no se pudo leer el pedido ${idDePedido}: ${r.status()}`).toBe(true)
   return (await r.json() as { status?: string }).status ?? ''

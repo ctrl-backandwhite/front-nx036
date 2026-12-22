@@ -1,7 +1,8 @@
-import { Service, computed, inject, signal } from '@angular/core';
+import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Rol, Usuario, nombreParaSaludar, tieneRol } from '../../domain/model/usuario';
 import { PaisDelUsuario } from '@core/http/pais-del-usuario';
 import { SesionActual } from '@core/auth/sesion-actual';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 
 /**
  * Quién está dentro. Es el estado de sesión, y lo consulta media aplicación.
@@ -27,6 +28,20 @@ export class SesionStore {
   private readonly _usuario = signal<Usuario | null>(null);
   private readonly _cargando = signal(false);
   private readonly _resuelta = signal(false);
+
+  constructor() {
+    // La sesión puede acabarse sin que nadie pulse «salir»: caduca, o se cierra desde otro equipo o desde
+    // otra pestaña. Entonces la cabecera y los guardianes tienen que dejar de creer que hay alguien.
+    const navegador = inject(SesionDelNavegador);
+    let habia = untracked(navegador.haySesion);
+    effect(() => {
+      const hay = navegador.haySesion();
+      if (habia && !hay) {
+        untracked(() => this.limpia());
+      }
+      habia = hay;
+    });
+  }
 
   readonly usuario = this._usuario.asReadonly();
   readonly cargando = this._cargando.asReadonly();

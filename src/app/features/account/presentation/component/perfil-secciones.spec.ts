@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { DialogoStore } from '@ds/component/dialogo/dialogo.store';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
 import { USUARIO_ACTUAL_PORT } from '@features/auth/domain/port/autenticacion.port';
 import { Usuario } from '@features/auth/domain/model/usuario';
 import { creaError } from '@shared/error/app-error';
@@ -21,6 +22,8 @@ import { CambioDeContrasena } from './cambio-de-contrasena';
 import { DobleFactor } from './doble-factor';
 import { SesionesActivas } from './sesiones-activas';
 import { APLICACION_DE_ACCOUNT } from '../../account.providers';
+
+afterEach(() => conSesionDePrueba(false));
 
 function titular(cambios: Partial<Usuario> = {}): Usuario {
   return {
@@ -45,13 +48,10 @@ describe('DatosPersonales', () => {
   async function monta(usuario: Usuario) {
     actualiza.mockReset().mockResolvedValue(exito(undefined));
     consulta.mockReset().mockResolvedValue(exito(usuario));
-    // Con credencial guardada: sin ella, releer el titular tras guardar se salta la llamada a
+    // Con sesión: sin ella, releer el titular tras guardar se salta la llamada a
     // propósito —es lo que evita un rechazo seguro en cada arranque anónimo— y la prueba no vería nada.
-    const almacen = {
-      lee: (clave: string) => (clave === 'nx-access-token' ? 'testigo' : null),
-      guarda: vi.fn(),
-      borra: vi.fn(),
-    };
+    conSesionDePrueba(true);
+    const almacen = { lee: () => null, guarda: vi.fn(), borra: vi.fn() };
     const vista = await render(DatosPersonales, {
       providers: [
         ...APLICACION_DE_ACCOUNT,

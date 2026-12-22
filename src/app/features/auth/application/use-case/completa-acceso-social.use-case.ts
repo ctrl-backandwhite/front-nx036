@@ -1,17 +1,15 @@
 import { Service, inject } from '@angular/core';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { USUARIO_ACTUAL_PORT } from '../../domain/port/autenticacion.port';
-import { destinoPorDefecto, destinoSeguro, pareceCredencial } from '../../domain/model/acceso-social';
+import { destinoPorDefecto, destinoSeguro } from '../../domain/model/acceso-social';
 import { DESTINO_TRAS_ACCESO_PORT } from '../../domain/port/destino-tras-acceso.port';
 import { SesionStore } from '../state/sesion.store';
 
 /**
  * Cerrar el acceso con Google o GitHub cuando el proveedor devuelve a la aplicación.
  *
- * <p>El backend trae los testigos en el FRAGMENTO de la dirección (`#token=…&refresh=…`), que no viaja
- * al servidor. De ahí salen las dos cautelas: se comprueba que lo recibido tenga forma de credencial
- * firmada —cualquiera puede escribir ese fragmento a mano— y se limpia la barra de direcciones para no
- * dejar testigos a la vista ni en el historial.
+ * <p>El backend ya ha dejado la sesión en una cookie; en el FRAGMENTO de la dirección solo dice que ha
+ * ido bien (`#sesion=1&nonce=…`). Los testigos no pasan por la dirección ni por la web.
  *
  * <p>Devuelve ADÓNDE hay que ir; no navega. Navegar es cosa de la pantalla, y así este caso de uso se
  * prueba sin enrutador.
@@ -19,7 +17,7 @@ import { SesionStore } from '../state/sesion.store';
 @Service()
 export class CompletaAccesoSocial {
   private readonly usuarioActual = inject(USUARIO_ACTUAL_PORT);
-  private readonly tokens = inject(TokenStore);
+  private readonly navegador = inject(SesionDelNavegador);
   private readonly sesion = inject(SesionStore);
   private readonly destino = inject(DESTINO_TRAS_ACCESO_PORT);
 
@@ -29,24 +27,18 @@ export class CompletaAccesoSocial {
    */
   async ejecuta(fragmento: string): Promise<string | null> {
     const parametros = new URLSearchParams(fragmento);
-    const token = parametros.get('token');
-    const refresco = parametros.get('refresh');
-
-    if (!pareceCredencial(token)) {
+    if (parametros.get('sesion') !== '1') {
       return null;
     }
-    // Y que venga de un flujo que arrancó ESTA pestaña. Comprobar la forma del testigo no basta: un JWT
-    // auténtico de otra cuenta también la tiene, y ahí está el ataque —un enlace a
-    // `/auth/callback#token=…` con las credenciales del atacante deja a la víctima operando dentro de su
-    // cuenta, con el refresco plantado para que sobreviva a la caducidad—. El testigo lo generó esta
-    // pestaña antes de saltar al proveedor y se consume aquí: uno vale una vez.
+    // Tiene que venir de un flujo que arrancó ESTA pestaña: el testigo de un solo uso se generó aquí antes
+    // de saltar al proveedor. Sin él, un enlace ajeno al retorno se tomaría por un acceso recién hecho.
     const esperado = this.destino.consumeTestigo();
     if (!esperado || parametros.get('nonce') !== esperado) {
       return null;
     }
-    this.tokens.guarda(token, pareceCredencial(refresco) ? refresco : null);
+    this.navegador.abierta();
 
-    // Si el perfil no responde —red caída, un 500— se sigue adelante igual: la sesión ya está guardada
+    // Si el perfil no responde —red caída, un 500— se sigue adelante igual: la sesión ya está abierta
     // y dejar a alguien mirando un giro para siempre es peor que llevarle al destino por defecto.
     const resultado = await this.usuarioActual.consulta();
     const usuario = resultado.ok ? resultado.valor : null;

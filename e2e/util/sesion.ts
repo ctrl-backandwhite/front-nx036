@@ -44,29 +44,33 @@ export const ADMIN = deEntorno('cert-admin@local.test', 'CertLocal2026!', 'ADMIN
  */
 export const OPERADOR = deEntorno('cert-operador@local.test', 'CertLocal2026!', 'OPERADOR');
 
+/** Las dos cookies de la sesión: la credencial, que la página no puede leer, y su testigo contra otras webs. */
+const COOKIE_CSRF = '__Host-nx_csrf';
+const COOKIES_DE_SESION = new Set(['__Host-nx_sesion', COOKIE_CSRF]);
+
 /**
- * Lo único que se guarda y se repone: las CREDENCIALES.
- *
- * <p>Antes se copiaba el almacén entero, y con él viajaban `nx036-country` —que decide el idioma y la
- * divisa— y la cesta de invitado. Una sola prueba que cambiara de país se lo heredaba a TODAS las
- * siguientes, que a partir de ahí se ejecutaban en inglés: los selectores escritos en español dejaban
- * de casar y sus pruebas se SALTABAN en vez de fallar. Así desapareció del recuento la que comprueba
- * que el recargo en lote no apunta al catálogo entero.
- *
- * <p>Una sesión es quién eres, no cómo tienes puesta la aplicación. Lo segundo lo pone cada prueba si
- * lo necesita, y empezar siempre igual es justo lo que la hace repetible.
+ * Lo que necesita una llamada directa a la API para hacerse como quien ha entrado en esta pestaña, o `null`
+ * si no hay nadie. Las cookies las pone solas `page.request`; lo que cambia algo exige además estas dos
+ * cabeceras, que son las que un navegador manda desde nuestra web.
  */
-const CLAVES_DE_SESION = new Set(['nx-access-token', 'nx-refresh-token']);
+export async function cabecerasDeSesion(page: Page): Promise<Record<string, string> | null> {
+  const csrf = (await page.context().cookies()).find((cookie) => cookie.name === COOKIE_CSRF);
+  return csrf ? { Origin: new URL(page.url()).origin, 'X-XSRF-TOKEN': csrf.value } : null;
+}
 
 type Cookies = Awaited<ReturnType<BrowserContext['storageState']>>['cookies'];
 
 interface SesionGuardada {
   readonly cookies: Cookies;
-  readonly almacen: Record<string, string>;
   readonly cuando: number;
 }
 
-/** Cuánto se da por buena una sesión guardada. Menos que la vida del testigo, con margen de sobra. */
+/**
+ * Cuánto se da por buena una sesión guardada.
+ *
+ * <p>Se guardan solo SUS cookies. Copiarlo todo arrastraba el país, el idioma y la cesta de una prueba a
+ * las siguientes, que se ejecutaban en inglés y se saltaban en vez de fallar.
+ */
 const VIGENCIA_MS = 12 * 60 * 1000;
 
 const CARPETA = join(__dirname, '..', 'resultados', 'sesiones');
@@ -93,22 +97,6 @@ function escribe(base: string, correo: string, sesion: SesionGuardada): void {
   writeFileSync(fichero(base, correo), JSON.stringify(sesion), 'utf8');
 }
 
-/**
- * Repone una sesión ya abierta en esta pestaña. El almacén local se pone ANTES de que arranque la
- * aplicación: hacerlo después la encontraría ya decidida a que no hay nadie.
- */
-async function repone(page: Page, sesion: SesionGuardada): Promise<void> {
-  await page.context().addCookies(sesion.cookies);
-  await page.addInitScript((entradas: Record<string, string>) => {
-    for (const [clave, valor] of Object.entries(entradas)) {
-      try {
-        localStorage.setItem(clave, valor);
-      } catch {
-        /* una ventana privada puede negarse; la prueba lo dirá por otro sitio */
-      }
-    }
-  }, sesion.almacen);
-}
 
 /**
  * Entra con la cuenta indicada y deja la pestaña en la portada, con sesión.
@@ -123,7 +111,6 @@ export async function entra(
 ): Promise<void> {
   const guardada = lee(base, cuenta.correo);
   if (guardada && (await sigueViva(page, base, guardada))) {
-    await repone(page, guardada);
     await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
     return;
   }
@@ -133,7 +120,7 @@ export async function entra(
    *
    * <p>Sin esto, una prueba que entra dos veces sobre la misma pestaña —y las hay: la de la barra de
    * pestañas recorre dos pantallas— se encontraba con que la segunda vez la sesión guardada ya no
-   * valía, tomaba el camino del formulario, y el token caducado SEGUÍA en el almacén del navegador.
+   * valía, tomaba el camino del formulario, y la sesión anterior SEGUÍA en el navegador.
    * `soloSinSesion` hace entonces lo que debe —no dejar entrar encima de una sesión abierta— y rebota
    * `/login` al catálogo, así que el campo de correo no aparecía nunca.
    *
@@ -154,15 +141,8 @@ export async function entra(
   await rellenaYEnvia(page, base, cuenta);
 
   const estado = await page.context().storageState();
-  const almacen: Record<string, string> = {};
-  for (const origen of estado.origins) {
-    for (const par of origen.localStorage) {
-      if (CLAVES_DE_SESION.has(par.name)) {
-        almacen[par.name] = par.value;
-      }
-    }
-  }
-  escribe(base, cuenta.correo, { cookies: estado.cookies, almacen, cuando: Date.now() });
+  const cookies = estado.cookies.filter((cookie) => COOKIES_DE_SESION.has(cookie.name));
+  escribe(base, cuenta.correo, { cookies, cuando: Date.now() });
 }
 
 /** Cuántas veces se intenta entrar por el formulario antes de rendirse. */
@@ -210,26 +190,17 @@ async function rellenaYEnvia(
 }
 
 /**
- * ¿El testigo guardado sigue valiendo?
+ * ¿La sesión guardada sigue valiendo? Deja sus cookies puestas para preguntarlo.
  *
- * <p>Se pregunta al backend en vez de fiarse del reloj. Una tanda larga agota el testigo por el camino
- * y, si además el servidor ROTA el de refresco, la primera pestaña que lo use lo invalida para todas
- * las demás: a partir de ahí la aplicación se pinta sin sesión y las pruebas empiezan a acusar al
- * porte de cosas que no ha hecho —«no aparece el menú de la cuenta», «no rebota al acceso»—. Comprobarlo
- * cuesta una petición y evita una tanda entera de rojos falsos.
+ * <p>Se pregunta al backend en vez de fiarse del reloj: otra prueba puede haberla cerrado, y entonces la
+ * tanda entera acusa a la aplicación de cosas que no ha hecho —«no aparece el menú de la cuenta»—.
  */
-async function sigueViva(
-  page: Page,
-  base: string,
-  guardada: SesionGuardada,
-): Promise<boolean> {
-  const testigo = (guardada.almacen['nx-access-token'] ?? '').replace(/^"|"$/g, '');
-  if (!testigo) {
+async function sigueViva(page: Page, base: string, guardada: SesionGuardada): Promise<boolean> {
+  if (guardada.cookies.length === 0) {
     return false;
   }
-  const respuesta = await page.request
-    .get(`${base}/api/me/profile`, { headers: { Authorization: `Bearer ${testigo}` } })
-    .catch(() => null);
+  await page.context().addCookies(guardada.cookies);
+  const respuesta = await page.request.get(`${base}/api/me/profile`).catch(() => null);
   return !!respuesta && respuesta.ok();
 }
 
@@ -238,7 +209,7 @@ export function olvida(base: string, correo: string): void {
   try {
     const ruta = fichero(base, correo);
     if (existsSync(ruta)) {
-      writeFileSync(ruta, JSON.stringify({ cookies: [], almacen: {}, cuando: 0 }), 'utf8');
+      writeFileSync(ruta, JSON.stringify({ cookies: [], cuando: 0 }), 'utf8');
     }
   } catch {
     /* si no se puede borrar, la siguiente prueba entrará por el formulario: es correcto igualmente */

@@ -9,18 +9,6 @@ import { Rol } from './usuario';
 export const CLAVE_DESTINO_TRAS_ACCESO = 'nx-login-from';
 
 /**
- * ¿Tiene forma de credencial firmada (cabecera.contenido.firma)?
- *
- * <p>El backend devuelve los testigos en el FRAGMENTO de la dirección, que no viaja al servidor. Eso
- * significa que cualquiera puede escribir `/auth/callback#token=loquesea` y hacer que la aplicación lo
- * guarde: comprobar la forma es lo que impide sembrar basura —o el testigo de otra sesión— en el
- * almacenamiento del navegador.
- */
-export function pareceCredencial(valor: string | null): valor is string {
-  return !!valor && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(valor);
-}
-
-/**
  * A qué ruta interna es seguro volver.
  *
  * <p>Solo rutas de este sitio: `//otra-web.com` es una dirección ABSOLUTA disfrazada de relativa, y

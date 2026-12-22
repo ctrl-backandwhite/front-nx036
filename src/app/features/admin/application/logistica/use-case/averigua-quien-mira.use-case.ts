@@ -1,5 +1,5 @@
 import { Service, inject } from '@angular/core';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { USUARIO_ACTUAL_PORT } from '@features/auth/domain/port/autenticacion.port';
 import { QuienMiraStore } from '../state/quien-mira.store';
 
@@ -22,14 +22,14 @@ import { QuienMiraStore } from '../state/quien-mira.store';
 @Service()
 export class AveriguaQuienMira {
   private readonly usuarioActual = inject(USUARIO_ACTUAL_PORT);
-  private readonly tokens = inject(TokenStore);
+  private readonly navegador = inject(SesionDelNavegador);
   private readonly quienMira = inject(QuienMiraStore);
 
   async ejecuta(): Promise<void> {
     if (this.quienMira.resuelto()) {
       return;
     }
-    if (!this.tokens.acceso()) {
+    if (!this.navegador.haySesion()) {
       this.quienMira.fija(null);
       return;
     }

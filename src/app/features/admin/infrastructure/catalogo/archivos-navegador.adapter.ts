@@ -1,6 +1,5 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/app-config';
-import { TokenStore } from '@core/auth/token-store';
 import { AppError, creaError } from '@shared/error/app-error';
 import { Result, exito, fallo } from '@shared/result/result';
 import { FiltroDeExportacion } from '../../domain/catalogo/model/exportacion';
@@ -41,7 +40,6 @@ export class ArchivosNavegadorAdapter
 {
   private readonly documento = inject(DOCUMENT);
   private readonly config = inject(APP_CONFIG);
-  private readonly tokens = inject(TokenStore);
 
   async leeTexto(archivo: ArchivoLocal): Promise<Result<string, AppError>> {
     try {
@@ -163,7 +161,6 @@ export class ArchivosNavegadorAdapter
     try {
       const respuesta = await fetch(
         `${this.config.apiBase}/api/admin/catalog/products/export/ndjson?${parametros}`,
-        { headers: { Authorization: `Bearer ${this.tokens.acceso() ?? ''}` } },
       );
       if (!respuesta.ok || !respuesta.body) {
         return fallo(creaError('error-del-servidor', '', { estado: respuesta.status }));

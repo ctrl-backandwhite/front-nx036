@@ -285,7 +285,7 @@ describe('AccesoPage', () => {
       // cualquiera y un enlace basta para secuestrar la sesión.
       expect(direccion.saltos).toHaveLength(1);
       expect(direccion.saltos[0]).toMatch(
-        /^https:\/\/api\.nx036\.com\/oauth2\/authorization\/google\?nonce=[\w-]+$/,
+        /^https:\/\/api\.nx036\.com\/oauth2\/authorization\/google\?client=web&nonce=[\w-]+$/,
       );
       direccion.restaura();
     });

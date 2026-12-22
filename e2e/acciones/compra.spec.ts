@@ -6,7 +6,7 @@ import {
   descartaElAvisoDeGalletas,
   vigilaLaConsola,
 } from '../util/comparador';
-import { CLIENTE, entra } from '../util/sesion';
+import { cabecerasDeSesion, CLIENTE, entra } from '../util/sesion';
 import { sinErroresDeConsola, vigilaLasPeticiones } from '../util/acciones';
 
 /**
@@ -43,18 +43,12 @@ test.describe('la compra', () => {
    * deshabilitado: la prueba culpaba al pago de algo que había dejado ella misma.
    */
   async function vaciaLaCesta(page: import('@playwright/test').Page): Promise<void> {
-    const respuesta = await page.evaluate(async () => {
-      const testigo = (localStorage.getItem('nx-access-token') ?? '').replace(/^"|"$/g, '');
-      if (!testigo) {
-        return 0;
-      }
-      const r = await fetch('/api/me/cart', {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${testigo}` },
-      });
-      return r.status;
-    });
-    expect(respuesta, 'no se pudo dejar la cesta vacía antes de empezar').toBeLessThan(400);
+    const cabeceras = await cabecerasDeSesion(page);
+    if (!cabeceras) {
+      return;
+    }
+    const respuesta = await page.request.delete(`${ANGULAR}/api/me/cart`, { headers: cabeceras });
+    expect(respuesta.status(), 'no se pudo dejar la cesta vacía antes de empezar').toBeLessThan(400);
   }
 
   /**

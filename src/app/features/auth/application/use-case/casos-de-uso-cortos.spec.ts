@@ -3,8 +3,9 @@ import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
 import { PaisDelUsuario } from '@core/http/pais-del-usuario';
 import { SesionActual } from '@core/auth/sesion-actual';
-import { TokenStore } from '@core/auth/token-store';
-import { Mock } from 'vitest';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
+import { afterEach, Mock } from 'vitest';
 import { AppError, creaError } from '@shared/error/app-error';
 import { Result, exito, fallo } from '@shared/result/result';
 import { ALTA_DE_CUENTA_PORT, AUTENTICACION_PORT } from '../../domain/port/autenticacion.port';
@@ -13,6 +14,8 @@ import { SesionStore } from '../state/sesion.store';
 import { ActivaCuenta } from './activa-cuenta.use-case';
 import { CierraSesion } from './cierra-sesion.use-case';
 import { RestableceContrasena } from './restablece-contrasena.use-case';
+
+afterEach(() => conSesionDePrueba(false));
 
 /**
  * Los casos de uso de auth que caben en unas pocas líneas. Son finos a propósito —el trabajo está en el
@@ -102,14 +105,12 @@ describe('casos de uso cortos de auth', () => {
 
     function monta(sal: Mock<Salida> = vi.fn<Salida>(async () => exito(undefined))) {
       const almacen = new AlmacenMemoriaAdapter();
-      almacen.guarda('nx-access-token', 'acceso');
-      almacen.guarda('nx-refresh-token', 'refresco');
+      conSesionDePrueba(true);
       almacen.guarda('nx036-country', 'ES');
       TestBed.configureTestingModule({
         providers: [
           CierraSesion,
           SesionStore,
-          TokenStore,
           PaisDelUsuario,
           SesionActual,
           { provide: ALMACEN_LOCAL, useValue: almacen },
@@ -118,18 +119,18 @@ describe('casos de uso cortos de auth', () => {
       });
       return {
         caso: TestBed.inject(CierraSesion),
-        tokens: TestBed.inject(TokenStore),
+        navegador: TestBed.inject(SesionDelNavegador),
         sesion: TestBed.inject(SesionStore),
         pais: TestBed.inject(PaisDelUsuario),
       };
     }
 
-    it('borra los tokens, la sesión y el país', async () => {
-      const { caso, tokens, sesion, pais } = monta();
+    it('cierra la sesión y olvida el país', async () => {
+      const { caso, navegador, sesion, pais } = monta();
 
       await caso.ejecuta();
 
-      expect(tokens.acceso()).toBeNull();
+      expect(navegador.haySesion()).toBe(false);
       expect(sesion.haySesion()).toBe(false);
       expect(pais.codigo()).toBe('');
     });
@@ -137,32 +138,34 @@ describe('casos de uso cortos de auth', () => {
     /**
      * Si el servidor no puede invalidar la sesión —sin cobertura, o ya caducada—, aquí se sale IGUAL.
      * Condicionar el borrado a que el servidor conteste dejaría dentro a quien acaba de pulsar «salir»,
-     * con los tokens puestos, en un ordenador que a lo mejor no es suyo.
+     * con la sesión abierta, en un ordenador que a lo mejor no es suyo.
      */
     it('aunque el servidor no pueda invalidarla, aquí se sale igual', async () => {
-      const { caso, tokens, sesion } = monta(
+      const { caso, navegador, sesion } = monta(
         vi.fn(async () => fallo(creaError('sin-conexion'))),
       );
 
       await caso.ejecuta();
 
-      expect(tokens.acceso()).toBeNull();
+      expect(navegador.haySesion()).toBe(false);
       expect(sesion.haySesion()).toBe(false);
+      // La cookie HttpOnly solo la retira el servidor: queda anotado para el siguiente arranque.
+      expect(navegador.salidaPendiente()).toBe(true);
     });
 
-    /** El aviso al servidor va PRIMERO: después ya no queda token con el que identificar la sesión. */
-    it('avisa al servidor antes de borrar la credencial', async () => {
+    /** El aviso al servidor va PRIMERO: después la web ya se comporta como si no hubiera nadie. */
+    it('avisa al servidor antes de darla por cerrada', async () => {
       const sal = vi.fn<Salida>(async () => exito(undefined));
-      const { caso, tokens } = monta(sal);
-      let habiaToken: string | null = null;
+      const { caso, navegador } = monta(sal);
+      let habiaSesion = false;
       sal.mockImplementation(async () => {
-        habiaToken = tokens.acceso();
+        habiaSesion = navegador.haySesion();
         return exito(undefined);
       });
 
       await caso.ejecuta();
 
-      expect(habiaToken).toBe('acceso');
+      expect(habiaSesion).toBe(true);
     });
   });
 });

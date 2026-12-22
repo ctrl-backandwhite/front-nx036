@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
+import { cabecerasDeSesion } from '../util/sesion'
 import { BASE, aceptaCookies, consienteCookies, entra, ponElIdioma } from './sesion-certificada'
 
 /**
@@ -16,7 +17,7 @@ import { BASE, aceptaCookies, consienteCookies, entra, ponElIdioma } from './ses
  * npx playwright test --config e2e/playwright.config.ts paises-del-producto
  * </pre>
  *
- * <p>La cuenta es de ADMINISTRADOR. La asignación se hace con la API del panel y el token de la sesión (el mismo que
+ * <p>La cuenta es de ADMINISTRADOR. La asignación se hace con la API del panel y el sesion de la sesión (el mismo que
  * usa la pantalla al guardar la edición rápida); al terminar se RESTAURAN los países que tenían A y B.
  */
 
@@ -27,36 +28,36 @@ const CAPTURAS = 'e2e/resultados/paises-del-producto'
 interface FichaAdmin { id: string; slug: string; title: string; stockCountries?: string[] | null }
 interface Pagina { items: { id: string; slug: string }[]; totalElements: number }
 
-async function testigo(page: Page): Promise<string> {
-  const valor = (await page.evaluate(() => window.localStorage.getItem('nx-access-token'))) ?? ''
-  expect(valor, 'la sesión no dejó token').toBeTruthy()
-  return valor
+async function cabeceras(page: Page): Promise<Record<string, string>> {
+  const sesion = await cabecerasDeSesion(page)
+  expect(sesion, 'el acceso no dejó sesión').toBeTruthy()
+  return sesion!
 }
 
-async function fichaAdmin(api: APIRequestContext, token: string, id: string): Promise<FichaAdmin> {
-  const r = await api.get(`${BASE}/api/admin/catalog/products/${id}?lang=es`, { headers: { Authorization: `Bearer ${token}` } })
+async function fichaAdmin(api: APIRequestContext, sesion: Record<string, string>, id: string): Promise<FichaAdmin> {
+  const r = await api.get(`${BASE}/api/admin/catalog/products/${id}?lang=es`, { headers: sesion })
   expect(r.ok(), `ficha de admin ${id}: ${r.status()}`).toBe(true)
   return (await r.json()) as FichaAdmin
 }
 
-async function asigna(api: APIRequestContext, token: string, id: string, paises: string[]) {
+async function asigna(api: APIRequestContext, sesion: Record<string, string>, id: string, paises: string[]) {
   const r = await api.put(`${BASE}/api/admin/catalog/products/${id}?lang=es`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: sesion,
     data: { stockCountries: paises },
   })
   expect(r.ok(), `asignar ${paises.join('+') || '(nada)'} a ${id}: ${r.status()}`).toBe(true)
 }
 
-async function listado(api: APIRequestContext, token: string, titulo: string, pais?: string): Promise<Pagina> {
+async function listado(api: APIRequestContext, sesion: Record<string, string>, titulo: string, pais?: string): Promise<Pagina> {
   const parametros = new URLSearchParams({ q: titulo, size: '60', page: '0', lang: 'es' })
   if (pais) parametros.set('stockCountry', pais)
-  const r = await api.get(`${BASE}/api/catalog/products?${parametros}`, { headers: { Authorization: `Bearer ${token}` } })
+  const r = await api.get(`${BASE}/api/catalog/products?${parametros}`, { headers: sesion })
   expect(r.ok(), `listado ${pais ?? 'sin filtro'}: ${r.status()}`).toBe(true)
   return (await r.json()) as Pagina
 }
 
-async function totalSinFiltro(api: APIRequestContext, token: string): Promise<number> {
-  const r = await api.get(`${BASE}/api/catalog/products?size=1&page=0&lang=es`, { headers: { Authorization: `Bearer ${token}` } })
+async function totalSinFiltro(api: APIRequestContext, sesion: Record<string, string>): Promise<number> {
+  const r = await api.get(`${BASE}/api/catalog/products?size=1&page=0&lang=es`, { headers: sesion })
   expect(r.ok()).toBe(true)
   return ((await r.json()) as Pagina).totalElements
 }
@@ -70,32 +71,32 @@ test.describe('países donde está el producto', () => {
     await consienteCookies(page)
     await entra(page)
     await ponElIdioma(page, 'es')
-    const token = await testigo(page)
+    const sesion = await cabeceras(page)
     const api = page.request
 
-    const antesA = await fichaAdmin(api, token, PRODUCTO_A)
-    const antesB = await fichaAdmin(api, token, PRODUCTO_B)
-    const totalAntes = await totalSinFiltro(api, token)
+    const antesA = await fichaAdmin(api, sesion, PRODUCTO_A)
+    const antesB = await fichaAdmin(api, sesion, PRODUCTO_B)
+    const totalAntes = await totalSinFiltro(api, sesion)
 
     try {
-      await asigna(api, token, PRODUCTO_A, ['ES', 'CN'])
-      await asigna(api, token, PRODUCTO_B, ['CN'])
+      await asigna(api, sesion, PRODUCTO_A, ['ES', 'CN'])
+      await asigna(api, sesion, PRODUCTO_B, ['CN'])
 
       // La lectura de admin devuelve lo asignado.
-      expect((await fichaAdmin(api, token, PRODUCTO_A)).stockCountries?.slice().sort()).toEqual(['CN', 'ES'])
-      expect((await fichaAdmin(api, token, PRODUCTO_B)).stockCountries).toEqual(['CN'])
+      expect((await fichaAdmin(api, sesion, PRODUCTO_A)).stockCountries?.slice().sort()).toEqual(['CN', 'ES'])
+      expect((await fichaAdmin(api, sesion, PRODUCTO_B)).stockCountries).toEqual(['CN'])
 
       // Catálogo por API: sin filtro, el mismo total; con filtro, exactamente los asignados.
-      expect(await totalSinFiltro(api, token), 'sin filtro el catálogo enseña todos').toBe(totalAntes)
+      expect(await totalSinFiltro(api, sesion), 'sin filtro el catálogo enseña todos').toBe(totalAntes)
       const tituloA = antesA.title
       const tituloB = antesB.title
       const ids = (p: Pagina) => p.items.map((i) => i.id)
-      expect(ids(await listado(api, token, tituloA))).toContain(PRODUCTO_A)
-      expect(ids(await listado(api, token, tituloB))).toContain(PRODUCTO_B)
-      expect(ids(await listado(api, token, tituloA, 'ES'))).toContain(PRODUCTO_A)
-      expect(ids(await listado(api, token, tituloB, 'ES')), 'B no está en España').not.toContain(PRODUCTO_B)
-      expect(ids(await listado(api, token, tituloA, 'CN'))).toContain(PRODUCTO_A)
-      expect(ids(await listado(api, token, tituloB, 'CN'))).toContain(PRODUCTO_B)
+      expect(ids(await listado(api, sesion, tituloA))).toContain(PRODUCTO_A)
+      expect(ids(await listado(api, sesion, tituloB))).toContain(PRODUCTO_B)
+      expect(ids(await listado(api, sesion, tituloA, 'ES'))).toContain(PRODUCTO_A)
+      expect(ids(await listado(api, sesion, tituloB, 'ES')), 'B no está en España').not.toContain(PRODUCTO_B)
+      expect(ids(await listado(api, sesion, tituloA, 'CN'))).toContain(PRODUCTO_A)
+      expect(ids(await listado(api, sesion, tituloB, 'CN'))).toContain(PRODUCTO_B)
 
       // Catálogo en pantalla: el filtro «País» existe, ofrece España y China y viaja en la dirección como `pais`.
       await page.goto(`${BASE}/catalog?q=${encodeURIComponent(tituloA)}&pais=ES`, { waitUntil: 'load' })
@@ -132,8 +133,8 @@ test.describe('países donde está el producto', () => {
       await page.screenshot({ path: `${CAPTURAS}/panel-espana.png` })
     } finally {
       // Se deja cada producto como estaba: la certificación no puede cambiar el catálogo.
-      await asigna(api, token, PRODUCTO_A, antesA.stockCountries ?? [])
-      await asigna(api, token, PRODUCTO_B, antesB.stockCountries ?? [])
+      await asigna(api, sesion, PRODUCTO_A, antesA.stockCountries ?? [])
+      await asigna(api, sesion, PRODUCTO_B, antesB.stockCountries ?? [])
     }
   })
 })

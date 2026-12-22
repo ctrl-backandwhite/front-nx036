@@ -6,7 +6,7 @@ import {
   descartaElAvisoDeGalletas,
   vigilaLaConsola,
 } from '../util/comparador';
-import { ADMIN, entra, olvida } from '../util/sesion';
+import { ADMIN, cabecerasDeSesion, entra, olvida } from '../util/sesion';
 import { RUTAS_DE_PANEL } from '../util/rutas';
 import {
   buscaEnElCatalogo,
@@ -87,14 +87,10 @@ test.describe('acciones de administración', () => {
    * denunciando.
    */
   async function desmarcaPorLaApi(page: Page, enlace: string): Promise<void> {
-    const testigo = ((await page.evaluate(() => localStorage.getItem('nx-access-token'))) ?? '').replace(
-      /^"|"$/g,
-      '',
-    );
-    if (!testigo) {
+    const cabeceras = await cabecerasDeSesion(page);
+    if (!cabeceras) {
       return;
     }
-    const cabeceras = { Authorization: `Bearer ${testigo}` };
     const lista = await page.request
       .get(`${ANGULAR}/api/me/favorites?size=100`, { headers: cabeceras })
       .catch(() => null);

@@ -7,7 +7,7 @@ import {
   descartaElAvisoDeGalletas,
   vigilaLaConsola,
 } from '../util/comparador';
-import { ADMIN, CLIENTE, entra, olvida } from '../util/sesion';
+import { ADMIN, cabecerasDeSesion, CLIENTE, entra, olvida } from '../util/sesion';
 import {
   buscaEnElCatalogo,
   contadorDeResultados,
@@ -84,14 +84,6 @@ test.describe('acciones del cliente', () => {
     }
   });
 
-  /** El testigo de sesión que guarda el navegador, para poder llamar a la API como esa persona. */
-  async function testigoDeSesion(page: Page): Promise<string> {
-    return ((await page.evaluate(() => localStorage.getItem('nx-access-token'))) ?? '').replace(
-      /^"|"$/g,
-      '',
-    );
-  }
-
   /**
    * Vacía la cesta llamando a la API.
    *
@@ -108,12 +100,12 @@ test.describe('acciones del cliente', () => {
    * los encuentra igual. La cuenta es de pruebas y su cesta no es de nadie.
    */
   async function vaciaLaCestaPorLaApi(page: Page): Promise<void> {
-    const testigo = await testigoDeSesion(page);
-    if (!testigo) {
+    const cabeceras = await cabecerasDeSesion(page);
+    if (!cabeceras) {
       return;
     }
     await page.request
-      .delete(`${ANGULAR}/api/me/cart`, { headers: { Authorization: `Bearer ${testigo}` } })
+      .delete(`${ANGULAR}/api/me/cart`, { headers: cabeceras })
       .catch(() => null);
   }
 
@@ -125,11 +117,10 @@ test.describe('acciones del cliente', () => {
    * dejaría favoritos nuevos en la cuenta del titular por culpa del mismo defecto que denuncia.
    */
   async function desmarcaPorLaApi(page: Page, enlace: string): Promise<void> {
-    const testigo = await testigoDeSesion(page);
-    if (!testigo) {
+    const cabeceras = await cabecerasDeSesion(page);
+    if (!cabeceras) {
       return;
     }
-    const cabeceras = { Authorization: `Bearer ${testigo}` };
     const lista = await page.request
       .get(`${ANGULAR}/api/me/favorites?size=100`, { headers: cabeceras })
       .catch(() => null);

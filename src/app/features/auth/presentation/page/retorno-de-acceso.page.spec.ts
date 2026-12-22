@@ -6,9 +6,8 @@ import { RetornoDeAccesoPage } from './retorno-de-acceso.page';
 /**
  * La pantalla a la que devuelve Google o GitHub.
  *
- * <p>Los testigos llegan en el FRAGMENTO de la dirección, que no viaja al servidor pero SÍ se queda en
- * la barra, en el historial y en lo que se copia al compartir el enlace. Lo que se certifica aquí es que
- * se borran ANTES de nada —incluso si después todo lo demás falla— y que un retorno roto acaba en la
+ * <p>El testigo de un solo uso llega en el FRAGMENTO de la dirección, que se queda en la barra, en el
+ * historial y en lo que se copia al compartir el enlace. Lo que se certifica aquí es que se borra ANTES de nada —incluso si después todo lo demás falla— y que un retorno roto acaba en la
  * pantalla de acceso en vez de dejar a alguien mirando un girador para siempre.
  */
 async function monta(fragmento: string, destino: string | null = '/catalog') {
@@ -41,9 +40,9 @@ describe('RetornoDeAccesoPage', () => {
   });
 
   it('entrega el fragmento sin el almohadilla, que es lo que espera quien lo lee', async () => {
-    const { completa } = await monta('#token=abc&refresh=def');
+    const { completa } = await monta('#sesion=1&nonce=abc');
 
-    expect(completa.ejecuta).toHaveBeenCalledWith('token=abc&refresh=def');
+    expect(completa.ejecuta).toHaveBeenCalledWith('sesion=1&nonce=abc');
   });
 
   /**
@@ -51,14 +50,14 @@ describe('RetornoDeAccesoPage', () => {
    * testigos escritos en la barra y en el historial del navegador.
    */
   it('borra los testigos de la barra de direcciones', async () => {
-    await monta('#token=abc&refresh=def');
+    await monta('#sesion=1&nonce=abc');
 
     expect(location.hash).toBe('');
     expect(location.pathname).toBe('/auth/callback');
   });
 
   it('lleva adonde diga el caso de uso', async () => {
-    const { navegaciones } = await monta('#token=abc', '/admin');
+    const { navegaciones } = await monta('#sesion=1', '/admin');
 
     expect(navegaciones).toEqual([{ destino: '/admin', opciones: { replaceUrl: true } }]);
   });
@@ -72,7 +71,7 @@ describe('RetornoDeAccesoPage', () => {
   });
 
   it('se atiende UNA vez: hidratar no vuelve a intentarlo sobre un fragmento ya borrado', async () => {
-    const { vista, completa } = await monta('#token=abc');
+    const { vista, completa } = await monta('#sesion=1');
 
     vista.fixture.detectChanges();
     await vista.fixture.whenStable();

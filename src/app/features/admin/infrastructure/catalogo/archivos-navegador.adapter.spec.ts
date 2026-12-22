@@ -3,7 +3,6 @@ import { DOCUMENT } from '@angular/core';
 import { APP_CONFIG } from '@core/config/app-config';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
-import { TokenStore } from '@core/auth/token-store';
 import { FilaDeImportacion } from '../../domain/catalogo/model/importacion-masiva';
 import { ArchivosNavegadorAdapter } from './archivos-navegador.adapter';
 
@@ -24,7 +23,6 @@ describe('ArchivosNavegadorAdapter', () => {
     TestBed.configureTestingModule({
       providers: [
         ArchivosNavegadorAdapter,
-        TokenStore,
         { provide: ALMACEN_LOCAL, useClass: AlmacenMemoriaAdapter },
         {
           provide: APP_CONFIG,

@@ -218,7 +218,7 @@ describe('AltaPage', () => {
       expect(destino.recuerda).toHaveBeenCalledWith('/');
       // Con el testigo del flujo: es lo que permite al retorno rechazar unos testigos que no pidió.
       expect(direccion.saltos[0]).toMatch(
-        /^https:\/\/api\.nx036\.com\/oauth2\/authorization\/github\?nonce=[\w-]+$/,
+        /^https:\/\/api\.nx036\.com\/oauth2\/authorization\/github\?client=web&nonce=[\w-]+$/,
       );
       expect(destino.recuerdaTestigo).toHaveBeenCalled();
       direccion.restaura();

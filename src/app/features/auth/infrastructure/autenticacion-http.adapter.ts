@@ -5,7 +5,6 @@ import { AppError } from '@shared/error/app-error';
 import {
   Credenciales,
   Rol,
-  SesionIniciada,
   SolicitudDeAlta,
   Usuario,
 } from '../domain/model/usuario';
@@ -39,10 +38,6 @@ interface UsuarioDto {
 }
 
 interface RespuestaDeEntrada {
-  token: string;
-  refreshToken: string;
-  tokenType: string;
-  expiresIn: number;
   user: UsuarioDto;
 }
 
@@ -91,18 +86,19 @@ export class AutenticacionHttpAdapter
 {
   private readonly api = inject(ApiService);
 
-  async entra(credenciales: Credenciales): Promise<Result<SesionIniciada, AppError>> {
-    const respuesta = await this.api.post<RespuestaDeEntrada>('/auth/login', {
-      email: credenciales.email,
-      password: credenciales.contrasena,
-      linkSocial: !!credenciales.vinculaAccesoSocial,
-      otp: credenciales.codigoDeUnSoloUso || undefined,
-    });
-    return mapea(respuesta, (r) => ({
-      usuario: aUsuario(r.user),
-      token: r.token,
-      tokenDeRefresco: r.refreshToken,
-    }));
+  async entra(credenciales: Credenciales): Promise<Result<Usuario, AppError>> {
+    const respuesta = await this.api.post<RespuestaDeEntrada>(
+      '/auth/login',
+      {
+        email: credenciales.email,
+        password: credenciales.contrasena,
+        linkSocial: !!credenciales.vinculaAccesoSocial,
+        otp: credenciales.codigoDeUnSoloUso || undefined,
+      },
+      // Con esta cabecera el servidor deja la sesión en una cookie y no devuelve ningún testigo.
+      { cabeceras: { 'X-Client': 'web' } },
+    );
+    return mapea(respuesta, (r) => aUsuario(r.user));
   }
 
   async sal(): Promise<Result<void, AppError>> {

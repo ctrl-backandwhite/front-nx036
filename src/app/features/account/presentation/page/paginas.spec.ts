@@ -28,11 +28,14 @@ import {
   SESIONES_ACTIVAS_PORT,
 } from '../../domain/port/seguridad.port';
 import { CuentaStore } from '../../application/state/cuenta.store';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
+import { conSesionDePrueba } from '@core/auth/sesion-de-prueba';
 import { PerfilPage } from './perfil.page';
 import { DireccionesPage } from './direcciones.page';
 import { PlanesPage } from './planes.page';
 import { APLICACION_DE_ACCOUNT } from '../../account.providers';
+
+afterEach(() => conSesionDePrueba(false));
 
 @Component({ selector: 'nx-vacia', template: '' })
 class Vacia {}
@@ -182,7 +185,7 @@ describe('PerfilPage', () => {
         provideRouter([{ path: '**', component: Vacia }]),
         ...providers,
         // Con credencial guardada: sin ella no se pregunta al backend, y con razón.
-        { provide: TokenStore, useValue: { acceso: () => 'jwt-de-prueba' } },
+        { provide: SesionDelNavegador, useValue: { haySesion: () => true } },
       ],
     });
 
@@ -344,13 +347,9 @@ describe('DireccionesPage', () => {
 describe('PlanesPage', () => {
   async function monta(conSesion: boolean) {
     const { doble, providers } = puertos();
-    // La credencial tiene que estar ANTES de montar: la pantalla la lee al construirse para decidir a
-    // dónde lleva el botón. Se siembra en el almacén, que es de donde la saca el testigo de sesión.
-    const almacen = {
-      lee: (clave: string) => (conSesion && clave === 'nx-access-token' ? 'testigo' : null),
-      guarda: vi.fn(),
-      borra: vi.fn(),
-    };
+    // Tiene que estar ANTES de montar: la pantalla la lee al construirse para decidir a dónde lleva el botón.
+    conSesionDePrueba(conSesion);
+    const almacen = { lee: () => null, guarda: vi.fn(), borra: vi.fn() };
     const vista = await render(PlanesPage, {
       providers: [
         ...APLICACION_DE_ACCOUNT,

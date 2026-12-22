@@ -4,6 +4,17 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.11] — 2026-12-22
+
+- **La web ya no guarda los testigos de acceso.** Estaban en `localStorage`, donde cualquier script colado en la página
+  podía llevárselos. Ahora la sesión es una cookie que la web no puede leer y los testigos no salen del servidor.
+  `SesionDelNavegador` solo sabe si hay sesión. Necesita el backend `0.1.0-alpha.13`. **Hay que volver a entrar una vez.**
+- La renovación la hace el servidor: desaparece `RefrescoDeSesion`. Ante un 401 se pregunta a `/api/me` si la sesión
+  sigue; un corte de red no echa a nadie, y si se acabó, la cabecera se entera sin recargar.
+- Si en otra pestaña se entra con otra cuenta, esta se recarga al volver a ella.
+- Salir sin conexión queda anotado y se completa en el siguiente arranque.
+- Política de cookies al día en los 8 idiomas.
+
 ## [0.1.0-alpha.10] — 2026-12-22
 
 - **El bloque de la app en la portada, centrado.** En escritorio el texto y el QR iban cada uno a un extremo de la

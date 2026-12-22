@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import {
   Plan,
   centimosDelPeriodo,
@@ -112,10 +112,10 @@ export class PlanesPage {
   /**
    * Si hay sesión, para decidir a dónde lleva el botón.
    *
-   * <p>Se mira la credencial guardada y no el titular de la cuenta: aquí basta con saber si hay sesión, y
+   * <p>Se mira la marca de sesión y no el titular de la cuenta: aquí basta con saber si hay sesión, y
    * preguntar quién es obligaría a una llamada más en una página que la mayoría abre sin haber entrado.
    */
-  protected readonly conSesion = !!inject(TokenStore).acceso();
+  protected readonly conSesion = inject(SesionDelNavegador).haySesion();
 
   protected esDeEmpresa = esPlanDeEmpresa;
   protected destacado = esPlanDestacado;

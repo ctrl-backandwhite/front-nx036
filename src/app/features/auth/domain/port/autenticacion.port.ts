@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
-import { Credenciales, SesionIniciada, SolicitudDeAlta, Usuario } from '../model/usuario';
+import { Credenciales, SolicitudDeAlta, Usuario } from '../model/usuario';
 
 /**
  * Entrar y salir. Nada más.
@@ -11,7 +11,7 @@ import { Credenciales, SesionIniciada, SolicitudDeAlta, Usuario } from '../model
  * comprobar la sesión no arrastra el alta ni la activación.
  */
 export interface AutenticacionPort {
-  entra(credenciales: Credenciales): Promise<Result<SesionIniciada, AppError>>;
+  entra(credenciales: Credenciales): Promise<Result<Usuario, AppError>>;
   sal(): Promise<Result<void, AppError>>;
 }
 

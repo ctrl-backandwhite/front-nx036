@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
-import { TokenStore } from '@core/auth/token-store';
+import { SesionDelNavegador } from '@core/auth/sesion-del-navegador';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { CambioDeContrasena, DatosDePerfil } from '../domain/model/perfil';
@@ -31,7 +31,7 @@ interface CambioDePerfilDto {
 @Injectable()
 export class PerfilHttpAdapter implements PerfilPort, BajaDeCuentaPort, FinDeSesionPort {
   private readonly api = inject(ApiService);
-  private readonly tokens = inject(TokenStore);
+  private readonly navegador = inject(SesionDelNavegador);
 
   async actualiza(datos: DatosDePerfil): Promise<Result<void, AppError>> {
     // El PAÍS viaja porque el formulario lo manda tal cual lo tenía: es el de REGISTRO, el que fija el
@@ -67,12 +67,12 @@ export class PerfilHttpAdapter implements PerfilPort, BajaDeCuentaPort, FinDeSes
   /**
    * Cierra la sesión de este equipo.
    *
-   * <p>Avisa al servidor y borra las credenciales PASE LO QUE PASE: si la red falla al avisar, dejar a
+   * <p>Avisa al servidor y la da por cerrada PASE LO QUE PASE: si la red falla al avisar, dejar a
    * alguien dentro sería lo contrario de lo que pidió, y en un ordenador compartido es un problema de
    * verdad.
    */
   async termina(): Promise<void> {
-    await this.api.post<unknown>('/auth/logout');
-    this.tokens.limpia();
+    const aviso = await this.api.post<unknown>('/auth/logout');
+    this.navegador.cerrada(aviso.ok);
   }
 }
