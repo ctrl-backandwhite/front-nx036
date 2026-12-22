@@ -4,6 +4,11 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.15] — 2026-12-22
+
+- **`domutils` 4.1.2**: seis avisos de seguridad publicados hoy (consumo excesivo con documentos muy anidados). Solo se usa
+  al construir las páginas, no viaja al navegador.
+
 ## [0.1.0-alpha.14] — 2026-12-22
 
 - **La guía «Cómo comprar» cabe en el móvil**: los botones se salían y aparecía una barra horizontal. Como se ha
