@@ -111,8 +111,13 @@ const CATEGORIAS: ApartadoDeReferencia = {
       ruta: '/api/catalog/categories/{idOrSlug}/products',
       claveIntro: 'docs.cat.categories.ep_products',
       parametros: [
-        { nombre: 'page', tipo: 'int', obligatorio: false, descripcion: 'Default 0.' },
-        { nombre: 'size', tipo: 'int', obligatorio: false, descripcion: 'Default 24.' },
+        {
+          nombre: 'page',
+          tipo: 'int',
+          obligatorio: false,
+          descripcion: 'Default 0. Any other page needs a token (401 LOGIN_REQUIRED_TO_SEE_MORE).',
+        },
+        { nombre: 'size', tipo: 'int', obligatorio: false, descripcion: 'Default 24, max 24 without a token and 100 with it.' },
         {
           nombre: 'sort',
           tipo: 'string',
