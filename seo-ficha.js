@@ -363,6 +363,8 @@ async function ficha(r) {
 
   let html = base;
   try {
+    // La subpetición hereda las cabeceras de quien visita y la respuesta se guarda como pública: nginx
+    // le vacía la sesión, el testigo y las preferencias (ver `_ficha_para_compartir` en `nginx.conf`).
     const respuesta = await r.subrequest('/_ficha_para_compartir/' + encodeURIComponent(slug), {
       method: 'GET',
     });
