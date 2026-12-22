@@ -67,6 +67,7 @@ for (const [nombre, viewport] of [
         await expect(bloques.first()).toContainText(primera.buyerEmail!)
         await expect(bloques.first()).toContainText(primera.orderNumber)
         expect(await sinBarraHorizontal(page), 'cabe a lo ancho').toBe(true)
+        await bloques.first().scrollIntoViewIfNeeded()
         await page.screenshot({ path: `${CAPTURAS}/${nombre}-compras.png` })
 
         await page.getByPlaceholder(/Buscar por comprador/).fill(primera.buyerEmail!)
