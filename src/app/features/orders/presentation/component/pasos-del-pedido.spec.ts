@@ -23,24 +23,15 @@ describe('PasosDelPedido', () => {
     document.cookie = 'nx036-locale=es';
   });
 
-  it('pinta los siete pasos con su texto traducido', async () => {
-    await render(PasosDelPedido, { inputs: { pedido: pedido() } });
+  it('pinta cinco pasos y ninguno es cosa nuestra: ni el proveedor ni el almacén', async () => {
+    const { container } = await render(PasosDelPedido, { inputs: { pedido: pedido() } });
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(7);
-    for (const texto of ['Pedido al proveedor', 'Camino del almacén', 'En el almacén']) {
-      expect(screen.getByText(texto)).toBeTruthy();
-    }
-  });
-
-  it('marca como actual «Camino del almacén» cuando la compra va hacia el almacén', async () => {
-    const { container } = await render(PasosDelPedido, {
-      inputs: { pedido: pedido({ etapaDeCompra: 'TO_WAREHOUSE' }) },
-    });
-
-    const actuales = container.querySelectorAll('li .ring-4');
-    expect(actuales).toHaveLength(1);
-    expect(actuales[0].closest('li')?.textContent).toContain('Camino del almacén');
-    expect(container.querySelectorAll('li .bg-emerald-500')).toHaveLength(4);
+    const pasos = screen.getAllByRole('listitem').map((paso) => paso.textContent?.trim());
+    expect(pasos).toEqual(['Realizado', 'Pagado', 'En preparación', 'En camino', 'Entregado']);
+    expect(container.querySelector('li .ring-4')?.closest('li')?.textContent).toContain(
+      'En preparación',
+    );
+    expect(container.querySelectorAll('li .bg-emerald-500')).toHaveLength(3);
   });
 
   it('un pedido cancelado no pinta pasos', async () => {

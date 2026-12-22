@@ -6,11 +6,9 @@ import {
   faBoxOpen,
   faCheck,
   faCircle,
-  faDolly,
   faHouseChimneyUser,
   faMoneyBillTransfer,
   faTruck,
-  faWarehouse,
 } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { PASOS_DEL_PEDIDO, Pedido, estaCancelado, pasoActivo } from '../../domain/model/pedido';
@@ -19,15 +17,13 @@ import { PASOS_DEL_PEDIDO, Pedido, estaCancelado, pasoActivo } from '../../domai
 const ADORNOS: Readonly<Record<string, IconDefinition>> = {
   placed: faMoneyBillTransfer,
   paid: faCheck,
-  forwarded: faBoxOpen,
-  toWarehouse: faDolly,
-  atWarehouse: faWarehouse,
+  preparing: faBoxOpen,
   shipped: faTruck,
   delivered: faHouseChimneyUser,
 };
 
 /**
- * Por dónde va el pedido: siete hitos, del encargo a la entrega.
+ * Por dónde va el pedido: cinco hitos, del encargo a la entrega.
  *
  * <p>MOBILE FIRST: en el móvil los pasos se apilan en columna y en escritorio se despliegan en fila con
  * la barra que los une. Por eso `flex-col` va sin prefijo y `md:flex-row` lo amplía.

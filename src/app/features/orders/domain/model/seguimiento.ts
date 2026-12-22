@@ -1,3 +1,5 @@
+import { claveDeEstado } from './pedido';
+
 /**
  * El seguimiento de un envío: dónde está el paquete y por dónde ha pasado.
  *
@@ -211,5 +213,5 @@ export function estaEntregado(seguimiento: Seguimiento | null): boolean {
  * la del estado del pedido. Sin esto el paso se pintaba como una viñeta vacía.
  */
 export function claveDeRespaldoDelHito(hito: HitoDeSeguimiento): string {
-  return hito.fase ? claveDeFase(hito.fase) : 'orders.status.' + hito.estado;
+  return hito.fase ? claveDeFase(hito.fase) : claveDeEstado(hito.estado);
 }

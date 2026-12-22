@@ -10,7 +10,7 @@ import {
   faTruck,
 } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
-import { EstadoDePedido } from '../../domain/model/pedido';
+import { EstadoDePedido, claveDeEstado } from '../../domain/model/pedido';
 
 /** Cómo se pinta cada estado. Es decisión de PRESENTACIÓN: el dominio no sabe de colores. */
 const ASPECTO: Readonly<Record<EstadoDePedido, { clases: string; icono: IconDefinition }>> = {
@@ -30,7 +30,7 @@ const ASPECTO: Readonly<Record<EstadoDePedido, { clases: string; icono: IconDefi
   imports: [FaIconComponent],
   template: `
     <span [class]="'badge ' + aspecto().clases + ' ' + clase()">
-      <fa-icon [icon]="aspecto().icono" class="mr-1" /> {{ t('orders.status.' + estado()) }}
+      <fa-icon [icon]="aspecto().icono" class="mr-1" /> {{ t(claveDeEstado(estado())) }}
     </span>
   `,
 })
@@ -39,6 +39,7 @@ export class InsigniaDeEstado {
   readonly clase = input('');
 
   protected readonly t = inject(TraduccionService).t;
+  protected readonly claveDeEstado = claveDeEstado;
 
   /** Un estado desconocido se pinta como pendiente en vez de dejar la fila sin insignia. */
   protected readonly aspecto = computed(() => ASPECTO[this.estado()] ?? ASPECTO.PENDING);

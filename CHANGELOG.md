@@ -4,6 +4,12 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.13] — 2026-12-22
+
+- **La ficha del pedido enseña cinco pasos** —realizado, pagado, en preparación, en camino y entregado— en vez de siete: la
+  compra al proveedor y el almacén son cosa nuestra. «Mis pedidos» y su filtro dicen lo mismo; el panel conserva su detalle.
+- «Tracking» pasa a «Número de seguimiento», traducido en los ocho idiomas.
+
 ## [0.1.0-alpha.12] — 2026-12-22
 
 - **La bandeja de avisos se desplaza**: se llega a los antiguos en escritorio y en móvil, y la lectura usa el ancho libre.
