@@ -174,7 +174,10 @@ async function vaHastaStripe(page: Page): Promise<string> {
   // certificación fija el idioma en español antes de empezar.
   await eligeLaTarjeta(page)
   const pagar = botonDePagar(page)
-  await expect(pagar, 'el botón de pagar no se habilita').toBeEnabled({ timeout: 30_000 })
+  // Si no se habilita, la propia pantalla dice qué falta: sin ese texto el fallo no señala a nada.
+  await expect(pagar).toBeEnabled({ timeout: 30_000 }).catch(async () => {
+    throw new Error(`el botón de pagar no se habilita. Resumen: ${await page.locator('form aside').first().innerText()}`)
+  })
   await pagar.click()
   // O se sale a Stripe, o el backend esta en modo SIMULADO y vuelve directo con `mock=1`. Lo
   // segundo no es un fallo del cobro, es que ahi no hay pasarela que certificar: el caso sale
@@ -244,8 +247,14 @@ async function pagaCon(page: Page, numero: string) {
   await numeroDeTarjeta.first().waitFor({ state: 'visible', timeout: 30_000 })
   await numeroDeTarjeta.first().fill(numero)
   await zona.getByRole('textbox', { name: /expiration|caducidad|vencimiento/i }).first().fill('12 / 34')
-  await zona.getByRole('textbox', { name: /cvc|código de seguridad/i }).first().fill('123')
-  const titular = zona.getByRole('textbox', { name: /cardholder name|titular/i })
+  // Stripe cambia este rótulo de vez en cuando: si no aparece, se enseña cómo se llaman hoy los campos.
+  const codigo = zona.getByRole('textbox', { name: /cvc|cvv|código (de seguridad|de verificación)|security code/i }).first()
+  await codigo.waitFor({ state: 'visible', timeout: 20_000 }).catch(async () => {
+    const campos = await zona.locator('input').evaluateAll((es) => es.map((e) => `${e.id}|${e.getAttribute('name')}|${e.getAttribute('aria-label')}|${e.getAttribute('placeholder')}`))
+    throw new Error(`la pasarela no enseña el código de seguridad. Campos: ${campos.join(' · ')}`)
+  })
+  await codigo.fill('123')
+  const titular = zona.getByRole('textbox', { name: /cardholder name|name on card|titular|nombre (en|que figura en) la tarjeta/i })
   if (await titular.count()) {
     await titular.first().fill('Certificacion NX036')
   }
@@ -272,6 +281,11 @@ test.describe('Cobro con tarjeta (sandbox de Stripe)', () => {
     await consienteCookies(page)
     await entra(page)
     await ponElIdioma(page, 'es')
+    // El comprador se reutiliza entre tandas y su cesta vive en el servidor: lo que dejó la anterior puede no llegar
+    // al pedido mínimo, y entonces la tienda —con razón— no deja pagar.
+    const vacia = await page.request.delete(`${BASE}/api/me/cart`, { headers: await cabeceras(page) })
+    expect(vacia.ok(), `no se pudo vaciar la cesta: ${vacia.status()}`).toBe(true)
+    await page.evaluate(() => window.localStorage.removeItem('nx036-cart-v2'))
     await llenaLaCesta(page)
     await preparaElCheckout(page)
   })
