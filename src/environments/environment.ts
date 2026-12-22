@@ -20,4 +20,10 @@ export const environment: Entorno = {
   origenDeImagenes: 'http://localhost:9000',
   muestraCuentasDeEjemplo: true,
   permitePedidosDeEjemplo: true,
+  // DATOS DE PRUEBA: el enlace de la prueba cerrada, que solo abre a los testers apuntados.
+  appAndroid: {
+    visible: true,
+    url: 'https://play.google.com/apps/testing/com.nx036.app',
+    qr: '/app/qr-play-pruebas.svg',
+  },
 };

@@ -50,6 +50,22 @@ prerenderizada y no lo está.
 - `NEXADROP_PRERENDER_TOKEN` — debe valer lo mismo que `RATELIMIT_BUILD_TOKEN` en ese backend. Sin
   él solo caben unas quince fichas y el resto se generan con una página de error dentro.
 
+## La app de Android en la portada
+
+Se gobierna en `src/environments/environment*.ts`, bloque `appAndroid`: `visible`, `url` (la ficha de Google
+Play) y `qr`. Local, DES y PRE usan el enlace de la prueba cerrada (datos de prueba); PRO la lleva apagada:
+se activa con `visible: true`.
+
+El QR es un SVG estático (`public/app/`), así que la página no carga ninguna librería para pintarlo. **Si cambia
+una `url`, hay que regenerarlo** y subirlo en el mismo commit:
+
+```bash
+npm run genera:qr                               # reescribe los dos SVG a partir de las url
+node scripts/genera-qr-app.mjs --comprueba      # falla si están desfasados
+```
+
+---
+
 ## Desplegar
 
 Lo hace el CI según la rama: `features` → desarrollo, `develop` → preproducción, `main` →
