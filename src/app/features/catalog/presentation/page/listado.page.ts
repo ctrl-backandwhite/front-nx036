@@ -41,6 +41,7 @@ import { BarraDeFiltros } from '../component/barra-de-filtros';
 import { CuadriculaProductos } from '../component/cuadricula-productos';
 import { FilaListado } from '../component/fila-listado';
 import { DistintivoFiltro } from '../component/distintivo-filtro';
+import { VeloDeCarga } from '@ds/component/cargando/velo-de-carga';
 
 /** Dónde se recuerda si el catálogo se ve en cuadrícula o en lista. */
 const CLAVE_DE_VISTA = 'nx036-catalog-view';
@@ -82,6 +83,7 @@ let barajaDeLaVisita: number | null = null;
   imports: [
     FaIconComponent,
     BotonSubir,
+    VeloDeCarga,
     BarraDeFiltros,
     CuadriculaProductos,
     FilaListado,
@@ -174,7 +176,7 @@ let barajaDeLaVisita: number | null = null;
         [proveedores]="proveedores()"
         [paises]="paises()"
         [esAdministrador]="sesion.esAdministrador()"
-        [mostrados]="productos().length"
+        [mostrados]="listado.deOtraBusqueda() ? 0 : productos().length"
         [total]="total()"
         [cargando]="cargando()"
         (limpia)="limpiaTodo()"
@@ -211,22 +213,24 @@ let barajaDeLaVisita: number | null = null;
       <!-- Envoltorio de los resultados: existe para poder MEDIR el alto de lo ya cargado, que es lo
            que fija con cuánta antelación se pide la página siguiente. -->
       <div #resultados>
-        @if (vista() === 'grid') {
-          <nx-cuadricula-productos [productos]="productos()" [cargando]="cargando()" />
-        } @else {
-          @if (productos().length === 0 && !cargando()) {
-            <div class="card p-10 text-center">
-              <p class="text-sm text-ink-500">{{ t('catalog.empty') }}</p>
+        <nx-velo-de-carga [activo]="listado.deOtraBusqueda()">
+          @if (vista() === 'grid') {
+            <nx-cuadricula-productos [productos]="productos()" [cargando]="cargando()" />
+          } @else {
+            @if (productos().length === 0 && !cargando()) {
+              <div class="card p-10 text-center">
+                <p class="text-sm text-ink-500">{{ t('catalog.empty') }}</p>
+              </div>
+            }
+            <!-- Cinco píxeles exactos entre filas: con «space-y-*» la escala de Tailwind no da ese
+                 valor en la raíz de 15 px de esta aplicación, así que va escrito. -->
+            <div class="space-y-[5px]">
+              @for (producto of productos(); track producto.id) {
+                <nx-fila-listado [producto]="producto" />
+              }
             </div>
           }
-          <!-- Cinco píxeles exactos entre filas: con «space-y-*» la escala de Tailwind no da ese
-               valor en la raíz de 15 px de esta aplicación, así que va escrito. -->
-          <div class="space-y-[5px]">
-            @for (producto of productos(); track producto.id) {
-              <nx-fila-listado [producto]="producto" />
-            }
-          </div>
-        }
+        </nx-velo-de-carga>
       </div>
 
       @if (hayMas()) {
@@ -238,7 +242,7 @@ let barajaDeLaVisita: number | null = null;
             {{ cargando() ? t('common.loading') : t('catalog.load_more') }}
           </button>
         </div>
-      } @else if (productos().length > 0) {
+      } @else if (productos().length > 0 && !cargando()) {
         <div class="text-center text-[12px] text-ink-400 py-3">{{ t('catalog.end_of_list') }}</div>
       }
     </div>
@@ -253,7 +257,7 @@ export class ListadoPage {
   private readonly almacen = inject(ALMACEN_LOCAL);
   private readonly favoritos = inject(AlternaFavorito);
   private readonly plataforma = inject(Plataforma);
-  private readonly listado = inject(ListadoStore);
+  protected readonly listado = inject(ListadoStore);
 
   protected readonly sesion = inject(SesionActual);
   protected readonly t = inject(TraduccionService).t;
@@ -501,8 +505,11 @@ export class ListadoPage {
       await this.busca.refrescaLaReferencia();
     } finally {
       // Aunque la referencia falle, se pide la primera página: `pide` reactiva cargando y su `finally`
-      // lo apaga, así el contador nunca se queda colgado en «…».
-      await this.pide(0, huella);
+      // lo apaga, así el contador nunca se queda colgado en «…». Si entre tanto se ha puesto otro filtro,
+      // esta búsqueda ya no le importa a nadie: la nueva lleva su propia petición.
+      if (this.listado.esLaDe(huella)) {
+        await this.pide(0, huella);
+      }
     }
   }
 
@@ -519,9 +526,15 @@ export class ListadoPage {
       // descarta en el estado en vez de colarse bajo el filtro nuevo.
       if (resultado.ok) {
         this.listado.guarda(huella, resultado.valor);
+      } else {
+        this.listado.descartaLoAnterior(huella);
       }
     } finally {
-      this.cargando.set(false);
+      // Solo la búsqueda vigente apaga el aviso: con dos filtros seguidos, la primera respuesta lo quitaba
+      // cuando la buena seguía en camino.
+      if (this.listado.esLaDe(huella)) {
+        this.cargando.set(false);
+      }
     }
   }
 

@@ -25,6 +25,7 @@ import {
   ConsultaTarifasDeTransportista,
   RefrescaTarifasDeTransportista,
 } from '../../../application/logistica/use-case/configura-logistica.use-case';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /**
  * Lo que cuesta cada canal del transportista en cada destino.
@@ -43,7 +44,7 @@ import {
  */
 @Component({
   selector: 'nx-tarifas-de-transportista-page',
-  imports: [FaIconComponent, BarraFiltros, FiltroDesplegable],
+  imports: [Cargando, FaIconComponent, BarraFiltros, FiltroDesplegable],
   template: `
     <div class="space-y-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -122,7 +123,7 @@ import {
       }
 
       @if (cargando()) {
-        <p class="text-sm text-ink-500">{{ t('common.loading') }}</p>
+        <nx-cargando />
       } @else if (grupos().length === 0) {
         <div class="card p-8 text-center text-sm text-ink-500">
           {{ t('admin.carrier_rates.empty') }}

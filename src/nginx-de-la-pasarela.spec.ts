@@ -48,4 +48,20 @@ describe('la pasarela nginx del escaparate', () => {
   it('no guarda en caché ninguna respuesta del backend', () => {
     expect(PASARELA).not.toMatch(/\bproxy_cache(?!_bypass)\b/);
   });
+
+  /** 213 de 220 trozos salían sin caché larga porque la regla solo admitía huellas en mayúsculas. */
+  it('guarda un año todo fichero con huella, y ninguno que solo lo parezca', () => {
+    const regla = BLOQUES.find((b) => b.ruta.includes('chunk-'));
+    const patron = new RegExp(regla!.ruta.replace(/^~ "|"$/g, ''));
+
+    for (const fichero of ['/chunk-CqBbt30F.js', '/chunk-a_b-c0Z9.js', '/main-ABCD1234.js', '/media/letra-ABCD1234.woff2']) {
+      expect(patron.test(fichero), fichero).toBe(true);
+    }
+    for (const fichero of ['/email-tracking.js', '/media/chunk-CqBbt30F.js', '/chunk-corto.js', '/index.html']) {
+      expect(patron.test(fichero), fichero).toBe(false);
+    }
+    // Uno que ya no existe no puede quedarse un año en el borde: la tabla solo da caché larga al 200.
+    expect(regla!.cuerpo).toMatch(/add_header Cache-Control \$\w+/);
+    expect(PASARELA).toMatch(/default "no-store";/);
+  });
 });

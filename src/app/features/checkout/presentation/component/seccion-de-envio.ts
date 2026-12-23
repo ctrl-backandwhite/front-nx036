@@ -7,6 +7,7 @@ import { PaisPermitido } from '@ds/component/pais/selector-pais';
 import { Provincia } from '@ds/component/provincia/selector-provincia';
 import { DireccionDeEnvio, DireccionGuardada } from '../../domain/model/pedido';
 import { CamposDeDireccion, DireccionEditable } from './campos-de-direccion';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /** El valor con el que se elige «escribir una dirección nueva» en el grupo de opciones. */
 export const OPCION_NUEVA = 'NUEVA';
@@ -23,7 +24,7 @@ export const OPCION_NUEVA = 'NUEVA';
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-seccion-de-envio',
-  imports: [RouterLink, FaIconComponent, CamposDeDireccion],
+  imports: [Cargando, RouterLink, FaIconComponent, CamposDeDireccion],
   template: `
     <section class="card p-5 space-y-3">
       <div class="flex items-center gap-2 text-sm font-medium">
@@ -31,10 +32,7 @@ export const OPCION_NUEVA = 'NUEVA';
       </div>
 
       @if (!resueltas()) {
-        <div class="text-xs text-ink-500 py-3 flex items-center gap-2">
-          <span class="inline-block w-3 h-3 rounded-full bg-brand-500 animate-pulse"></span>
-          {{ t('common.loading') }}…
-        </div>
+        <nx-cargando [compacto]="true" />
       }
 
       @if (direcciones().length > 0) {

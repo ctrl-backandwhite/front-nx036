@@ -21,7 +21,7 @@ export const rutas: Routes = [
       {
         path: 'profile',
         canActivate: [exigeSesion],
-        data: { privada: true },
+        data: { precarga: 'sesion', privada: true },
         loadComponent: () => import('./page/perfil.page').then((m) => m.PerfilPage),
       },
       {

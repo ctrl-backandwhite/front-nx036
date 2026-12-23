@@ -10,6 +10,7 @@ import { PromocionesHttpAdapter } from './promociones-http.adapter';
 import { AnaliticaHttpAdapter } from './analitica-http.adapter';
 import { EdicionDeFichaHttpAdapter } from './edicion-de-ficha-http.adapter';
 import { CestaHttpAdapter } from './cesta-http.adapter';
+import { CESTA_DE_LA_CUENTA_PORT } from '@features/cart/domain/port/carrito-compartido.port';
 import { CRITERIO_VACIO, GRUPO_DEL_CARRITO } from '../domain/model/criterio-de-busqueda';
 
 const BASE = 'http://api.test';
@@ -22,7 +23,7 @@ const BASE = 'http://api.test';
  */
 const cedeElTurno = (): Promise<void> => new Promise((sigue) => setTimeout(sigue, 0));
 
-function monta(): HttpTestingController {
+function monta(enMemoria: readonly string[] | null = null): HttpTestingController {
   // Cada bloque estrena su módulo: sin este reinicio, el segundo `describe` se encuentra el inyector
   // del primero ya construido y Angular se niega a reconfigurarlo.
   TestBed.resetTestingModule();
@@ -38,6 +39,7 @@ function monta(): HttpTestingController {
       PromocionesHttpAdapter,
       AnaliticaHttpAdapter,
       CestaHttpAdapter,
+      { provide: CESTA_DE_LA_CUENTA_PORT, useValue: { productosDeLaCuenta: () => enMemoria } },
     ],
   });
   return TestBed.inject(HttpTestingController);
@@ -326,6 +328,17 @@ describe('CestaHttpAdapter', () => {
     ]);
     const resultado = await promesa;
     expect(resultado.ok && resultado.valor).toEqual(['a', 'b']);
+  });
+
+  /** Pedirla otra vez retrasaba cada filtro un viaje entero al servidor. */
+  it('con la cesta de la cuenta ya en memoria no la vuelve a pedir', async () => {
+    http = monta(['b', 'a', 'b']);
+    const conProductos = await TestBed.inject(CestaHttpAdapter).productosQueLleva();
+    expect(conProductos.ok && conProductos.valor).toEqual(['a', 'b']);
+
+    http = monta([]);
+    const vacia = await TestBed.inject(CestaHttpAdapter).productosQueLleva();
+    expect(vacia.ok && vacia.valor).toEqual([]);
   });
 
   /**

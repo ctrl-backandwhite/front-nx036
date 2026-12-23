@@ -5,6 +5,7 @@ import { ProductoAnadible, ResultadoAlAnadir } from '../../domain/model/producto
 import {
   AnadirAlCarritoPort,
   CarritoCompartidoPort,
+  CestaDeLaCuentaPort,
 } from '../../domain/port/carrito-compartido.port';
 import { CarritoStore } from './carrito.store';
 import { AnadeAlCarrito } from '../use-case/anade-al-carrito.use-case';
@@ -24,7 +25,7 @@ import { VaciaElCarrito } from '../use-case/vacia-el-carrito.use-case';
  * puede siquiera ver esta capa, y con razón.
  */
 @Injectable()
-export class CarritoCompartido implements CarritoCompartidoPort, AnadirAlCarritoPort {
+export class CarritoCompartido implements CarritoCompartidoPort, AnadirAlCarritoPort, CestaDeLaCuentaPort {
   private readonly estado = inject(CarritoStore);
   private readonly anadeUso = inject(AnadeAlCarrito);
   private readonly cambiaCantidadUso = inject(CambiaLaCantidad);
@@ -36,6 +37,10 @@ export class CarritoCompartido implements CarritoCompartidoPort, AnadirAlCarrito
 
   unidadesDelProducto(productId: string): number {
     return unidadesDelProducto(this.estado.lineas(), productId);
+  }
+
+  productosDeLaCuenta(): readonly string[] | null {
+    return this.estado.cestaDeLaCuenta() ? this.estado.lineas().map((linea) => linea.productId) : null;
   }
 
   anade(producto: ProductoAnadible): Promise<ResultadoAlAnadir> {

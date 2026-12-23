@@ -18,6 +18,7 @@ import {
   ResuelveIncidencia,
 } from '../../../application/logistica/use-case/gestiona-incidencias.use-case';
 import { Paginacion } from '../component/paginacion';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /** Cuántas filas por página. */
 const POR_PAGINA = 25;
@@ -34,7 +35,7 @@ const POR_PAGINA = 25;
  */
 @Component({
   selector: 'nx-incidencias-de-envio-page',
-  imports: [FaIconComponent, FormField, Paginacion, RouterLink],
+  imports: [Cargando, FaIconComponent, FormField, Paginacion, RouterLink],
   template: `
     <div class="space-y-5">
       <div class="flex items-start justify-between flex-wrap gap-3">
@@ -169,7 +170,7 @@ const POR_PAGINA = 25;
                     } @else if (!cargando()) {
                       {{ t('admin.incidents.empty') }}
                     } @else {
-                      {{ t('common.loading') }}
+                      <nx-cargando [compacto]="true" />
                     }
                   </td>
                 </tr>

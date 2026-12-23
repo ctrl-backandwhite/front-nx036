@@ -52,13 +52,13 @@ export const rutas: Routes = [
       {
         path: 'favorites',
         canActivate: [exigeSesion],
-        data: { privada: true },
+        data: { precarga: 'sesion', privada: true },
         loadComponent: () => import('./page/favoritos.page').then((m) => m.FavoritosPage),
       },
       {
         path: 'history',
         canActivate: [exigeSesion],
-        data: { privada: true },
+        data: { precarga: 'sesion', privada: true },
         loadComponent: () => import('./page/historial.page').then((m) => m.HistorialPage),
       },
     ],

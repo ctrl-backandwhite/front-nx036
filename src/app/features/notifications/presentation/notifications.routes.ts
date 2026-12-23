@@ -20,7 +20,7 @@ export const rutas: Routes = [
   {
     path: 'notifications',
     canActivate: [exigeSesion],
-    data: { privada: true },
+    data: { precarga: 'sesion', privada: true },
     providers: [proveeNotifications()],
     loadComponent: () => import('./page/buzon.page').then((m) => m.BuzonPage),
   },

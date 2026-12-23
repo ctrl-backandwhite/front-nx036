@@ -28,6 +28,7 @@ import { CamposDeDireccion } from '../component/campos-de-direccion';
 import { TarjetaDeDireccion } from '../component/tarjeta-de-direccion';
 import { CuentaStore } from '../../application/state/cuenta.store';
 import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-case';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /**
  * La página dedicada a las direcciones de envío.
@@ -45,7 +46,7 @@ import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-c
  */
 @Component({
   selector: 'nx-direcciones',
-  imports: [RouterLink, FaIconComponent, CamposDeDireccion, TarjetaDeDireccion, FormField],
+  imports: [Cargando, RouterLink, FaIconComponent, CamposDeDireccion, TarjetaDeDireccion, FormField],
   template: `
     <div class="max-w-4xl mx-auto space-y-5">
       <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -87,7 +88,7 @@ import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-c
       }
 
       @if (almacen.cargando()) {
-        <p class="text-sm text-ink-500">{{ t('common.loading') }}…</p>
+        <nx-cargando />
       }
 
       @if (almacen.vacio() && !formularioAbierto()) {

@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, expect, it } from 'vitest';
 import { APP_CONFIG } from '@core/config/app-config';
+import { CESTA_DE_LA_CUENTA_PORT } from '@features/cart/domain/port/carrito-compartido.port';
 import { proveeCatalogo } from './catalog.providers';
 import { CATALOGO_PORT, PORTADA_PORT, TAXONOMIA_PORT } from './domain/port/catalogo.port';
 import { FAVORITOS_PORT } from './domain/port/favoritos.port';
@@ -30,6 +31,8 @@ describe('proveeCatalogo', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: APP_CONFIG, useValue: { apiBase: '', produccion: false } },
+        // Lo pone «cart» en el arranque.
+        { provide: CESTA_DE_LA_CUENTA_PORT, useValue: { productosDeLaCuenta: () => null } },
         proveeCatalogo(),
       ],
     });
@@ -61,6 +64,8 @@ describe('proveeCatalogo', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: APP_CONFIG, useValue: { apiBase: '', produccion: false } },
+        // Lo pone «cart» en el arranque.
+        { provide: CESTA_DE_LA_CUENTA_PORT, useValue: { productosDeLaCuenta: () => null } },
         proveeCatalogo(),
       ],
     });

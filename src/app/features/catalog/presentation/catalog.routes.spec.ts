@@ -48,11 +48,12 @@ describe('rutas de catálogo', () => {
     }
   });
 
-  /** El listado y la ficha son las dos rutas que más se visitan: su código se adelanta de fondo. */
-  it('marca para precarga las dos rutas que más se visitan', () => {
+  /** El listado y la ficha se adelantan a todo el mundo; lo del menú de la cuenta, solo a quien ha entrado. */
+  it('marca para precarga las rutas que más se visitan', () => {
     expect(pantalla('catalog')?.data?.['precarga']).toBe(true);
     expect(pantalla('catalog/:slug')?.data?.['precarga']).toBe(true);
-    expect(pantalla('favorites')?.data?.['precarga']).toBeUndefined();
+    expect(pantalla('favorites')?.data?.['precarga']).toBe('sesion');
+    expect(pantalla('history')?.data?.['precarga']).toBe('sesion');
   });
 });
 

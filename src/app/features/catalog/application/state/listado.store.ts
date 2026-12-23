@@ -23,6 +23,7 @@ export class ListadoStore {
   private readonly _paginasPedidas = signal(0);
   private readonly _total = signal(0);
   private readonly _totalDePaginas = signal(0);
+  private readonly _deOtraBusqueda = signal(false);
 
   readonly productos = this._productos.asReadonly();
   /** Cuántas páginas hay ya traídas. La siguiente que pedir es exactamente este número. */
@@ -30,15 +31,26 @@ export class ListadoStore {
   readonly total = this._total.asReadonly();
   readonly hayMas = computed(() => this._paginasPedidas() < this._totalDePaginas());
 
-  /** ¿Lo guardado sirve para esta búsqueda? Solo si es la misma y hay algo que enseñar. */
-  sirve(huella: string): boolean {
-    return this._huella() === huella && this._productos().length > 0;
+  /**
+   * Lo que hay en `productos` es de la búsqueda ANTERIOR: se conserva a la vista, atenuado, mientras llega la nueva.
+   * Vaciar la pantalla en cada filtro la hacía saltar y no decía que algo estuviera pasando.
+   */
+  readonly deOtraBusqueda = this._deOtraBusqueda.asReadonly();
+
+  /** ¿Es esta la búsqueda que se está llenando? Lo que conteste a otra ya no le importa a nadie. */
+  esLaDe(huella: string): boolean {
+    return this._huella() === huella;
   }
 
-  /** Tira lo guardado y anota para qué búsqueda se va a llenar. */
+  /** ¿Lo guardado sirve para esta búsqueda? Solo si es la misma y hay algo que enseñar. */
+  sirve(huella: string): boolean {
+    return this.esLaDe(huella) && !this._deOtraBusqueda() && this._productos().length > 0;
+  }
+
+  /** Anota para qué búsqueda se va a llenar. Lo anterior sigue a la vista, pero ya no cuenta como resultado. */
   empieza(huella: string): void {
     this._huella.set(huella);
-    this._productos.set([]);
+    this._deOtraBusqueda.set(this._productos().length > 0);
     this._paginasPedidas.set(0);
     this._total.set(0);
     this._totalDePaginas.set(0);
@@ -54,12 +66,22 @@ export class ListadoStore {
    * sobreviviera a la navegación esto se corregía solo al remontar; ahora no.
    */
   guarda(huella: string, datos: PaginaDeProductos): void {
-    if (this._huella() !== huella) {
+    if (!this.esLaDe(huella)) {
       return;
     }
-    this._productos.update((previos) => [...previos, ...datos.items]);
+    const previos = this._deOtraBusqueda() ? [] : this._productos();
+    this._deOtraBusqueda.set(false);
+    this._productos.set([...previos, ...datos.items]);
     this._paginasPedidas.update((cuantas) => cuantas + 1);
     this._total.set(datos.total);
     this._totalDePaginas.set(datos.totalDePaginas);
+  }
+
+  /** La búsqueda ha fallado: lo de la anterior se retira, para que no pase por el resultado del filtro nuevo. */
+  descartaLoAnterior(huella: string): void {
+    if (this.esLaDe(huella) && this._deOtraBusqueda()) {
+      this._productos.set([]);
+      this._deOtraBusqueda.set(false);
+    }
   }
 }

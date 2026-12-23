@@ -1,3 +1,4 @@
+import { coincideSiEmpiezaPor } from '@core/navigation/seccion.guard';
 import { Routes } from '@angular/router';
 import { coincideSiTieneRol, exigeRol } from '@core/auth/sesion.guard';
 import { proveeAdminGestion } from '../gestion.providers';
@@ -67,14 +68,47 @@ export const rutas: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'orders' },
   {
     path: '',
+    canMatch: [
+      coincideSiEmpiezaPor(
+        'catalog',
+        'categories',
+        'suppliers',
+        'product-groups',
+        'declaration-groups',
+        'productos',
+        'products',
+        'categorias',
+        'proveedores',
+      ),
+    ],
+    data: { precarga: 'panel' },
     loadChildren: () => import('./catalogo/catalogo.routes').then((m) => m.rutas),
   },
   {
     path: '',
+    canMatch: [
+      coincideSiEmpiezaPor(
+        'orders',
+        'ordenes',
+        'shipment-incidents',
+        'purchases',
+        'carrier-rates',
+        'carrier-coverage',
+        'carrier-limits',
+        'warehouses',
+        'compliance',
+        'taxes',
+        'operators',
+        'operator',
+      ),
+    ],
+    data: { precarga: 'panel' },
     loadChildren: () => import('./logistica/logistica.routes').then((m) => m.rutas),
   },
   {
+    // La última no lleva lista: si no es de las anteriores, es suya o no existe.
     path: '',
+    data: { precarga: 'panel' },
     loadChildren: () => import('./gestion/gestion.routes').then((m) => m.rutas),
   },
 ];

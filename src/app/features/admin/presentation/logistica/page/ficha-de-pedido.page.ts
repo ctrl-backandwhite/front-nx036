@@ -43,6 +43,7 @@ import { DeclaracionesDelTransportista } from '../component/declaraciones-del-tr
 import { InsigniaEstado } from '../component/insignia-estado';
 import { RastroDelEnvio } from '../component/rastro-del-envio';
 import { ResumenDePedido } from '../component/resumen-de-pedido';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /** El sufijo del aviso de cada acción: el diccionario los guarda en pasado. */
 const SUFIJO_DE_AVISO: Readonly<Record<AccionSobrePedido, string>> = {
@@ -64,6 +65,7 @@ const SUFIJO_DE_AVISO: Readonly<Record<AccionSobrePedido, string>> = {
 @Component({
   selector: 'nx-ficha-de-pedido-page',
   imports: [
+    Cargando,
     RouterLink,
     FaIconComponent,
     LupaImagen,
@@ -113,7 +115,7 @@ const SUFIJO_DE_AVISO: Readonly<Record<AccionSobrePedido, string>> = {
       </div>
 
       @if (cargando()) {
-        <div class="text-ink-500 text-sm">{{ t('common.loading') }}</div>
+        <nx-cargando />
       } @else if (pedido(); as p) {
         @if (envio(); as rastro) {
           <nx-rastro-del-envio

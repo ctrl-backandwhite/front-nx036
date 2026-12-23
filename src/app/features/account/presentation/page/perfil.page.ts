@@ -20,6 +20,7 @@ import { SeguridadDeLaCuenta } from '../component/seguridad-de-la-cuenta';
 import { SelectorDePlan } from '../component/selector-de-plan';
 import { ZonaDePeligro } from '../component/zona-de-peligro';
 import { RecuperaCuenta } from '../../application/use-case/recupera-cuenta.use-case';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /** Las secciones del perfil, en orden lógico: identidad → seguridad → envío → pago → plan → baja. */
 type Seccion = 'personal' | 'security' | 'addresses' | 'payment' | 'plan' | 'danger';
@@ -73,6 +74,7 @@ const MENU: readonly EntradaDeMenu[] = MENU_COMPLETO.filter(
 @Component({
   selector: 'nx-perfil',
   imports: [
+    Cargando,
     FaIconComponent,
     DatosPersonales,
     SeguridadDeLaCuenta,
@@ -90,7 +92,7 @@ const MENU: readonly EntradaDeMenu[] = MENU_COMPLETO.filter(
       </header>
 
       @if (!cuenta.hayTitular()) {
-        <p class="text-sm">{{ t('common.loading') }}</p>
+        <nx-cargando />
       } @else {
         <div class="grid grid-cols-1 gap-6 items-stretch lg:grid-cols-[240px_minmax(0,1fr)] lg:h-[calc(100vh-13rem)]">
           <!-- El menú se ajusta a su contenido y queda arriba: estirado a la altura fija quedaría enorme. -->
