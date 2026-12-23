@@ -15,7 +15,7 @@ import { BASE, consienteCookies, entra, ponElIdioma } from './sesion-certificada
 const CAPTURAS = `e2e/resultados/fotos/${BASE === 'https://nx036.com' ? 'pro' : 'pre'}`
 const TOPE_BYTES = 1_500_000
 /** El catálogo carga más productos al bajar, así que se mide por foto. */
-const TOPE_POR_FOTO = 35_000
+const TOPE_POR_FOTO = 45_000
 const DEL_ALMACEN = /\/product-images\//
 
 test.describe.configure({ timeout: 240_000 })

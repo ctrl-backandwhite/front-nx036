@@ -17,16 +17,17 @@ import { aceptaCookies, BASE, consienteCookies, entra, ponElIdioma } from './ses
  *   ENVÍO      hay un importe y no es cero.
  */
 
-/** Tipos oficiales, en puntos básicos. Si uno cambia en origen, esta prueba lo caza. */
+/**
+ * Solo destinos a los que se envía de verdad: Chile, Japón y Estados Unidos se apagaron el 8-dic-2026.
+ * Tipos oficiales, en puntos básicos. Si uno cambia en origen, esta prueba lo caza.
+ */
 const PAISES: { codigo: string; nombre: string; ivaBps: number; ue: boolean; cp: string; ciudad: string }[] = [
   { codigo: 'ES', nombre: 'España', ivaBps: 2100, ue: true, cp: '28001', ciudad: 'Madrid' },
   { codigo: 'DE', nombre: 'Alemania', ivaBps: 1900, ue: true, cp: '10115', ciudad: 'Berlín' },
   { codigo: 'HU', nombre: 'Hungría', ivaBps: 2700, ue: true, cp: '1011', ciudad: 'Budapest' },
   { codigo: 'LU', nombre: 'Luxemburgo', ivaBps: 1700, ue: true, cp: '1111', ciudad: 'Luxemburgo' },
   { codigo: 'MT', nombre: 'Malta', ivaBps: 1800, ue: true, cp: 'VLT 1117', ciudad: 'La Valeta' },
-  { codigo: 'CL', nombre: 'Chile', ivaBps: 1900, ue: false, cp: '8320000', ciudad: 'Santiago' },
-  { codigo: 'US', nombre: 'Estados Unidos', ivaBps: 0, ue: false, cp: '10001', ciudad: 'Nueva York' },
-  { codigo: 'JP', nombre: 'Japón', ivaBps: 1000, ue: false, cp: '1000001', ciudad: 'Tokio' },
+  { codigo: 'MX', nombre: 'México', ivaBps: 1600, ue: false, cp: '06000', ciudad: 'Ciudad de México' },
 ]
 
 /** Los importes se pintan como «1.234,56 €»: punto de millar y coma decimal. */
@@ -59,7 +60,7 @@ async function importeDe(page: Page, testid: string): Promise<number> {
 async function llenaLaCesta(page: Page) {
   // La cesta se VACÍA antes: es de la cuenta, no de la prueba, y cada caso añadía una unidad sobre
   // las de todos los anteriores. El 19-nov-2026 llevaba 30 unidades y 158 USD tras un día de tandas,
-  // por encima del tope de valor de Chile, y Chile respondía «envío no disponible» —lo correcto—
+  // por encima del tope de valor de Chile (destino apagado después), y Chile respondía «envío no disponible» —lo correcto—
   // mientras la prueba acusaba al checkout de no cobrar el IVA.
   const cabeceras = await cabecerasDeSesion(page)
   expect(cabeceras, 'no hay sesión: ¿falló el acceso?').toBeTruthy()
@@ -145,12 +146,8 @@ test.describe('Envío e impuestos por país', () => {
         expect(await arancel.count(), `${p.nombre} NO es UE y no debe cobrar arancel de la UE`).toBe(0)
       }
 
-      // IVA: o no se cobra, o cuadra con el tipo del país.
+      // IVA: cuadra con el tipo del país.
       const filaIva = page.getByTestId('desglose-iva')
-      if (p.ivaBps === 0) {
-        expect(await filaIva.count(), `${p.nombre} no tiene tipo configurado`).toBe(0)
-        return
-      }
       await expect(filaIva, `${p.nombre} debe cobrar IVA`).toBeVisible()
       const iva = await importeDe(page, 'desglose-iva')
       expect(iva, 'el IVA no puede ser cero donde hay tipo').toBeGreaterThan(0)
