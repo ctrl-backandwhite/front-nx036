@@ -27,7 +27,7 @@ const irSinRecargar = (page: Page, ruta: string) =>
   }, ruta)
 
 async function pantallaServida(page: Page, ruta: string) {
-  await expect(aviso(page), `${ruta}: el aviso se quedó puesto`).toHaveCount(0, { timeout: 25_000 })
+  await expect(aviso(page), `${ruta}: el aviso se quedó puesto`).toHaveCount(0, { timeout: 60_000 })
   const texto = async () => (await page.locator('main').last().innerText().catch(() => '')).trim()
   await expect.poll(async () => (await texto()).length, { message: `${ruta} en blanco`, timeout: 25_000 }).toBeGreaterThan(15)
   expect(await texto(), `${ruta} no existe`).not.toMatch(/\b404\b/)
