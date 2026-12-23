@@ -112,6 +112,7 @@ const CIERRE_MS = 500;
                     <a [routerLink]="['/catalog', linea.slug]" class="shrink-0" (click)="cierra()">
                       <nx-imagen-segura
                         [src]="linea.imagen"
+                        [ancho]="64"
                         [alt]="linea.titulo"
                         clase="w-16 h-16 rounded-md object-cover"
                         claseMarcador="w-16 h-16 rounded-md"
@@ -200,6 +201,7 @@ const CIERRE_MS = 500;
                       <a [routerLink]="['/catalog', linea.slug]" class="shrink-0" (click)="cierra()">
                         <nx-imagen-segura
                           [src]="linea.imagen"
+                          [ancho]="64"
                           [alt]="linea.titulo"
                           clase="w-10 h-10 rounded object-cover"
                           claseMarcador="w-10 h-10 rounded"

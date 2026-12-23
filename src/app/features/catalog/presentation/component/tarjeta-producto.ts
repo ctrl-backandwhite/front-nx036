@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
 import { ElementRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -47,7 +46,6 @@ const CONFIRMACION_MS = 1400;
   selector: 'nx-tarjeta-producto',
   imports: [
     RouterLink,
-    NgOptimizedImage,
     FaIconComponent,
     ImagenSegura,
     EtiquetaPrecio,
@@ -59,31 +57,17 @@ const CONFIRMACION_MS = 1400;
       class="card card-hover overflow-hidden group focus-ring"
     >
       <div class="relative">
-        <!--
-          Las primeras tarjetas del listado son lo que decide cuándo se ve algo útil, así que su foto
-          va con «priority»: se pide de inmediato, sin esperar a que el navegador la descubra. Las
-          demás siguen por la imagen con red, que es la que sabe recuperarse de un enlace roto — y a
-          la que no se le pone prioridad, porque competiría con la que sí importa.
-        -->
-        @if (prioritaria() && producto().imagenPrincipal; as foto) {
-          <div class="relative aspect-square w-full">
-            <img
-              [ngSrc]="foto"
-              fill
-              priority
-              [alt]="producto().titulo"
-              class="object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-          </div>
-        } @else {
-          <nx-imagen-segura
-            [src]="producto().imagenPrincipal"
-            [class.opacity-60]="agotado()"
-            [alt]="producto().titulo"
-            clase="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            claseMarcador="aspect-square w-full"
-          />
-        }
+        <!-- Las primeras tarjetas del listado deciden cuándo se ve algo útil: su foto se pide de inmediato. A las demás
+             no se les pone prioridad, porque competirían con las que sí importan. -->
+        <nx-imagen-segura
+          [src]="producto().imagenPrincipal"
+          [ancho]="300"
+          [prioritaria]="prioritaria()"
+          [class.opacity-60]="agotado()"
+          [alt]="producto().titulo"
+          clase="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          claseMarcador="aspect-square w-full"
+        />
 
         <!--
           MARCA DE AGUA sobre la foto cuando el producto está agotado.

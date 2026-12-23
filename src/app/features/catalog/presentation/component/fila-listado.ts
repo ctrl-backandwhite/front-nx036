@@ -33,6 +33,7 @@ import { ResumenDeProducto } from '../../domain/model/producto';
     >
       <nx-imagen-segura
         [src]="producto().imagenPrincipal"
+        [ancho]="128"
         [alt]="producto().titulo"
         clase="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 object-cover rounded-lg shrink-0"
         claseMarcador="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-lg shrink-0"

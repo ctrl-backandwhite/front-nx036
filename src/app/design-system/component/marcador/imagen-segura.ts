@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, input, linkedSignal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition, faImage } from '@fortawesome/free-solid-svg-icons';
+import { fotosReducidas } from '@shared/media/foto-reducida';
 
 /**
  * Reintentos ante fallos TRANSITORIOS de carga (por ejemplo latencia o pérdida de paquetes en el borde):
@@ -34,10 +35,15 @@ const SERVICIOS_DE_RELLENO =
         <fa-icon [icon]="icono()" class="text-2xl" />
       </div>
     } @else {
+      <!-- «src» va el ÚLTIMO y como atributo: con él delante, el navegador empieza a bajar la foto original antes de
+           saber que hay una reducida. Como propiedad, Angular lo escribe antes que los atributos, esté donde esté. -->
       <img
-        [src]="direccionFinal()"
+        [attr.loading]="prioritaria() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="prioritaria() ? 'high' : null"
+        [attr.sizes]="reducidas() ? medida() : null"
+        [attr.srcset]="reducidas()"
+        [attr.src]="direccionFinal()"
         [alt]="alt()"
-        loading="lazy"
         referrerpolicy="no-referrer"
         [class]="clase()"
         (error)="alFallar()"
@@ -51,6 +57,13 @@ export class ImagenSegura {
   readonly clase = input('');
   readonly claseMarcador = input('');
   readonly icono = input<IconDefinition>(faImage);
+  /**
+   * Ancho aproximado en píxeles al que se ve. Con él se pide una versión reducida; sin él, la original, que es lo que
+   * necesita una foto que se amplía.
+   */
+  readonly ancho = input<number>();
+  /** Para las pocas fotos que deciden cuándo se ve algo útil: se piden de inmediato y por delante. */
+  readonly prioritaria = input(false);
 
   private readonly destruccion = inject(DestroyRef);
 
@@ -67,6 +80,21 @@ export class ImagenSegura {
     source: () => this.src(),
     computation: () => 0,
   });
+
+  /** Si la reducida falla —el servicio está caído— se enseña la original sin esperar ni gastar un reintento. */
+  private readonly sinReducida = linkedSignal<string | null | undefined, boolean>({
+    source: () => this.src(),
+    computation: () => false,
+  });
+
+  protected readonly reducidas = computed(() =>
+    this.ancho() && !this.sinReducida() ? fotosReducidas(this.src()) : null,
+  );
+
+  /** `auto` usa el ancho real de la foto en pantalla, pero solo vale con carga diferida; el número es la reserva. */
+  protected readonly medida = computed(() =>
+    this.prioritaria() ? `${this.ancho()}px` : `auto, ${this.ancho()}px`,
+  );
 
   private temporizador: ReturnType<typeof setTimeout> | undefined;
 
@@ -99,6 +127,10 @@ export class ImagenSegura {
   });
 
   protected alFallar(): void {
+    if (this.reducidas()) {
+      this.sinReducida.set(true);
+      return;
+    }
     const intento = this.intento();
     if (intento >= MAX_REINTENTOS) {
       this.fallida.set(true);

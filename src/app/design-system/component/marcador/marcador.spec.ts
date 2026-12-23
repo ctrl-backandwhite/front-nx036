@@ -37,6 +37,52 @@ describe('ImagenSegura', () => {
     expect(screen.getByRole('img', { name: 'Gorro de lana' }).tagName).not.toBe('IMG');
   });
 
+  describe('con ancho conocido', () => {
+    const foto = `https://img.nx036.com/product-images/media/65/${'a1'.repeat(32)}.webp`;
+
+    it('ofrece la versión reducida y la pide antes que la original', async () => {
+      await render(ImagenSegura, { inputs: { src: foto, alt: 'Gorro', ancho: 300 } });
+
+      const imagen = screen.getByRole('img', { name: 'Gorro' });
+      expect(imagen.getAttribute('srcset')).toContain('/mini/320/');
+      expect(imagen).toHaveAttribute('sizes', 'auto, 300px');
+      const orden = imagen.getAttributeNames();
+      // Al revés, el navegador empezaría a bajar la original: es justo el peso que se quiere ahorrar.
+      expect(orden.indexOf('srcset')).toBeLessThan(orden.indexOf('src'));
+      expect(orden.indexOf('loading')).toBeLessThan(orden.indexOf('src'));
+    });
+
+    it('si la reducida falla, enseña la original sin esperar', async () => {
+      const { fixture } = await render(ImagenSegura, {
+        inputs: { src: foto, alt: 'Gorro', ancho: 300 },
+      });
+
+      fireEvent.error(screen.getByRole('img', { name: 'Gorro' }));
+      fixture.detectChanges();
+
+      const imagen = screen.getByRole('img', { name: 'Gorro' });
+      expect(imagen).not.toHaveAttribute('srcset');
+      expect(imagen).toHaveAttribute('src', foto);
+    });
+
+    it('la prioritaria se pide ya, sin carga diferida', async () => {
+      await render(ImagenSegura, {
+        inputs: { src: foto, alt: 'Gorro', ancho: 300, prioritaria: true },
+      });
+
+      const imagen = screen.getByRole('img', { name: 'Gorro' });
+      expect(imagen).toHaveAttribute('loading', 'eager');
+      expect(imagen).toHaveAttribute('fetchpriority', 'high');
+      expect(imagen).toHaveAttribute('sizes', '300px');
+    });
+
+    it('sin ancho se queda con la original', async () => {
+      await render(ImagenSegura, { inputs: { src: foto, alt: 'Gorro' } });
+
+      expect(screen.getByRole('img', { name: 'Gorro' })).not.toHaveAttribute('srcset');
+    });
+  });
+
   it('aguanta dos fallos antes de rendirse al marcador', async () => {
     vi.useFakeTimers();
     try {

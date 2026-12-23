@@ -55,6 +55,7 @@ const PASO_PX = 360;
                 <figure class="aspect-square bg-base-200">
                   <nx-imagen-segura
                     [src]="producto.imagenPrincipal"
+                    [ancho]="180"
                     [alt]="producto.titulo"
                     clase="w-full h-full object-cover"
                   />

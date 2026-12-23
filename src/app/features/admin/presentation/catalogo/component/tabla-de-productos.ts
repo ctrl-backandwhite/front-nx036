@@ -118,6 +118,7 @@ export interface AccionSobreProducto {
                   >
                     <nx-imagen-segura
                       [src]="producto.imagenPrincipal"
+                      [ancho]="40"
                       [alt]="producto.titulo"
                       clase="w-10 h-10 object-cover rounded"
                       claseMarcador="w-10 h-10 rounded"
