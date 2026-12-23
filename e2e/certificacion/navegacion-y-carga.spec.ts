@@ -83,6 +83,10 @@ test('el panel abre todas las opciones de su menú sin recargar', async ({ page 
 
 test('con la red lenta, cambiar de pantalla avisa y el aviso se quita', async ({ page }, info) => {
   mkdirSync(CAPTURAS, { recursive: true })
+  // Con ahorro de datos no se precarga nada: si no, «Mi cuenta» puede estar ya descargada y no hay de qué avisar.
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } }),
+  )
   await consienteCookies(page)
   await entra(page)
   await ponElIdioma(page, 'es')
