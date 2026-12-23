@@ -96,7 +96,7 @@ test('con la red lenta, cambiar de pantalla avisa y el aviso se quita', async ({
       { name: 'nx036-theme', value: tema === 'dark' ? 'nx036-pastel-dark' : 'nx036-pastel', url: BASE },
     ])
     await page.goto(`${BASE}/`)
-    await page.waitForLoadState('load')
+    await esperaCalma(page) // antes de arrancar, la web aún no atiende el cambio de dirección
     await page.route('**/chunk-*.js', async (r) => {
       await new Promise((sigue) => setTimeout(sigue, 1_200))
       await r.continue().catch(() => undefined)
