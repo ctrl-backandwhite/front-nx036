@@ -31,6 +31,8 @@ import { aceptaCookies, BASE, consienteCookies, entra, ponElIdioma } from './ses
 /** Tarjetas de prueba PUBLICADAS por Stripe. No son tarjetas de nadie. */
 const TARJETA_OK = '4242424242424242'
 const TARJETA_RECHAZADA = '4000000000000002'
+/** Se cobra bien y Stripe le abre una disputa por fraude en el acto. */
+const TARJETA_DISPUTADA = '4000000000000259'
 
 /**
  * Lee un importe venga en el formato que venga.
@@ -290,30 +292,37 @@ test.describe('Cobro con tarjeta (sandbox de Stripe)', () => {
     await preparaElCheckout(page)
   })
 
-  test('tarjeta aceptada — el pedido termina pagado', async ({ page }) => {
-    const total = await totalDelCheckout(page)
-    expect(total.valor, 'el checkout tiene que dar un total').toBeGreaterThan(0)
+  for (const { caso, tarjeta } of [
+    { caso: 'tarjeta aceptada — el pedido termina pagado', tarjeta: TARJETA_OK },
+    // La disputa no deshace nada sola: avisa al responsable, y el pedido sigue pagado hasta que alguien decida.
+    { caso: 'tarjeta que acaba en disputa — el pedido sigue pagado', tarjeta: TARJETA_DISPUTADA },
+  ]) {
+    test(caso, async ({ page }) => {
+      const total = await totalDelCheckout(page)
+      expect(total.valor, 'el checkout tiene que dar un total').toBeGreaterThan(0)
 
-    await vaHastaStripe(page)
-    await apruebaLaSesion(page, total)
-    await pagaCon(page, TARJETA_OK)
+      await vaHastaStripe(page)
+      await apruebaLaSesion(page, total)
+      await pagaCon(page, tarjeta)
 
-    // La vuelta confirma del lado del servidor; el identificador del pedido viaja en la dirección.
-    await page.waitForURL(/\/checkout\/return/, { timeout: 120_000 })
-    const idDePedido = new URL(page.url()).searchParams.get('orderId') ?? ''
-    expect(idDePedido, 'la vuelta no trae el pedido en la dirección').not.toBe('')
+      // La vuelta confirma del lado del servidor; el identificador del pedido viaja en la dirección.
+      await page.waitForURL(/\/checkout\/return/, { timeout: 120_000 })
+      const idDePedido = new URL(page.url()).searchParams.get('orderId') ?? ''
+      expect(idDePedido, 'la vuelta no trae el pedido en la dirección').not.toBe('')
 
-    // El encabezado de nivel 1, no «un encabezado»: el pie de página trae los suyos y la búsqueda
-    // sale ambigua. Y pasa por tres estados —confirmando, confirmado, error—, así que se espera al
-    // definitivo en vez de leer el primero que aparezca, que siempre es «Confirmando tu pago…».
-    const titulo = page.getByRole('heading', { level: 1 })
-    await expect.poll(async () => (await titulo.innerText()).trim(), { timeout: 120_000 })
-      .toMatch(/pago confirmado|payment confirmed|no pudimos|couldn/i)
-    await expect(titulo, 'la tienda no pudo confirmar el pago').toContainText(
-      /pago confirmado|payment confirmed/i)
-    await expect.poll(() => estadoDelPedido(page, idDePedido), { timeout: 60_000 })
-      .toBe('PAID')
-  })
+      // El encabezado de nivel 1, no «un encabezado»: el pie de página trae los suyos y la búsqueda
+      // sale ambigua. Y pasa por tres estados —confirmando, confirmado, error—, así que se espera al
+      // definitivo en vez de leer el primero que aparezca, que siempre es «Confirmando tu pago…».
+      const titulo = page.getByRole('heading', { level: 1 })
+      await expect.poll(async () => (await titulo.innerText()).trim(), { timeout: 120_000 })
+        .toMatch(/pago confirmado|payment confirmed|no pudimos|couldn/i)
+      await expect(titulo, 'la tienda no pudo confirmar el pago').toContainText(
+        /pago confirmado|payment confirmed/i)
+      await expect.poll(() => estadoDelPedido(page, idDePedido), { timeout: 60_000 })
+        .toBe('PAID')
+      console.log(`PEDIDO ${tarjeta.slice(-4)} ${idDePedido}`)
+    })
+  }
 
   test('tarjeta rechazada — el pedido NO se paga y la pasarela lo dice', async ({ page }) => {
     const total = await totalDelCheckout(page)
