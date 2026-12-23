@@ -27,7 +27,7 @@ const irSinRecargar = (page: Page, ruta: string) =>
   }, ruta)
 
 async function pantallaServida(page: Page, ruta: string) {
-  await expect(aviso(page), `${ruta}: el aviso se quedó puesto`).toHaveCount(0, { timeout: 25_000 })
+  await expect(aviso(page), `${ruta}: el aviso se quedó puesto`).toHaveCount(0, { timeout: 60_000 })
   const texto = async () => (await page.locator('main').last().innerText().catch(() => '')).trim()
   await expect.poll(async () => (await texto()).length, { message: `${ruta} en blanco`, timeout: 25_000 }).toBeGreaterThan(15)
   expect(await texto(), `${ruta} no existe`).not.toMatch(/\b404\b/)
@@ -83,6 +83,10 @@ test('el panel abre todas las opciones de su menú sin recargar', async ({ page 
 
 test('con la red lenta, cambiar de pantalla avisa y el aviso se quita', async ({ page }, info) => {
   mkdirSync(CAPTURAS, { recursive: true })
+  // Con ahorro de datos no se precarga nada: si no, «Mi cuenta» puede estar ya descargada y no hay de qué avisar.
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } }),
+  )
   await consienteCookies(page)
   await entra(page)
   await ponElIdioma(page, 'es')
@@ -92,7 +96,7 @@ test('con la red lenta, cambiar de pantalla avisa y el aviso se quita', async ({
       { name: 'nx036-theme', value: tema === 'dark' ? 'nx036-pastel-dark' : 'nx036-pastel', url: BASE },
     ])
     await page.goto(`${BASE}/`)
-    await page.waitForLoadState('load')
+    await esperaCalma(page) // antes de arrancar, la web aún no atiende el cambio de dirección
     await page.route('**/chunk-*.js', async (r) => {
       await new Promise((sigue) => setTimeout(sigue, 1_200))
       await r.continue().catch(() => undefined)

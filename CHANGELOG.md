@@ -4,6 +4,14 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.18] — 2026-12-23
+
+- **La portada y el catálogo pesan mucho menos**: cada tarjeta pide la foto a su tamaño (320, 480 o 640 px, en WebP) en vez de la
+  original, que llegaba a 1,1 MB. También en recomendados, promociones, carrito, pago y la tabla de productos del panel. La
+  galería de la ficha sigue con la foto grande. Si el servicio de fotos falla, se enseña la original.
+- **El mosaico de la cabecera ya no baja 43 fotos originales** solo para el fondo: usa la versión de 320.
+- Las reducidas las da `imgproxy` (`nexadrop-deploy/platform/imagenes/reducidas.yaml`): tiene que estar antes que esta versión.
+
 ## [0.1.0-alpha.17] — 2026-12-23
 
 - **Cambiar de pantalla es más rápido**: abrir una sección ya no descarga antes las rutas de todas las demás («Mi cuenta» eran

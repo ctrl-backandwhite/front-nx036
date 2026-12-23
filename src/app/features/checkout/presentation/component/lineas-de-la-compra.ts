@@ -52,6 +52,7 @@ import { VistaDeValoracion } from '../../application/use-case/valora-la-compra.u
           <li class="py-3 flex gap-3">
             <nx-imagen-segura
               [src]="linea.imagen"
+              [ancho]="56"
               [alt]="linea.titulo"
               clase="w-14 h-14 object-cover rounded"
               claseMarcador="w-14 h-14 rounded"

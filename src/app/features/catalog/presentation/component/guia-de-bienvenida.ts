@@ -110,6 +110,7 @@ const ICONO: Record<Paso, IconDefinition> = {
                   <div class="flex items-center gap-3 py-2 border-b border-base-200 last:border-0">
                     <nx-imagen-segura
                       [src]="producto.imagen"
+                      [ancho]="44"
                       alt=""
                       clase="h-11 w-11 rounded object-cover bg-base-200"
                       claseMarcador="h-11 w-11 rounded"

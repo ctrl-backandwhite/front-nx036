@@ -42,6 +42,7 @@ import { AccionesDeLinea } from '../acciones-de-linea';
                 <div class="flex items-center gap-3">
                   <nx-imagen-segura
                     [src]="linea.imagen"
+                    [ancho]="48"
                     [alt]="linea.titulo"
                     clase="w-12 h-12 rounded object-cover"
                   />
