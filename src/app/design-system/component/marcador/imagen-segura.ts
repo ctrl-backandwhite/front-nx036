@@ -9,6 +9,9 @@ import { fotosReducidas } from '@shared/media/foto-reducida';
  */
 const MAX_REINTENTOS = 2;
 
+/** De aquí en adelante es una tarjeta, no una miniatura de tamaño fijo. */
+const ANCHO_DE_TARJETA = 200;
+
 /**
  * Servicios de imagen de relleno que devuelven una foto con el texto «800 × 800» escrito encima. Se
  * tratan como rotas a propósito: queda más limpio el icono neutro que una imagen con medidas pintadas.
@@ -91,10 +94,14 @@ export class ImagenSegura {
     this.ancho() && !this.sinReducida() ? fotosReducidas(this.src()) : null,
   );
 
-  /** `auto` usa el ancho real de la foto en pantalla, pero solo vale con carga diferida; el número es la reserva. */
-  protected readonly medida = computed(() =>
-    this.prioritaria() ? `${this.ancho()}px` : `auto, ${this.ancho()}px`,
-  );
+  /**
+   * Las tarjetas ocupan media pantalla en el móvil. No se usa `sizes="auto"`: en una foto recién creada el navegador aún
+   * no sabe su ancho y pedía la de 640 después de haber bajado la de 320.
+   */
+  protected readonly medida = computed(() => {
+    const ancho = this.ancho() ?? 0;
+    return ancho >= ANCHO_DE_TARJETA ? `(max-width: 639px) 46vw, ${ancho}px` : `${ancho}px`;
+  });
 
   private temporizador: ReturnType<typeof setTimeout> | undefined;
 

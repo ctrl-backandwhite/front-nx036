@@ -61,7 +61,7 @@ const CONFIRMACION_MS = 1400;
              no se les pone prioridad, porque competirían con las que sí importan. -->
         <nx-imagen-segura
           [src]="producto().imagenPrincipal"
-          [ancho]="300"
+          [ancho]="260"
           [prioritaria]="prioritaria()"
           [class.opacity-60]="agotado()"
           [alt]="producto().titulo"

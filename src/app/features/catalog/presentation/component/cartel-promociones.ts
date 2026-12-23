@@ -99,7 +99,7 @@ const ENTRADA_MS = 250;
                   <div class="aspect-square overflow-hidden rounded-xl bg-base-200">
                     <nx-imagen-segura
                       [src]="producto.imagenPrincipal"
-                      [ancho]="200"
+                      [ancho]="180"
                       [alt]="producto.titulo"
                       clase="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                     />

@@ -1,5 +1,5 @@
 /** Los anchos que da el servicio de fotos (`imgproxy`, en `nexadrop-deploy/platform/imagenes`). Otro cualquiera es un 404. */
-const ANCHOS = [320, 640] as const;
+const ANCHOS = [320, 480, 640] as const;
 
 /** Solo nuestras fotos, y solo en formatos que se reducen: un GIF reducido perdería la animación. */
 const FOTO_PROPIA =
@@ -16,4 +16,9 @@ export function fotosReducidas(direccion: string | null | undefined): string | n
   }
   const [, almacen, fichero] = partes;
   return ANCHOS.map((ancho) => `${almacen}mini/${ancho}/${fichero} ${ancho}w`).join(', ');
+}
+
+/** La más pequeña, para un fondo CSS, que no entiende de `srcset`. Si no la hay, la misma dirección que recibe. */
+export function fotoPequena(direccion: string): string {
+  return direccion.replace(FOTO_PROPIA, `$1mini/${ANCHOS[0]}/$2`);
 }

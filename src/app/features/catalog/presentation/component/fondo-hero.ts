@@ -1,4 +1,5 @@
 import { Component, computed, inject, resource } from '@angular/core';
+import { fotoPequena } from '@shared/media/foto-reducida';
 import { PORTADA_PORT } from '../../domain/port/catalogo.port';
 
 /** Una cinta ya montada: su identidad, su sentido de marcha y sus celdas con clave estable. */
@@ -89,7 +90,7 @@ export class FondoHero {
         alReves: indice % 2 === 1,
         celdas: [...relleno, ...relleno].map((foto, posicion) => ({
           clave: `${indice}-${posicion}-${foto}`,
-          foto,
+          foto: fotoPequena(foto),
         })),
       };
     });

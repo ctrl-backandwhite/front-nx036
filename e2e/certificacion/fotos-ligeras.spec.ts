@@ -14,6 +14,8 @@ import { BASE, consienteCookies, entra, ponElIdioma } from './sesion-certificada
  */
 const CAPTURAS = `e2e/resultados/fotos/${BASE === 'https://nx036.com' ? 'pro' : 'pre'}`
 const TOPE_BYTES = 1_500_000
+/** El catálogo carga más productos al bajar, así que se mide por foto. */
+const TOPE_POR_FOTO = 35_000
 const DEL_ALMACEN = /\/product-images\//
 
 test.describe.configure({ timeout: 240_000 })
@@ -55,8 +57,10 @@ const borrosas = (page: Page) =>
 for (const ruta of ['/', '/catalog']) {
   test(`${ruta} pesa poco y se ve entera`, async ({ page }, info) => {
     await consienteCookies(page)
-    await entra(page)
-    await ponElIdioma(page, 'es')
+    if (ruta !== '/') {
+      await entra(page)
+      await ponElIdioma(page, 'es')
+    }
     const bajadas = cuentaFotos(page)
     await page.goto(BASE + ruta)
     await expect(page.locator('nx-tarjeta-producto img').first()).toBeVisible({ timeout: 60_000 })
@@ -72,7 +76,12 @@ for (const ruta of ['/', '/catalog']) {
     expect(await rotas(page), 'fotos rotas').toEqual([])
     expect(await borrosas(page), 'fotos borrosas').toEqual([])
     expect(originales.map((f) => f.url), 'se bajó la original').toEqual([])
-    expect(total).toBeLessThan(TOPE_BYTES)
+    if (ruta === '/') expect(total).toBeLessThan(TOPE_BYTES)
+    expect(total / bajadas.length).toBeLessThan(TOPE_POR_FOTO)
+    const veces = new Map<string, number>()
+    for (const f of bajadas) veces.set(f.url.split('/').pop()!, (veces.get(f.url.split('/').pop()!) ?? 0) + 1)
+    // El mosaico de la cabecera usa la de 320 y la tarjeta puede necesitar otra: dos como mucho.
+    expect(Math.max(...veces.values()), 'la misma foto en varios tamaños').toBeLessThanOrEqual(2)
   })
 }
 
