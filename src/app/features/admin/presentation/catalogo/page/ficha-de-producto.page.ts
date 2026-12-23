@@ -27,6 +27,7 @@ import { SeoDeFicha } from '../component/ficha/seo-de-ficha';
 import { VisorDeImagen } from '../component/ficha/visor-de-imagen';
 import { AccionesDelCatalogo } from './catalogo-acciones';
 import { AccionesDeFicha } from './ficha-acciones';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /**
  * La ficha de un producto en el panel.
@@ -38,6 +39,7 @@ import { AccionesDeFicha } from './ficha-acciones';
 @Component({
   selector: 'nx-admin-ficha-de-producto',
   imports: [
+    Cargando,
     CabeceraDeFicha,
     ResumenDeFicha,
     GaleriaDeFicha,
@@ -172,7 +174,7 @@ import { AccionesDeFicha } from './ficha-acciones';
         }
       </div>
     } @else {
-      <p class="text-ink-500 text-sm">{{ t('common.loading') }}</p>
+      <nx-cargando />
     }
   `,
 })

@@ -29,6 +29,7 @@ import {
   CarterasModalSaldo,
   ImporteConMotivo,
 } from '../component/carteras-modal-saldo';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /** Cuántos apuntes por página del libro mayor. Los mismos que pedía el panel anterior. */
 const POR_PAGINA = 30;
@@ -53,7 +54,7 @@ const POR_PAGINA = 30;
  */
 @Component({
   selector: 'nx-cartera-detalle-admin',
-  imports: [RouterLink, FaIconComponent, Paginacion, CarterasModalSaldo],
+  imports: [Cargando, RouterLink, FaIconComponent, Paginacion, CarterasModalSaldo],
   template: `
     <div class="space-y-5">
       <div>
@@ -63,7 +64,7 @@ const POR_PAGINA = 30;
       </div>
 
       @if (cargando()) {
-        <div class="text-ink-500 text-sm">{{ t('common.loading') }}</div>
+        <nx-cargando />
       } @else if (cartera(); as c) {
         <header class="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -144,7 +145,7 @@ const POR_PAGINA = 30;
                 @if (cargandoMovimientos()) {
                   <tr>
                     <td colspan="5" class="px-4 py-10 text-center text-ink-500 text-[12px]">
-                      {{ t('common.loading') }}
+                      <nx-cargando [compacto]="true" />
                     </td>
                   </tr>
                 } @else {

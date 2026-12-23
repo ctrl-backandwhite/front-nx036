@@ -7,6 +7,7 @@ import {
 } from '@features/catalog/catalog.providers';
 import { proveeAfiliado } from '@features/affiliate/affiliate.providers';
 import { exigeRol, exigeSesion } from '@core/auth/sesion.guard';
+import { coincideSiEmpiezaPor } from '@core/navigation/seccion.guard';
 import { rutas as rutasDeAcceso } from '@features/auth/presentation/auth.routes';
 
 /**
@@ -184,26 +185,38 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('', 'catalog', 'favorites', 'history')],
+        data: { precarga: true },
         loadChildren: () => import('@features/catalog/presentation/catalog.routes').then((m) => m.rutas),
       },
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('cart')],
+        data: { precarga: 'sesion' },
         loadChildren: () => import('@features/cart/presentation/cart.routes').then((m) => m.rutas),
       },
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('checkout')],
+        data: { precarga: 'sesion' },
         loadChildren: () => import('@features/checkout/presentation/checkout.routes').then((m) => m.rutas),
       },
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('orders')],
+        data: { precarga: 'sesion' },
         loadChildren: () => import('@features/orders/presentation/orders.routes').then((m) => m.rutas),
       },
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('wallet')],
+        data: { precarga: 'sesion' },
         loadChildren: () => import('@features/wallet/presentation/wallet.routes').then((m) => m.rutas),
       },
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('profile', 'addresses', 'pricing', 'precios', 'prices', 'planes', 'plans')],
+        data: { precarga: 'sesion' },
         loadChildren: () => import('@features/account/presentation/account.routes').then((m) => m.rutas),
       },
       /*
@@ -225,11 +238,14 @@ export const routes: Routes = [
       },
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('notifications', 'admin/notifications')],
+        data: { precarga: 'sesion' },
         loadChildren: () =>
           import('@features/notifications/presentation/notifications.routes').then((m) => m.rutas),
       },
       {
         path: '',
+        canMatch: [coincideSiEmpiezaPor('support', 'admin/support', 'contact')],
         loadChildren: () => import('@features/support/presentation/support.routes').then((m) => m.rutas),
       },
       // El comodín de «no encontrada» lo declara «platform», así que va el ÚLTIMO: cualquier grupo

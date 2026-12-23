@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, ActivatedRouteSnapshot, RouterStateSnapshot, Route } from '@angular/router';
+import { provideRouter, ActivatedRouteSnapshot, RouterStateSnapshot, Route, UrlSegment } from '@angular/router';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
 import { RolDeSesion, SesionActual } from '@core/auth/sesion-actual';
@@ -81,7 +81,7 @@ describe('permisos de las rutas del panel', () => {
    * pantalla de ganancias del operador—. Se rellenan los dos con el mismo papel: si se rellenara solo
    * uno, media prueba mediría una sesión vacía en vez de una negativa.
    */
-  async function abre(guardianes: RutaPlana['guardianes'], rol: RolDeSesion): Promise<boolean> {
+  async function abre(guardianes: RutaPlana['guardianes'], rol: RolDeSesion, camino = ''): Promise<boolean> {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -107,7 +107,10 @@ describe('permisos de las rutas del panel', () => {
     } satisfies Usuario);
 
     const ruta = {} as ActivatedRouteSnapshot;
-    const estado = { url: '/admin' } as RouterStateSnapshot;
+    // El segundo argumento es el estado para `canActivate` y los tramos de la dirección para `canMatch`: sirve para los
+    // dos. Sin los tramos, las listas de comienzos lo negarían todo y «no abre ninguna» pasaría sin comprobar nada.
+    const tramos = camino.split('/').filter(Boolean).map((tramo) => new UrlSegment(tramo, {}));
+    const estado = Object.assign(tramos, { url: '/admin' }) as unknown as RouterStateSnapshot;
     for (const guardian of guardianes) {
       const veredicto = await TestBed.runInInjectionContext(() =>
         (guardian as (r: ActivatedRouteSnapshot, e: RouterStateSnapshot) => unknown)(ruta, estado),
@@ -133,7 +136,7 @@ describe('permisos de las rutas del panel', () => {
   it('quien da soporte no abre ninguna pantalla que su menú no le ofrezca', async () => {
     const coladas: string[] = [];
     for (const ruta of planas) {
-      if (!leToca(ruta.camino) && (await abre(ruta.guardianes, 'OPERATOR'))) {
+      if (!leToca(ruta.camino) && (await abre(ruta.guardianes, 'OPERATOR', ruta.camino))) {
         coladas.push(`/admin/${ruta.camino}`);
       }
     }
@@ -143,7 +146,7 @@ describe('permisos de las rutas del panel', () => {
   it('quien da soporte abre todo lo que su menú sí le ofrece', async () => {
     const cerradas: string[] = [];
     for (const ruta of planas) {
-      if (leToca(ruta.camino) && !(await abre(ruta.guardianes, 'OPERATOR'))) {
+      if (leToca(ruta.camino) && !(await abre(ruta.guardianes, 'OPERATOR', ruta.camino))) {
         cerradas.push(`/admin/${ruta.camino}`);
       }
     }
@@ -194,7 +197,7 @@ describe('permisos de las rutas del panel', () => {
   it('quien administra abre el panel entero', async () => {
     const cerradas: string[] = [];
     for (const ruta of planas) {
-      if (!(await abre(ruta.guardianes, 'ADMIN'))) {
+      if (!(await abre(ruta.guardianes, 'ADMIN', ruta.camino))) {
         cerradas.push(`/admin/${ruta.camino}`);
       }
     }
@@ -204,7 +207,7 @@ describe('permisos de las rutas del panel', () => {
   it('quien es cliente no abre ninguna', async () => {
     const abiertas: string[] = [];
     for (const ruta of planas) {
-      if (await abre(ruta.guardianes, 'USER')) {
+      if (await abre(ruta.guardianes, 'USER', ruta.camino)) {
         abiertas.push(`/admin/${ruta.camino}`);
       }
     }

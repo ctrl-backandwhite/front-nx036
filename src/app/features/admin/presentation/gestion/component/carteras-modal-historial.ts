@@ -4,6 +4,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
 import { MovimientoDeCartera, traduceNota } from '../../../domain/gestion/model/carteras';
 import { ImportesStore } from '../../../application/gestion/state/importes.store';
 import { VentanaModal } from './ventana-modal';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /**
  * El vistazo rápido al libro mayor de una cartera desde el listado.
@@ -23,7 +24,7 @@ import { VentanaModal } from './ventana-modal';
  */
 @Component({
   selector: 'nx-carteras-modal-historial',
-  imports: [VentanaModal],
+  imports: [Cargando, VentanaModal],
   template: `
     <nx-ventana-modal
       [titulo]="t('admin.wallets.history.title') + ' — ' + email()"
@@ -45,7 +46,7 @@ import { VentanaModal } from './ventana-modal';
             @if (cargando()) {
               <tr>
                 <td colspan="5" class="text-center py-6 text-ink-500 text-[12px]">
-                  {{ t('common.loading') }}
+                  <nx-cargando [compacto]="true" />
                 </td>
               </tr>
             } @else {

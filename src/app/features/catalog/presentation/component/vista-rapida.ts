@@ -30,6 +30,7 @@ import { galeriaVisible } from '../../domain/model/galeria';
 import { vuelaALaCesta } from '@core/animacion/vuela-a-la-cesta';
 import { AnadeALaCesta, esMotivoDeRechazo } from '../../application/use-case/anade-a-la-cesta.use-case';
 import { EtiquetaPrecio } from './etiqueta-precio';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /** Cuántas miniaturas se enseñan. Más de ocho no caben sin que dejen de reconocerse. */
 const MINIATURAS = 8;
@@ -49,7 +50,7 @@ const MINIATURAS = 8;
  */
 @Component({
   selector: 'nx-vista-rapida',
-  imports: [RouterLink, FaIconComponent, ImagenSegura, EtiquetaPrecio],
+  imports: [Cargando, RouterLink, FaIconComponent, ImagenSegura, EtiquetaPrecio],
   template: `
     @if (slug()) {
       <div
@@ -77,7 +78,7 @@ const MINIATURAS = 8;
           </div>
 
           @if (datos.isLoading()) {
-            <p class="py-10 text-center text-sm text-ink-500">{{ t('common.loading') }}</p>
+            <nx-cargando />
           } @else if (!producto()) {
             <p class="py-10 text-center text-sm text-ink-500">{{ t('quickview.error') }}</p>
           } @else if (producto(); as ficha) {

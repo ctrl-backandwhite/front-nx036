@@ -32,6 +32,7 @@ import {
 } from '../../../domain/gestion/model/promociones';
 import { OpcionDeAmbito } from '../../../domain/gestion/port/precios.port';
 import { PromocionesEditor } from '../component/promociones-editor';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /**
  * Rebajas y cupones.
@@ -52,7 +53,7 @@ import { PromocionesEditor } from '../component/promociones-editor';
  */
 @Component({
   selector: 'nx-promociones-admin',
-  imports: [FaIconComponent, PromocionesEditor],
+  imports: [Cargando, FaIconComponent, PromocionesEditor],
   template: `
     <div class="space-y-5">
       <div class="flex items-center justify-between flex-wrap gap-3">
@@ -67,7 +68,7 @@ import { PromocionesEditor } from '../component/promociones-editor';
       <p class="text-sm text-ink-500">{{ t('admin.promo.help') }}</p>
 
       @if (cargando()) {
-        <p class="text-sm text-ink-500">{{ t('common.loading') }}</p>
+        <nx-cargando />
       } @else if (promociones().length === 0) {
         <p class="text-sm text-ink-500">{{ t('admin.promo.empty') }}</p>
       } @else {

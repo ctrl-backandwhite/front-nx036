@@ -4,6 +4,15 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.17] — 2026-12-23
+
+- **Cambiar de pantalla es más rápido**: abrir una sección ya no descarga antes las rutas de todas las demás («Mi cuenta» eran
+  15 peticiones en fila y 3,6 s), y las pantallas del menú de la cuenta se preparan con la página ya quieta.
+- **Siempre se ve que algo está cargando**: aviso al cambiar de pantalla si pasa de 150 ms, y al filtrar el catálogo lo anterior
+  queda atenuado con el aviso encima en vez de vaciarse. Los «Cargando…» sueltos usan el mismo aviso.
+- **El catálogo no vuelve a pedir la cesta en cada filtro**, y dos filtros seguidos ya no apagan el aviso antes de tiempo.
+- **Los trozos de la aplicación (`chunk-*.js`) se guardan un año**: 213 de 220 se volvían a preguntar en cada visita.
+
 ## [0.1.0-alpha.16] — 2026-12-22
 
 - **Compras dice de quién es cada pedido** y junta los de una misma persona (nombre, correo, pedidos y compras), con buscador

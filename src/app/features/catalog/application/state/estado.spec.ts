@@ -120,16 +120,49 @@ describe('ListadoStore', () => {
   });
 
   /** Memoria rancia: un filtro nuevo, otro orden o un refresco no pueden reaprovechar lo anterior. */
-  it('empezar otra búsqueda tira lo guardado', () => {
+  it('empezar otra búsqueda deja lo anterior a la vista, pero ya no cuenta como resultado', () => {
     const store = almacen();
     store.empieza('h1');
     store.guarda('h1', pagina(0));
     store.empieza('h2');
-    expect(store.productos()).toEqual([]);
+    expect(store.productos()).toHaveLength(2);
+    expect(store.deOtraBusqueda()).toBe(true);
     expect(store.paginasPedidas()).toBe(0);
     expect(store.total()).toBe(0);
     expect(store.hayMas()).toBe(false);
     expect(store.sirve('h1')).toBe(false);
+    expect(store.sirve('h2')).toBe(false);
+  });
+
+  it('la primera página de la búsqueda nueva sustituye a lo anterior', () => {
+    const store = almacen();
+    store.empieza('h1');
+    store.guarda('h1', pagina(0));
+    store.empieza('h2');
+    store.guarda('h2', pagina(1));
+    expect(store.productos().map((p) => p.id)).toEqual(['p1a', 'p1b']);
+    expect(store.deOtraBusqueda()).toBe(false);
+  });
+
+  /** Si se quedaran, pasarían por el resultado de un filtro que no ha contestado. */
+  it('si la búsqueda nueva falla, lo anterior se retira; si falla una ya superada, no', () => {
+    const store = almacen();
+    store.empieza('h1');
+    store.guarda('h1', pagina(0));
+    store.empieza('h2');
+    store.descartaLoAnterior('h1');
+    expect(store.productos()).toHaveLength(2);
+    store.descartaLoAnterior('h2');
+    expect(store.productos()).toEqual([]);
+    expect(store.deOtraBusqueda()).toBe(false);
+  });
+
+  it('un fallo al traer más páginas no se lleva las que ya estaban', () => {
+    const store = almacen();
+    store.empieza('h1');
+    store.guarda('h1', pagina(0));
+    store.descartaLoAnterior('h1');
+    expect(store.productos()).toHaveLength(2);
   });
 
   /**

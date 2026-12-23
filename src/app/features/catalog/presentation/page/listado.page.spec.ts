@@ -5,8 +5,8 @@ import { Router, provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { exito, fallo } from '@shared/result/result';
-import { creaError } from '@shared/error/app-error';
+import { Result, exito, fallo } from '@shared/result/result';
+import { AppError, creaError } from '@shared/error/app-error';
 import { RECUPERADOR_DE_SESION } from '@core/auth/recuperador-de-sesion.port';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { APP_CONFIG } from '@core/config/app-config';
@@ -393,7 +393,7 @@ describe('ListadoPage', () => {
    */
   it('el margen es la mitad del alto de lo ya cargado', async () => {
     const { vista } = await monta(buscaPorPaginas());
-    const resultados = vista.container.querySelector('nx-cuadricula-productos')!.parentElement!;
+    const resultados = vista.container.querySelector('nx-velo-de-carga')!.parentElement!;
     vi.spyOn(resultados, 'getBoundingClientRect').mockReturnValue({ height: 2400 } as DOMRect);
     // Cambiar de vista rehace el observador: es uno de los dos motivos por los que el alto cambia.
     await userEvent.click(vista.container.querySelectorAll<HTMLElement>('.join button')[1]);
@@ -493,5 +493,77 @@ describe('ListadoPage', () => {
     await vista.fixture.whenStable();
 
     expect(TestBed.inject(ListadoStore).productos().length).toBe(2);
+  });
+
+  /** Peticiones que contestan cuando la prueba lo decide: es la única forma de mirar qué se ve MIENTRAS tanto. */
+  function buscaPorEncargo() {
+    const enCurso: { texto?: string; contesta: (respuesta: Result<PaginaDeProductos, AppError>) => void }[] = [];
+    const busca = vi.fn().mockImplementation(
+      (peticion: { criterio: { texto?: string } }) =>
+        peticion.criterio.texto
+          ? new Promise((contesta) => enCurso.push({ texto: peticion.criterio.texto, contesta }))
+          : Promise.resolve(exito(pagina(2))),
+    );
+    return { busca, enCurso };
+  }
+
+  /** La respuesta llega por una promesa de la prueba, y a esa `whenStable` no la espera: se espera al hecho. */
+  const hasta = (vista: Awaited<ReturnType<typeof monta>>['vista'], comprueba: () => void) =>
+    vi.waitFor(
+      () => {
+        vista.fixture.detectChanges();
+        comprueba();
+      },
+      { timeout: 15_000 },
+    );
+  const filtra = (q: string) => TestBed.inject(Router).navigate([], { queryParams: { q } });
+  const velo = (raiz: Element) => raiz.querySelector('nx-velo-de-carga [role="status"]');
+
+  it('al filtrar deja lo anterior atenuado con el aviso, y lo cambia por el resultado', async () => {
+    const { busca, enCurso } = buscaPorEncargo();
+    const { vista } = await monta(busca);
+    expect(velo(vista.container)).toBeNull();
+
+    await filtra('gorro');
+    await vi.waitFor(() => expect(enCurso).toHaveLength(1), { timeout: 15_000 });
+    vista.fixture.detectChanges();
+    expect(screen.getByText('Producto p0')).toBeInTheDocument();
+    expect(velo(vista.container)).not.toBeNull();
+
+    enCurso[0].contesta(exito(pagina(2, 1, 5)));
+    await hasta(vista, () => expect(screen.queryByText('Producto p0')).toBeNull());
+    expect(screen.getByText('Producto p10')).toBeInTheDocument();
+    expect(velo(vista.container)).toBeNull();
+  });
+
+  it('si el filtro falla, lo anterior no se queda como si fuera su resultado', async () => {
+    const { busca, enCurso } = buscaPorEncargo();
+    const { vista } = await monta(busca);
+    await filtra('gorro');
+    await vi.waitFor(() => expect(enCurso).toHaveLength(1), { timeout: 15_000 });
+
+    enCurso[0].contesta(fallo(creaError('error-del-servidor')));
+    await hasta(vista, () => expect(screen.queryByText('Producto p0')).toBeNull());
+    expect(velo(vista.container)).toBeNull();
+  });
+
+  it('con dos filtros seguidos, la respuesta del primero ni se pinta ni quita el aviso', async () => {
+    const { busca, enCurso } = buscaPorEncargo();
+    const { vista } = await monta(busca);
+    await filtra('gorro');
+    await vi.waitFor(() => expect(enCurso).toHaveLength(1), { timeout: 15_000 });
+    await filtra('bota');
+    await vi.waitFor(() => expect(enCurso).toHaveLength(2), { timeout: 15_000 });
+
+    enCurso[0].contesta(exito(pagina(2, 1, 5)));
+    await new Promise((sigue) => setTimeout(sigue, 0));
+    vista.fixture.detectChanges();
+    expect(screen.queryByText('Producto p10')).toBeNull();
+    expect(velo(vista.container)).not.toBeNull();
+    expect(vista.fixture.componentInstance['cargando']()).toBe(true);
+
+    enCurso[1].contesta(exito(pagina(2, 1, 9)));
+    await hasta(vista, () => expect(screen.getByText('Producto p18')).toBeInTheDocument());
+    expect(velo(vista.container)).toBeNull();
   });
 });

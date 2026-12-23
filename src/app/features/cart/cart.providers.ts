@@ -10,6 +10,7 @@ import { FICHA_PARA_ANADIR_PORT } from './domain/port/ficha-para-anadir.port';
 import {
   ANADIR_AL_CARRITO_PORT,
   CARRITO_COMPARTIDO_PORT,
+  CESTA_DE_LA_CUENTA_PORT,
 } from './domain/port/carrito-compartido.port';
 import { CarritoHttpAdapter } from './infrastructure/carrito-http.adapter';
 import { CarritoGuardadoHttpAdapter } from './infrastructure/carrito-guardado-http.adapter';
@@ -74,6 +75,7 @@ export function proveeCarrito(): EnvironmentProviders {
     CarritoCompartido,
     { provide: CARRITO_COMPARTIDO_PORT, useFactory: () => inject(CarritoCompartido) },
     { provide: ANADIR_AL_CARRITO_PORT, useFactory: () => inject(CarritoCompartido) },
+    { provide: CESTA_DE_LA_CUENTA_PORT, useFactory: () => inject(CarritoCompartido) },
 
     provideEnvironmentInitializer(() => inject(SincronizaConLaCuenta).vigila()),
   ]);

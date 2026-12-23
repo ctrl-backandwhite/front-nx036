@@ -50,9 +50,12 @@ test.describe('Sesión en el servidor', () => {
       expect(await dentro(copia.request), 'la copia vale mientras la sesión vive').toBe(true)
       await page.goto(`${BASE}/`, { waitUntil: 'load' })
       await expect(async () => {
-        const salir = page.getByText('Cerrar sesión', { exact: true }).first()
+        // En escritorio está en el menú de la cuenta; en móvil, solo en el cajón de navegación.
+        const salir = page.getByText('Cerrar sesión', { exact: true }).filter({ visible: true }).first()
         if (!(await salir.isVisible())) {
-          await page.locator('.dropdown.sm\\:block > button').first().click({ timeout: 3_000 })
+          const cuenta = page.locator('.dropdown.sm\\:block > button').first()
+          const menu = page.getByRole('button', { name: 'Menú', exact: true })
+          await ((await cuenta.isVisible()) ? cuenta : menu).click({ timeout: 3_000 })
         }
         await salir.click({ timeout: 3_000 })
       }).toPass({ timeout: 60_000 })

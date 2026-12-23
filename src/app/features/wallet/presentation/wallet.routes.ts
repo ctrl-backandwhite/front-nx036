@@ -19,6 +19,7 @@ export const rutas: Routes = [
     children: [
       {
         path: '',
+        data: { precarga: 'sesion' },
         loadComponent: () => import('./page/cartera.page').then((m) => m.CarteraPage),
       },
       {

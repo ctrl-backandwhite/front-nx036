@@ -61,3 +61,15 @@ export interface AnadirAlCarritoPort {
 }
 
 export const ANADIR_AL_CARRITO_PORT = new InjectionToken<AnadirAlCarritoPort>('AnadirAlCarritoPort');
+
+/**
+ * Qué productos lleva la cesta DE LA CUENTA, sin volver a pedírselo al servidor.
+ *
+ * <p>Capacidad aparte por lo mismo que las otras dos: el catálogo solo pregunta. Devuelve `null` mientras la
+ * cesta de la cuenta no haya llegado, que no es lo mismo que estar vacía: ahí quien pregunta tiene que pedirla.
+ */
+export interface CestaDeLaCuentaPort {
+  productosDeLaCuenta(): readonly string[] | null;
+}
+
+export const CESTA_DE_LA_CUENTA_PORT = new InjectionToken<CestaDeLaCuentaPort>('CestaDeLaCuentaPort');

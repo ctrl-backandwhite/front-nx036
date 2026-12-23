@@ -13,6 +13,7 @@ import {
 import {
   ConsultaDocumentosLegales, ConsultaElDocumento, GuardaElBorradorLegal, PublicaLosTextosLegales,
 } from '../../../application/gestion/use-case/legal.use-case';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /** Los párrafos de una sección se separan por LÍNEA EN BLANCO al escribirlos. */
 const SEPARADOR_DE_PARRAFOS = '\n\n';
@@ -68,7 +69,7 @@ function conClave(seccion: SeccionLegal): SeccionEditable {
  */
 @Component({
   selector: 'nx-legal-admin',
-  imports: [FaIconComponent, FormField],
+  imports: [Cargando, FaIconComponent, FormField],
   template: `
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -117,7 +118,7 @@ function conClave(seccion: SeccionLegal): SeccionEditable {
       </div>
 
       @if (cargando()) {
-        <div class="p-6 text-center opacity-70">{{ t('common.loading') }}</div>
+        <nx-cargando />
       } @else if (!documento()) {
         <div class="card p-6 text-center text-[13px] opacity-70">{{ t('admin.legal.not_found') }}</div>
       } @else {

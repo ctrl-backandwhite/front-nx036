@@ -1,3 +1,5 @@
+import { VeloDeCarga } from '@ds/component/cargando/velo-de-carga';
+import { NavegacionEnCurso } from '@core/navigation/navegacion-en-curso';
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -52,6 +54,7 @@ const RUTA_DE_FICHA = /^\/(catalog|admin\/browse)\/[^/]+$/;
 @Component({
   selector: 'nx-marco-escaparate',
   imports: [
+    VeloDeCarga,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
@@ -286,9 +289,11 @@ const RUTA_DE_FICHA = /^\/(catalog|admin\/browse)\/[^/]+$/;
         @if (conMigas()) {
           <nx-migas />
         }
-        <div nxTransicionPagina>
-          <router-outlet />
-        </div>
+        <nx-velo-de-carga [activo]="cambioDePantalla.lenta()">
+          <div nxTransicionPagina>
+            <router-outlet />
+          </div>
+        </nx-velo-de-carga>
       </main>
 
       <nx-pie-sitio
@@ -309,6 +314,8 @@ const RUTA_DE_FICHA = /^\/(catalog|admin\/browse)\/[^/]+$/;
   `,
 })
 export class MarcoEscaparate {
+  protected readonly cambioDePantalla = inject(NavegacionEnCurso);
+
   /** El ancho del contenido, compartido con el pie para que los bordes coincidan. */
   protected readonly contenedor = CONTENEDOR_DE_PAGINA;
 

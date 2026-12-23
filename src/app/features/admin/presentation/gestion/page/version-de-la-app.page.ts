@@ -11,6 +11,7 @@ import {
 import {
   AvisaDeLaVersionDeLaApp, ConsultaLaVersionDeLaApp, GuardaLaVersionDeLaApp,
 } from '../../../application/gestion/use-case/version-de-la-app.use-case';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /**
  * «Versión de la app»: qué versión móvil es la última y cuál la mínima, y el aviso a quien se quedó atrás.
@@ -21,10 +22,10 @@ import {
  */
 @Component({
   selector: 'nx-version-de-la-app-admin',
-  imports: [FaIconComponent, FormField],
+  imports: [Cargando, FaIconComponent, FormField],
   template: `
     @if (cargando()) {
-      <p class="text-sm text-ink-500">{{ t('common.loading') }}</p>
+      <nx-cargando />
     } @else {
       <div class="max-w-2xl mx-auto space-y-4">
         <header>

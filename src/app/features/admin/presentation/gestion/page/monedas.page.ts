@@ -14,6 +14,7 @@ import { divisaCoincide, sinTasa, ultimaSincronizacion } from '../../../domain/g
 import {
   ConsultaDivisas, PublicaDivisas, SincronizaLasTasas,
 } from '../../../application/gestion/use-case/sistema.use-case';
+import { Cargando } from '@ds/component/cargando/cargando';
 
 /**
  * El registro de divisas: tasas y qué se publica en el escaparate.
@@ -35,10 +36,10 @@ import {
  */
 @Component({
   selector: 'nx-monedas-admin',
-  imports: [FaIconComponent, BarraFiltros, FiltroDesplegable, CampoBusqueda],
+  imports: [Cargando, FaIconComponent, BarraFiltros, FiltroDesplegable, CampoBusqueda],
   template: `
     @if (cargando()) {
-      <p class="text-sm text-ink-500">{{ t('common.loading') }}</p>
+      <nx-cargando />
     } @else {
       <div class="max-w-5xl mx-auto space-y-4">
         <header class="flex flex-wrap items-start justify-between gap-3">

@@ -1,3 +1,5 @@
+import { VeloDeCarga } from '@ds/component/cargando/velo-de-carga';
+import { NavegacionEnCurso } from '@core/navigation/navegacion-en-curso';
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -38,6 +40,7 @@ export interface UsuarioDelPanel {
 @Component({
   selector: 'nx-marco-admin',
   imports: [
+    VeloDeCarga,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
@@ -213,15 +216,19 @@ export interface UsuarioDelPanel {
           </div>
         </div>
         <div class="p-4 sm:p-6 lg:p-8 w-full">
-          <div nxTransicionPagina>
-            <router-outlet />
-          </div>
+          <nx-velo-de-carga [activo]="cambioDePantalla.lenta()" [conMenuLateral]="true">
+            <div nxTransicionPagina>
+              <router-outlet />
+            </div>
+          </nx-velo-de-carga>
         </div>
       </main>
     </div>
   `,
 })
 export class MarcoAdmin {
+  protected readonly cambioDePantalla = inject(NavegacionEnCurso);
+
   readonly usuario = input<UsuarioDelPanel | null>(null);
   readonly lineasCesta = input(0);
 

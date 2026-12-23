@@ -375,9 +375,14 @@ sugerencias:
   escritos así.
 - **Carga en diferido por contexto**, que ya está montada: nadie que entre a mirar el catálogo se
   descarga el panel de administración.
-- **Precarga selectiva**: una ruta que se visita mucho se marca con `data: { precarga: true }` y su
-  código se adelanta de fondo **dos segundos después** del arranque, nunca antes. Precargarlo todo
-  compite con lo que la persona está mirando ahora.
+  Las secciones cuelgan del mismo camino vacío, así que cada `loadChildren` lleva
+  `canMatch: [coincideSiEmpiezaPor(…)]`; sin él, el enrutador descarga las rutas de todas las anteriores para ver si
+  la dirección es suya. **Una ruta nueva se añade también a esa lista** (`app.routes.spec.ts` lo comprueba).
+- **Precarga selectiva**: `data: { precarga: true | 'sesion' | 'panel' }` —cualquiera, quien ha entrado, quien está en el
+  panel—. Su código se adelanta de fondo **dos segundos después** de cada navegación, de una en una y nunca con ahorro
+  de datos. Precargarlo todo compite con lo que la persona está mirando ahora.
+- **Toda espera se ve.** `nx-cargando` es el indicador único (`compacto` para huecos pequeños) y `nx-velo-de-carga` atenúa
+  lo que se está sustituyendo. Entre pantallas lo ponen los dos marcos; un «Cargando…» suelto no se escribe.
 - **Imágenes con `NgOptimizedImage`**, y la principal de cada pantalla con `priority`. Es lo que decide
   el tiempo hasta que se ve algo útil en una ficha de producto.
 - **Nada de repetir peticiones tras hidratar**: las que se hicieron al generar el HTML viajan dentro del

@@ -1,3 +1,4 @@
+import { CESTA_DE_LA_CUENTA_PORT } from '@features/cart/domain/port/carrito-compartido.port';
 import { TestBed } from '@angular/core/testing';
 import { EnvironmentProviders, InjectionToken, Provider } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
@@ -44,6 +45,8 @@ describe('composición de los contextos', () => {
     provideHttpClientTesting(),
     provideRouter([]),
     { provide: ALMACEN_LOCAL, useClass: AlmacenMemoriaAdapter },
+    // El catálogo la lee de «cart», que en la aplicación se declara en el arranque.
+    { provide: CESTA_DE_LA_CUENTA_PORT, useValue: { productosDeLaCuenta: () => null } },
     {
       provide: APP_CONFIG,
       useValue: {

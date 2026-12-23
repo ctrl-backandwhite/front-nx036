@@ -1,4 +1,4 @@
-import { Route, Routes } from '@angular/router';
+import { CanMatchFn, PartialMatchRouteSnapshot, Route, Routes, UrlSegment } from '@angular/router';
 import { routes as rutas } from './app.routes';
 
 /**
@@ -147,6 +147,34 @@ describe('mapa de rutas', () => {
       resuelveElVacio(candidatas[0]),
       'la ruta que se queda con /admin no sabe qué pintar ni adónde llevar',
     ).toBe(true);
+  });
+
+  /**
+   * Cada sección en diferido dice, SIN descargarse, qué direcciones atiende (`coincideSiEmpiezaPor`). Una pantalla
+   * nueva que falte en esa lista sería inalcanzable, y se vería como «página no encontrada».
+   */
+  it('cada sección con lista de comienzos admite todas las pantallas que declara', async () => {
+    let comprobadas = 0;
+    const revisa = async (lista: Routes): Promise<void> => {
+      for (const ruta of lista) {
+        const hijas = ruta.loadChildren ? ((await ruta.loadChildren()) as Routes) : (ruta.children ?? []);
+        if (ruta.loadChildren && ruta.canMatch) {
+          const guardian = ruta.canMatch[0] as CanMatchFn;
+          for (const { camino } of aplana(hijas).filter((h) => !h.ruta.children)) {
+            const segmentos = camino.split('/').filter(Boolean).map((tramo) => new UrlSegment(tramo, {}));
+            expect(
+              guardian(ruta, segmentos, {} as PartialMatchRouteSnapshot),
+              `«${camino}» falta en la lista de su sección: nadie podría abrirla`,
+            ).toBe(true);
+            comprobadas++;
+          }
+        }
+        await revisa(hijas);
+      }
+    };
+
+    await revisa(rutas);
+    expect(comprobadas).toBeGreaterThan(30);
   });
 
   it('el comodín es siempre la ÚLTIMA de su nivel', () => {

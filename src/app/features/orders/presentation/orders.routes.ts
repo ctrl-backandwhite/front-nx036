@@ -19,6 +19,7 @@ export const rutas: Routes = [
     children: [
       {
         path: '',
+        data: { precarga: 'sesion' },
         loadComponent: () => import('./page/pedidos.page').then((m) => m.PedidosPage),
       },
       {
