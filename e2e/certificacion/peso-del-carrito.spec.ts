@@ -8,13 +8,14 @@ import { BASE, consienteCookies, entra, ponElIdioma } from './sesion-certificada
  * Certificación (24-dic-2026, web alpha.19 y backend alpha.20): el carrito dice cuánto pesa el paquete y qué cabe.
  *
  * <pre>
- * CERT_BASE=… CERT_EMAIL=… CERT_PASS=… CERT_CARRITO=<id de producto>:<slug> \
+ * CERT_BASE=… CERT_EMAIL=… CERT_PASS=… CERT_CARRITO=<id de producto>:<slug>[:<variante>] CERT_DIRECTO=<id>:<slug> \
  *   npx playwright test --config e2e/playwright.config.ts peso-del-carrito
  * </pre>
  *
  * <p>Usa la cesta de la cuenta y la deja como estaba. No paga nada.
  */
 const CAPTURAS = `e2e/resultados/peso/${BASE === 'https://nx036.com' ? 'pro' : 'pre'}`
+const [DIRECTO, SLUG_DIRECTO] = (process.env['CERT_DIRECTO'] ?? '').split(':')
 const [PRODUCTO, SLUG, VARIANTE] = (process.env['CERT_CARRITO'] ?? '').split(':')
 
 interface Linea {
@@ -61,7 +62,7 @@ const captura = async (page: Page, nombre: string) => {
   await page.screenshot({ path: `${CAPTURAS}/${nombre}-${page.viewportSize()?.width}.png` })
 }
 
-test('la página del carrito dice peso, sitio y envío, y se añade una sugerencia', async ({ page }) => {
+test('la página del carrito dice peso, sitio y envío, y una sugerencia con tallas abre su ficha', async ({ page }) => {
   await ponElIdioma(page, 'es')
   await page.goto(`${BASE}/cart`)
   await expect(bloque(page)).toBeVisible({ timeout: 60_000 })
@@ -74,13 +75,6 @@ test('la página del carrito dice peso, sitio y envío, y se añade una sugerenc
 
   const cabe = bloque(page).getByTestId('producto-que-cabe').first()
   await expect(cabe).toBeVisible()
-  const peso = await bloque(page).getByRole('status').innerText()
-  const directo = bloque(page).getByRole('button', { name: /^Añadir al carrito/ }).first()
-  if (await directo.count()) {
-    await directo.click()
-    await expect(bloque(page).getByRole('status')).not.toHaveText(peso, { timeout: 30_000 })
-    expect((await cesta(page, 'get')).length).toBe(2)
-  }
   const elegir = bloque(page).getByRole('button', { name: /^Elegir opciones/ }).first()
   if (await elegir.count()) {
     await elegir.click()
@@ -89,6 +83,29 @@ test('la página del carrito dice peso, sitio y envío, y se añade una sugerenc
     await page.locator('nx-vista-rapida [role="dialog"] button').first().click()
     await expect(page.locator('nx-vista-rapida [role="dialog"]')).toHaveCount(0)
   }
+})
+
+test('una sugerencia sin tallas se añade de un toque y el paquete se vuelve a pesar', async ({ page }) => {
+  test.skip(!DIRECTO, 'hace falta CERT_DIRECTO=<id>:<slug> de un producto de una sola variante')
+  await ponElIdioma(page, 'es')
+  // Casi todas las sugerencias reales tienen tallas: se pone una que no en la primera respuesta, y se añade de verdad.
+  let cambiada = false
+  await page.route('**/api/catalog/cart-suggestions', async (ruta) => {
+    const respuesta = await ruta.fetch()
+    const cuerpo = await respuesta.json()
+    if (!cambiada && cuerpo.items?.length) {
+      cambiada = true
+      cuerpo.items[0] = { ...cuerpo.items[0], id: DIRECTO, slug: SLUG_DIRECTO, hasVariants: false }
+    }
+    await ruta.fulfill({ response: respuesta, json: cuerpo })
+  })
+  await page.goto(`${BASE}/cart`)
+  await expect(bloque(page).getByTestId('producto-que-cabe').first()).toBeVisible({ timeout: 60_000 })
+  const peso = await bloque(page).getByRole('status').innerText()
+  await bloque(page).getByRole('button', { name: /^Añadir al carrito/ }).first().click()
+  await expect(bloque(page).getByRole('status')).not.toHaveText(peso, { timeout: 30_000 })
+  await expect.poll(async () => (await cesta(page, 'get')).map((l) => l.productId)).toContain(DIRECTO)
+  await captura(page, 'anadido')
 })
 
 test('el carrito lateral lo enseña también', async ({ page }) => {
