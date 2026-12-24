@@ -9,6 +9,8 @@ git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 - **El carrito dice cuánto pesa el paquete y qué más cabe**, en su página y en el lateral: peso, sitio hasta 2 kg, envío que se
   paga (o «Envío gratis») y hasta tres productos que caben, cada uno con lo que haría con el envío y el arancel. Se añaden de un
   toque; los que tienen tallas o colores abren su ficha rápida. Necesita el backend alpha.20.
+- Si el transporte cuenta más gramos de los que pesan los productos (por su volumen o por el mínimo de la línea), lo dice y explica
+  por qué. En verde sale solo lo que no cuesta más, ni de envío ni de arancel.
 - Solo con sesión. Si el servicio no responde, el bloque no aparece y el carrito sigue igual.
 - El asistente no abre su globo en el carrito, donde repetiría lo mismo; al pulsarlo sigue respondiendo.
 

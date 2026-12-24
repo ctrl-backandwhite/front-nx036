@@ -86,7 +86,7 @@ import { ListaGuardada } from '../component/lista-guardada';
 
           <nx-tabla-del-carrito [lineas]="estado.lineas()" [cotizacion]="cotizacion" />
           @defer (on idle) {
-            <nx-peso-del-paquete />
+            <nx-peso-del-paquete [gramosDeLosProductos]="cotizacion.gramosTotales()" />
           }
           <nx-resumen-del-carrito [subtotal]="cotizacion.subtotal()" />
         }

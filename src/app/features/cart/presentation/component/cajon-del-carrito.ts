@@ -188,7 +188,7 @@ const CIERRE_MS = 500;
               </ul>
               <!-- Dentro de lo que se desplaza y no en el pie: en un móvil bajo, el pie se comería la lista. -->
               @defer (on idle) {
-                <nx-peso-del-paquete class="mt-3" [compacto]="true" />
+                <nx-peso-del-paquete class="mt-3" [compacto]="true" [gramosDeLosProductos]="cotizacion.gramosTotales()" />
               }
             }
 

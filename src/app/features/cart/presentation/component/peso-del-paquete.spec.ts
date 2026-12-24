@@ -52,11 +52,12 @@ function datos(paquete: Partial<Paquete> = {}, ...caben: Partial<ProductoQueCabe
 
 async function monta(
   consulta: () => Promise<Respuesta>,
-  { conSesion = true, estadoAlAnadir = 'anadido' } = {},
+  { conSesion = true, estadoAlAnadir = 'anadido', gramosDeLosProductos = null as number | null } = {},
 ) {
   const anadidos: string[] = [];
   const peticiones = { n: 0 };
   const vista = await render(PesoDelPaquete, {
+    inputs: { gramosDeLosProductos },
     configureTestBed: (banco) => {
       banco.inject(CarritoStore).anade(LINEA);
       if (conSesion) {
@@ -100,7 +101,7 @@ describe('PesoDelPaquete', () => {
     await monta(async () => datos({ envioGratis: true, envio: '0,00 €' }));
 
     expect(screen.getByRole('status').textContent).toMatch(/Envío gratis\.\s*Tu paquete pesa 70 g/);
-    expect(screen.getByText('Aún caben 1.930 g de 2.000 g')).toBeTruthy();
+    expect(screen.getByText('Aún caben 1.930 g')).toBeTruthy();
     expect(screen.queryByText(/sin pagar más envío/)).toBeNull();
   });
 
@@ -121,7 +122,30 @@ describe('PesoDelPaquete', () => {
     await monta(async () => datos({ pesoGramos: 3000, paquetes: 2, gramosLibres: 1000 }));
 
     expect(screen.getByRole('status').textContent).toContain('Tu pedido pesa 3.000 g y sale en 2 paquetes');
-    expect(screen.getByText('En uno de ellos aún caben 1.000 g de 2.000 g')).toBeTruthy();
+    expect(screen.getByText('En uno de ellos aún caben 1.000 g')).toBeTruthy();
+  });
+
+  it('si el transporte cuenta más de lo que pesan los productos, lo dice y explica por qué', async () => {
+    await monta(async () => datos({ pesoGramos: 800, gramosLibres: 800 }), { gramosDeLosProductos: 310 });
+
+    expect(screen.getByRole('status').textContent).toContain('Tu paquete cuenta como 800 g para el envío');
+    expect(screen.getByText(/por el peso o por el volumen/)).toBeTruthy();
+  });
+
+  it('si cuenta lo que pesan los productos, no hay nada que explicar', async () => {
+    await monta(async () => datos(), { gramosDeLosProductos: 70 });
+
+    expect(screen.getByRole('status').textContent).toContain('Tu paquete pesa 70 g');
+    expect(screen.queryByText(/por el volumen/)).toBeNull();
+  });
+
+  it('solo pinta de verde lo que no cuesta más, ni de envío ni de arancel', async () => {
+    await monta(async () =>
+      datos({}, { efecto: 'BAJA', diferencia: '1,34 €', arancelExtra: '5,00 €' }, { efecto: 'BAJA', diferencia: '1,34 €' }),
+    );
+
+    expect(screen.getByText(/1,34 € · /).classList.contains('text-success')).toBe(false);
+    expect(screen.getByText('tu envío baja 1,34 €').classList.contains('text-success')).toBe(true);
   });
 
   it('cada producto dice lo que hará con el envío y con el arancel', async () => {

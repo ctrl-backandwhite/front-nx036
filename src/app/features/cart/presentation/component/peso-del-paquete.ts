@@ -62,6 +62,9 @@ const TEXTO_DEL_EFECTO: Readonly<Record<EfectoEnElEnvio, string>> = {
           [attr.aria-label]="hueco()"
         ></progress>
         <p class="mt-1 text-xs opacity-70">{{ hueco() }}</p>
+        @if (cuentaPorMas()) {
+          <p class="mt-1 text-xs opacity-70">{{ t('cart.parcel.counts_why') }}</p>
+        }
         @if (d.paquete.gramosSinPagarMas; as gramos) {
           <p class="mt-1 text-xs font-medium text-success">
             {{ tCon('cart.parcel.same_cost', { w: enGramos(gramos) }) }}
@@ -69,7 +72,7 @@ const TEXTO_DEL_EFECTO: Readonly<Record<EfectoEnElEnvio, string>> = {
         }
 
         @if (d.caben.length > 0) {
-          <h2 class="mt-3 text-[13px] font-medium">{{ t('cart.parcel.fits') }}</h2>
+          <h2 class="mt-3 text-[13px]! font-medium">{{ t('cart.parcel.fits') }}</h2>
           <ul class="mt-2 grid gap-2" [class.sm:grid-cols-3]="!compacto()">
             @for (producto of d.caben; track producto.id) {
               <li
@@ -91,7 +94,7 @@ const TEXTO_DEL_EFECTO: Readonly<Record<EfectoEnElEnvio, string>> = {
                   <span class="min-w-0 flex-1">
                     <span class="line-clamp-2 block text-[12px]">{{ producto.titulo }}</span>
                     <span class="block text-xs opacity-70">{{ enGramos(producto.pesoGramos) }}</span>
-                    <span class="block text-xs" [class.text-success]="producto.efecto !== 'SUBE'">{{
+                    <span class="block text-xs" [class.text-success]="noEncarece(producto)">{{
                       efecto(producto)
                     }}</span>
                   </span>
@@ -127,6 +130,8 @@ const TEXTO_DEL_EFECTO: Readonly<Record<EfectoEnElEnvio, string>> = {
 export class PesoDelPaquete {
   /** En el cajón lateral: una columna y menos aire. */
   readonly compacto = input(false);
+  /** Lo que pesan los productos, el número que la cesta enseña arriba. Nulo si no se sabe el de todos. */
+  readonly gramosDeLosProductos = input<number | null>(null);
 
   private readonly estado = inject(CarritoStore);
   private readonly anadeAlCarrito = inject(AnadeAlCarrito);
@@ -150,12 +155,19 @@ export class PesoDelPaquete {
     return d ? porcentajeOcupado(d.paquete) : 0;
   });
 
+  /** El transportista cobra más gramos de los que pesan los productos: sin decirlo, los dos números se contradicen. */
+  protected readonly cuentaPorMas = computed(() => {
+    const real = this.gramosDeLosProductos();
+    return real !== null && (this.datos()?.paquete.pesoGramos ?? 0) > real;
+  });
+
   protected readonly peso = computed(() => {
     const paquete = this.datos()?.paquete;
     if (!paquete) {
       return '';
     }
-    return this.tCon(paquete.paquetes > 1 ? 'cart.parcel.weight_many' : 'cart.parcel.weight', {
+    const texto = this.cuentaPorMas() ? 'cart.parcel.counts' : 'cart.parcel.weight';
+    return this.tCon(paquete.paquetes > 1 ? `${texto}_many` : texto, {
       w: this.enGramos(paquete.pesoGramos),
       n: paquete.paquetes,
     });
@@ -168,7 +180,6 @@ export class PesoDelPaquete {
     }
     return this.tCon(paquete.paquetes > 1 ? 'cart.parcel.room_many' : 'cart.parcel.room', {
       w: this.enGramos(paquete.gramosLibres),
-      max: this.enGramos(paquete.capacidadGramos),
     });
   });
 
@@ -182,6 +193,11 @@ export class PesoDelPaquete {
       return `${envio} · ${this.tCon('cart.parcel.duty_up', { x: producto.arancelExtra })}`;
     }
     return producto.sinArancelExtra ? `${envio} · ${this.t('avatar.no_duty')}` : envio;
+  }
+
+  /** El verde promete que no cuesta más: ni de envío ni de arancel. */
+  protected noEncarece(producto: ProductoQueCabe): boolean {
+    return producto.efecto !== 'SUBE' && !producto.arancelExtra;
   }
 
   protected etiquetaDelBoton(producto: ProductoQueCabe): string {

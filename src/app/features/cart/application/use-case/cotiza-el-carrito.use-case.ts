@@ -19,6 +19,8 @@ export interface VistaDeCotizacion {
   readonly subtotal: Signal<string>;
   /** El peso total ya escrito, o nada cuando no se conoce ni uno: entonces no hay nada que decir. */
   readonly pesoTotal: Signal<string | null>;
+  /** Los gramos que hay detrás de `pesoTotal`. Nulo si alguna línea no declara su peso. */
+  readonly gramosTotales: Signal<number | null>;
   /** Alguna línea no declara peso: el total se enseña como «desde X». */
   readonly pesoIncompleto: Signal<boolean>;
   unitario(linea: LineaDeCarrito): string;
@@ -102,6 +104,10 @@ export class CotizaElCarrito {
       cargando: fuente.isLoading,
       subtotal: computed(() => cotizacion()?.subtotalFormateado ?? MIENTRAS_LLEGA),
       pesoTotal,
+      gramosTotales: computed(() => {
+        const actual = cotizacion();
+        return actual && !actual.pesoIncompleto ? (actual.pesoTotalGramos ?? null) : null;
+      }),
       pesoIncompleto: computed(() => cotizacion()?.pesoIncompleto === true),
       unitario: (linea) => cotizacionDeLinea(cotizacion(), linea)?.unitarioFormateado ?? MIENTRAS_LLEGA,
       totalDeLinea: (linea) =>

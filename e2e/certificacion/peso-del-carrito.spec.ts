@@ -65,9 +65,9 @@ test('la página del carrito dice peso, sitio y envío, y se añade una sugerenc
   await ponElIdioma(page, 'es')
   await page.goto(`${BASE}/cart`)
   await expect(bloque(page)).toBeVisible({ timeout: 60_000 })
-  await expect(bloque(page).getByRole('status')).toContainText(/Tu paquete pesa [\d.]+ g/)
+  await expect(bloque(page).getByRole('status')).toContainText(/Tu paquete (pesa|cuenta como) [\d.]+ g/)
   await expect(bloque(page)).toContainText(/(Envío gratis\.|envío [\d,.]+)/)
-  await expect(bloque(page)).toContainText(/Aún caben [\d.]+ g de 2\.000 g/)
+  await expect(bloque(page)).toContainText(/Aún caben [\d.]+ g/)
   await bloque(page).scrollIntoViewIfNeeded()
   await sinDesbordar(page)
   await captura(page, 'pagina')
@@ -91,7 +91,8 @@ test('la página del carrito dice peso, sitio y envío, y se añade una sugerenc
   }
 })
 
-test('el carrito lateral lo enseña también, y sin sitio de más en el móvil', async ({ page }) => {
+test('el carrito lateral lo enseña también', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, 'en móvil la pestaña del carrito lleva a su página')
   await ponElIdioma(page, 'es')
   await page.goto(`${BASE}/catalog`)
   await page.locator('#nx-cart-icon button').first().click()
@@ -102,11 +103,20 @@ test('el carrito lateral lo enseña también, y sin sitio de más en el móvil',
   await captura(page, 'cajon')
 })
 
-for (const [idioma, texto] of [['de', /Dein Paket wiegt [\d.]+ g/], ['zh', /您的包裹重 [\d,]+ g/]] as const) {
+for (const [idioma, pais, texto] of [
+  ['de', 'DE', /Dein Paket (wiegt|zählt beim Versand als) [\d.]+ g/],
+  ['zh', 'CN', /您的包裹(重|按) [\d,]+ g/],
+] as const) {
   test(`en ${idioma} sale en su idioma y en tema oscuro se lee`, async ({ page }) => {
     await ponElIdioma(page, idioma)
+    // Con sesión, el idioma es el del país de la cuenta: se cambia solo en lo que ve el navegador.
+    await page.route('**/api/me', async (ruta) => {
+      const respuesta = await ruta.fetch()
+      const cuerpo = await respuesta.json().catch(() => null)
+      await ruta.fulfill({ response: respuesta, json: cuerpo?.country ? { ...cuerpo, country: pais } : cuerpo })
+    })
     await page.goto(`${BASE}/cart`)
-    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'nexadrop-dark'))
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'nx036-pastel-dark'))
     await expect(bloque(page).getByRole('status')).toContainText(texto, { timeout: 60_000 })
     expect(await bloque(page).innerText()).not.toContain('cart.parcel')
     await bloque(page).scrollIntoViewIfNeeded()
