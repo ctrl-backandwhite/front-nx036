@@ -25,7 +25,12 @@ describe('ProductosDelPedido', () => {
     document.cookie = `nx036-locale=${idioma}`;
     await render(ProductosDelPedido, { inputs: { lineas: [LINEA] } });
 
-    const texto = await screen.findByText((_, e) => !e?.children.length && !!e?.textContent?.includes(unidad));
+    // El alemán y el chino se descargan aparte: con la batería entera en marcha, cinco segundos no siempre bastan.
+    const texto = await screen.findByText(
+      (_, e) => !e?.children.length && !!e?.textContent?.includes(unidad),
+      undefined,
+      { timeout: 20_000 },
+    );
     expect(texto.textContent?.replace(/\s+/g, ' ').trim()).toBe(`2,17 € ${unidad} · 2`);
-  });
+  }, 30_000);
 });

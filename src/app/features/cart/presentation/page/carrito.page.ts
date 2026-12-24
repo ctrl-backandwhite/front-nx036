@@ -10,6 +10,7 @@ import { CotizaElCarrito } from '../../application/use-case/cotiza-el-carrito.us
 import { AccionesDeLinea } from '../acciones-de-linea';
 import { AvisoDeMinimoComponent } from '../component/aviso-de-minimo';
 import { TablaDelCarrito } from '../component/tabla-del-carrito';
+import { PesoDelPaquete } from '../component/peso-del-paquete';
 import { ResumenDelCarrito } from '../component/resumen-del-carrito';
 import { ListaGuardada } from '../component/lista-guardada';
 
@@ -31,6 +32,7 @@ import { ListaGuardada } from '../component/lista-guardada';
     FaIconComponent,
     AvisoDeMinimoComponent,
     TablaDelCarrito,
+    PesoDelPaquete,
     ResumenDelCarrito,
     ListaGuardada,
   ],
@@ -83,6 +85,9 @@ import { ListaGuardada } from '../component/lista-guardada';
           }
 
           <nx-tabla-del-carrito [lineas]="estado.lineas()" [cotizacion]="cotizacion" />
+          @defer (on idle) {
+            <nx-peso-del-paquete [gramosDeLosProductos]="cotizacion.gramosTotales()" />
+          }
           <nx-resumen-del-carrito [subtotal]="cotizacion.subtotal()" />
         }
 

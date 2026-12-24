@@ -185,6 +185,8 @@ export class AvatarDelAsistente {
   readonly lineasDeLaCesta = input<readonly LineaDeCesta[]>([]);
   /** Cierto en la pantalla de pago, donde más vale la pena sugerir. */
   readonly enElPago = input(false);
+  /** Cierto donde la propia pantalla ya sugiere qué añadir: no abre el globo solo, pero al pulsarlo responde. */
+  readonly callado = input(false);
   /** El que se está añadiendo, para apagar solo su botón. */
   readonly anadiendo = input<string | null>(null);
 
@@ -261,8 +263,14 @@ export class AvatarDelAsistente {
       if (previas === null || unidades === previas) {
         return;
       }
-      if (untracked(() => this.avatar.estado()) === 'activo') {
+      if (untracked(() => this.avatar.estado() === 'activo' && !this.callado())) {
         void this.consulta();
+      }
+    });
+
+    effect(() => {
+      if (this.callado()) {
+        this.globo.set(false);
       }
     });
 

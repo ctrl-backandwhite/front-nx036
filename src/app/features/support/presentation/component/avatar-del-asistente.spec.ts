@@ -44,11 +44,12 @@ let lineasAlMontar: readonly LineaDeCesta[] = [];
 @Component({
   selector: 'nx-anfitrion',
   imports: [AvatarDelAsistente],
-  template: `<nx-avatar-del-asistente [lineasDeLaCesta]="lineas()" [enElPago]="enElPago()" />`,
+  template: `<nx-avatar-del-asistente [lineasDeLaCesta]="lineas()" [enElPago]="enElPago()" [callado]="callado()" />`,
 })
 class Anfitrion {
   readonly lineas = signal<readonly LineaDeCesta[]>(lineasAlMontar);
   readonly enElPago = signal(false);
+  readonly callado = signal(false);
 }
 
 const SUGERENCIA: SugerenciaParaLaCesta = {
@@ -196,6 +197,19 @@ describe('AvatarDelAsistente', () => {
       anfitrion.lineas.set([LINEA(1)]);
       await asienta();
 
+      expect(consulta).toHaveBeenCalled();
+    });
+
+    it('en la cesta, que ya sugiere por su cuenta, no abre el globo solo; al pulsarlo sí responde', async () => {
+      const { anfitrion, consulta, asienta } = await monta({ cestaAlMontar: [LINEA(2)] });
+      anfitrion.callado.set(true);
+      anfitrion.lineas.set([LINEA(3)]);
+      await asienta();
+
+      expect(consulta).not.toHaveBeenCalled();
+
+      await pulsaElPersonaje();
+      await asienta();
       expect(consulta).toHaveBeenCalled();
     });
 

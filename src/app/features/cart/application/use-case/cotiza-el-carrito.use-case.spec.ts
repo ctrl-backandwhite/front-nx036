@@ -1,6 +1,7 @@
 import { Component, Injector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { exito } from '@shared/result/result';
+import { CotizacionDeCarrito } from '../../domain/model/cotizacion-de-carrito';
 import { LineaDeCarrito } from '../../domain/model/linea-de-carrito';
 import { COTIZACION_DE_CARRITO_PORT } from '../../domain/port/cotizacion-de-carrito.port';
 import { CotizaElCarrito, VistaDeCotizacion } from './cotiza-el-carrito.use-case';
@@ -22,7 +23,7 @@ class Anfitrion {
   }
 }
 
-function prepara() {
+function prepara(peso: Partial<CotizacionDeCarrito> = {}) {
   const peticiones = { n: 0 };
   TestBed.configureTestingModule({
     providers: [
@@ -35,6 +36,7 @@ function prepara() {
             return exito({
               lineas: [{ productId: 'p1', totalDeLineaFormateado: `${peticiones.n},00 €` }],
               subtotalFormateado: `${peticiones.n},00 €`,
+              ...peso,
             });
           },
         },
@@ -70,5 +72,17 @@ describe('CotizaElCarrito', () => {
     await Promise.resolve();
 
     expect(peticiones.n).toBe(1);
+  });
+
+  it.each([
+    [{ pesoTotalGramos: 310 }, 310],
+    [{ pesoTotalGramos: 310, pesoIncompleto: true }, null],
+    [{}, null],
+  ])('los gramos totales solo se dan si se conocen todos: %o', async (peso, esperado) => {
+    prepara(peso);
+    const fixture = TestBed.createComponent(Anfitrion);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.vista.gramosTotales()).toBe(esperado);
   });
 });

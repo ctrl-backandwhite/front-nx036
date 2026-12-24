@@ -9,6 +9,10 @@ import { exito } from '@shared/result/result';
 import { LineaDeCarrito } from '../../domain/model/linea-de-carrito';
 import { CARRITO_GUARDADO_PORT, CARRITO_REMOTO_PORT } from '../../domain/port/carrito.port';
 import { COTIZACION_DE_CARRITO_PORT } from '../../domain/port/cotizacion-de-carrito.port';
+import { PAQUETE_DEL_CARRITO_PORT } from '../../domain/port/paquete-del-carrito.port';
+import { FICHA_PARA_ANADIR_PORT } from '../../domain/port/ficha-para-anadir.port';
+import { AnadeAlCarrito } from '../../application/use-case/anade-al-carrito.use-case';
+import { PesaElPaquete } from '../../application/use-case/pesa-el-paquete.use-case';
 import { CarritoStore } from '../../application/state/carrito.store';
 import { SincronizadorDelCarrito } from '../../application/state/sincronizador-del-carrito';
 import { CambiaLaCantidad } from '../../application/use-case/cambia-la-cantidad.use-case';
@@ -69,6 +73,11 @@ async function monta(
       DevuelveAlCarrito,
       EliminaLoGuardado,
       CotizaElCarrito,
+      // Sin sesión el bloque del paquete no pregunta nada: tiene su propia prueba en peso-del-paquete.spec.
+      { provide: PAQUETE_DEL_CARRITO_PORT, useValue: { consulta: async () => exito(null) } },
+      { provide: FICHA_PARA_ANADIR_PORT, useValue: { consulta: async () => exito(null) } },
+      AnadeAlCarrito,
+      PesaElPaquete,
     ],
   });
   const estado = TestBed.inject(CarritoStore);
