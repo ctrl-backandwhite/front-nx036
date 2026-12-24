@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { CARRITO_GUARDADO_PORT, CARRITO_REMOTO_PORT } from './domain/port/carrito.port';
 import { COTIZACION_DE_CARRITO_PORT } from './domain/port/cotizacion-de-carrito.port';
+import { PAQUETE_DEL_CARRITO_PORT } from './domain/port/paquete-del-carrito.port';
 import { FICHA_PARA_ANADIR_PORT } from './domain/port/ficha-para-anadir.port';
 import {
   ANADIR_AL_CARRITO_PORT,
@@ -15,6 +16,7 @@ import {
 import { CarritoHttpAdapter } from './infrastructure/carrito-http.adapter';
 import { CarritoGuardadoHttpAdapter } from './infrastructure/carrito-guardado-http.adapter';
 import { CotizacionDeCarritoHttpAdapter } from './infrastructure/cotizacion-de-carrito-http.adapter';
+import { PaqueteDelCarritoHttpAdapter } from './infrastructure/paquete-del-carrito-http.adapter';
 import { FichaParaAnadirHttpAdapter } from './infrastructure/ficha-para-anadir-http.adapter';
 import { CarritoCompartido } from './application/state/carrito-compartido';
 import { SincronizadorDelCarrito } from './application/state/sincronizador-del-carrito';
@@ -24,6 +26,7 @@ import { CambiaLaCantidad } from './application/use-case/cambia-la-cantidad.use-
 import { CotizaElCarrito } from './application/use-case/cotiza-el-carrito.use-case';
 import { DevuelveAlCarrito } from './application/use-case/devuelve-al-carrito.use-case';
 import { EliminaLoGuardado } from './application/use-case/elimina-lo-guardado.use-case';
+import { PesaElPaquete } from './application/use-case/pesa-el-paquete.use-case';
 import { QuitaDelCarrito } from './application/use-case/quita-del-carrito.use-case';
 import { SincronizaConLaCuenta } from './application/use-case/sincroniza-con-la-cuenta.use-case';
 import { VaciaElCarrito } from './application/use-case/vacia-el-carrito.use-case';
@@ -57,6 +60,8 @@ export function proveeCarrito(): EnvironmentProviders {
     { provide: CARRITO_GUARDADO_PORT, useFactory: () => inject(CarritoGuardadoHttpAdapter) },
     CotizacionDeCarritoHttpAdapter,
     { provide: COTIZACION_DE_CARRITO_PORT, useFactory: () => inject(CotizacionDeCarritoHttpAdapter) },
+    PaqueteDelCarritoHttpAdapter,
+    { provide: PAQUETE_DEL_CARRITO_PORT, useFactory: () => inject(PaqueteDelCarritoHttpAdapter) },
     FichaParaAnadirHttpAdapter,
     { provide: FICHA_PARA_ANADIR_PORT, useFactory: () => inject(FichaParaAnadirHttpAdapter) },
 
@@ -69,6 +74,7 @@ export function proveeCarrito(): EnvironmentProviders {
     DevuelveAlCarrito,
     EliminaLoGuardado,
     CotizaElCarrito,
+    PesaElPaquete,
     SincronizaConLaCuenta,
 
     // El contrato público del contexto: es lo único que ven los demás contextos de la cesta.

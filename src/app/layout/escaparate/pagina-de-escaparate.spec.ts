@@ -127,4 +127,21 @@ describe('PaginaDeEscaparate', () => {
 
     expect(carrito.cajonAbierto()).toBe(true);
   });
+
+  /** La cesta no puede pintar la ficha rápida —es del catálogo—: la pide y la pinta el marco. */
+  it('enseña la ficha rápida que pide la cesta, y al cerrarla no vuelve', async () => {
+    const { container, detectChanges } = await monta();
+    const carrito = TestBed.inject(CarritoStore);
+    carrito.abreCajon();
+
+    carrito.pideLaFicha('gorro');
+    detectChanges();
+    expect(carrito.cajonAbierto(), 'el cajón taparía la ficha').toBe(false);
+    expect(container.querySelector('nx-vista-rapida [role="dialog"]')).not.toBeNull();
+
+    container.querySelector<HTMLButtonElement>('nx-vista-rapida [role="dialog"] button')!.click();
+    detectChanges();
+    expect(container.querySelector('nx-vista-rapida [role="dialog"]')).toBeNull();
+    expect(carrito.fichaPedida()).toBeNull();
+  });
 });

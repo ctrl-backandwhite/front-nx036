@@ -35,6 +35,7 @@ import { WidgetDeChat } from './widget-de-chat';
       <nx-avatar-del-asistente
         [lineasDeLaCesta]="lineasDeLaCesta()"
         [enElPago]="enElPago()"
+        [callado]="callado()"
         [anadiendo]="anadiendo()"
         (anadeALaCesta)="anadeALaCesta.emit($event)"
         (abreFichaRapida)="abreFichaRapida.emit($event)"
@@ -51,6 +52,7 @@ import { WidgetDeChat } from './widget-de-chat';
 export class AsistenciaFlotante {
   readonly lineasDeLaCesta = input<readonly LineaDeCesta[]>([]);
   readonly enElPago = input(false);
+  readonly callado = input(false);
   readonly anadiendo = input<string | null>(null);
 
   readonly anadeALaCesta = output<SugerenciaParaLaCesta>();

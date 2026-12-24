@@ -46,11 +46,14 @@ export class CarritoStore {
    */
   private readonly _cestaDeLaCuenta = signal(false);
   private readonly _cajonAbierto = signal(false);
+  private readonly _fichaPedida = signal<string | null>(null);
 
   readonly lineas = this._lineas.asReadonly();
   readonly guardadas = this._guardadas.asReadonly();
   readonly cestaDeLaCuenta = this._cestaDeLaCuenta.asReadonly();
   readonly cajonAbierto = this._cajonAbierto.asReadonly();
+  /** El producto cuya ficha rápida ha pedido la cesta. La pinta el marco: la ficha es del catálogo. */
+  readonly fichaPedida = this._fichaPedida.asReadonly();
 
   readonly unidades = computed(() => unidadesTotales(this._lineas()));
   readonly cuantasGuardadas = computed(() => this._guardadas().length);
@@ -67,6 +70,16 @@ export class CarritoStore {
 
   cierraCajon(): void {
     this._cajonAbierto.set(false);
+  }
+
+  /** Cierra el cajón: la ficha rápida va por debajo de él. */
+  pideLaFicha(slug: string): void {
+    this._cajonAbierto.set(false);
+    this._fichaPedida.set(slug);
+  }
+
+  cierraLaFicha(): void {
+    this._fichaPedida.set(null);
   }
 
   // ── Cesta ────────────────────────────────────────────────────────────────────────────────────

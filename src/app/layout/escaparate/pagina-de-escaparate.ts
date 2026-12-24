@@ -95,6 +95,7 @@ import { LineaDeCesta, SugerenciaParaLaCesta } from '@features/support/domain/mo
           <nx-asistencia-flotante
             [lineasDeLaCesta]="lineasParaElAsistente()"
             [enElPago]="enElPago()"
+            [callado]="laCestaYaSugiere()"
             [anadiendo]="anadiendo()"
             (anadeALaCesta)="anade($event)"
             (abreFichaRapida)="fichaRapida.set($event)"
@@ -103,17 +104,17 @@ import { LineaDeCesta, SugerenciaParaLaCesta } from '@features/support/domain/mo
         }
 
         <!--
-          La ficha rápida. No se abre sola: la piden el asistente o el chat, que están aquí al lado.
+          La ficha rápida. No se abre sola: la piden el asistente, el chat o la cesta.
           Con el «slug» a nulo no pinta nada, así que puede quedarse montada.
         -->
-        <nx-vista-rapida [slug]="fichaRapida()" (cierra)="fichaRapida.set(null)" />
+        <nx-vista-rapida [slug]="fichaRapida() ?? carrito.fichaPedida()" (cierra)="cierraLaFicha()" />
       </div>
     </nx-marco-escaparate>
   `,
 })
 export class PaginaDeEscaparate {
   private readonly sesion = inject(SesionActual);
-  private readonly carrito = inject(CarritoStore);
+  protected readonly carrito = inject(CarritoStore);
   private readonly anadirALaCesta = inject(ANADIR_AL_CARRITO_PORT);
   private readonly cerrar = inject(CierraSesion);
   private readonly router = inject(Router);
@@ -146,6 +147,16 @@ export class PaginaDeEscaparate {
 
   /** En el pago el asistente cambia de discurso: es el último momento para añadir algo sin coste. */
   protected readonly enElPago = computed(() => this.ruta().split('?')[0].startsWith('/checkout'));
+
+  /** La página de la cesta y el cajón ya enseñan qué añadir: el asistente repetiría lo mismo encima. */
+  protected readonly laCestaYaSugiere = computed(
+    () => this.carrito.cajonAbierto() || this.ruta().split('?')[0] === '/cart',
+  );
+
+  protected cierraLaFicha(): void {
+    this.fichaRapida.set(null);
+    this.carrito.cierraLaFicha();
+  }
 
   protected async suscribeAlBoletin(correo: string): Promise<void> {
     const resultado = await this.boletin.suscribe(correo);

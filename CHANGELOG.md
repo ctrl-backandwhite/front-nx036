@@ -4,6 +4,14 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.19] — 2026-12-24
+
+- **El carrito dice cuánto pesa el paquete y qué más cabe**, en su página y en el lateral: peso, sitio hasta 2 kg, envío que se
+  paga (o «Envío gratis») y hasta tres productos que caben, cada uno con lo que haría con el envío y el arancel. Se añaden de un
+  toque; los que tienen tallas o colores abren su ficha rápida. Necesita el backend alpha.20.
+- Solo con sesión. Si el servicio no responde, el bloque no aparece y el carrito sigue igual.
+- El asistente no abre su globo en el carrito, donde repetiría lo mismo; al pulsarlo sigue respondiendo.
+
 ## [0.1.0-alpha.18] — 2026-12-23
 
 - **La portada y el catálogo pesan mucho menos**: cada tarjeta pide la foto a su tamaño (320, 480 o 640 px, en WebP) en vez de la

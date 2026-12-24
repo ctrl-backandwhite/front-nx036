@@ -18,6 +18,7 @@ import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { CotizaElCarrito } from '../../application/use-case/cotiza-el-carrito.use-case';
 import { AccionesDeLinea } from '../acciones-de-linea';
 import { AvisoDeMinimoComponent } from './aviso-de-minimo';
+import { PesoDelPaquete } from './peso-del-paquete';
 
 /** Lo que dura la animación de cierre. Tiene que coincidir con la del CSS o el panel desaparece de golpe. */
 const CIERRE_MS = 500;
@@ -36,7 +37,7 @@ const CIERRE_MS = 500;
  */
 @Component({
   selector: 'nx-cajon-del-carrito',
-  imports: [RouterLink, FaIconComponent, ImagenSegura, AvisoDeMinimoComponent],
+  imports: [RouterLink, FaIconComponent, ImagenSegura, AvisoDeMinimoComponent, PesoDelPaquete],
   providers: [AccionesDeLinea],
   host: { '(document:keydown.escape)': 'cierra()' },
   template: `
@@ -185,6 +186,10 @@ const CIERRE_MS = 500;
                   </li>
                 }
               </ul>
+              <!-- Dentro de lo que se desplaza y no en el pie: en un móvil bajo, el pie se comería la lista. -->
+              @defer (on idle) {
+                <nx-peso-del-paquete class="mt-3" [compacto]="true" />
+              }
             }
 
             @if (estado.guardadas().length > 0) {
