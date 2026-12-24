@@ -180,7 +180,7 @@ import { HistoricoDePrecios } from './historico-de-precios';
       </section>
 
       <section id="tab-packing">
-        <nx-bascula-variantes [ficha]="ficha()" />
+        <nx-bascula-variantes [ficha]="ficha()" (cambiada)="actualizada.emit($event)" />
       </section>
 
       <nx-identidad-cumplimiento [cumplimiento]="ficha().cumplimiento" />
@@ -198,6 +198,8 @@ export class SeccionesFicha {
   readonly fotosDeDetalle = input<readonly ImagenDeProducto[]>([]);
   readonly puedeEditar = input(false);
   readonly borraImagen = output<string>();
+  /** La ficha con la báscula corregida. */
+  readonly actualizada = output<FichaDeProducto>();
   readonly borraSeleccion = output<readonly string[]>();
   /** Vaciar la tira del detalle entera, sin marcar nada. */
   readonly borraTodasLasFotos = output<readonly string[]>();

@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { FichaDeProducto } from '../model/producto';
+import { CambioDeMedidas, MedidasEnMm } from '../model/edicion-de-bascula';
 
 /**
  * El editor en línea de la ficha, para el administrador.
@@ -49,6 +50,15 @@ export interface EdicionDeFichaPort {
 
   /** Sustituye los países donde está el producto (ISO-3166 alfa-2). Vacía los quita todos. */
   guardaPaises(idDelProducto: string, paises: readonly string[]): Promise<Result<FichaDeProducto, AppError>>;
+
+  /** Unidades que hay que comprar como poco, sumando las variantes del producto. Uno es «sin mínimo». */
+  guardaPedidoMinimo(idDelProducto: string, unidades: number): Promise<Result<FichaDeProducto, AppError>>;
+
+  /** Las medidas del PAQUETE, que son las que cotizan el envío y no viajan en la ficha pública. */
+  leeMedidasDelPaquete(idDelProducto: string): Promise<Result<MedidasEnMm, AppError>>;
+
+  /** Peso y medidas de las variantes cambiadas, y las del paquete si se tocaron: entra todo o no entra nada. */
+  guardaMedidas(idDelProducto: string, cambio: CambioDeMedidas): Promise<Result<FichaDeProducto, AppError>>;
 
   /**
    * Guarda uno o VARIOS importes (en la unidad de cada campo) y devuelve la ficha ya recalculada.

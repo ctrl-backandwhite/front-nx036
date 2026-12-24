@@ -174,6 +174,26 @@ describe('el resto de los adaptadores', () => {
     expect(paises.request.body).toEqual({ stockCountries: ['ES', 'CN'] });
     paises.flush({});
 
+    void editor.guardaPedidoMinimo('p1', 3);
+    const minimo = http.expectOne((r) => r.url.includes('/admin/catalog/products/p1'));
+    expect(minimo.request.body).toEqual({ moq: 3 });
+    minimo.flush({});
+
+    void editor.guardaMedidas('p1', {
+      paquete: { largoMm: 320, anchoMm: 240, altoMm: 50 },
+      variantes: [{ id: 'v1', pesoGramos: 395, largoMm: 300, anchoMm: null, altoMm: null }],
+    });
+    const medidas = http.expectOne((r) => r.url.includes('/admin/catalog/products/p1/medidas'));
+    expect(medidas.request.body).toEqual({
+      paquete: { lengthMm: 320, widthMm: 240, heightMm: 50 },
+      variantes: [{ id: 'v1', weightGrams: 395, lengthMm: 300, widthMm: null, heightMm: null }],
+    });
+    medidas.flush({});
+
+    const paquete = editor.leeMedidasDelPaquete('p1');
+    http.expectOne(`${BASE}/api/admin/catalog/products/p1/medidas`).flush({ lengthMm: 320, widthMm: 240 });
+    expect(await paquete).toMatchObject({ ok: true, valor: { largoMm: 320, anchoMm: 240, altoMm: null } });
+
     void editor.guardaUrlDeOrigen('p1', 'https://detail.1688.com/offer/1.html');
     http.expectOne((r) => r.url.includes('/source-url')).flush({});
 

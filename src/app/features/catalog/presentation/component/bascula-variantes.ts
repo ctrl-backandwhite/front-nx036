@@ -1,9 +1,13 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faPencil } from '@fortawesome/free-solid-svg-icons';
+import { SesionActual } from '@core/auth/sesion-actual';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { FichaDeProducto, VarianteDeProducto } from '../../domain/model/producto';
 import { enCentimetros, hayBascula, volumenCm3 } from '../../domain/model/catalogo-auxiliar';
-import { etiquetaDeValor } from '../../domain/model/seleccion-de-variante';
+import { rotuloDeOpcion, traduccionesDeValores } from '../../domain/model/rotulos-de-variante';
+import { BasculaEditable } from './admin/bascula-editable';
 import { claveDeEje } from '@shared/i18n/ejes-de-variante';
 
 /** Con más de diez variantes la tabla se colapsa, igual que las tallas. */
@@ -24,11 +28,24 @@ const TOPE_ANTES_DE_COLAPSAR = 10;
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-bascula-variantes',
+  imports: [FaIconComponent, BasculaEditable],
   template: `
     <div class="card card-border bg-base-100">
       <div class="card-body">
-        <h2 class="card-title">{{ t('pdp.scale.title') }}</h2>
-        @if (!hayDatos()) {
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="card-title">{{ t('pdp.scale.title') }}</h2>
+          @if (sesion.esAdministrador() && !editando()) {
+            <button type="button" class="btn btn-sm btn-outline" data-testid="edita-bascula" (click)="editando.set(true)">
+              <fa-icon [icon]="lapiz" class="text-[11px]" />
+              {{ t('actions.edit') }}
+            </button>
+          }
+        </div>
+        @if (sesion.esAdministrador() && editando()) {
+          @defer (on immediate) {
+            <nx-bascula-editable [ficha]="ficha()" (cambiada)="guardada($event)" (cancela)="editando.set(false)" />
+          }
+        } @else if (!hayDatos()) {
           <p class="text-[13px] opacity-70 mt-1">{{ t('pdp.scale.empty') }}</p>
         } @else {
           <div class="overflow-x-auto mt-1">
@@ -81,11 +98,16 @@ const TOPE_ANTES_DE_COLAPSAR = 10;
 })
 export class BasculaVariantes {
   readonly ficha = input.required<FichaDeProducto>();
+  /** La ficha ya corregida, tal como la devuelve el servidor. */
+  readonly cambiada = output<FichaDeProducto>();
 
   private readonly preferencias = inject(PreferenciasService);
   protected readonly t = inject(TraduccionService).t;
   protected readonly tope = TOPE_ANTES_DE_COLAPSAR;
   protected readonly desplegada = signal(false);
+  protected readonly sesion = inject(SesionActual);
+  protected readonly editando = signal(false);
+  protected readonly lapiz = faPencil;
 
   /**
    * Solo las variantes ACTIVAS.
@@ -105,26 +127,9 @@ export class BasculaVariantes {
       : this.variantes().slice(0, TOPE_ANTES_DE_COLAPSAR),
   );
 
-  /**
-   * El diccionario chino → idioma activo, construido una vez con las opciones del producto.
-   *
-   * <p>Solo entran TRADUCCIONES DE VERDAD. Lo que sigue en ideogramas no lo es, y colarlo aquí anula
-   * el guion de más abajo: la tabla acabaría enseñando «06965枪色【单扣头+气泡袋】» a quien navega en
-   * español. Pasa con los valores que el diccionario marca para no publicar —referencias de fábrica—,
-   * que no tienen traducción y cuyo traductor devuelve el original.
-   */
-  private readonly traduccionDeValor = computed(() => {
-    const mapa = new Map<string, string>();
-    for (const eje of this.ficha().ejesDeVariante) {
-      for (const valor of eje.valores) {
-        const etiqueta = etiquetaDeValor(valor, this.preferencias.idioma());
-        if (valor.valorZh && etiqueta && !this.esChino(etiqueta)) {
-          mapa.set(valor.valorZh, etiqueta);
-        }
-      }
-    }
-    return mapa;
-  });
+  private readonly traducciones = computed(() =>
+    traduccionesDeValores(this.ficha().ejesDeVariante, this.preferencias.idioma()),
+  );
 
   /**
    * El rótulo de la columna, en el idioma de quien mira.
@@ -140,28 +145,12 @@ export class BasculaVariantes {
   }
 
   protected valorDelEje(variante: VarianteDeProducto, eje: string): string {
-    const crudo = variante.opciones[eje];
-    if (!crudo) {
-      return '—';
-    }
-    const traducido = this.traduccionDeValor().get(crudo);
-    if (traducido) {
-      return traducido;
-    }
-    // Sin traducción se enseña el valor tal cual vino, que para las tallas y los códigos es lo
-    // correcto —«37» no se traduce—. Pero si son IDEOGRAMAS y no se está mirando en chino, eso es
-    // enseñar un fallo: quien navega en español ve «卡其色【牛筋软底】» en una tabla donde todo lo
-    // demás está en su idioma.
-    //
-    // Ocurre cuando una variante quedó con un valor que ya no está entre las opciones declaradas del
-    // producto —una carga vieja que se corrigió a medias—: esa variante ni siquiera se puede elegir
-    // en la ficha, así que además de ilegible es inalcanzable. El guion dice «no lo sé» sin fingir.
-    return this.esChino(crudo) && this.preferencias.idioma() !== 'zh' ? '—' : crudo;
+    return rotuloDeOpcion(variante, eje, this.traducciones(), this.preferencias.idioma());
   }
 
-  /** ¿Lleva ideogramas? Basta con encontrar uno: un valor mixto tampoco se puede leer en español. */
-  private esChino(valor: string): boolean {
-    return /[\u4e00-\u9fff]/.test(valor);
+  protected guardada(ficha: FichaDeProducto): void {
+    this.editando.set(false);
+    this.cambiada.emit(ficha);
   }
 
   protected cm(milimetros?: number): string {

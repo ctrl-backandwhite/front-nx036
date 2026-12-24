@@ -121,7 +121,7 @@ describe('PanelDeCompra', () => {
    *
    * <p>El contenido va en `@defer`, que en pruebas no se resuelve, así que se cuentan los BLOQUES
    * diferidos: cuando el `@if` de fuera es falso, el bloque ni llega a crearse. Con ficha completa,
-   * el administrador tiene los dos, el revisor solo el de origen y quien compra ninguno.
+   * el administrador tiene los dos y el del pedido mínimo, el revisor solo el de origen y quien compra ninguno.
    *
    * <p>El bloque de origen se identifica por `data-bloque="origen"` y no por su clase `order-N`. Con
    * la clase, estas tres pruebas se rompían cada vez que se reordenaba el panel —pasó el 27-sep-2026
@@ -144,11 +144,11 @@ describe('PanelDeCompra', () => {
     expect(cuantos).toBe(1);
   });
 
-  it('el administrador ve los dos', async () => {
+  it('el administrador ve los dos y además edita el pedido mínimo', async () => {
     const { cuantos, vista } = await bloquesDeAdministracion('ADMIN');
 
     expect(vista.container.querySelector('div[data-bloque="origen"]')).not.toBeNull();
-    expect(cuantos).toBe(2);
+    expect(cuantos).toBe(3);
   });
 
   it('quien compra no ve ninguno', async () => {

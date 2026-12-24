@@ -5,7 +5,20 @@ import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { CampoDeImporte, EdicionDeFichaPort, ServicioDeAlmacen } from '../domain/port/edicion-de-ficha.port';
 import { FichaDeProducto } from '../domain/model/producto';
+import { CambioDeMedidas, MedidasEnMm } from '../domain/model/edicion-de-bascula';
 import { FichaDto, aFicha } from './producto.dto';
+
+interface MedidasDto {
+  lengthMm?: number | null;
+  widthMm?: number | null;
+  heightMm?: number | null;
+}
+
+const aMedidasDto = (medidas: MedidasEnMm): MedidasDto => ({
+  lengthMm: medidas.largoMm,
+  widthMm: medidas.anchoMm,
+  heightMm: medidas.altoMm,
+});
 
 /**
  * El editor en línea de la ficha, contra los endpoints de administración.
@@ -53,6 +66,50 @@ export class EdicionDeFichaHttpAdapter implements EdicionDeFichaPort {
       await this.api.put<FichaDto>(
         `/admin/catalog/products/${idDelProducto}?lang=${this.preferencias.idioma()}`,
         { stockCountries: [...paises] },
+      ),
+      aFicha,
+    );
+  }
+
+  async guardaPedidoMinimo(
+    idDelProducto: string,
+    unidades: number,
+  ): Promise<Result<FichaDeProducto, AppError>> {
+    return mapea(
+      await this.api.put<FichaDto>(
+        `/admin/catalog/products/${idDelProducto}?lang=${this.preferencias.idioma()}`,
+        { moq: unidades },
+      ),
+      aFicha,
+    );
+  }
+
+  async leeMedidasDelPaquete(idDelProducto: string): Promise<Result<MedidasEnMm, AppError>> {
+    return mapea(
+      await this.api.get<MedidasDto>(`/admin/catalog/products/${idDelProducto}/medidas`),
+      (dto) => ({
+        largoMm: dto.lengthMm ?? null,
+        anchoMm: dto.widthMm ?? null,
+        altoMm: dto.heightMm ?? null,
+      }),
+    );
+  }
+
+  async guardaMedidas(
+    idDelProducto: string,
+    cambio: CambioDeMedidas,
+  ): Promise<Result<FichaDeProducto, AppError>> {
+    return mapea(
+      await this.api.put<FichaDto>(
+        `/admin/catalog/products/${idDelProducto}/medidas?lang=${this.preferencias.idioma()}`,
+        {
+          ...(cambio.paquete ? { paquete: aMedidasDto(cambio.paquete) } : {}),
+          variantes: cambio.variantes.map((variante) => ({
+            id: variante.id,
+            weightGrams: variante.pesoGramos,
+            ...aMedidasDto(variante),
+          })),
+        },
       ),
       aFicha,
     );
