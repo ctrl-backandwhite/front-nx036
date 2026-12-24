@@ -14,7 +14,7 @@ import { BASE, aceptaCookies, consienteCookies, entra, ponElIdioma } from './ses
  * </pre>
  *
  * <p>El producto tiene que estar SIN verificar: guardar uno verificado en PRE lo anuncia a PRO. Cada prueba deja el
- * producto con los valores que tenía. No paga nada ni toca la cesta.
+ * producto con los valores que tenía. No paga nada; la cesta de la cuenta se repone.
  */
 const ENTORNO = BASE === 'https://nx036.com' ? 'pro' : 'pre'
 const CAPTURAS = `e2e/resultados/bascula/${ENTORNO}`
@@ -56,14 +56,22 @@ const lee = (page: Page) => pide<Ficha>(page, 'get', `${RUTA}?lang=es`)
 const precio = (f: Ficha) => f.variants[0].priceFormatted
 const peso = (f: Ficha, id: string) => f.variants.find((v) => v.id === id)?.weightGrams
 
-/** El envío íntegro a España de una unidad, en céntimos de dólar: lo que cambia cuando cambia el peso. */
-async function envio(page: Page, variante: string): Promise<number> {
-  const q = await pide<{ options?: { amountUsdCents: number }[] }>(page, 'post', `${BASE}/api/shipping/quote`, {
-    country: 'ES',
-    items: [{ productId: PRODUCTO, variantId: variante, quantity: 1 }],
-  })
+/** El envío íntegro a España de una unidad por cada línea, en céntimos de dólar: cambia con el peso o el volumen. */
+async function envio(page: Page, variante: string): Promise<Record<string, number>> {
+  const q = await pide<{ options?: { code: string; carrier?: string; amountUsdCents: number }[] }>(
+    page, 'post', `${BASE}/api/shipping/quote`,
+    { country: 'ES', items: [{ productId: PRODUCTO, variantId: variante, quantity: 1 }] },
+  )
   expect(q.options?.length, 'España no cotizó').toBeTruthy()
-  return Math.min(...q.options!.map((o) => o.amountUsdCents))
+  return Object.fromEntries(q.options!.map((o) => [`${o.carrier}/${o.code}`, o.amountUsdCents]))
+}
+
+/** Alguna línea sube y ninguna baja. Las que no cobran volumen se quedan igual al agrandar el paquete. */
+function sube(antes: Record<string, number>, despues: Record<string, number>) {
+  console.log(`envío a ES antes ${JSON.stringify(antes)} · después ${JSON.stringify(despues)}`)
+  const comunes = Object.keys(antes).filter((k) => k in despues)
+  expect(comunes.some((k) => despues[k] > antes[k]), 'ninguna línea encareció').toBe(true)
+  for (const k of comunes) expect(despues[k], k).toBeGreaterThanOrEqual(antes[k])
 }
 
 async function abre(page: Page) {
@@ -151,7 +159,7 @@ test('una fila suelta: cambia solo esa y el envío a España sube', async ({ pag
   for (const otra of ficha.variants.slice(1)) {
     expect(peso(despues, otra.id), otra.id).toBe(otra.weightGrams)
   }
-  expect(await envio(page, fila.id)).toBeGreaterThan(antes)
+  sube(antes, await envio(page, fila.id))
 })
 
 test('en lote: suma a una talla, resta a todas y cambia un valor por otro', async ({ page }) => {
@@ -203,7 +211,7 @@ test('las medidas del paquete deciden el envío, y Cancelar no guarda', async ({
   await page.getByTestId('paquete-alto').fill('16')
   await guarda(page)
   expect((await pide<Paquete>(page, 'get', `${RUTA}/medidas`)).heightMm).toBe(160)
-  expect(await envio(page, variante)).toBeGreaterThan(antes)
+  sube(antes, await envio(page, variante))
 })
 
 test('el pedido mínimo se cambia desde la ficha y al volver vuelve el precio', async ({ page }) => {
@@ -219,6 +227,31 @@ test('el pedido mínimo se cambia desde la ficha y al volver vuelve el precio', 
   expect(subido.moq).toBe(ficha.moq + 1)
   console.log(`precio con mínimo ${ficha.moq}: ${precio(ficha)} · con ${subido.moq}: ${precio(subido)}`)
   await captura(page, 'pedido-minimo-guardado')
+
+  // Con una sola unidad en la cesta se avisa y no se puede pagar.
+  const cesta = `${BASE}/api/me/cart`
+  const antes = await pide<unknown[]>(page, 'get', cesta)
+  const cabeceras = (await cabecerasDeSesion(page)) ?? {}
+  await page.request.delete(cesta, { headers: cabeceras })
+  try {
+    await pide(page, 'post', `${cesta}/merge`, [
+      { productId: PRODUCTO, variantId: ficha.variants[0].id, slug: SLUG, title: SLUG, quantity: 1, unitPriceSource: 1, sourceCurrency: 'USD', moq: 1 },
+    ])
+    await page.goto(`${BASE}/cart`, { waitUntil: 'load' })
+    await expect(page.getByTestId('cesta-minimo')).toBeVisible({ timeout: 60_000 })
+    await captura(page, 'pedido-minimo-cesta')
+    await page.goto(`${BASE}/checkout`, { waitUntil: 'load' })
+    await expect(page.getByText(/pedido mínimo es de/i).first()).toBeVisible({ timeout: 60_000 })
+    await captura(page, 'pedido-minimo-pago')
+  } finally {
+    await page.request.delete(cesta, { headers: cabeceras })
+    if (antes.length) await pide(page, 'post', `${cesta}/merge`, antes)
+  }
+  await abre(page)
+  // La ficha avisa del mínimo a quien entra: es el aviso de siempre, y aquí se comprueba que sale con el nuevo.
+  const aviso = page.locator('nx-dialogo')
+  await expect(aviso).toContainText(`cantidad mínima de ${ficha.moq + 1} unidades`, { timeout: 60_000 })
+  await aviso.getByRole('button', { name: 'Aceptar' }).click()
 
   await page.getByTestId('pedido-minimo-editar').click()
   await page.getByTestId('pedido-minimo-valor').fill(String(ficha.moq))
