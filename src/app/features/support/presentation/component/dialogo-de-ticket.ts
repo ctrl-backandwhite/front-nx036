@@ -24,7 +24,7 @@ import { ClaseDeTicket, NuevoTicket } from '../../domain/model/ticket';
       <div class="absolute inset-0" (click)="cierra.emit()" (keydown.escape)="cierra.emit()" tabindex="-1"></div>
       <div class="card bg-base-100 relative w-full max-w-md p-5 border border-base-200 shadow-xl">
         <h3 class="text-lg font-semibold">{{ t('support.new') }}</h3>
-        <form (submit)="envia($event)" class="space-y-3 mt-3">
+        <form method="post" (submit)="envia($event)" class="space-y-3 mt-3">
           <div>
             <label for="ticket-clase" class="text-xs opacity-70">{{ t('support.kind') }}</label>
             <select id="ticket-clase" class="select select-bordered w-full mt-1"

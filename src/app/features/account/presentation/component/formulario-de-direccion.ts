@@ -43,7 +43,7 @@ import { VentanaModal } from './ventana-modal';
     <nx-ventana-modal [titulo]="titulo()" (cierra)="cierra.emit()">
       <fa-icon icono [icon]="iconoTitulo" class="text-brand-600" />
 
-      <form class="space-y-4" (submit)="envia($event)">
+      <form method="post" class="space-y-4" (submit)="envia($event)">
         <input
           class="input w-full"
           [attr.aria-label]="t('profile.label_placeholder')"

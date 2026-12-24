@@ -24,7 +24,7 @@ const ENLACE_HTTP = /^https?:\/\/\S+$/i;
   imports: [FormField, VentanaModal],
   template: `
     <nx-ventana-modal [titulo]="t('sourcing.new')" (cierra)="cancela.emit()">
-      <form class="space-y-3 mt-3" (submit)="envia($event)">
+      <form method="post" class="space-y-3 mt-3" (submit)="envia($event)">
         <div>
           <label for="aprov-url" class="text-xs text-ink-500">{{ t('sourcing.url') }}</label>
           <input

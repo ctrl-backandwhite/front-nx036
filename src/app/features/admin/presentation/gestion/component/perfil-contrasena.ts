@@ -46,7 +46,7 @@ let contador = 0;
         </div>
       }
 
-      <form class="space-y-3 text-sm" (submit)="envia($event)">
+      <form method="post" class="space-y-3 text-sm" (submit)="envia($event)">
         <div>
           <label [attr.for]="idActual"
                  class="text-xs text-ink-500 mb-1 block">{{ t('admin.profile.pw.current') }}</label>

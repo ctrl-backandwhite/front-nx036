@@ -49,7 +49,7 @@ const REFRESCO_MS = 5000;
       @if (error()) {
         <p role="alert" class="text-[12px] text-error mt-2">{{ error() }}</p>
       }
-      <form class="flex items-center gap-2 mt-2" (submit)="envia($event)">
+      <form method="post" class="flex items-center gap-2 mt-2" (submit)="envia($event)">
         <input class="input flex-1" [formField]="formulario.texto"
                [placeholder]="t('support.thread.placeholder')"
                [attr.aria-label]="t('support.thread.placeholder')" />

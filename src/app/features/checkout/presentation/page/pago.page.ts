@@ -49,7 +49,7 @@ import { ResumenDeLaCompra } from '../component/resumen-de-la-compra';
         }}</a>
       </div>
     } @else {
-      <form class="max-w-5xl mx-auto space-y-4" (submit)="paga($event)">
+      <form method="post" class="max-w-5xl mx-auto space-y-4" (submit)="paga($event)">
         <h1 class="display-title text-2xl sm:text-3xl">{{ t('checkout.title') }}</h1>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
           <div class="lg:col-span-2 space-y-4">

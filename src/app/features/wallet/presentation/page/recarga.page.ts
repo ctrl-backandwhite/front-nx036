@@ -73,7 +73,7 @@ const ICONOS: Readonly<Record<MetodoDeRecarga, IconDefinition>> = {
       </ol>
 
       @if (paso() === 1) {
-        <form (submit)="alPaso($event, 2)" class="space-y-3">
+        <form method="post" (submit)="alPaso($event, 2)" class="space-y-3">
           @for (opcion of metodos(); track opcion) {
             <label
               class="card p-4 flex items-start gap-3 cursor-pointer transition-colors"
@@ -105,7 +105,7 @@ const ICONOS: Readonly<Record<MetodoDeRecarga, IconDefinition>> = {
       }
 
       @if (paso() === 2) {
-        <form (submit)="empieza($event)" class="space-y-4">
+        <form method="post" (submit)="empieza($event)" class="space-y-4">
           <div class="card p-5">
             <!--
               El atributo «for» atado al campo: sin él la etiqueta era texto suelto y un lector de pantalla anunciaba

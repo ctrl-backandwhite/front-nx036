@@ -25,7 +25,7 @@ import { VentanaModal } from './ventana-modal';
     <nx-ventana-modal [titulo]="titulo()" ancho="2xl" (cierra)="cancela.emit()">
       <p class="text-[12px] text-ink-500 -mt-2 mb-4">{{ t('pod.create_body') }}</p>
 
-      <form class="space-y-4" (submit)="envia($event)">
+      <form method="post" class="space-y-4" (submit)="envia($event)">
         <div>
           <label for="pod-nombre" class="text-[12px] text-ink-500">{{ t('pod.field.name') }}</label>
           <input

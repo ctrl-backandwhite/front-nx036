@@ -36,7 +36,7 @@ const LARGO_DEL_NOMBRE = 80;
       <h3 class="flex items-center gap-2">
         <fa-icon [icon]="iconos.persona" class="text-brand-600" /> {{ t('profile.section.personal') }}
       </h3>
-      <form class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4" (submit)="envia($event)">
+      <form method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4" (submit)="envia($event)">
         <div>
           <label for="perfil-email" class="text-xs text-ink-500">{{ t('profile.email') }}</label>
           <!--

@@ -128,7 +128,7 @@ const TOPE_DEL_MENSAJE = 1000;
           <div #final></div>
         </div>
 
-        <form class="flex items-center gap-2 border-t border-base-300 px-3 py-2" (submit)="envia($event)">
+        <form method="post" class="flex items-center gap-2 border-t border-base-300 px-3 py-2" (submit)="envia($event)">
           <label for="chat-campo" class="sr-only">{{ t('chat.placeholder') }}</label>
           <input id="chat-campo" class="input input-sm input-bordered flex-1"
                  [placeholder]="t('chat.placeholder')"

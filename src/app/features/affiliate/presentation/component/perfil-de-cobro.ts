@@ -37,7 +37,7 @@ export interface FormularioDeCobro {
           <fa-icon [icon]="iconoDinero" class="text-ink-400" />
           {{ t('affiliate.payout.profile.title') }}
         </h2>
-        <form (submit)="envia($event)" class="grid gap-3 sm:grid-cols-2">
+        <form method="post" (submit)="envia($event)" class="grid gap-3 sm:grid-cols-2">
           <div>
             <label for="af-titular" class="text-xs text-ink-500">
               {{ t('affiliate.payout.profile.bank_holder') }}

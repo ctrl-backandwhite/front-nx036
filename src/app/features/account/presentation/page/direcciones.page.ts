@@ -115,7 +115,7 @@ import { Cargando } from '@ds/component/cargando/cargando';
       }
 
       @if (formularioAbierto()) {
-        <form class="card p-5 space-y-4" (submit)="envia($event)">
+        <form method="post" class="card p-5 space-y-4" (submit)="envia($event)">
           <h3>{{ enEdicion() ? t('addresses.edit_title') : t('addresses.new_title') }}</h3>
 
           <!--

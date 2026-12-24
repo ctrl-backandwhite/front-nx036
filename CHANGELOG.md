@@ -4,6 +4,13 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.21] — 2026-12-24
+
+- **Seguridad: la contraseña ya no puede acabar en la dirección.** Al pulsar «Entrar» antes de que la página terminara de cargar, el
+  formulario lo enviaba el navegador y el correo y la contraseña quedaban en la dirección, el historial y el registro del
+  servidor. Ahora el botón espera a que la página responda, igual en «Recuperar contraseña» y «Activar cuenta», y ningún
+  formulario puede volcar sus datos en la dirección (lo vigila `formularios-sin-datos-en-la-url.spec.ts`).
+
 ## [0.1.0-alpha.20] — 2026-12-24
 
 - **La báscula de peso se edita desde la ficha.** El administrador cambia una celda suelta o marca varias variantes (una a una, por

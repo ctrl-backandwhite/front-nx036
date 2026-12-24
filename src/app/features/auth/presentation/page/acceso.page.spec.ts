@@ -129,6 +129,25 @@ describe('AccesoPage', () => {
     document.cookie = 'nx036-locale=es';
   });
 
+  /** Pulsado antes de tiempo lo enviaba el navegador, y la contraseña acababa en la dirección (24-dic-2026). */
+  it('en el HTML del servidor «Entrar» llega desactivado', async () => {
+    const global = globalThis as { ngServerMode?: boolean };
+    global.ngServerMode = true;
+    try {
+      const { direccion } = await monta();
+      expect(screen.getByRole('button', { name: /Entrar/ })).toBeDisabled();
+      direccion.restaura();
+    } finally {
+      delete global.ngServerMode;
+    }
+  });
+
+  it('y se activa en cuanto la página responde', async () => {
+    const { direccion } = await monta();
+    expect(screen.getByRole('button', { name: /Entrar/ })).toBeEnabled();
+    direccion.restaura();
+  });
+
   it('un formulario incompleto no llega al backend', async () => {
     const { iniciaSesion, direccion } = await monta();
 
