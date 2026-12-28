@@ -48,7 +48,7 @@ describe('DesgloseDelPedido', () => {
     });
 
     expect(screen.getByTestId('desglose-impuestos-al-recibir')).toBeInTheDocument();
-    expect(screen.queryByTestId('desglose-iva')).toBeNull();
+    expect(screen.queryByTestId('iva-incluido')).toBeNull();
   });
 
   it('con el impuesto incluido NO sale ese aviso', async () => {
@@ -56,13 +56,11 @@ describe('DesgloseDelPedido', () => {
     await monta({
       cotizacion: cotizacion({
         totalFormateado: '129,72 €',
-        impuestoPuntosBasicos: 2100,
-        impuestoFormateado: '20,10 €',
+        iva: { modo: 'incluido' },
       }),
     });
 
     expect(screen.queryByTestId('desglose-impuestos-al-recibir')).toBeNull();
-    expect(screen.getByTestId('desglose-iva')).toBeInTheDocument();
   });
 
   it('con la cotización puesta pinta el total que escribe el servidor', async () => {
@@ -158,22 +156,32 @@ describe('DesgloseDelPedido', () => {
     expect(screen.getByTestId('desglose-aranceles')).toHaveTextContent('3,00 €');
   });
 
-  it('el impuesto solo se pinta cuando el destino lo tiene', async () => {
-    const vista = await monta({
-      cotizacion: cotizacion({ impuestoPuntosBasicos: 0, impuestoFormateado: '0,00 €' }),
-    });
-    expect(screen.queryByText('0,00 €')).toBeNull();
+  /** Decisión del titular (28-dic-2026): junto al total, solo «IVA incluido»; ni importe ni porcentaje. */
+  it('con el IVA dentro lo dice junto al total, sin línea ni importe', async () => {
+    await monta({ cotizacion: cotizacion({ totalFormateado: '121,00 €', iva: { modo: 'incluido' } }) });
 
-    // Montar por segunda vez en la misma prueba revienta: el TestBed ya está instanciado. Se cambia la
-    // cotización sobre el mismo montaje, que es además lo que pasa de verdad al elegir otro destino.
-    await vista.rerender({
-      inputs: {
-        cotizacion: cotizacion({ impuestoPuntosBasicos: 2100, impuestoFormateado: '2,95 €' }),
-        subtotal: '100,00 €',
-        hayPais: true,
-      },
+    expect(screen.getByTestId('desglose-total')).toHaveTextContent('IVA incluido');
+    expect(screen.getByTestId('desglose-total')).toHaveTextContent('121,00 €');
+    expect(document.body.textContent).not.toContain('%');
+    expect(screen.queryByTestId('iva-al-recibir')).toBeNull();
+  });
+
+  it('si se paga al recibir, enseña la estimación debajo del total y el total no la lleva', async () => {
+    await monta({
+      cotizacion: cotizacion({
+        totalFormateado: '100.000 COP',
+        iva: { modo: 'al-recibir', tasa: 19, importeFormateado: '19.000 COP' },
+      }),
     });
-    expect(screen.getByText('2,95 €')).toBeInTheDocument();
+
+    const linea = screen.getByTestId('iva-al-recibir');
+    expect(linea).toHaveTextContent('IVA estimado (19 %)');
+    expect(linea).toHaveTextContent('19.000 COP');
+    expect(linea).toHaveTextContent('se paga al recibir');
+    const total = screen.getByTestId('desglose-total');
+    expect(total).toHaveTextContent('100.000 COP');
+    expect(total).not.toHaveTextContent('IVA');
+    expect(total.compareDocumentPosition(linea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('la linea de envio dice la clase de linea y distingue al transportista con un icono, sin nombrarlo', async () => {

@@ -8,7 +8,12 @@
 
 import type { DocContent } from './site-pages'
 
-export const LEGAL_UPDATED = '2026-08-15'
+// 28-dic-2026: los precios llevan el IVA incluido (apartado «Precios, pagos e impuestos»). Tiene que coincidir con
+// `nexadrop.legal.version` del servidor.
+export const LEGAL_UPDATED = '2026-12-28'
+
+// El aviso legal, las cookies y el desistimiento no cambiaron entonces.
+const OTHER_LEGAL_UPDATED = '2026-08-15'
 
 // La política de privacidad se revisó el 14-dic-2026 (app móvil, borrado de cuenta) y el 18-dic-2026 (la copia
 // de los datos se pide por correo: ya no hay descarga desde el perfil). Va aparte de LEGAL_UPDATED
@@ -387,10 +392,10 @@ export const TERMS: Record<string, DocContent> = {
         'Una cuenta es personal e intransferible. No puedes cederla, revenderla ni compartir el acceso con terceros ajenos a tu organización.',
       ] },
       { h: 'Precios, pagos e impuestos', p: [
-        'Los precios se muestran en la divisa que tengas activa, con los impuestos y el coste de envío desglosados antes de confirmar. El importe que se te cobra es el que aparece en ese resumen.',
+        'Los precios se muestran en la divisa que tengas activa, con el IVA incluido en los países donde nos encargamos de pagarlo. Antes de confirmar ves el total con el coste de envío, y ese es el importe que se te cobra.',
         'Los pagos se procesan a través de proveedores especializados (Stripe, PayPal) o con el saldo de tu monedero. No almacenamos los datos completos de tu tarjeta.',
         'Los precios pueden cambiar en cualquier momento, pero nunca con efecto retroactivo: el pedido ya confirmado mantiene el precio al que se confirmó. Las suscripciones se renuevan según el periodo contratado hasta que las canceles.',
-        'Los aranceles e impuestos de importación que correspondan al destino se calculan y se muestran antes de pagar. Si el destino exige trámites adicionales que dependan del destinatario, te lo indicaremos.',
+        'En los países donde el IVA de importación se paga al recibir el paquete, el precio no lo incluye: te mostramos un importe estimado antes de pagar, no se suma al total y la cantidad exacta la fija la aduana. Los aranceles que cobremos nosotros se muestran antes de pagar. Si el destino exige trámites adicionales que dependan del destinatario, te lo indicaremos.',
       ] },
       { h: 'Pedidos, envíos y aduanas', p: [
         'Un pedido queda perfeccionado cuando lo confirmamos, no antes. Podemos rechazar o cancelar un pedido —devolviendo íntegramente lo cobrado— si el producto ha dejado de estar disponible, si hay un error manifiesto de precio, si el destino no es servible o si detectamos un uso fraudulento.',
@@ -483,10 +488,10 @@ export const TERMS: Record<string, DocContent> = {
         'An account is personal and non-transferable. You may not assign it, resell it or share access with third parties outside your organisation.',
       ] },
       { h: 'Prices, payments and taxes', p: [
-        'Prices are shown in your active currency, with taxes and shipping costs itemised before you confirm. The amount charged is the one shown in that summary.',
+        'Prices are shown in your active currency, with VAT included in the countries where we take care of paying it. Before you confirm you see the total with shipping, and that is the amount you are charged.',
         'Payments are processed through specialised providers (Stripe, PayPal) or with your wallet balance. We do not store your full card details.',
         'Prices may change at any time, but never retroactively: an order already confirmed keeps the price at which it was confirmed. Subscriptions renew for the contracted period until you cancel them.',
-        'Import duties and taxes applicable to the destination are calculated and shown before you pay. If the destination requires additional formalities from the recipient, we will tell you.',
+        'In countries where import VAT is paid on delivery, the price does not include it: we show you an estimated amount before you pay, it is not added to the total, and customs sets the exact figure. Any duties we charge are shown before you pay. If the destination requires additional formalities from the recipient, we will tell you.',
       ] },
       { h: 'Orders, shipping and customs', p: [
         'An order is concluded when we confirm it, not before. We may reject or cancel an order —refunding in full what was charged— if the product is no longer available, if there is a manifest pricing error, if the destination cannot be served, or if we detect fraudulent use.',
@@ -579,10 +584,10 @@ export const TERMS: Record<string, DocContent> = {
         'Uma conta é pessoal e intransmissível. Não pode cedê-la, revendê-la nem partilhar o acesso com terceiros alheios à sua organização.',
       ] },
       { h: 'Preços, pagamentos e impostos', p: [
-        'Os preços são apresentados na divisa que tiver ativa, com os impostos e o custo de envio discriminados antes de confirmar. O valor cobrado é o que aparece nesse resumo.',
+        'Os preços são apresentados na divisa que tiver ativa, com o IVA incluído nos países onde tratamos do seu pagamento. Antes de confirmar vê o total com o custo de envio, e é esse o valor cobrado.',
         'Os pagamentos são processados através de fornecedores especializados (Stripe, PayPal) ou com o saldo da sua carteira. Não armazenamos os dados completos do seu cartão.',
         'Os preços podem mudar a qualquer momento, mas nunca com efeito retroativo: a encomenda já confirmada mantém o preço a que foi confirmada. As subscrições renovam-se conforme o período contratado até as cancelar.',
-        'Os direitos aduaneiros e impostos de importação aplicáveis ao destino são calculados e mostrados antes do pagamento. Se o destino exigir formalidades adicionais a cargo do destinatário, indicá-lo-emos.',
+        'Nos países onde o IVA de importação é pago ao receber a encomenda, o preço não o inclui: mostramos um valor estimado antes do pagamento, que não é somado ao total, e o montante exato é fixado pela alfândega. Os direitos aduaneiros que cobrarmos são mostrados antes do pagamento. Se o destino exigir formalidades adicionais a cargo do destinatário, indicá-lo-emos.',
       ] },
       { h: 'Encomendas, envios e alfândega', p: [
         'Uma encomenda fica concluída quando a confirmamos, não antes. Podemos recusar ou cancelar uma encomenda —devolvendo integralmente o cobrado— se o produto deixar de estar disponível, se houver um erro manifesto de preço, se o destino não for servível ou se detetarmos uma utilização fraudulenta.',
@@ -675,10 +680,10 @@ export const TERMS: Record<string, DocContent> = {
         '账户为个人所有且不可转让。您不得转让、转售账户，亦不得与您组织以外的第三方共享访问权限。',
       ] },
       { h: '价格、支付与税费', p: [
-        '价格以您启用的币种显示，税费与运费在确认前分项列示。实际收取的金额即为该摘要中显示的金额。',
+        '价格以您启用的币种显示，在由我们代缴增值税的国家，价格已含税。确认前您会看到含运费的总价，该金额即为实际收取的金额。',
         '支付通过专业服务商（Stripe、PayPal）或您的钱包余额处理。我们不存储您的完整银行卡信息。',
         '价格可能随时变动，但绝不溯及既往：已确认的订单保持其确认时的价格。订阅按所购周期自动续期，直至您取消。',
-        '适用于目的地的关税与进口税费在付款前计算并显示。若目的地要求收件人办理额外手续，我们会予以提示。',
+        '在收货时缴纳进口增值税的国家，价格不含该税：我们会在付款前显示预估金额，该金额不计入总价，确切数额由海关确定。由我们收取的关税会在付款前显示。若目的地要求收件人办理额外手续，我们会予以提示。',
       ] },
       { h: '订单、运输与海关', p: [
         '订单于我们确认时成立，在此之前不成立。若产品不再可供、存在明显价格错误、目的地无法配送，或我们发现欺诈性使用，我们可拒绝或取消订单，并全额退还已收款项。',
@@ -771,10 +776,10 @@ export const TERMS: Record<string, DocContent> = {
         'Un compte est personnel et incessible. Vous ne pouvez pas le céder, le revendre ni partager l’accès avec des tiers extérieurs à votre organisation.',
       ] },
       { h: 'Prix, paiements et taxes', p: [
-        'Les prix sont affichés dans la devise que vous avez activée, avec les taxes et les frais de port détaillés avant confirmation. Le montant débité est celui indiqué dans ce récapitulatif.',
+        'Les prix sont affichés dans la devise que vous avez activée, TVA incluse dans les pays où nous nous chargeons de la payer. Avant de confirmer, vous voyez le total avec les frais de port, et c’est ce montant qui est débité.',
         'Les paiements sont traités par des prestataires spécialisés (Stripe, PayPal) ou avec le solde de votre portefeuille. Nous ne conservons pas les données complètes de votre carte.',
         'Les prix peuvent changer à tout moment, mais jamais rétroactivement : une commande déjà confirmée conserve le prix auquel elle a été confirmée. Les abonnements se renouvellent selon la période souscrite jusqu’à ce que vous les résiliiez.',
-        'Les droits de douane et taxes à l’importation applicables à la destination sont calculés et affichés avant le paiement. Si la destination exige des formalités supplémentaires à la charge du destinataire, nous vous l’indiquerons.',
+        'Dans les pays où la TVA à l’importation se règle à la réception, le prix ne la comprend pas : nous vous indiquons un montant estimé avant le paiement, il n’est pas ajouté au total et la douane fixe le montant exact. Les droits de douane que nous facturons sont affichés avant le paiement. Si la destination exige des formalités supplémentaires à la charge du destinataire, nous vous l’indiquerons.',
       ] },
       { h: 'Commandes, expéditions et douanes', p: [
         'Une commande est conclue lorsque nous la confirmons, pas avant. Nous pouvons refuser ou annuler une commande —en remboursant intégralement ce qui a été débité— si le produit n’est plus disponible, en cas d’erreur manifeste de prix, si la destination n’est pas desservie ou si nous détectons une utilisation frauduleuse.',
@@ -867,10 +872,10 @@ export const TERMS: Record<string, DocContent> = {
         'Ein Konto ist persönlich und nicht übertragbar. Du darfst es weder abtreten noch weiterverkaufen noch den Zugang mit Dritten außerhalb deiner Organisation teilen.',
       ] },
       { h: 'Preise, Zahlungen und Steuern', p: [
-        'Die Preise werden in deiner aktiven Währung angezeigt, mit Steuern und Versandkosten aufgeschlüsselt vor der Bestätigung. Berechnet wird der Betrag, der in dieser Übersicht steht.',
+        'Die Preise werden in deiner aktiven Währung angezeigt, inklusive Mehrwertsteuer in den Ländern, in denen wir sie für dich abführen. Vor der Bestätigung siehst du den Gesamtbetrag mit Versandkosten, und genau dieser Betrag wird berechnet.',
         'Zahlungen werden über spezialisierte Anbieter (Stripe, PayPal) oder mit deinem Guthaben abgewickelt. Wir speichern keine vollständigen Kartendaten.',
         'Preise können sich jederzeit ändern, aber nie rückwirkend: Eine bereits bestätigte Bestellung behält den Preis, zu dem sie bestätigt wurde. Abonnements verlängern sich um den gebuchten Zeitraum, bis du sie kündigst.',
-        'Zölle und Einfuhrsteuern des Bestimmungslandes werden vor der Zahlung berechnet und angezeigt. Verlangt das Zielland zusätzliche Formalitäten vom Empfänger, teilen wir dir das mit.',
+        'In Ländern, in denen die Einfuhrumsatzsteuer bei der Zustellung bezahlt wird, ist sie nicht im Preis enthalten: Wir zeigen dir vor der Zahlung einen geschätzten Betrag, er wird nicht zum Gesamtbetrag addiert, und die genaue Höhe legt der Zoll fest. Zölle, die wir berechnen, werden vor der Zahlung angezeigt. Verlangt das Zielland zusätzliche Formalitäten vom Empfänger, teilen wir dir das mit.',
       ] },
       { h: 'Bestellungen, Versand und Zoll', p: [
         'Eine Bestellung kommt zustande, wenn wir sie bestätigen, nicht vorher. Wir können eine Bestellung ablehnen oder stornieren —unter vollständiger Rückerstattung des Berechneten—, wenn das Produkt nicht mehr verfügbar ist, bei einem offensichtlichen Preisfehler, wenn das Ziel nicht bedient werden kann oder wenn wir eine missbräuchliche Nutzung feststellen.',
@@ -963,10 +968,10 @@ export const TERMS: Record<string, DocContent> = {
         'Un account è personale e non trasferibile. Non puoi cederlo, rivenderlo né condividere l’accesso con terzi estranei alla tua organizzazione.',
       ] },
       { h: 'Prezzi, pagamenti e imposte', p: [
-        'I prezzi sono mostrati nella valuta che hai attiva, con imposte e costi di spedizione dettagliati prima della conferma. L’importo addebitato è quello indicato in quel riepilogo.',
+        'I prezzi sono mostrati nella valuta che hai attiva, con l’IVA inclusa nei paesi in cui ci occupiamo noi di pagarla. Prima di confermare vedi il totale con le spese di spedizione, ed è quello l’importo addebitato.',
         'I pagamenti sono elaborati tramite fornitori specializzati (Stripe, PayPal) o con il saldo del tuo portafoglio. Non conserviamo i dati completi della tua carta.',
         'I prezzi possono cambiare in qualsiasi momento, ma mai retroattivamente: un ordine già confermato mantiene il prezzo al quale è stato confermato. Gli abbonamenti si rinnovano secondo il periodo sottoscritto finché non li disdici.',
-        'I dazi e le imposte all’importazione applicabili alla destinazione sono calcolati e mostrati prima del pagamento. Se la destinazione richiede formalità aggiuntive a carico del destinatario, te lo indicheremo.',
+        'Nei paesi in cui l’IVA all’importazione si paga alla consegna, il prezzo non la include: ti mostriamo un importo stimato prima del pagamento, che non si somma al totale, e la cifra esatta la stabilisce la dogana. I dazi che addebitiamo noi sono mostrati prima del pagamento. Se la destinazione richiede formalità aggiuntive a carico del destinatario, te lo indicheremo.',
       ] },
       { h: 'Ordini, spedizioni e dogana', p: [
         'Un ordine si perfeziona quando lo confermiamo, non prima. Possiamo rifiutare o annullare un ordine —rimborsando integralmente quanto addebitato— se il prodotto non è più disponibile, in caso di errore manifesto di prezzo, se la destinazione non è servibile o se rileviamo un uso fraudolento.',
@@ -1059,10 +1064,10 @@ export const TERMS: Record<string, DocContent> = {
         'Een account is persoonlijk en niet overdraagbaar. Je mag het niet overdragen, doorverkopen of de toegang delen met derden buiten je organisatie.',
       ] },
       { h: 'Prijzen, betalingen en belastingen', p: [
-        'Prijzen worden getoond in de valuta die je actief hebt, met belastingen en verzendkosten gespecificeerd vóór bevestiging. Het in rekening gebrachte bedrag is het bedrag uit dat overzicht.',
+        'Prijzen worden getoond in de valuta die je actief hebt, inclusief btw in de landen waar wij die voor je afdragen. Vóór bevestiging zie je het totaal met verzendkosten, en dat is het bedrag dat in rekening wordt gebracht.',
         'Betalingen worden verwerkt via gespecialiseerde aanbieders (Stripe, PayPal) of met het saldo van je portemonnee. We bewaren geen volledige kaartgegevens.',
         'Prijzen kunnen op elk moment wijzigen, maar nooit met terugwerkende kracht: een reeds bevestigde bestelling behoudt de prijs waartegen zij is bevestigd. Abonnementen verlengen volgens de afgesloten periode totdat je ze opzegt.',
-        'Invoerrechten en -belastingen die voor de bestemming gelden worden vóór betaling berekend en getoond. Vraagt de bestemming aanvullende formaliteiten van de ontvanger, dan melden we dat.',
+        'In landen waar de btw bij invoer bij ontvangst wordt betaald, zit die niet in de prijs: we tonen je vóór betaling een geschat bedrag, dat niet bij het totaal wordt opgeteld, en de douane bepaalt het exacte bedrag. Invoerrechten die wij in rekening brengen worden vóór betaling getoond. Vraagt de bestemming aanvullende formaliteiten van de ontvanger, dan melden we dat.',
       ] },
       { h: 'Bestellingen, verzending en douane', p: [
         'Een bestelling komt tot stand wanneer wij haar bevestigen, niet eerder. We kunnen een bestelling weigeren of annuleren —met volledige terugbetaling van het in rekening gebrachte— als het product niet meer beschikbaar is, bij een kennelijke prijsfout, als de bestemming niet bediend kan worden of als we frauduleus gebruik vaststellen.',
@@ -1260,7 +1265,7 @@ const COOKIE_INTRO_EN = 'We use the cookies strictly needed for the site to work
 
 export const COOKIES: Record<string, DocContent> = {
   es: {
-    title: 'Política de cookies', updated: LEGAL_UPDATED,
+    title: 'Política de cookies', updated: OTHER_LEGAL_UPDATED,
     intro: COOKIE_INTRO_ES,
     sections: [
       { h: '¿Qué son?', p: ['Pequeños archivos que se guardan en tu dispositivo para recordar información entre visitas: que has iniciado sesión, en qué idioma navegas o qué moneda prefieres.'] },
@@ -1271,7 +1276,7 @@ export const COOKIES: Record<string, DocContent> = {
     ],
   },
   en: {
-    title: 'Cookie policy', updated: LEGAL_UPDATED,
+    title: 'Cookie policy', updated: OTHER_LEGAL_UPDATED,
     intro: COOKIE_INTRO_EN,
     sections: [
       { h: 'What they are', p: ['Small files stored on your device to remember information between visits: that you are signed in, what language you browse in, or which currency you prefer.'] },
@@ -1282,7 +1287,7 @@ export const COOKIES: Record<string, DocContent> = {
     ],
   },
   pt: {
-    title: 'Política de cookies', updated: LEGAL_UPDATED,
+    title: 'Política de cookies', updated: OTHER_LEGAL_UPDATED,
     intro: 'Utilizamos os cookies imprescindíveis para que o site funcione e se lembre das suas preferências. Hoje NÃO carregamos cookies de analítica nem de publicidade: se algum dia o fizermos, não serão ativados até que os aceite e aparecerão na tabela abaixo.',
     sections: [
       { h: 'O que são', p: ['Pequenos ficheiros que se guardam no seu dispositivo para lembrar informação entre visitas: que iniciou sessão, em que idioma navega ou que moeda prefere.'] },
@@ -1293,7 +1298,7 @@ export const COOKIES: Record<string, DocContent> = {
     ],
   },
   zh: {
-    title: 'Cookie 政策', updated: LEGAL_UPDATED,
+    title: 'Cookie 政策', updated: OTHER_LEGAL_UPDATED,
     intro: '我们仅使用保障网站运行和记住您偏好所必需的 Cookie。目前我们不加载任何分析或广告 Cookie：若将来加载，在您接受之前不会启用，并且会列入下方的表格中。',
     sections: [
       { h: '什么是 Cookie', p: ['存储在您设备上的小型文件，用于在两次访问之间记住信息：例如您已登录、您使用的浏览语言或您偏好的币种。'] },
@@ -1304,7 +1309,7 @@ export const COOKIES: Record<string, DocContent> = {
     ],
   },
   fr: {
-    title: 'Politique relative aux cookies', updated: LEGAL_UPDATED,
+    title: 'Politique relative aux cookies', updated: OTHER_LEGAL_UPDATED,
     intro: 'Nous utilisons les cookies strictement nécessaires au fonctionnement du site et à la mémorisation de vos préférences. Aujourd’hui, nous ne chargeons AUCUN cookie d’analyse ni de publicité : si nous le faisons un jour, ils ne seront activés qu’après votre acceptation et figureront dans le tableau ci-dessous.',
     sections: [
       { h: 'Qu’est-ce que c’est ?', p: ['De petits fichiers enregistrés sur votre appareil pour mémoriser des informations d’une visite à l’autre : que vous êtes connecté(e), la langue dans laquelle vous naviguez ou la devise que vous préférez.'] },
@@ -1315,7 +1320,7 @@ export const COOKIES: Record<string, DocContent> = {
     ],
   },
   de: {
-    title: 'Cookie-Richtlinie', updated: LEGAL_UPDATED,
+    title: 'Cookie-Richtlinie', updated: OTHER_LEGAL_UPDATED,
     intro: 'Wir verwenden nur die Cookies, die für den Betrieb der Website und das Merken deiner Einstellungen unbedingt erforderlich sind. Derzeit laden wir KEINE Analyse- oder Werbe-Cookies: Sollte sich das ändern, werden sie erst aktiv, wenn du sie akzeptierst, und erscheinen in der Tabelle unten.',
     sections: [
       { h: 'Was sind Cookies?', p: ['Kleine Dateien, die auf deinem Gerät gespeichert werden, um Informationen zwischen Besuchen zu behalten: dass du angemeldet bist, in welcher Sprache du surfst oder welche Währung du bevorzugst.'] },
@@ -1326,7 +1331,7 @@ export const COOKIES: Record<string, DocContent> = {
     ],
   },
   it: {
-    title: 'Cookie policy', updated: LEGAL_UPDATED,
+    title: 'Cookie policy', updated: OTHER_LEGAL_UPDATED,
     intro: 'Usiamo i cookie strettamente necessari al funzionamento del sito e a ricordare le tue preferenze. Oggi NON carichiamo cookie di analisi né pubblicitari: se un giorno lo faremo, non verranno attivati finché non li accetti e compariranno nella tabella qui sotto.',
     sections: [
       { h: 'Che cosa sono', p: ['Piccoli file che vengono salvati sul tuo dispositivo per ricordare informazioni tra una visita e l’altra: che hai effettuato l’accesso, in che lingua navighi o quale valuta preferisci.'] },
@@ -1337,7 +1342,7 @@ export const COOKIES: Record<string, DocContent> = {
     ],
   },
   nl: {
-    title: 'Cookiebeleid', updated: LEGAL_UPDATED,
+    title: 'Cookiebeleid', updated: OTHER_LEGAL_UPDATED,
     intro: 'We gebruiken de cookies die strikt noodzakelijk zijn om de site te laten werken en je voorkeuren te onthouden. Op dit moment laden we GEEN analyse- of advertentiecookies: als we dat ooit doen, worden ze pas actief nadat je ze hebt geaccepteerd en verschijnen ze in de tabel hieronder.',
     sections: [
       { h: 'Wat zijn cookies', p: ['Kleine bestanden die op je apparaat worden opgeslagen om informatie tussen bezoeken te onthouden: dat je bent ingelogd, in welke taal je surft of welke valuta je verkiest.'] },
@@ -1354,7 +1359,7 @@ export const COOKIES: Record<string, DocContent> = {
 // comprobables. Es de lo primero que mira una inspección y de lo más fácil de verificar desde fuera.
 export const LEGAL_NOTICE: Record<string, DocContent> = {
   es: {
-    title: 'Aviso legal', updated: LEGAL_UPDATED,
+    title: 'Aviso legal', updated: OTHER_LEGAL_UPDATED,
     intro: 'Información sobre quién presta este servicio, exigida por la normativa de comercio electrónico de la Unión Europea (Directiva 2000/31/CE y las normas nacionales que la transponen) y por el artículo 13 del RGPD.',
     sections: [
       { h: 'Titular del sitio', p: [
@@ -1373,7 +1378,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
     ],
   },
   en: {
-    title: 'Legal notice', updated: LEGAL_UPDATED,
+    title: 'Legal notice', updated: OTHER_LEGAL_UPDATED,
     intro: 'Information about who provides this service, as required by EU electronic-commerce rules (Directive 2000/31/EC as implemented in each member state) and by article 13 of the GDPR.',
     sections: [
       { h: 'Site owner', p: [
@@ -1392,7 +1397,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
     ],
   },
   pt: {
-    title: 'Aviso legal', updated: LEGAL_UPDATED,
+    title: 'Aviso legal', updated: OTHER_LEGAL_UPDATED,
     intro: 'Informação sobre quem presta este serviço, exigida pela legislação de comércio eletrónico da União Europeia (Diretiva 2000/31/CE e respetivas transposições nacionais) e pelo artigo 13.º do RGPD.',
     sections: [
       { h: 'Titular do sítio', p: [
@@ -1411,7 +1416,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
     ],
   },
   zh: {
-    title: '法律声明', updated: LEGAL_UPDATED,
+    title: '法律声明', updated: OTHER_LEGAL_UPDATED,
     intro: '关于本服务提供者的信息，依据欧盟电子商务法规（第 2000/31/EC 号指令及各成员国将其转化为国内法的立法）以及 GDPR 第 13 条的要求披露。',
     sections: [
       { h: '网站所有者', p: [
@@ -1430,7 +1435,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
     ],
   },
   fr: {
-    title: 'Mentions légales', updated: LEGAL_UPDATED,
+    title: 'Mentions légales', updated: OTHER_LEGAL_UPDATED,
     intro: 'Informations sur l’entité qui fournit ce service, exigées par la réglementation de l’Union européenne sur le commerce électronique (directive 2000/31/CE et ses transpositions nationales) et par l’article 13 du RGPD.',
     sections: [
       { h: 'Titulaire du site', p: [
@@ -1449,7 +1454,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
     ],
   },
   de: {
-    title: 'Impressum', updated: LEGAL_UPDATED,
+    title: 'Impressum', updated: OTHER_LEGAL_UPDATED,
     intro: 'Angaben dazu, wer diesen Dienst erbringt, wie sie das E-Commerce-Recht der Europäischen Union (Richtlinie 2000/31/EG und ihre nationalen Umsetzungen) und Artikel 13 DSGVO verlangen.',
     sections: [
       { h: 'Betreiber der Website', p: [
@@ -1468,7 +1473,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
     ],
   },
   it: {
-    title: 'Note legali', updated: LEGAL_UPDATED,
+    title: 'Note legali', updated: OTHER_LEGAL_UPDATED,
     intro: 'Informazioni su chi fornisce questo servizio, richieste dalla normativa dell’Unione europea sul commercio elettronico (direttiva 2000/31/CE e relativi recepimenti nazionali) e dall’articolo 13 del GDPR.',
     sections: [
       { h: 'Titolare del sito', p: [
@@ -1487,7 +1492,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
     ],
   },
   nl: {
-    title: 'Juridische mededeling', updated: LEGAL_UPDATED,
+    title: 'Juridische mededeling', updated: OTHER_LEGAL_UPDATED,
     intro: 'Informatie over wie deze dienst verleent, zoals vereist door de Europese regels voor elektronische handel (Richtlijn 2000/31/EG, zoals omgezet in de lidstaten) en door artikel 13 van de AVG.',
     sections: [
       { h: 'Eigenaar van de site', p: [
@@ -1513,7 +1518,7 @@ export const LEGAL_NOTICE: Record<string, DocContent> = {
 // envío desde China esa es una exposición económica que crece sola.
 export const WITHDRAWAL: Record<string, DocContent> = {
   es: {
-    title: 'Derecho de desistimiento y devoluciones', updated: LEGAL_UPDATED,
+    title: 'Derecho de desistimiento y devoluciones', updated: OTHER_LEGAL_UPDATED,
     intro: 'Si compras como consumidor, tienes 14 días naturales para arrepentirte sin dar ninguna explicación. Aquí está cómo, hasta cuándo y qué pasa con tu dinero.',
     sections: [
       { h: 'Cuánto tiempo tienes', p: ['Catorce días naturales desde que tú o alguien que designes recibe el último producto del pedido. Es el plazo que garantiza la Directiva 2011/83/UE en toda la Unión Europea; si la norma de tu país es más favorable, se aplica la tuya. Si el pedido llega en varios envíos, el plazo cuenta desde el último. No tienes que justificar tu decisión ni pagar penalización alguna.'] },
@@ -1536,7 +1541,7 @@ export const WITHDRAWAL: Record<string, DocContent> = {
     ],
   },
   en: {
-    title: 'Right of withdrawal and returns', updated: LEGAL_UPDATED,
+    title: 'Right of withdrawal and returns', updated: OTHER_LEGAL_UPDATED,
     intro: 'If you buy as a consumer, you have 14 calendar days to change your mind without giving any reason. Here is how, until when, and what happens to your money.',
     sections: [
       { h: 'How long you have', p: ['Fourteen calendar days from the day you, or someone you designate, receives the last item of the order. That is the period Directive 2011/83/EU guarantees across the European Union; if your country’s rules are more favourable, yours apply. If the order arrives in several shipments, the period runs from the last one. You do not have to justify your decision or pay any penalty.'] },
@@ -1559,7 +1564,7 @@ export const WITHDRAWAL: Record<string, DocContent> = {
     ],
   },
   pt: {
-    title: 'Direito de livre resolução e devoluções', updated: LEGAL_UPDATED,
+    title: 'Direito de livre resolução e devoluções', updated: OTHER_LEGAL_UPDATED,
     intro: 'Se comprar como consumidor, tem 14 dias corridos para se arrepender sem dar qualquer explicação. Eis como, até quando e o que acontece ao seu dinheiro.',
     sections: [
       { h: 'Quanto tempo tem', p: ['Catorze dias corridos a contar da data em que o próprio ou um terceiro por si designado recebe o último produto da encomenda. É o prazo que a Diretiva 2011/83/UE garante em toda a União Europeia; se a norma do seu país for mais favorável, aplica-se a sua. Se a encomenda chegar em vários envios, o prazo conta a partir do último. Não tem de justificar a decisão nem pagar qualquer penalização.'] },
@@ -1582,7 +1587,7 @@ export const WITHDRAWAL: Record<string, DocContent> = {
     ],
   },
   zh: {
-    title: '撤回权与退货', updated: LEGAL_UPDATED,
+    title: '撤回权与退货', updated: OTHER_LEGAL_UPDATED,
     intro: '如果您以消费者身份购买，自收货之日起有 14 个自然日可无需说明任何理由地改变主意。以下说明如何操作、截止时间以及款项如何处理。',
     sections: [
       { h: '您有多长时间', p: ['自您本人或您指定的人收到订单中最后一件商品之日起十四个自然日。这是第 2011/83/EU 号指令在整个欧盟范围内保证的期限；如果您所在国家的规定更有利，则适用您所在国家的规定。若订单分多次发货，期限自最后一次收货起算。您无需说明理由，也无需支付任何违约金。'] },
@@ -1605,7 +1610,7 @@ export const WITHDRAWAL: Record<string, DocContent> = {
     ],
   },
   fr: {
-    title: 'Droit de rétractation et retours', updated: LEGAL_UPDATED,
+    title: 'Droit de rétractation et retours', updated: OTHER_LEGAL_UPDATED,
     intro: 'Si vous achetez en tant que consommateur, vous disposez de 14 jours calendaires pour vous rétracter sans donner aucune explication. Voici comment, jusqu’à quand et ce qu’il advient de votre argent.',
     sections: [
       { h: 'De combien de temps vous disposez', p: ['Quatorze jours calendaires à compter du jour où vous, ou un tiers que vous désignez, recevez le dernier produit de la commande. C’est le délai garanti par la directive 2011/83/UE dans toute l’Union européenne ; si la règle de votre pays est plus favorable, c’est la vôtre qui s’applique. Si la commande arrive en plusieurs envois, le délai court à partir du dernier. Vous n’avez pas à justifier votre décision ni à payer de pénalité.'] },
@@ -1628,7 +1633,7 @@ export const WITHDRAWAL: Record<string, DocContent> = {
     ],
   },
   de: {
-    title: 'Widerrufsrecht und Rücksendungen', updated: LEGAL_UPDATED,
+    title: 'Widerrufsrecht und Rücksendungen', updated: OTHER_LEGAL_UPDATED,
     intro: 'Wenn du als Verbraucher kaufst, hast du 14 Kalendertage Zeit, es dir ohne Angabe von Gründen anders zu überlegen. Hier steht, wie, bis wann und was mit deinem Geld passiert.',
     sections: [
       { h: 'Wie viel Zeit du hast', p: ['Vierzehn Kalendertage ab dem Tag, an dem du oder ein von dir benannter Dritter die letzte Ware der Bestellung erhält. Das ist die Frist, die die Richtlinie 2011/83/EU in der gesamten Europäischen Union garantiert; ist die Regelung deines Landes günstiger, gilt deine. Kommt die Bestellung in mehreren Sendungen an, beginnt die Frist mit der letzten. Du musst deine Entscheidung weder begründen noch eine Vertragsstrafe zahlen.'] },
@@ -1651,7 +1656,7 @@ export const WITHDRAWAL: Record<string, DocContent> = {
     ],
   },
   it: {
-    title: 'Diritto di recesso e resi', updated: LEGAL_UPDATED,
+    title: 'Diritto di recesso e resi', updated: OTHER_LEGAL_UPDATED,
     intro: 'Se acquisti come consumatore, hai 14 giorni di calendario per ripensarci senza dare alcuna spiegazione. Ecco come, fino a quando e cosa succede ai tuoi soldi.',
     sections: [
       { h: 'Di quanto tempo disponi', p: ['Quattordici giorni di calendario dal giorno in cui tu, o un terzo da te designato, ricevi l’ultimo prodotto dell’ordine. È il termine garantito dalla direttiva 2011/83/UE in tutta l’Unione europea; se la norma del tuo Paese è più favorevole, si applica la tua. Se l’ordine arriva in più spedizioni, il termine decorre dall’ultima. Non devi motivare la tua decisione né pagare alcuna penale.'] },
@@ -1674,7 +1679,7 @@ export const WITHDRAWAL: Record<string, DocContent> = {
     ],
   },
   nl: {
-    title: 'Herroepingsrecht en retouren', updated: LEGAL_UPDATED,
+    title: 'Herroepingsrecht en retouren', updated: OTHER_LEGAL_UPDATED,
     intro: 'Als je als consument koopt, heb je 14 kalenderdagen om zonder opgave van redenen van je koop af te zien. Hier staat hoe, tot wanneer en wat er met je geld gebeurt.',
     sections: [
       { h: 'Hoeveel tijd je hebt', p: ['Veertien kalenderdagen vanaf de dag waarop jij, of een door jou aangewezen derde, het laatste product van de bestelling ontvangt. Dat is de termijn die Richtlijn 2011/83/EU in de hele Europese Unie garandeert; is de regeling in jouw land gunstiger, dan geldt die van jou. Komt de bestelling in meerdere zendingen aan, dan loopt de termijn vanaf de laatste. Je hoeft je beslissing niet te motiveren en betaalt geen boete.'] },

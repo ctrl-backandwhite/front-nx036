@@ -59,8 +59,9 @@ describe('EnvioHttpAdapter', () => {
       shippingNetFormatted: '0,93 €',
       customsHandlingUsdCents: 300,
       customsHandlingFormatted: '3,00 €',
-      taxRateBps: 2100,
-      taxFormatted: '2,95 €',
+      taxRateBps: 0,
+      taxFormatted: '',
+      saleTax: { mode: 'INCLUDED', rateBps: 0 },
       totalFormatted: '129,72 €',
       totalUsdCents: 14000,
       customsBlocked: false,
@@ -159,6 +160,22 @@ describe('EnvioHttpAdapter', () => {
     const resultado = await promesa;
 
     expect(resultado.ok && resultado.valor.cubierto).toBe(false);
+  });
+
+  it('el IVA que se paga al recibir llega con su estimación', async () => {
+    const http = monta();
+    const promesa = TestBed.inject(EnvioHttpAdapter).cotiza({ pais: 'CO', items: [] });
+    http.expectOne((r) => r.url.endsWith('/api/shipping/quote')).flush({
+      supported: true,
+      saleTax: { mode: 'ON_DELIVERY', rateBps: 1900, amountFormatted: '19.000 COP' },
+    });
+    const resultado = await promesa;
+
+    expect(resultado.ok && resultado.valor.iva).toEqual({
+      modo: 'al-recibir',
+      tasa: 19,
+      importeFormateado: '19.000 COP',
+    });
   });
 
   it('el régimen DDU llega como impuestos que se pagan al recibir', async () => {

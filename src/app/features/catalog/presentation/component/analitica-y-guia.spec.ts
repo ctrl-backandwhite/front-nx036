@@ -156,14 +156,10 @@ describe('GuiaDeBienvenida', () => {
 
   const DESGLOSE = {
     subtotalFormateado: '19,80 €',
-    arancelFormateado: '3,00 €',
     partidas: 1,
-    envioFormateado: '5,00 €',
-    subsidioDeEnvioFormateado: '2,00 €',
     envioNetoFormateado: '3,00 €',
-    subsidioDeArancelFormateado: '',
     arancelNetoFormateado: '3,00 €',
-    impuestoFormateado: '4,00 €',
+    iva: { modo: 'incluido' as const },
     totalFormateado: '29,80 €',
     pesoGramos: 400,
     superaElTope: true,

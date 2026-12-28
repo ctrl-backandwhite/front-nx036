@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { IvaAlRecibir } from '@ds/component/iva-al-recibir/iva-al-recibir';
 import { esImporteCero } from '@shared/data/importe-cero';
 import { Pedido } from '../../domain/model/pedido';
 
@@ -15,6 +16,7 @@ import { Pedido } from '../../domain/model/pedido';
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-resumen-de-pago',
+  imports: [IvaAlRecibir],
   template: `
     <div class="card p-5">
       <h3>{{ t('order.detail.payment_summary') }}</h3>
@@ -45,15 +47,30 @@ import { Pedido } from '../../domain/model/pedido';
             <dd>{{ pedido().arancelFormateado }}</dd>
           </div>
         }
-        <div class="flex justify-between">
-          <dt class="text-ink-500">{{ t('order.detail.tax') }}</dt>
-          <dd>{{ pedido().impuestosFormateado || '—' }}</dd>
-        </div>
+        <!-- Solo en los pedidos anteriores al IVA incluido: en los demás ya va dentro de cada importe. -->
+        @if (pedido().impuestosFormateado) {
+          <div class="flex justify-between" data-testid="pedido-iva">
+            <dt class="text-ink-500">{{ t('order.detail.tax') }}</dt>
+            <dd>{{ pedido().impuestosFormateado }}</dd>
+          </div>
+        }
         <div class="flex justify-between border-t border-ink-100 pt-1.5 mt-1.5 font-medium">
-          <dt>{{ t('checkout.total') }}</dt>
+          <dt>
+            {{ t('checkout.total') }}
+            @if (pedido().iva?.modo === 'incluido') {
+              <span class="ml-1 text-xs font-normal text-ink-500" data-testid="iva-incluido">{{
+                t('order.detail.tax_included')
+              }}</span>
+            }
+          </dt>
           <dd>{{ pedido().totalFormateado || '—' }}</dd>
         </div>
       </dl>
+      @if (pedido().iva; as iva) {
+        @if (iva.modo === 'al-recibir' && iva.importeFormateado) {
+          <nx-iva-al-recibir class="mt-2 text-sm" [iva]="iva" />
+        }
+      }
       @if (pedido().notas; as notas) {
         <div class="mt-3 text-xs text-ink-500">
           <strong>{{ t('checkout.notes') }}:</strong> {{ notas }}

@@ -12,23 +12,35 @@ import { aceptaCookies, BASE, consienteCookies, entra, ponElIdioma } from './ses
  * camino real es cambiar la dirección y mirar el checkout.
  *
  * <p>Lo que se afirma de cada país:
- *   IVA        el importe cuadra con el tipo del país aplicado a (subtotal + envío).
- *   ARANCEL    5 EUR por línea de declaración en la UE (3 de derecho + 2 de gestión), y CERO fuera.
- *   ENVÍO      hay un importe y no es cero.
+ *   IVA        va DENTRO de cada importe: no hay línea, lo dice «IVA incluido» junto al total, y el
+ *              subtotal es el del mismo carrito sin impuesto por (1 + tipo del país).
+ *   TOTAL      es la suma de las líneas que se ven. Nadie vuelve a sumar el impuesto.
+ *   AL RECIBIR en Colombia el total no lleva IVA y debajo sale la estimación.
  */
+
+interface Destino { codigo: string; nombre: string; ivaBps: number; cp: string; ciudad: string }
+
+interface Cotizacion {
+  subtotalUsdCents: number
+  totalUsdCents: number
+  subtotalFormatted: string
+  saleTax: { mode: string; rateBps: number }
+}
 
 /**
  * Solo destinos a los que se envía de verdad: Chile, Japón y Estados Unidos se apagaron el 8-dic-2026.
  * Tipos oficiales, en puntos básicos. Si uno cambia en origen, esta prueba lo caza.
  */
-const PAISES: { codigo: string; nombre: string; ivaBps: number; ue: boolean; cp: string; ciudad: string }[] = [
-  { codigo: 'ES', nombre: 'España', ivaBps: 2100, ue: true, cp: '28001', ciudad: 'Madrid' },
-  { codigo: 'DE', nombre: 'Alemania', ivaBps: 1900, ue: true, cp: '10115', ciudad: 'Berlín' },
-  { codigo: 'HU', nombre: 'Hungría', ivaBps: 2700, ue: true, cp: '1011', ciudad: 'Budapest' },
-  { codigo: 'LU', nombre: 'Luxemburgo', ivaBps: 1700, ue: true, cp: '1111', ciudad: 'Luxemburgo' },
-  { codigo: 'MT', nombre: 'Malta', ivaBps: 1800, ue: true, cp: 'VLT 1117', ciudad: 'La Valeta' },
-  { codigo: 'MX', nombre: 'México', ivaBps: 1600, ue: false, cp: '06000', ciudad: 'Ciudad de México' },
+const PAISES: Destino[] = [
+  { codigo: 'ES', nombre: 'España', ivaBps: 2100, cp: '28001', ciudad: 'Madrid' },
+  { codigo: 'DE', nombre: 'Alemania', ivaBps: 1900, cp: '10115', ciudad: 'Berlín' },
+  { codigo: 'HU', nombre: 'Hungría', ivaBps: 2700, cp: '1011', ciudad: 'Budapest' },
+  { codigo: 'LU', nombre: 'Luxemburgo', ivaBps: 1700, cp: '1111', ciudad: 'Luxemburgo' },
+  { codigo: 'MT', nombre: 'Malta', ivaBps: 1800, cp: 'VLT 1117', ciudad: 'La Valeta' },
+  { codigo: 'MX', nombre: 'México', ivaBps: 3350, cp: '06000', ciudad: 'Ciudad de México' },
 ]
+
+const COLOMBIA: Destino = { codigo: 'CO', nombre: 'Colombia', ivaBps: 1900, cp: '110111', ciudad: 'Bogotá' }
 
 /** Los importes se pintan como «1.234,56 €»: punto de millar y coma decimal. */
 function aNumero(texto: string): number {
@@ -41,7 +53,9 @@ function aNumero(texto: string): number {
 async function importeDe(page: Page, testid: string): Promise<number> {
   const fila = page.getByTestId(testid)
   await fila.waitFor({ state: 'visible', timeout: 30_000 })
-  return aNumero((await fila.innerText()).split('\n').pop() ?? '')
+  const texto = (await fila.innerText()).trim().split('\n').pop() ?? ''
+  // «Envío gratis»: cuesta cero, y se dice con palabras.
+  return /\d/.test(texto) ? aNumero(texto) : 0
 }
 
 /**
@@ -89,7 +103,7 @@ async function llenaLaCesta(page: Page) {
 }
 
 /** Deja una sola dirección predeterminada en ese país y recarga el checkout. */
-async function entregaEn(page: Page, p: (typeof PAISES)[number]) {
+async function entregaEn(page: Page, p: Destino): Promise<Cotizacion> {
   const cabeceras = await cabecerasDeSesion(page)
   expect(cabeceras, 'no hay sesión: ¿falló el acceso?').toBeTruthy()
   const alta = await page.request.post(`${BASE}/api/me/addresses`, {
@@ -112,10 +126,24 @@ async function entregaEn(page: Page, p: (typeof PAISES)[number]) {
   )
   await page.goto(`${BASE}/checkout`, { waitUntil: 'domcontentloaded' })
   await aceptaCookies(page)
-  await cotizacion
+  const cuerpo = await (await cotizacion).json() as Cotizacion
   await page.getByTestId('desglose-envio').waitFor({ state: 'visible', timeout: 60_000 })
   await expect.poll(async () => (await page.getByTestId('desglose-total').innerText()).replace(/\s/g, ''),
     { timeout: 60_000 }).toMatch(/\d/)
+  return cuerpo
+}
+
+/** Suma lo que el comprador ve encima del total y lo compara con él. Devuelve el total. */
+async function elTotalEsLaSumaDeLoQueSeVe(page: Page): Promise<number> {
+  const total = await importeDe(page, 'desglose-total')
+  expect(total, 'el checkout tiene que dar un total').toBeGreaterThan(0)
+  let suma = await importeDe(page, 'desglose-subtotal') + await importeDe(page, 'desglose-envio')
+  if (await page.getByTestId('desglose-aranceles').count()) suma += await importeDe(page, 'desglose-aranceles')
+  if (await page.getByTestId('desglose-descuento-compra').count()) {
+    suma -= Math.abs(await importeDe(page, 'desglose-descuento-compra'))
+  }
+  expect(suma, 'el total no es la suma de lo que se ve').toBeCloseTo(total, 1)
+  return total
 }
 
 test.describe('Envío e impuestos por país', () => {
@@ -130,32 +158,32 @@ test.describe('Envío e impuestos por país', () => {
   })
 
   for (const p of PAISES) {
-    test(`${p.codigo} — ${p.nombre}`, async ({ page }) => {
-      await entregaEn(page, p)
+    test(`${p.codigo} — ${p.nombre}: el IVA va dentro y no se vuelve a sumar`, async ({ page }) => {
+      const cotizacion = await entregaEn(page, p)
 
-      const total = await importeDe(page, 'desglose-total')
-      expect(total, 'el checkout tiene que dar un total').toBeGreaterThan(0)
+      await expect(page.getByTestId('iva-incluido')).toHaveText(/IVA incluido/)
+      expect(await page.getByTestId('iva-al-recibir').count()).toBe(0)
+      expect(cotizacion.saleTax.mode).toBe('INCLUDED')
 
-      // ARANCEL: 5 EUR por línea de declaración dentro de la UE, y nada fuera.
-      const arancel = page.getByTestId('desglose-aranceles')
-      if (p.ue) {
-        await expect(arancel, `${p.nombre} es UE y debe declarar arancel`).toBeVisible()
-        expect(await importeDe(page, 'desglose-aranceles'),
-          'en la UE se cobran 5 EUR por línea').toBeGreaterThanOrEqual(5)
-      } else {
-        expect(await arancel.count(), `${p.nombre} NO es UE y no debe cobrar arancel de la UE`).toBe(0)
-      }
 
-      // IVA: cuadra con el tipo del país.
-      const filaIva = page.getByTestId('desglose-iva')
-      await expect(filaIva, `${p.nombre} debe cobrar IVA`).toBeVisible()
-      const iva = await importeDe(page, 'desglose-iva')
-      expect(iva, 'el IVA no puede ser cero donde hay tipo').toBeGreaterThan(0)
-      // La base es subtotal + envío; se comprueba el TIPO, que es el dato fiscal, con un margen
-      // de un céntimo por el redondeo de cada línea.
-      const esperadoMin = (total - iva) * (p.ivaBps / 10000) * 0.9
-      expect(iva, `el IVA de ${p.nombre} no se parece al ${p.ivaBps / 100}% de su base`)
-        .toBeGreaterThan(esperadoMin * 0.5)
+      // El tipo: `subtotalUsdCents` va sin IVA y lo que se enseña, con él. El cambio sale del propio total,
+      // que viene en las dos monedas y con el IVA dentro en ambas.
+      const total = await elTotalEsLaSumaDeLoQueSeVe(page)
+      const cambio = total / cotizacion.totalUsdCents
+      const subtotal = aNumero(cotizacion.subtotalFormatted)
+      expect(subtotal / (cotizacion.subtotalUsdCents * cambio), `el subtotal de ${p.nombre} no lleva el ${p.ivaBps / 100} %`)
+        .toBeCloseTo(1 + p.ivaBps / 10_000, 2)
     })
   }
+
+  test('CO — Colombia: el total va sin IVA y la estimación sale debajo', async ({ page }) => {
+    const cotizacion = await entregaEn(page, COLOMBIA)
+
+    expect(cotizacion.saleTax.mode).toBe('ON_DELIVERY')
+    expect(cotizacion.saleTax.rateBps).toBe(COLOMBIA.ivaBps)
+    expect(await page.getByTestId('iva-incluido').count()).toBe(0)
+    await expect(page.getByTestId('iva-al-recibir')).toContainText('IVA estimado (19 %)')
+    await expect(page.getByTestId('iva-al-recibir')).toContainText('se paga al recibir')
+    await elTotalEsLaSumaDeLoQueSeVe(page)
+  })
 })

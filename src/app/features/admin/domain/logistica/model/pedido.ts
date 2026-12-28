@@ -175,6 +175,8 @@ export interface FichaDePedido extends Pedido {
   /** Ausente mientras no se haya cotizado: un «0,00 €» de envío se lee como envío gratis. */
   readonly envioFormateado?: string;
   readonly impuestosFormateado?: string;
+  /** El subtotal y el envío ya llevan el IVA dentro; `impuestosFormateado` solo dice cuánto es. */
+  readonly ivaIncluido?: boolean;
   /**
    * El transportista por el que se COBRÓ el envío (nombre visible), con su canal y su clase de línea.
    *

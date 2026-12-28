@@ -1,9 +1,11 @@
+import { Iva } from '@shared/data/iva';
+
 /**
  * El desglose del pedido para un destino concreto: envío, aranceles, impuesto y total.
  *
  * <p>REGLA DURA DEL PROYECTO: todo esto lo calcula el SERVIDOR y llega ya escrito. Aquí no hay una sola
- * operación aritmética con dinero, ni siquiera «para enseñar un aproximado». El envío entra en la base
- * del impuesto, así que el total de una opción más cara no se puede obtener sumando la diferencia en el
+ * operación aritmética con dinero, ni siquiera «para enseñar un aproximado». El envío lleva su IVA y su
+ * redondeo, así que el total de una opción más cara no se puede obtener sumando la diferencia en el
  * navegador; y un aproximado que después sube es la forma más rápida de perder la venta.
  *
  * <p>Los pocos campos numéricos que llegan existen para DECIDIR, no para pintar: si hay línea que
@@ -54,9 +56,8 @@ export interface CotizacionDeEnvio {
   readonly recargoDeAduanaCentimos?: number;
   /** Lo que se paga de arancel con su subvención ya descontada. */
   readonly aranceLNetoFormateado?: string;
-  readonly impuestoFormateado?: string;
-  /** Tipo del impuesto en puntos básicos. Solo decide si hay línea de impuesto que enseñar. */
-  readonly impuestoPuntosBasicos?: number;
+  /** Dentro de los importes, o al recibir con su estimación, que NO está en `totalFormateado`. */
+  readonly iva?: Iva;
   readonly totalFormateado?: string;
   /**
    * Total del pedido en céntimos de DÓLAR.

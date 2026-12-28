@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
+import { IvaDto, aIva } from '@shared/data/iva';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import {
@@ -31,8 +32,7 @@ interface CotizacionDto {
   customsHandlingFormatted?: string;
   customsHandlingUsdCents?: number;
   customsNetFormatted?: string;
-  taxFormatted?: string;
-  taxRateBps?: number;
+  saleTax?: IvaDto;
   totalFormatted?: string;
   totalUsdCents?: number;
   discountCents?: number;
@@ -108,8 +108,7 @@ export class EnvioHttpAdapter implements EnvioPort {
       recargoDeAduanaFormateado: dto.customsHandlingFormatted,
       recargoDeAduanaCentimos: dto.customsHandlingUsdCents,
       aranceLNetoFormateado: dto.customsNetFormatted,
-      impuestoFormateado: dto.taxFormatted,
-      impuestoPuntosBasicos: dto.taxRateBps,
+      iva: aIva(dto.saleTax),
       totalFormateado: dto.totalFormatted,
       totalCentimosUsd: dto.totalUsdCents,
       descuentoCentimos: dto.discountCents,

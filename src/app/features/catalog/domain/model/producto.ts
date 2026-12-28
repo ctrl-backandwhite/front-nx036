@@ -8,6 +8,8 @@
  * invertida y el negocio ha quedado atado al transporte.
  */
 
+import { Iva } from '@shared/data/iva';
+
 /**
  * Lo que se pinta en la etiqueta de precio.
  *
@@ -239,6 +241,8 @@ export interface DesgloseDePrecio {
   readonly etiquetadoCny?: number | null;
   readonly reempaquetadoFormateado?: string;
   readonly reempaquetadoCny?: number | null;
+  /** Cuánto del precio de venta es IVA. No es ganancia: se liquida. */
+  readonly ivaFormateado?: string;
 }
 
 /** La ficha completa de un producto. */
@@ -265,6 +269,8 @@ export interface FichaDeProducto extends ResumenDeProducto {
   readonly atributos: Readonly<Record<string, string>>;
   readonly cumplimiento?: CumplimientoDeProducto;
   readonly desglose?: DesgloseDePrecio;
+  /** Qué pasa con el IVA en el país de quien mira. */
+  readonly iva?: Iva;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
 import { PreferenciasService } from '@core/preferences/preferencias';
+import { IvaDto, aIva } from '@shared/data/iva';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import {
@@ -24,14 +25,10 @@ interface EjemplosDto {
 
 interface SimulacionDto {
   subtotalFormatted: string;
-  dutyFormatted: string;
   dutyLines: number;
-  shippingFormatted: string;
-  shippingSubsidyFormatted: string;
   shippingNetFormatted: string;
-  customsSubsidyFormatted: string;
   customsNetFormatted: string;
-  taxFormatted: string;
+  saleTax?: IvaDto;
   totalFormatted: string;
   weightGrams: number;
   overLimit: boolean;
@@ -67,14 +64,10 @@ export class GuiaDeBienvenidaHttpAdapter implements GuiaDeBienvenidaPort {
     const respuesta = await this.api.post<SimulacionDto>('/catalog/welcome/simulate', [...lineas]);
     return mapea(respuesta, (dto) => ({
       subtotalFormateado: dto.subtotalFormatted,
-      arancelFormateado: dto.dutyFormatted,
       partidas: dto.dutyLines,
-      envioFormateado: dto.shippingFormatted,
-      subsidioDeEnvioFormateado: dto.shippingSubsidyFormatted,
       envioNetoFormateado: dto.shippingNetFormatted,
-      subsidioDeArancelFormateado: dto.customsSubsidyFormatted,
       arancelNetoFormateado: dto.customsNetFormatted,
-      impuestoFormateado: dto.taxFormatted,
+      iva: aIva(dto.saleTax),
       totalFormateado: dto.totalFormatted,
       pesoGramos: dto.weightGrams,
       superaElTope: dto.overLimit,

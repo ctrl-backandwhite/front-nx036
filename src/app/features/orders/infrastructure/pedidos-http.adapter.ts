@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/http/api.service';
+import { IvaDto, aIva } from '@shared/data/iva';
 import { Result, mapea } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { identificaTransportista } from '@shared/data/transportistas';
@@ -67,6 +68,7 @@ interface PedidoDto {
   subtotalFormatted?: string;
   shippingFormatted?: string;
   taxFormatted?: string;
+  saleTax?: IvaDto;
   customsDuty?: string | number;
   customsDutyFormatted?: string;
   discountFormatted?: string;
@@ -152,6 +154,7 @@ function aPedido(dto: PedidoDto): Pedido {
     // y una fila a cero haría pensar que se cobró algo.
     arancelFormateado: Number(dto.customsDuty ?? 0) > 0 ? importe(dto.customsDutyFormatted) : '',
     impuestosFormateado: importe(dto.taxFormatted),
+    iva: aIva(dto.saleTax),
     // El descuento solo se enseña si de verdad lo hubo: el backend manda «0» cuando no aplica y una
     // línea «Descuento −0,00 €» hace pensar que se perdió una promoción por el camino.
     descuentoFormateado: Number(dto.discount ?? 0) > 0 ? importe(dto.discountFormatted) : '',

@@ -1,3 +1,4 @@
+import { Iva } from '@shared/data/iva';
 import { InjectionToken } from '@angular/core';
 import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
@@ -22,14 +23,11 @@ export interface EjemplosDeGuia {
 /** El desglose de la cesta de ejemplo, calculado por el MISMO servicio que la vista previa del pago. */
 export interface SimulacionDeGuia {
   readonly subtotalFormateado: string;
-  readonly arancelFormateado: string;
   readonly partidas: number;
-  readonly envioFormateado: string;
-  readonly subsidioDeEnvioFormateado: string;
   readonly envioNetoFormateado: string;
-  readonly subsidioDeArancelFormateado: string;
   readonly arancelNetoFormateado: string;
-  readonly impuestoFormateado: string;
+  /** Dentro de los importes, o al recibir con su estimación, que no está en el total. */
+  readonly iva: Iva;
   readonly totalFormateado: string;
   readonly pesoGramos: number;
   readonly superaElTope: boolean;

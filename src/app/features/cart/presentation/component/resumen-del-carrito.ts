@@ -6,9 +6,9 @@ import { PreferenciasService } from '@core/preferences/preferencias';
 /**
  * El desglose de la cesta y los dos botones de salida.
  *
- * <p>Envío e impuestos se enseñan como «por calcular» y NO como un importe aproximado. Dependen del
- * destino, los calcula el servidor en el pago, y un aproximado que después sube es la forma más rápida de
- * perder la venta en el último paso. El total estimado es el subtotal mientras eso siga sin calcularse, y
+ * <p>El envío se enseña como «por calcular» y NO como un importe aproximado. Depende del destino, lo calcula
+ * el servidor en el pago, y un aproximado que después sube es la forma más rápida de perder la venta en el
+ * último paso. El IVA no tiene línea: va dentro del precio, o se paga al recibir y se dice en el pago. El total estimado es el subtotal mientras eso siga sin calcularse, y
  * la nota de abajo lo dice con todas las letras.
  */
 @Component({
@@ -27,10 +27,6 @@ import { PreferenciasService } from '@core/preferences/preferencias';
           </div>
           <div class="flex items-center justify-between">
             <dt class="opacity-70">{{ t('cart.shipping_estimated') }}</dt>
-            <dd class="opacity-70 italic">{{ t('cart.to_be_calculated') }}</dd>
-          </div>
-          <div class="flex items-center justify-between">
-            <dt class="opacity-70">{{ t('cart.taxes_estimated') }}</dt>
             <dd class="opacity-70 italic">{{ t('cart.to_be_calculated') }}</dd>
           </div>
           <div class="divider my-1"></div>

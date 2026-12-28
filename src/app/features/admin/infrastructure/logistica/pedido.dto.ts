@@ -92,6 +92,7 @@ export interface FichaDePedidoDto extends PedidoDto {
   shippingFormatted?: string;
   taxCents?: number;
   taxFormatted?: string;
+  pricesIncludeTax?: boolean | null;
   items?: LineaDto[];
 }
 
@@ -213,6 +214,7 @@ export function aFicha(dto: FichaDePedidoDto): FichaDePedido {
     impuestosFormateado:
       dto.taxFormatted ??
       (dto.taxCents ? importeLegible(undefined, dto.taxCents, moneda) : undefined),
+    ivaIncluido: dto.pricesIncludeTax === true,
     lineas: (dto.items ?? []).map((linea) => aLinea(linea, moneda)),
   };
 }
