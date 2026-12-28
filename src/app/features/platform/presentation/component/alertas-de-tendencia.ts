@@ -42,7 +42,7 @@ const UMBRAL_MAXIMO = 100;
   imports: [FaIconComponent, FormField],
   template: `
     <div class="space-y-4">
-      <form class="card p-4 flex flex-wrap gap-2 items-end" (submit)="envia($event)">
+      <form method="post" class="card p-4 flex flex-wrap gap-2 items-end" (submit)="envia($event)">
         <div class="flex-1 min-w-[200px]">
           <label for="alerta-palabra" class="text-xs text-ink-500">
             {{ t('intel.alert.keyword') }}

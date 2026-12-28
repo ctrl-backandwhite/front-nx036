@@ -238,7 +238,7 @@ async function pagaCon(page: Page, numero: string) {
   // «Pagar»— dentro de un iframe («Marco de formulario integrado seguro» / «Secure embedded form frame»),
   // con la tarjeta plegada tras un botón «Tarjeta» junto a Klarna, Revolut… y los rótulos en el idioma del
   // navegador. Sin entrar en el iframe, ningún campo existe para la prueba aunque se vea en pantalla.
-  await page.waitForLoadState('networkidle').catch(() => undefined)
+  await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => undefined)
   const marcos = page.locator('iframe[title*="formulario integrado" i], iframe[title*="embedded form" i]')
   const zona = (await marcos.count()) ? page.frameLocator('iframe[title*="formulario integrado" i], iframe[title*="embedded form" i]').first() : page
   const opcionTarjeta = zona.getByRole('button', { name: /^(card|tarjeta)\b/i })

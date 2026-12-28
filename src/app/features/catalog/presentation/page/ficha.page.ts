@@ -193,6 +193,7 @@ const CONFIRMACION_MS = 2000;
         (borraImagen)="admin.borraImagen($event, () => quitaFotos([$event]))"
         (borraSeleccion)="admin.borraSeleccion(producto.id, $event, false, quitaFotos, quitaVideo)"
         (borraTodasLasFotos)="admin.borraTodasLasImagenes(producto.id, $event, quitaFotos)"
+        (actualizada)="aplica($event)"
         (reordenaDetalle)="admin.reordena(producto.id, $event, () => reordenaDetalle($event))"
       />
     } @else {

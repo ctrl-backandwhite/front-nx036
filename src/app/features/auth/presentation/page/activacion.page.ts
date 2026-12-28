@@ -7,6 +7,7 @@ import {
   faCircleNodes,
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
+import { paginaLista } from '@core/platform/pagina-lista';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { ActivaCuenta } from '../../application/use-case/activa-cuenta.use-case';
 
@@ -73,7 +74,7 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
               <p class="mt-5 text-sm opacity-70">{{ t('activate.submitting') }}</p>
             }
 
-            <form (submit)="activa($event)" class="mt-5 space-y-3" novalidate>
+            <form method="post" (submit)="activa($event)" class="mt-5 space-y-3" novalidate>
               @if (!correoConocido()) {
               <div>
                 <label for="activacion-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }}</label>
@@ -96,7 +97,7 @@ const soloCifras = (texto: string): string => texto.replace(/\D/g, '');
                 }
               </div>
               <button type="submit" class="btn btn-primary w-full min-h-11"
-                      [disabled]="estado() === 'activando' || estado() === 'ok'">
+                      [disabled]="!lista() || estado() === 'activando' || estado() === 'ok'">
                 {{ t('activate.submit') }}
               </button>
             </form>
@@ -146,6 +147,8 @@ export class ActivacionPage {
   /** `sin-activar` lo pone el acceso cuando la contraseña era buena pero la cuenta espera su código. */
   readonly aviso = input('');
 
+  /** Hasta entonces el envío lo haría el navegador, no la aplicación. */
+  protected readonly lista = paginaLista();
   protected readonly estado = signal<'inicial' | 'activando' | 'ok' | 'error'>('inicial');
   protected readonly mensaje = signal<string | null>(null);
 

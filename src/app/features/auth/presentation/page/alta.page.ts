@@ -112,7 +112,7 @@ const ESPERA_ANTES_DE_ACTIVAR_MS = 2500;
               campos como «cuadro de edición» sin decir cuál: en un alta así es directamente no poder
               registrarse.
             -->
-            <form (submit)="envia($event)" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form method="post" (submit)="envia($event)" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="sm:col-span-2">
                 <label for="alta-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }} *</label>
                 <input id="alta-email" type="email" autocomplete="email" class="input input-bordered w-full"

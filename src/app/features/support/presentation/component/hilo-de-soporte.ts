@@ -43,7 +43,7 @@ const CADA_MS = 5000;
         }
       </div>
 
-      <form (submit)="envia($event)" class="flex items-center gap-2 mt-2">
+      <form method="post" (submit)="envia($event)" class="flex items-center gap-2 mt-2">
         <label class="sr-only" [attr.for]="idCampo()">{{ t('support.thread.placeholder') }}</label>
         <input [id]="idCampo()" class="input input-bordered flex-1"
                [placeholder]="t('support.thread.placeholder')"

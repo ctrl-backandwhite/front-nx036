@@ -3,6 +3,7 @@ import { Result } from '@shared/result/result';
 import { AppError } from '@shared/error/app-error';
 import { CampoDeImporte, EDICION_DE_FICHA_PORT, ServicioDeAlmacen } from '../../domain/port/edicion-de-ficha.port';
 import { FichaDeProducto } from '../../domain/model/producto';
+import { CambioDeMedidas, MedidasEnMm } from '../../domain/model/edicion-de-bascula';
 
 /**
  * El editor en línea de la ficha, para el administrador.
@@ -37,6 +38,19 @@ export class EditaLaFicha {
   /** Los países donde está el producto. La lista sustituye a la que había; vacía los quita todos. */
   guardaPaises(idDelProducto: string, paises: readonly string[]): Promise<Result<FichaDeProducto, AppError>> {
     return this.puerto.guardaPaises(idDelProducto, paises);
+  }
+
+  guardaPedidoMinimo(idDelProducto: string, unidades: number): Promise<Result<FichaDeProducto, AppError>> {
+    return this.puerto.guardaPedidoMinimo(idDelProducto, unidades);
+  }
+
+  leeMedidasDelPaquete(idDelProducto: string): Promise<Result<MedidasEnMm, AppError>> {
+    return this.puerto.leeMedidasDelPaquete(idDelProducto);
+  }
+
+  /** La báscula corregida, en una sola petición: o entra entera o no entra nada. */
+  guardaMedidas(idDelProducto: string, cambio: CambioDeMedidas): Promise<Result<FichaDeProducto, AppError>> {
+    return this.puerto.guardaMedidas(idDelProducto, cambio);
   }
 
   guardaImporte(

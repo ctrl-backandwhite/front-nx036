@@ -40,7 +40,7 @@ import { Cargando } from '@ds/component/cargando/cargando';
           <p>{{ t('admin.app_version.help_min') }}</p>
         </section>
 
-        <form class="card p-4 space-y-4" (submit)="$event.preventDefault(); guarda()">
+        <form method="post" class="card p-4 space-y-4" (submit)="$event.preventDefault(); guarda()">
           <div>
             <label for="app-ultima" class="text-xs text-ink-500">
               {{ t('admin.app_version.latest') }}

@@ -29,7 +29,7 @@ interface DatosDeConexion {
   imports: [FormField, VentanaModal],
   template: `
     <nx-ventana-modal [titulo]="t('shops.connect')" (cierra)="cancela.emit()">
-      <form class="space-y-3 mt-3" (submit)="envia($event)">
+      <form method="post" class="space-y-3 mt-3" (submit)="envia($event)">
         <div>
           <label for="tienda-plataforma" class="text-xs text-ink-500">
             {{ t('shops.connect.platform') }}

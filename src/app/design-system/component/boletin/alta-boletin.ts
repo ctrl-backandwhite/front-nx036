@@ -35,7 +35,7 @@ import { TraduccionService } from '@core/i18n/traduccion.service';
       <!-- «novalidate»: la validación la lleva Signal Forms, que es la norma del proyecto. Sin él, el
            navegador se adelanta con su propio globo —en su idioma, no en el de quien mira— y el
            formulario ni siquiera llega a enviarse, así que el mensaje traducido no aparecería nunca. -->
-      <form novalidate (submit)="envia($event)">
+      <form method="post" novalidate (submit)="envia($event)">
         <!-- El grupo envuelve solo al par campo-botón: el aviso va fuera, o al aparecer partiría el
              grupo y el campo dejaría de encajar con el botón. -->
         <div [class]="compacto() ? 'join' : 'flex flex-col sm:flex-row gap-2 justify-center'">

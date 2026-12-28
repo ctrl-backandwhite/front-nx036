@@ -11,6 +11,7 @@ import {
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import { FormField, email as validaEmail, form, required } from '@angular/forms/signals';
+import { paginaLista } from '@core/platform/pagina-lista';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { APP_CONFIG } from '@core/config/app-config';
 import { IniciaSesion } from '../../application/use-case/inicia-sesion.use-case';
@@ -81,7 +82,7 @@ import { PanelDeMarca } from '../component/panel-de-marca';
 
             <div class="divider text-xs uppercase tracking-wider opacity-70 my-5">{{ t('login.or_email') }}</div>
 
-            <form (submit)="envia($event)" class="mt-2 space-y-4">
+            <form method="post" (submit)="envia($event)" class="mt-2 space-y-4">
               <div>
                 <!--
                   Cada campo con su etiqueta asociada: sin ella, un lector de pantalla anuncia «cuadro de
@@ -124,7 +125,7 @@ import { PanelDeMarca } from '../component/panel-de-marca';
                 <a routerLink="/password-reset" class="link link-primary link-hover">{{ t('login.forgot') }}</a>
               </div>
 
-              <button type="submit" class="btn btn-primary w-full" [disabled]="enviando()">
+              <button type="submit" class="btn btn-primary w-full" [disabled]="!lista() || enviando()">
                 @if (enviando()) {
                   <span class="loading loading-spinner loading-sm"></span> {{ t('login.signing_in') }}
                 } @else {
@@ -161,6 +162,8 @@ export class AccesoPage {
   });
 
   protected readonly claveVisible = signal(false);
+  /** Hasta entonces el envío lo haría el navegador, con la contraseña en la dirección. */
+  protected readonly lista = paginaLista();
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
 

@@ -32,7 +32,7 @@ const LARGO_MINIMO = 8;
     <h4 class="mt-6 mb-1 text-sm font-medium flex items-center gap-2">
       <fa-icon [icon]="iconos.llave" class="text-brand-600" /> {{ t('profile.change_password') }}
     </h4>
-    <form class="mt-2 space-y-3 max-w-md mx-auto" (submit)="envia($event)">
+    <form method="post" class="mt-2 space-y-3 max-w-md mx-auto" (submit)="envia($event)">
       <div>
         <label for="perfil-pw-actual" class="text-xs text-ink-500">{{ t('profile.current_password') }}</label>
         <input id="perfil-pw-actual" type="password" autocomplete="current-password" class="input mt-1"

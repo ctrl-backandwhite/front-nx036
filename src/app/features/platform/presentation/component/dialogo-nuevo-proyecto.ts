@@ -41,7 +41,7 @@ interface DatosDeProyecto {
   imports: [FormField, VentanaModal],
   template: `
     <nx-ventana-modal [titulo]="t('odm.new')" (cierra)="cancela.emit()">
-      <form class="space-y-3 mt-3" (submit)="envia($event)">
+      <form method="post" class="space-y-3 mt-3" (submit)="envia($event)">
         <div>
           <label for="odm-clase" class="text-xs text-ink-500">{{ t('odm.kind') }}</label>
           <select id="odm-clase" class="input mt-1" [formField]="formulario.clase">

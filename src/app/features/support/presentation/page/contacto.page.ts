@@ -61,7 +61,7 @@ const TOPE_DEL_MENSAJE = 2000;
         </div>
       }
 
-      <form (submit)="envia($event)" class="card p-6 space-y-4 border border-base-200">
+      <form method="post" (submit)="envia($event)" class="card p-6 space-y-4 border border-base-200">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="contacto-nombre" class="text-sm opacity-70 mb-1 block">{{ t('contact.name') }}</label>

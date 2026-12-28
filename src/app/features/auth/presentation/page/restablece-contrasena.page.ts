@@ -9,6 +9,7 @@ import {
   faCircleNodes,
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
+import { paginaLista } from '@core/platform/pagina-lista';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { RequisitosContrasena } from '@ds/component/contrasena/requisitos-contrasena';
 import { contrasenaValida } from '@shared/validation/politica-contrasena';
@@ -69,14 +70,14 @@ const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
             }
 
             @if (!token() && !modoCodigo() && estado() !== 'ok') {
-              <form (submit)="pideElEnlace($event)" class="mt-5 space-y-4">
+              <form method="post" (submit)="pideElEnlace($event)" class="mt-5 space-y-4">
                 <div>
                   <label for="reset-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }}</label>
                   <input id="reset-email" type="email" required autocomplete="email"
                          class="input input-bordered w-full" [placeholder]="t('login.email_placeholder')"
                          [value]="correo()" (input)="correo.set(valorDe($event))" />
                 </div>
-                <button type="submit" class="btn btn-primary w-full" [disabled]="estado() === 'enviando'">
+                <button type="submit" class="btn btn-primary w-full" [disabled]="!lista() || estado() === 'enviando'">
                   {{ t(estado() === 'enviando' ? 'reset.sending' : 'reset.send_link') }}
                 </button>
                 <button type="button" class="btn btn-ghost btn-sm w-full min-h-11" (click)="vaAlCodigo()">
@@ -86,7 +87,7 @@ const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
             }
 
             @if (!token() && modoCodigo() && estado() !== 'ok') {
-              <form (submit)="fijaConCodigo($event)" class="mt-5 space-y-3" novalidate>
+              <form method="post" (submit)="fijaConCodigo($event)" class="mt-5 space-y-3" novalidate>
                 <div>
                   <label for="reset-codigo-email" class="text-sm opacity-80 mb-1 block">{{ t('login.email') }}</label>
                   <input id="reset-codigo-email" type="email" autocomplete="email"
@@ -130,7 +131,7 @@ const ESPERA_ANTES_DEL_ACCESO_MS = 1800;
             }
 
             @if (token() && estado() !== 'ok') {
-              <form (submit)="fijaLaNueva($event)" class="mt-5 space-y-3">
+              <form method="post" (submit)="fijaLaNueva($event)" class="mt-5 space-y-3">
                 <div>
                   <label for="reset-nueva" class="text-sm opacity-80 mb-1 block">{{ t('profile.new_password') }}</label>
                   <input id="reset-nueva" type="password" required minlength="8" autocomplete="new-password"
@@ -178,6 +179,8 @@ export class RestableceContrasenaPage {
   protected readonly correo = signal('');
   protected readonly nueva = signal('');
   protected readonly repite = signal('');
+  /** Hasta entonces el envío lo haría el navegador, no la aplicación. */
+  protected readonly lista = paginaLista();
   protected readonly estado = signal<'inicial' | 'enviando' | 'ok' | 'error'>('inicial');
   protected readonly mensaje = signal<string | null>(null);
 

@@ -28,6 +28,7 @@ import { DistintivoArancel } from './distintivo-arancel';
 import { BloqueSubsidios } from './bloque-subsidios';
 import { PanelDeOrigen } from './admin/panel-de-origen';
 import { DesgloseEditable } from './admin/desglose-editable';
+import { PedidoMinimoEditable } from './admin/pedido-minimo-editable';
 import { PaisesEditables } from './admin/paises-editables';
 
 /**
@@ -75,6 +76,7 @@ import { PaisesEditables } from './admin/paises-editables';
     BloqueSubsidios,
     PanelDeOrigen,
     DesgloseEditable,
+    PedidoMinimoEditable,
     PaisesEditables,
   ],
   template: `
@@ -176,6 +178,9 @@ import { PaisesEditables } from './admin/paises-editables';
           <!-- Los precios por cantidad, SOLO para quien administra: se empieza vendiendo por unidad
                (decisión del titular, 11-dic-2026). Quien compra ve un precio y nada más. -->
           @if (sesion.esAdministrador()) {
+            @defer (on idle) {
+              <nx-pedido-minimo-editable [ficha]="ficha()" (cambiada)="actualizada.emit($event)" />
+            }
             <nx-tramos-de-precio
               [tramos]="ficha().tramosDePrecio"
               [unidades]="seleccion.unidadesElegidas()"

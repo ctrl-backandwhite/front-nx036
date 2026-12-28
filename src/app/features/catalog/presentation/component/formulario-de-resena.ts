@@ -58,7 +58,7 @@ const CLAVE_POR_CODIGO: Readonly<Record<string, string>> = {
   selector: 'nx-formulario-de-resena',
   imports: [FormField],
   template: `
-    <form
+    <form method="post"
       (submit)="envia($event)"
       class="mt-4 rounded-box border border-base-200 p-3 space-y-2 bg-base-200/30"
     >

@@ -4,6 +4,22 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.21] — 2026-12-24
+
+- **Seguridad: la contraseña ya no puede acabar en la dirección.** Al pulsar «Entrar» antes de que la página terminara de cargar, el
+  formulario lo enviaba el navegador y el correo y la contraseña quedaban en la dirección, el historial y el registro del
+  servidor. Ahora el botón espera a que la página responda, igual en «Recuperar contraseña» y «Activar cuenta», y ningún
+  formulario puede volcar sus datos en la dirección (lo vigila `formularios-sin-datos-en-la-url.spec.ts`).
+
+## [0.1.0-alpha.20] — 2026-12-24
+
+- **La báscula de peso se edita desde la ficha.** El administrador cambia una celda suelta o marca varias variantes (una a una, por
+  color o talla, o todas) y les suma, resta, pone o cambia un valor por otro: peso, largo, ancho y alto. También las medidas del
+  paquete, que son las que cotizan el envío. Lo cambiado enseña el valor anterior y no se guarda nada hasta pulsar «Guardar», que
+  lo manda todo junto. Una resta que dejaría alguna sin peso no toca ninguna.
+- **El pedido mínimo también se cambia ahí**, junto al precio, y avisa de que un mínimo mayor que 1 puede bajar el precio.
+- Quien compra ve la misma tabla de siempre. Necesita el backend alpha.21.
+
 ## [0.1.0-alpha.19] — 2026-12-24
 
 - **El carrito dice cuánto pesa el paquete y qué más cabe**, en su página y en el lateral: peso, sitio hasta 2 kg, envío que se
