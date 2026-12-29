@@ -12,8 +12,9 @@ import { aceptaCookies, BASE, consienteCookies, cotizacionDelCheckout, entra, po
  * camino real es cambiar la dirección y mirar el checkout.
  *
  * <p>Lo que se afirma de cada país:
- *   IVA        va DENTRO de cada importe: no hay línea, lo dice «IVA incluido» junto al total, y el
- *              subtotal es el del mismo carrito sin impuesto por (1 + tipo del país).
+ *   IVA        va DENTRO de los precios: no hay línea, lo dice «IVA incluido» junto al total, y el total es
+ *              lo mismo sin impuesto (mercancía, envío y arancel cobrados) por (1 + tipo del país).
+ *   ARANCEL    sale a su importe oficial, 5 € por partida: su IVA va en el precio del producto (29-dic-2026).
  *   TOTAL      es la suma de las líneas que se ven. Nadie vuelve a sumar el impuesto.
  *   AL RECIBIR en Colombia el total no lleva IVA y debajo sale la estimación.
  */
@@ -22,6 +23,11 @@ interface Destino { codigo: string; nombre: string; ivaBps: number; cp: string; 
 
 interface Cotizacion {
   subtotalUsdCents: number
+  /** Porte y arancel que paga el comprador, sin IVA. */
+  amountUsdCents: number
+  discountCents: number
+  customsHandlingUsdCents: number
+  customsSubsidyFormatted: string
   totalUsdCents: number
   subtotalFormatted: string
   saleTax: { mode: string; rateBps: number }
@@ -159,13 +165,20 @@ test.describe('Envío e impuestos por país', () => {
       expect(await page.getByTestId('iva-al-recibir').count()).toBe(0)
       expect(cotizacion.saleTax.mode).toBe('INCLUDED')
 
-      // El tipo: `subtotalUsdCents` va sin IVA y lo que se enseña, con él. El cambio sale del propio total,
-      // que viene en las dos monedas y con el IVA dentro en ambas.
+      // El tipo: los importes en céntimos van sin IVA y el total, con él.
       const total = await elTotalEsLaSumaDeLoQueSeVe(page)
-      const cambio = total / cotizacion.totalUsdCents
-      const subtotal = aNumero(cotizacion.subtotalFormatted)
-      expect(subtotal / (cotizacion.subtotalUsdCents * cambio), `el subtotal de ${p.nombre} no lleva el ${p.ivaBps / 100} %`)
+      const base = cotizacion.subtotalUsdCents - cotizacion.discountCents + cotizacion.amountUsdCents
+      expect(cotizacion.totalUsdCents / base, `el total de ${p.nombre} no lleva el ${p.ivaBps / 100} %`)
         .toBeCloseTo(1 + p.ivaBps / 10_000, 2)
+      expect(total).toBeGreaterThan(0)
+
+      // El arancel, a su importe oficial: 5 € cuando no lo cubre nada. Con subsidio parcial es menos, nunca más.
+      const arancel = page.getByTestId('desglose-aranceles')
+      if (cotizacion.customsSubsidyFormatted === '' && cotizacion.customsHandlingUsdCents > 0) {
+        await expect(arancel).toContainText(/5,00\s?€/)
+      } else if (await arancel.count()) {
+        expect(await importeDe(page, 'desglose-aranceles')).toBeLessThan(5)
+      }
     })
   }
 
