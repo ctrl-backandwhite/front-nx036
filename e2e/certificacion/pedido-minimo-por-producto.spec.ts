@@ -25,6 +25,7 @@ const UNO = process.env['CERT_FICHA_UNO'] ?? '/catalog/camiseta-fina-de-algodon-
 const CAPTURAS = `e2e/resultados/pedido-minimo-por-producto/${BASE === 'https://nx036.com' ? 'pro' : 'pre'}`
 
 test.describe.configure({ timeout: 300_000 })
+test.use({ actionTimeout: 20_000 })
 
 const bloque = (page: Page) => page.getByTestId('seleccion-minimo')
 const cuenta = (page: Page) => page.getByTestId('seleccion-cuenta')
@@ -145,7 +146,7 @@ test('incompleta no deja salir; quitándola, sí', async ({ page }) => {
     await expect(page, gesto).toHaveURL(direccion)
     await expect(lineas(page), gesto).toHaveCount(1)
   }
-  await sigueAqui('volver', () => page.getByRole('button', { name: 'Volver' }).first().click())
+  await sigueAqui('volver', () => page.getByRole('button', { name: 'Atrás', exact: true }).first().click())
   await sigueAqui('atrás del navegador', () => page.goBack({ waitUntil: 'commit', timeout: 5_000 }).catch(() => undefined))
   await sigueAqui('inicio', () => page.locator('header a[href="/"]:visible').first().click())
   const recomendado = page.locator('nx-recomendados a[href^="/catalog/"]').first()
@@ -155,7 +156,7 @@ test('incompleta no deja salir; quitándola, sí', async ({ page }) => {
   // Una a una: al quitar la última, salir vuelve a ser libre, y «volver» lleva al catálogo de antes.
   await page.getByTestId('seleccion-quita').click()
   await expect(lineas(page)).toHaveCount(0)
-  await page.getByRole('button', { name: 'Volver' }).first().click()
+  await page.getByRole('button', { name: 'Atrás', exact: true }).first().click()
   await expect(page).toHaveURL(/\/catalog(\?.*)?$/, { timeout: 15_000 })
   await expect(dialogo(page)).toHaveCount(0)
 })
@@ -209,7 +210,7 @@ test('con pedido mínimo 1 no cambia nada: ni bloque ni preguntas', async ({ pag
   await expect(bloque(page)).toHaveCount(0)
   const talla = masTalla(page).first()
   await (await talla.count() ? talla : masCantidad(page)).click()
-  await page.getByRole('button', { name: 'Volver' }).first().click()
+  await page.getByRole('button', { name: 'Atrás', exact: true }).first().click()
   await expect(page).toHaveURL(/\/catalog(\?.*)?$/, { timeout: 15_000 })
   await expect(dialogo(page)).toHaveCount(0)
 })
