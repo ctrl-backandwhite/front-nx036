@@ -19,7 +19,7 @@ const APAGADO = process.env['CERT_APAGADO'] === '1'
 const CAPTURAS = `e2e/resultados/envio-conjunto/${APAGADO ? 'pro' : 'pre'}`
 const RUTA = '/api/admin/purchases/joint-shipments'
 
-interface Grupo { orders: { orderId: string; orderNumber: string }[]; status: string; savingsFormatted: string }
+interface Grupo { orders: { orderId: string; orderNumber: string }[]; status: string }
 interface Envios { enabled: boolean; proposals: Grupo[]; joined: Grupo[]; splits: unknown[] }
 interface Cola { items: { orderId: string }[] }
 
@@ -28,6 +28,9 @@ async function lee<T>(page: Page, ruta: string): Promise<T> {
   expect(r.ok(), `${ruta}: ${r.status()}`).toBe(true)
   return (await r.json()) as T
 }
+
+const importe = (texto: string, rotulo: string) =>
+  Number(new RegExp(`${rotulo}:\\s*([\\d.]+,\\d{2})`).exec(texto)?.[1].replace('.', '').replace(',', '.'))
 
 const sinBarraHorizontal = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)
@@ -75,7 +78,12 @@ for (const [nombre, viewport] of [
       const tarjeta = page.getByTestId('envio-conjunto').filter({ hasText: numeros })
       await expect(tarjeta).toBeVisible({ timeout: 60_000 })
       await expect(tarjeta).toContainText(`Estos ${grupo.orders.length} pedidos caben en un paquete`)
-      await expect(tarjeta).toContainText(grupo.savingsFormatted)
+      const texto = await tarjeta.innerText()
+      // Contra la propia tarjeta y no contra la llamada de arriba: tras cambiar el tipo de cambio, dos réplicas
+      // pueden dar céntimos distintos durante cinco minutos.
+      const [separado, junto, ahorro] = ['Por separado', 'Juntos', 'Ahorro'].map((rotulo) => importe(texto, rotulo))
+      expect(Math.abs(separado - junto - ahorro), `${separado} − ${junto} ≠ ${ahorro}`).toBeLessThan(0.02)
+      expect(ahorro).toBeGreaterThan(0)
       expect(await sinBarraHorizontal(page), 'cabe a lo ancho').toBe(true)
       await tarjeta.scrollIntoViewIfNeeded()
       await page.screenshot({ path: `${CAPTURAS}/${nombre}-propuesta.png` })
