@@ -233,7 +233,11 @@ async function apruebaLaSesion(page: Page, esperado: { valor: number; simbolo: s
     // El radio está oculto: lo que se pulsa es el recuadro que lo acompaña.
     await enMarco.locator('xpath=following-sibling::*[1]').click()
     // La línea del pedido pasa a la moneda elegida: hasta entonces, pagar cobraría la local.
-    await expect(page.getByRole('listitem').first()).toContainText(esperado.simbolo, { timeout: 30_000 })
+    // En el móvil la pasarela no enseña esa línea: ahí la señal es que la moneda queda marcada.
+    const linea = page.getByRole('listitem').first()
+    await expect.poll(async () => (await linea.count())
+      ? (await linea.innerText()).includes(esperado.simbolo)
+      : enMarco.isChecked(), { timeout: 30_000 }).toBe(true)
   } else if (await monedas.count()) {
     const suya = monedas.getByRole('button')
       .filter({ hasText: esperado.simbolo === '$' ? /\$/ : /€/ }).first()
