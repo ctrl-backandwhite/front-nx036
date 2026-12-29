@@ -259,4 +259,34 @@ describe('DesgloseDelPedido', () => {
     ).toBeNull();
     expect(screen.getByText('51,27 €')).toBeInTheDocument();
   });
+
+  /** Lo que pidió el titular el 29-dic: el descuento paga el arancel, y la línea sigue a la vista con su cero. */
+  it('un arancel cubierto por el descuento se enseña a 0,00 €', async () => {
+    await monta({
+      subtotal: '143,40 €',
+      cotizacion: cotizacion({
+        recargoDeAduanaCentimos: 2174,
+        recargoDeAduanaFormateado: '20,00 €',
+        aranceLNetoFormateado: '0,00 €',
+        descuentoPorLaCompraCentimos: 400,
+        descuentoPorLaCompraFormateado: '3,40 €',
+        envioNetoFormateado: '0,00 €',
+        totalFormateado: '140,00 €',
+      }),
+    });
+
+    expect(screen.getByTestId('desglose-aranceles')).toHaveTextContent('0,00 €');
+    expect(screen.getByTestId('desglose-descuento-compra')).toHaveTextContent('−3,40 €');
+    expect(screen.getByTestId('desglose-total')).toHaveTextContent('140,00 €');
+  });
+
+  it('dice en cuántos paquetes viaja solo si son varios', async () => {
+    const { rerender } = await monta({ cotizacion: cotizacion({ paquetes: 3 }) });
+    expect(screen.getByTestId('desglose-paquetes')).toHaveTextContent('3 paquetes');
+
+    await rerender({
+      inputs: { cotizacion: cotizacion({ paquetes: 1 }), subtotal: '100,00 €', hayPais: true },
+    });
+    expect(screen.queryByTestId('desglose-paquetes')).toBeNull();
+  });
 });

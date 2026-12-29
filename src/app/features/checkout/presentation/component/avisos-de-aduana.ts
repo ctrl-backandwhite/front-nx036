@@ -35,7 +35,7 @@ import { CotizacionDeEnvio } from '../../domain/model/cotizacion-de-envio';
              existe. Y el mensaje con el límite vacío se quedaba en «supera el límite de este país ()». -->
         {{
           cotizacion()!.limiteDeAduana
-            ? tCon('checkout.customs_blocked', { limit: cotizacion()!.limiteDeAduana ?? '' })
+            ? tCon(claveDelLimite(), { limit: cotizacion()!.limiteDeAduana ?? '' })
             : t('checkout.customs_destination_blocked')
         }}
       </div>
@@ -69,6 +69,13 @@ export class AvisosDeAduana {
       default:
         return 'checkout.ship_unsupported';
     }
+  }
+
+  /** En la UE el pedido grande se divide solo; ahí solo bloquea un artículo que no cabe en ningún paquete. */
+  protected claveDelLimite(): string {
+    return this.cotizacion()?.bloqueadoPorUnArticulo
+      ? 'checkout.customs_item_blocked'
+      : 'checkout.customs_blocked';
   }
 
   protected cubierto(): boolean {

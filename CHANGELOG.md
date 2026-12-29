@@ -4,6 +4,13 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.25] — 2026-12-29
+
+- **Los pedidos de más de 150 € a la UE se pueden pagar:** el resumen dice en cuántos paquetes viajan. Si un artículo él solo no cabe en
+  ningún paquete, se dice que hay que quitarlo, en vez de pedir que se reduzca el pedido.
+- La explicación del arancel cuenta que cada paquete paga el suyo.
+- El arancel cubierto por el «descuento por tu compra» se ve a 0,00 €. Necesita el servidor 0.1.0-alpha.35.
+
 ## [0.1.0-alpha.23] — 2026-12-29
 
 Solo cambia en productos con pedido mínimo mayor que 1:
