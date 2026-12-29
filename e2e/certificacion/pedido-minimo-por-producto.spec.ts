@@ -122,7 +122,9 @@ test('colores y tallas distintos se marcan, se conservan y entran juntos sin avi
   await expect(page.locator(`main a[href*="${TALLAS}"]`).first()).toBeVisible({ timeout: 30_000 })
   await expect(page.getByTestId('cesta-minimo')).toHaveCount(0)
   await page.goto(`${BASE}/checkout`, { waitUntil: 'load' })
-  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined)
+  // Con el pago ya pintado: sobre una página en blanco tampoco hay avisos, y eso no prueba nada.
+  await expect(page.getByTestId('confirmar-y-pagar').first()).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByTestId('desglose-subtotal').first()).toBeVisible({ timeout: 60_000 })
   await expect(page.getByText(/El pedido mínimo es de/)).toHaveCount(0)
   await captura(page, 'pago-sin-avisos')
 })
