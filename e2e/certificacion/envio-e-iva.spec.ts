@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { cabecerasDeSesion } from '../util/sesion'
-import { aceptaCookies, BASE, consienteCookies, entra, ponElIdioma } from './sesion-certificada'
+import { aceptaCookies, BASE, consienteCookies, cotizacionDelCheckout, entra, ponElIdioma } from './sesion-certificada'
 
 /**
  * Certificación de lo que se COBRA por envío e impuestos, país por país, en el navegador.
@@ -120,13 +120,7 @@ async function entregaEn(page: Page, p: Destino): Promise<Cotizacion> {
   // todavía no está — un backend recién reiniciado tarda lo suficiente como para que la prueba
   // lea el desglose a medias y acuse de no cobrar aranceles a un país que sí los cobra. Pasó con
   // España en la tanda del 16-oct, y sola volvía a pasar.
-  const cotizacion = page.waitForResponse(
-    (r) => r.url().includes('/shipping/quote') && r.status() === 200,
-    { timeout: 60_000 },
-  )
-  await page.goto(`${BASE}/checkout`, { waitUntil: 'domcontentloaded' })
-  await aceptaCookies(page)
-  const cuerpo = await (await cotizacion).json() as Cotizacion
+  const cuerpo = await cotizacionDelCheckout<Cotizacion>(page)
   await page.getByTestId('desglose-envio').waitFor({ state: 'visible', timeout: 60_000 })
   await expect.poll(async () => (await page.getByTestId('desglose-total').innerText()).replace(/\s/g, ''),
     { timeout: 60_000 }).toMatch(/\d/)
@@ -164,7 +158,6 @@ test.describe('Envío e impuestos por país', () => {
       await expect(page.getByTestId('iva-incluido')).toHaveText(/IVA incluido/)
       expect(await page.getByTestId('iva-al-recibir').count()).toBe(0)
       expect(cotizacion.saleTax.mode).toBe('INCLUDED')
-
 
       // El tipo: `subtotalUsdCents` va sin IVA y lo que se enseña, con él. El cambio sale del propio total,
       // que viene en las dos monedas y con el IVA dentro en ambas.

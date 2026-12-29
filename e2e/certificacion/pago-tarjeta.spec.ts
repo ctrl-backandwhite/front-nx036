@@ -194,6 +194,23 @@ async function vaHastaStripe(page: Page): Promise<string> {
 }
 
 /**
+ * Desde finales de dic-2026 «Elige divisa» son botones de radio dentro de un iframe sin nombre fijo. Se busca en
+ * todos los marcos, con margen para que cargue; `null` si esta sesión no ofrece elegir.
+ */
+async function opcionDeMonedaEnMarco(page: Page, simbolo: string) {
+  if (!(await page.getByText(/elige divisa|choose (a )?currency/i).first()
+    .waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false))) return null
+  for (let intento = 0; intento < 20; intento++) {
+    for (const marco of page.frames()) {
+      const opcion = marco.getByRole('radio', { name: simbolo === '$' ? /\$/ : /€/ })
+      if (await opcion.count().catch(() => 0)) return opcion.first()
+    }
+    await page.waitForTimeout(500)
+  }
+  return null
+}
+
+/**
  * Comprueba que la sesión es de PRUEBA y que cobra lo que decía el checkout.
  *
  * <p>El importe se lee de la propia página de Stripe, que es la que el comprador ve: compararlo
@@ -210,7 +227,14 @@ async function apruebaLaSesion(page: Page, esperado: { valor: number; simbolo: s
   // descuadre a un cobro correcto, porque son dos cifras distintas a propósito.
   let cobrado: number
   const monedas = page.getByRole('group', { name: /choose currency|elige|moneda/i })
-  if (await monedas.count()) {
+  const enMarco = await opcionDeMonedaEnMarco(page, esperado.simbolo)
+  if (enMarco) {
+    cobrado = aNumero((await enMarco.getAttribute('aria-label')) ?? (await enMarco.locator('xpath=following-sibling::*[1]').innerText()))
+    // El radio está oculto: lo que se pulsa es el recuadro que lo acompaña.
+    await enMarco.locator('xpath=following-sibling::*[1]').click()
+    // La línea del pedido pasa a la moneda elegida: hasta entonces, pagar cobraría la local.
+    await expect(page.getByRole('listitem').first()).toContainText(esperado.simbolo, { timeout: 30_000 })
+  } else if (await monedas.count()) {
     const suya = monedas.getByRole('button')
       .filter({ hasText: esperado.simbolo === '$' ? /\$/ : /€/ }).first()
     await expect(suya, 'la pasarela no ofrece la moneda del pedido').toBeVisible({ timeout: 30_000 })
