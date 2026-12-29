@@ -81,6 +81,8 @@ interface PedidoDto {
   notes?: string;
   trackingCarrier?: string;
   trackingNumber?: string;
+  /** Números de los pedidos que comparten el paquete. Ausente en backends antiguos. */
+  travelsWith?: string[] | null;
   placedAt?: string;
   shippedAt?: string;
   deliveredAt?: string;
@@ -165,6 +167,7 @@ function aPedido(dto: PedidoDto): Pedido {
     notas: dto.notes,
     idDeTransportista: identificaTransportista(dto.trackingCarrier),
     numeroDeSeguimiento: dto.trackingNumber,
+    viajaCon: dto.travelsWith ?? [],
     realizadoEl: dto.placedAt,
     enviadoEl: dto.shippedAt,
     entregadoEl: dto.deliveredAt,

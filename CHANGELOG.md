@@ -11,6 +11,14 @@ git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 - La explicación del arancel cuenta que cada paquete paga el suyo.
 - El arancel cubierto por el «descuento por tu compra» se ve a 0,00 €. Necesita el servidor 0.1.0-alpha.35.
 
+## [0.1.0-alpha.24] — 2026-12-29
+
+- **Panel, cola de compras: juntar en un paquete los pedidos de un mismo comprador.** Cada propuesta enseña el peso, el valor declarado, lo que
+  cuesta por separado y juntos, el ahorro y las horas que quedan. Se junta o se envía por separado, y se puede deshacer hasta que haya guía.
+  Solo aparece si el servidor lo tiene encendido.
+- La misma cola avisa del pedido que saldrá en más de un paquete, y dice por qué.
+- El comprador ve en su pedido con qué otros viaja. Necesita el backend alpha.34.
+
 ## [0.1.0-alpha.23] — 2026-12-29
 
 Solo cambia en productos con pedido mínimo mayor que 1:

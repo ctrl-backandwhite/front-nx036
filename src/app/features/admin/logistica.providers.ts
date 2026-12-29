@@ -37,6 +37,8 @@ import { PedidosAdminHttpAdapter } from './infrastructure/logistica/pedidos-admi
 import { SeguimientoHttpAdapter } from './infrastructure/logistica/seguimiento-http.adapter';
 import { IncidenciasDeEnvioHttpAdapter } from './infrastructure/logistica/incidencias-de-envio-http.adapter';
 import { ComprasHttpAdapter } from './infrastructure/logistica/compras-http.adapter';
+import { EnvioConjuntoHttpAdapter } from './infrastructure/logistica/envio-conjunto-http.adapter';
+import { ENVIO_CONJUNTO_PORT } from './domain/logistica/port/envio-conjunto.port';
 import { RegistroAlmacenHttpAdapter } from './infrastructure/logistica/registro-almacen-http.adapter';
 import { REGISTRO_ALMACEN_PORT } from './domain/logistica/port/registro-almacen.port';
 import { CoberturaTransportistaHttpAdapter } from './infrastructure/logistica/cobertura-transportista-http.adapter';
@@ -89,6 +91,11 @@ import {
   ReabreCompra,
   ReexportaCompra,
 } from './application/logistica/use-case/gestiona-compras.use-case';
+import {
+  ConsultaEnviosConjuntos,
+  JuntaPedidos,
+  SeparaPedidos,
+} from './application/logistica/use-case/gestiona-envio-conjunto.use-case';
 import {
   CancelaRegistroDeAlmacen,
   ConsultaRegistrosDeAlmacen,
@@ -166,6 +173,8 @@ export function proveeAdminLogistica(): EnvironmentProviders {
     { provide: COMPRAS_PORT, useFactory: () => inject(ComprasHttpAdapter) },
     { provide: AVANCE_DE_COMPRA_PORT, useFactory: () => inject(ComprasHttpAdapter) },
     { provide: HOJA_DE_EMPAQUETADO_PORT, useFactory: () => inject(ComprasHttpAdapter) },
+    EnvioConjuntoHttpAdapter,
+    { provide: ENVIO_CONJUNTO_PORT, useFactory: () => inject(EnvioConjuntoHttpAdapter) },
     RegistroAlmacenHttpAdapter,
     { provide: REGISTRO_ALMACEN_PORT, useFactory: () => inject(RegistroAlmacenHttpAdapter) },
 
@@ -236,6 +245,9 @@ export function proveeAdminLogistica(): EnvironmentProviders {
     AnulaCompra,
     ReexportaCompra,
     ReabreCompra,
+    ConsultaEnviosConjuntos,
+    JuntaPedidos,
+    SeparaPedidos,
     ConsultaRegistrosDeAlmacen,
     EnviaRegistroDeAlmacen,
     CancelaRegistroDeAlmacen,

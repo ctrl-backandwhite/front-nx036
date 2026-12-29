@@ -104,6 +104,8 @@ export interface Pedido {
   /** El identificador del transportista; en pantalla es un icono, nunca su nombre. */
   readonly idDeTransportista?: string;
   readonly numeroDeSeguimiento?: string;
+  /** Los otros pedidos del comprador que van en el mismo paquete. */
+  readonly viajaCon?: readonly string[];
   readonly realizadoEl?: string;
   readonly enviadoEl?: string;
   readonly entregadoEl?: string;

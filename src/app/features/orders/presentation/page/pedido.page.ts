@@ -100,6 +100,12 @@ const REFRESCO_DEL_SEGUIMIENTO_MS = 30_000;
         <section class="card p-5">
           <h3 class="mb-4">{{ t('order.detail.shipping_status') }}</h3>
           <nx-pasos-del-pedido [pedido]="datos" />
+          @if (datos.viajaCon?.length) {
+            <p class="mt-4 text-sm border-t border-ink-100 pt-3" data-testid="viaja-con">
+              {{ t('order.detail.travels_with') }}:
+              <span class="font-mono">{{ datos.viajaCon?.join(', ') }}</span>
+            </p>
+          }
           @if (datos.numeroDeSeguimiento) {
             <div class="mt-4 text-sm border-t border-ink-100 pt-3">
               {{ t('order.detail.tracking') }}:
