@@ -9,7 +9,7 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faArrowUpRightFromSquare,
@@ -195,6 +195,7 @@ export class VistaRapida {
   private readonly anadeALaCesta = inject(AnadeALaCesta);
   private readonly anfitrion = inject(ElementRef<HTMLElement>);
   private readonly avisos = inject(AvisosStore);
+  private readonly enrutador = inject(Router);
   private readonly preferencias = inject(PreferenciasService);
 
   protected readonly t = inject(TraduccionService).t;
@@ -266,6 +267,11 @@ export class VistaRapida {
     this.anadiendo.set(true);
     try {
       const resultado = await this.anadeALaCesta.desdeLaTarjeta(ficha);
+      if (!resultado.ok && resultado.error === 'falta-elegir') {
+        this.cierra.emit();
+        void this.enrutador.navigate(['/catalog', ficha.slug]);
+        return;
+      }
       if (!resultado.ok) {
         this.avisos.error(
           esMotivoDeRechazo(resultado.error)

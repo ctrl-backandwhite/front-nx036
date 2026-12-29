@@ -26,6 +26,7 @@ interface Cotizacion {
   /** Porte y arancel que paga el comprador, sin IVA. */
   amountUsdCents: number
   discountCents: number
+  purchaseDiscountUsdCents?: number
   customsHandlingUsdCents: number
   customsSubsidyFormatted: string
   totalUsdCents: number
@@ -168,7 +169,9 @@ test.describe('Envío e impuestos por país', () => {
       // El tipo: los importes en céntimos van sin IVA y el total, con él.
       const total = await elTotalEsLaSumaDeLoQueSeVe(page)
       const base = cotizacion.subtotalUsdCents - cotizacion.discountCents + cotizacion.amountUsdCents
-      expect(cotizacion.totalUsdCents / base, `el total de ${p.nombre} no lleva el ${p.ivaBps / 100} %`)
+      // Este descuento llega ya con su IVA, al revés que los demás céntimos: se devuelve al total antes de comparar.
+      const conDescuento = cotizacion.totalUsdCents + (cotizacion.purchaseDiscountUsdCents ?? 0)
+      expect(conDescuento / base, `el total de ${p.nombre} no lleva el ${p.ivaBps / 100} %`)
         .toBeCloseTo(1 + p.ivaBps / 10_000, 2)
       expect(total).toBeGreaterThan(0)
 

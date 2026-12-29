@@ -226,7 +226,7 @@ export class PesoDelPaquete {
         titulo: producto.titulo,
         imagen: producto.imagen,
       });
-      if (resultado.estado === 'sin-existencias') {
+      if (resultado.estado !== 'anadido') {
         this.estado.pideLaFicha(producto.slug);
       }
     } finally {

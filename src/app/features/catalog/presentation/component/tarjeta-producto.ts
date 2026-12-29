@@ -309,6 +309,10 @@ export class TarjetaProducto {
     this.anadiendo.set(true);
     try {
       const resultado = await this.anade.desdeLaTarjeta(this.producto());
+      if (!resultado.ok && resultado.error === 'falta-elegir') {
+        void this.enrutador.navigateByUrl(this.destino());
+        return;
+      }
       if (!resultado.ok) {
         // «No queda ninguna variante» no es un fallo del sistema: es una respuesta que hay que dar en
         // sus palabras, para que quien compra sepa que tiene que elegir otra en la ficha.

@@ -21,6 +21,8 @@ export interface PeticionDialogo {
   readonly variante?: VarianteDialogo;
   readonly etiquetaConfirmar?: string;
   readonly etiquetaCancelar?: string;
+  /** Una salida más, junto a las de siempre. Solo la usa {@link DialogoStore.elige}. */
+  readonly etiquetaAlternativa?: string;
   /** Solo para `prompt`. */
   readonly valorInicial?: string;
   readonly marcador?: string;
@@ -66,6 +68,20 @@ export class DialogoStore {
   confirma(mensaje: string, titulo?: string): Promise<boolean> {
     return this.abre({ clase: 'confirm', mensaje, ...(titulo ? { titulo } : {}) }).then(
       (r) => r === true,
+    );
+  }
+
+  /**
+   * Un aviso con una salida ALTERNATIVA: «Seguir eligiendo» / «Deseleccionar todo y salir».
+   *
+   * <p>Con `etiquetaCancelar` son tres botones; sin ella, dos, y cerrar con el aspa, Escape o el fondo
+   * vale lo mismo que confirmar. Por eso lo que se confirma tiene que ser siempre lo que no pierde nada.
+   */
+  elige(
+    peticion: Omit<PeticionDialogo, 'clase'> & { readonly etiquetaAlternativa: string },
+  ): Promise<'confirma' | 'alternativa' | 'cancela'> {
+    return this.abre({ ...peticion, clase: peticion.etiquetaCancelar ? 'confirm' : 'alert' }).then((r) =>
+      r === 'alternativa' ? 'alternativa' : r === true ? 'confirma' : 'cancela',
     );
   }
 

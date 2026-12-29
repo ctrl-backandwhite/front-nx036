@@ -39,6 +39,7 @@ import { SesionActual } from '@core/auth/sesion-actual';
 import { PaseDeGaleria } from '../pase-de-galeria';
 import { SeleccionDeLaFicha } from '../seleccion-de-la-ficha';
 import { etiquetaDeVariante } from '../../domain/model/seleccion-de-variante';
+import { PantallaConSalida } from '../salida-con-seleccion.guard';
 import { AccionesDeAdmin } from '../acciones-de-admin';
 import { GaleriaFicha } from '../component/galeria-ficha';
 import { PanelDeCompra } from '../component/panel-de-compra';
@@ -65,6 +66,8 @@ const CONFIRMACION_MS = 2000;
  */
 @Component({
   selector: 'nx-ficha',
+  // Cerrar la pestaña o recargar solo admite el aviso propio del navegador: su texto no se puede cambiar.
+  host: { '(window:beforeunload)': 'avisaAntesDeCerrar($event)' },
   providers: [PaseDeGaleria, SeleccionDeLaFicha, AccionesDeAdmin],
   imports: [
     FaIconComponent,
@@ -212,7 +215,7 @@ const CONFIRMACION_MS = 2000;
     }
   `,
 })
-export class FichaPage {
+export class FichaPage implements PantallaConSalida {
   /** Llega de la ruta como entrada, sin tener que inyectar el enrutador ni suscribirse a nada. */
   readonly slug = input.required<string>();
 
@@ -432,6 +435,16 @@ export class FichaPage {
       const ficha = this.ficha();
       untracked(() => this.estrena(ficha));
     });
+
+    // Lo que ya hay de este producto en la cesta cuenta para el mínimo, y la cesta cambia sin salir de la
+    // ficha: se quita una línea en el cajón, o llega la de la cuenta un instante después.
+    effect(() => {
+      const ficha = this.ficha();
+      if (ficha && ficha.moq > 1) {
+        const lleva = this.cesta.unidadesDelProducto(ficha.id);
+        untracked(() => this.seleccion.fijaLoQueYaLleva(lleva));
+      }
+    });
   }
 
   /**
@@ -491,10 +504,16 @@ export class FichaPage {
       //
       // Sigue habiendo UNO SOLO: el texto de abajo se ha retirado del panel de compra.
       this.avisos.error(this.mensajeDe(impedimento));
+      if (this.seleccion.conMinimo()) {
+        this.documento
+          .querySelector('nx-seleccion-del-minimo')
+          ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      }
       return false;
     }
     this.anadiendo.set(true);
     try {
+      const pedidas = this.seleccion.unidadesElegidas();
       const { unidades, variantes } = await this.mete(ficha);
       // Se confirma lo que la cesta se ha QUEDADO, no lo que se pidió. Llegó a verse «Añadido 1× … al
       // carrito» junto a un panel que decía que estaba vacío: confirmar una compra que no existe es
@@ -513,19 +532,15 @@ export class FichaPage {
       this.avisos.exito(
         this.traduccion.tCon('cart.added', { qty: String(unidades), title: titulo }),
       );
-      // Lo que falta para el pedido mínimo con lo que ACABA de entrar: se mide antes de limpiar, porque después
-      // la cantidad propuesta para la siguiente tanda ya contaría como elegida.
-      const faltan = this.seleccion.unidadesQueFaltan();
-      this.seleccion.limpiaCantidades();
-      // Por debajo del pedido mínimo se puede añadir, pero se dice cuánto falta (de cualquier variante).
-      if (faltan > 0) {
-        this.avisos.muestra({
-          tipo: 'warning',
-          mensaje: this.traduccion.tCon('product.moq_remaining', {
-            moq: String(ficha.moq),
-            left: String(faltan),
-          }),
-        });
+      if (this.seleccion.conMinimo()) {
+        // Lo aceptado ya se retiró línea a línea. Si la cesta ha rechazado alguna, sigue marcada y a la vista, y
+        // NO se da por hecho: quien iba a salir o a pagar se queda para arreglarlo.
+        this.seleccion.fijaLoQueYaLleva(this.cesta.unidadesDelProducto(ficha.id));
+        if (unidades < pedidas) {
+          return false;
+        }
+      } else {
+        this.seleccion.limpiaCantidades();
       }
       this.anadido.set(true);
       setTimeout(() => this.anadido.set(false), CONFIRMACION_MS);
@@ -542,6 +557,45 @@ export class FichaPage {
   protected async compraAhora(): Promise<void> {
     if (await this.anade()) {
       void this.enrutador.navigate([this.sesion.haySesion() ? '/checkout' : '/cart']);
+    }
+  }
+
+  /**
+   * Si se puede dejar la ficha. Sin nada marcado, sí; con algo a medias se pregunta (29-dic-2026,
+   * petición del titular): llegar al pago con menos del mínimo es descubrir el error al final.
+   *
+   * <p>Sin sesión no se pregunta: es que ha caducado o se ha cerrado, y retener a quien ya no puede
+   * comprar solo estorba.
+   */
+  async puedeSalir(): Promise<boolean> {
+    const estado = this.seleccion.estado();
+    const ficha = this.ficha();
+    if (estado === 'vacia' || !ficha || !this.sesion.haySesion()) {
+      return true;
+    }
+    const completa = estado === 'completa';
+    const clave = completa ? 'ready' : 'leave';
+    const respuesta = await this.dialogo.elige({
+      titulo: this.t(`product.selection.${clave}_title`),
+      mensaje: this.traduccion.tCon(`product.selection.${clave}_body`, {
+        moq: String(ficha.moq),
+        n: String(this.seleccion.unidadesQueFaltan()),
+      }),
+      variante: 'warning',
+      etiquetaAlternativa: this.t('product.selection.clear_leave'),
+      etiquetaConfirmar: this.t(completa ? 'product.selection.add_leave' : 'product.selection.stay'),
+      ...(completa ? { etiquetaCancelar: this.t('product.selection.stay') } : {}),
+    });
+    if (respuesta === 'alternativa') {
+      this.seleccion.deseleccionaTodo();
+      return true;
+    }
+    return completa && respuesta === 'confirma' ? this.anade() : false;
+  }
+
+  protected avisaAntesDeCerrar(evento: BeforeUnloadEvent): void {
+    if (this.seleccion.estado() !== 'vacia') {
+      evento.preventDefault();
     }
   }
 
@@ -566,7 +620,9 @@ export class FichaPage {
     void this.enrutador.navigate(['/']);
   }
 
+  /** El producto se acaba de borrar: no queda selección que defender. */
   protected alCatalogo(): void {
+    this.seleccion.deseleccionaTodo();
     void this.enrutador.navigate(['/catalog']);
   }
 
@@ -598,6 +654,9 @@ export class FichaPage {
       const resultado = await this.anadeALaCesta.conVariante(ficha, linea.variante, linea.cantidad);
       if (resultado.ok) {
         unidades += linea.cantidad;
+        if (linea.variante) {
+          this.seleccion.retira([linea.variante.id]);
+        }
         const etiqueta = etiquetaDeVariante(linea.variante);
         if (etiqueta) {
           variantes.push(etiqueta);
@@ -625,6 +684,11 @@ export class FichaPage {
   /** Todo lo que hay que rehacer cuando llega otra ficha (o la misma, recargada). */
   private estrena(ficha: FichaDeProducto | null): void {
     if (!ficha) {
+      // Con algo marcado, la ficha se está recargando en otro idioma o moneda: lo marcado se guarda por
+      // identificador de variante y sigue valiendo. Salir a otro producto ya lo habría vaciado.
+      if (this.seleccion.estado() !== 'vacia') {
+        return;
+      }
       this.abierto = null;
       this.seleccion.empieza(null);
       this.fotoActiva.set(0);
@@ -641,15 +705,15 @@ export class FichaPage {
     }
     this.abierto = ficha.id;
     this.seleccion.empieza(ficha);
-    // Lo que ya hay de este producto en la cesta cuenta para el pedido mínimo (se cumple sumando variantes): la
-    // cantidad propuesta es lo que FALTA, no el lote entero otra vez.
     this.seleccion.fijaLoQueYaLleva(this.cesta.unidadesDelProducto(ficha.id));
-    this.seleccion.fijaCantidad(this.seleccion.minimoDelSelector());
+    // Marcando variantes se empieza sin nada: proponer una cantidad elegiría por quien mira y no le dejaría salir.
+    if (!this.seleccion.conMinimo()) {
+      this.seleccion.fijaCantidad(this.seleccion.minimoDelSelector());
+    }
     this.fotoActiva.set(0);
     this.escribeLasEtiquetas(ficha);
     // Cada ficha estrena su pase: enseña las primeras fotos sin que nadie tenga que pulsar nada.
     this.pase.arranca(this.galeria().length, (indice) => this.fotoActiva.set(indice));
-    this.avisaDelPedidoMinimo(ficha);
   }
 
   private mensajeDe(impedimento: string | null): string {
@@ -660,6 +724,13 @@ export class FichaPage {
         return this.t('product.variant_out_of_stock');
       case 'falta-elegir-talla':
         return this.t('product.pick_size');
+      case 'falta-elegir-cantidad':
+        return this.t('product.selection.pick_qty');
+      case 'falta-para-el-minimo':
+        return this.traduccion.tCon('product.moq_remaining', {
+          moq: String(this.ficha()?.moq ?? 1),
+          left: String(this.seleccion.unidadesQueFaltan()),
+        });
       default:
         return '';
     }
@@ -688,22 +759,5 @@ export class FichaPage {
       ruta: `/catalog/${ficha.slug}`,
       tipo: 'product',
     });
-  }
-
-  /**
-   * El pedido mínimo se avisa AL ABRIR, una sola vez por producto: descubrirlo al intentar comprar,
-   * con las tallas ya elegidas, obliga a rehacer la selección entera.
-   *
-   * <p>«Una vez por producto» lo garantiza {@link #abierto}, no esta función: solo se llama desde el
-   * estreno, y el estreno ya no se repite cuando la ficha se reemplaza en el sitio.
-   */
-  private avisaDelPedidoMinimo(ficha: FichaDeProducto): void {
-    if (ficha.moq > 1) {
-      void this.dialogo.alerta(
-        this.traduccion.tCon('product.moq_notice_body', { moq: String(ficha.moq) }),
-        this.t('product.moq_notice_title'),
-        'info',
-      );
-    }
   }
 }

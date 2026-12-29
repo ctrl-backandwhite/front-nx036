@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -33,7 +33,7 @@ async function monta(
   puertos: {
     ficha?: unknown;
     /** Lo que contesta la cesta del otro contexto. Es ella quien resuelve la variante. */
-    respuestaDeLaCesta?: 'anadido' | 'sin-existencias';
+    respuestaDeLaCesta?: 'anadido' | 'sin-existencias' | 'falta-elegir';
     favoritos?: Record<string, unknown>;
     haySesion?: boolean;
   } = {},
@@ -118,6 +118,16 @@ describe('TarjetaProducto', () => {
     await userEvent.click(corazon);
     vista.fixture.detectChanges();
     expect(anade).toHaveBeenCalledWith('p1');
+  });
+
+  /** Con pedido mínimo hay que elegir variantes y cantidad: el botón lleva a la ficha, sin avisos de error. */
+  it('un producto con pedido mínimo abre la ficha en vez de añadirse', async () => {
+    const vista = await monta(producto(), { respuestaDeLaCesta: 'falta-elegir' });
+    const botones = screen.getAllByRole('button');
+    await userEvent.click(botones[botones.length - 1]);
+    await vista.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/catalog/gorro-de-lana');
+    expect(TestBed.inject(AvisosStore).avisos()).toHaveLength(0);
   });
 
   it('avisa cuando no queda ninguna variante disponible', async () => {

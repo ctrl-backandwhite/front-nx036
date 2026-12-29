@@ -8,7 +8,7 @@ import { FichaDeProducto, ResumenDeProducto, VarianteDeProducto } from '../../do
 import { etiquetaDeVariante } from '../../domain/model/seleccion-de-variante';
 
 /** Por qué no ha entrado en la cesta. */
-export type MotivoDeRechazo = 'sin-existencias' | 'sin-precio';
+export type MotivoDeRechazo = 'sin-existencias' | 'sin-precio' | 'falta-elegir';
 
 /**
  * Meter un producto en la cesta desde cualquier sitio del catálogo, con las MISMAS reglas.
@@ -105,7 +105,7 @@ export class AnadeALaCesta {
 
   private async mete(producto: ProductoAnadible): Promise<Result<void, AppError | MotivoDeRechazo>> {
     const resultado = await this.carrito.anade(producto);
-    return resultado.estado === 'anadido' ? exito(undefined) : fallo('sin-existencias');
+    return resultado.estado === 'anadido' ? exito(undefined) : fallo(resultado.estado);
   }
 }
 

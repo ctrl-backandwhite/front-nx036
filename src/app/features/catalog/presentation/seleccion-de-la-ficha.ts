@@ -21,6 +21,26 @@ import {
   unidadesQueFaltan,
   varianteQueCasa,
 } from '../domain/model/seleccion-de-variante';
+import {
+  NADA_MARCADO,
+  UnidadesPorVariante,
+  ajustaALasExistencias,
+  completaCon,
+  desmarca,
+  estadoDeLaSeleccion,
+  marca,
+  marcadasPorValor,
+  totalMarcado,
+} from '../domain/model/seleccion-por-variante';
+
+/** Por qué no se puede añadir. Los dos últimos solo existen con pedido mínimo mayor que 1. */
+export type ImpedimentoDeLaFicha = ImpedimentoParaAnadir | 'falta-elegir-cantidad' | 'falta-para-el-minimo';
+
+/** Una variante ya marcada, con sus unidades. */
+export interface LineaMarcada {
+  readonly variante: VarianteDeProducto;
+  readonly cantidad: number;
+}
 
 /** Una línea lista para meter en la cesta: qué variante y cuántas unidades. */
 export interface LineaSeleccionada {
@@ -51,9 +71,59 @@ export class SeleccionDeLaFicha {
   /** Lo que ya lleva de este producto en la cesta: el mínimo se cumple sumando, no por tanda. */
   private readonly _yaEnLaCesta = signal(0);
 
+  /** Solo con pedido mínimo: las unidades de CADA variante, de todos los colores a la vez. */
+  private readonly _marcadas = signal<UnidadesPorVariante>(NADA_MARCADO);
+  /** El color por su identificador: el rótulo cambia con el idioma y el identificador no. */
+  private readonly _idDelColor = signal<string | null>(null);
+  /** La última talla tocada: con ella se ofrece «Completar con…». */
+  private readonly _tallaTocada = signal<string | null>(null);
+
   readonly color = this._color.asReadonly();
-  readonly unidadesPorTalla = this._unidadesPorTalla.asReadonly();
-  readonly cantidad = this._cantidad.asReadonly();
+
+  /**
+   * Si esta ficha se compra MARCANDO variantes hasta llegar al mínimo (29-dic-2026). Con mínimo 1 todo
+   * sigue como siempre; sin variantes no hay nada que marcar y basta con la cantidad.
+   */
+  readonly conMinimo = computed(() => (this._ficha()?.moq ?? 1) > 1 && this.variantes().length > 0);
+
+  /** Las unidades de cada talla DEL COLOR que se está mirando. */
+  readonly unidadesPorTalla = computed<Readonly<Record<string, number>>>(() => {
+    if (!this.conMinimo()) {
+      return this._unidadesPorTalla();
+    }
+    const marcadas = this._marcadas();
+    return Object.fromEntries(
+      (this.ejeDeTalla()?.valores ?? []).map((valor) => {
+        const talla = this.etiquetaDe(valor);
+        const variante = varianteQueCasa(this.variantes(), this._color(), talla);
+        return [talla, variante ? (marcadas[variante.id] ?? 0) : 0];
+      }),
+    );
+  });
+
+  /** La cantidad del selector simple: con mínimo, la de la variante que se está mirando. */
+  readonly cantidad = computed(() =>
+    this.conMinimo() ? (this._marcadas()[this.varianteElegida()?.id ?? ''] ?? 0) : this._cantidad(),
+  );
+
+  /** Lo marcado, en el orden en que se fue marcando. */
+  readonly lineasMarcadas = computed<readonly LineaMarcada[]>(() =>
+    Object.entries(this._marcadas()).flatMap(([id, cantidad]) => {
+      const variante = this.variantes().find((v) => v.id === id);
+      return variante ? [{ variante, cantidad }] : [];
+    }),
+  );
+
+  /** Unidades marcadas de cada color, para el número de su muestra. */
+  readonly unidadesPorColor = computed(() =>
+    marcadasPorValor(
+      this._marcadas(),
+      this.variantes(),
+      (this.ejeDeColor()?.valores ?? []).map((valor) => this.etiquetaDe(valor)),
+    ),
+  );
+
+  readonly yaEnLaCesta = this._yaEnLaCesta.asReadonly();
   readonly fotoDelColor = this._fotoDelColor.asReadonly();
 
   /**
@@ -94,11 +164,14 @@ export class SeleccionDeLaFicha {
   private readonly variantes = computed(() => this._ficha()?.variantes ?? []);
 
   /** Unidades pedidas en total: la suma de las tallas, o la cantidad del selector simple. */
-  readonly unidadesElegidas = computed(() =>
-    this.ejeDeTalla()
+  readonly unidadesElegidas = computed(() => {
+    if (this.conMinimo()) {
+      return totalMarcado(this._marcadas());
+    }
+    return this.ejeDeTalla()
       ? Object.values(this._unidadesPorTalla()).reduce((suma, n) => suma + n, 0)
-      : this._cantidad(),
-  );
+      : this._cantidad();
+  });
 
   readonly varianteElegida = computed(() => {
     const ficha = this._ficha();
@@ -180,8 +253,44 @@ export class SeleccionDeLaFicha {
     minimoDelSelector(this._ficha()?.moq ?? 1, this._yaEnLaCesta()),
   );
 
-  readonly impedimento = computed<ImpedimentoParaAnadir>(() => {
+  /** Si se puede salir de la ficha sin preguntar. Sin pedido mínimo siempre está vacía. */
+  readonly estado = computed(() =>
+    this.conMinimo()
+      ? estadoDeLaSeleccion(this.unidadesElegidas(), this.unidadesQueFaltan())
+      : ('vacia' as const),
+  );
+
+  /** Con qué variante se ofrece completar: la que se mira, y con tallas la última tocada (o la única). */
+  readonly varianteParaCompletar = computed<VarianteDeProducto | undefined>(() => {
+    if (!this.conMinimo()) {
+      return undefined;
+    }
+    const conExistencias = (variante: VarianteDeProducto | undefined) =>
+      variante && variante.existencias > (this._marcadas()[variante.id] ?? 0) ? variante : undefined;
+    if (!this.ejeDeTalla()) {
+      return conExistencias(this.varianteElegida());
+    }
+    const tocada = this._tallaTocada();
+    if (tocada) {
+      return conExistencias(varianteQueCasa(this.variantes(), this._color(), tocada));
+    }
+    const servibles = (this.ejeDeTalla()?.valores ?? [])
+      .map((valor) => conExistencias(varianteQueCasa(this.variantes(), this._color(), this.etiquetaDe(valor))))
+      .filter((variante) => !!variante);
+    return servibles.length === 1 ? servibles[0] : undefined;
+  });
+
+  readonly impedimento = computed<ImpedimentoDeLaFicha>(() => {
     const eje = this.ejeDeColor();
+    if (this.conMinimo()) {
+      if (this.estado() === 'vacia') {
+        if (eje && eje.valores.length > 0 && !this._color()) {
+          return 'falta-elegir-variante';
+        }
+        return this.ejeDeTalla() ? 'falta-elegir-talla' : 'falta-elegir-cantidad';
+      }
+      return this.estado() === 'incompleta' ? 'falta-para-el-minimo' : null;
+    }
     return impedimentoParaAnadir({
       exigeColor: !!eje && eje.valores.length > 0,
       colorElegido: this._color(),
@@ -194,6 +303,9 @@ export class SeleccionDeLaFicha {
 
   /** Las líneas que hay que meter en la cesta con lo elegido ahora mismo. */
   readonly lineasAAnadir = computed<readonly LineaSeleccionada[]>(() => {
+    if (this.conMinimo()) {
+      return this.lineasMarcadas();
+    }
     if (!this.ejeDeTalla()) {
       return [{ variante: this.varianteElegida(), cantidad: this._cantidad() }];
     }
@@ -228,21 +340,39 @@ export class SeleccionDeLaFicha {
    */
   actualizaLaFicha(ficha: FichaDeProducto): void {
     this._ficha.set(ficha);
+    if (!this.conMinimo()) {
+      return;
+    }
+    this._marcadas.update((marcadas) => ajustaALasExistencias(marcadas, ficha.variantes));
+    // Con otro idioma los rótulos son otros: el color se busca por su identificador. La talla tocada solo
+    // sirve para ofrecer «Completar», así que se olvida y ya se volverá a tocar.
+    const valor = this.ejeDeColor()?.valores.find((v) => v.id === this._idDelColor());
+    const etiqueta = valor ? this.etiquetaDe(valor) : null;
+    if (etiqueta !== this._color()) {
+      this._color.set(etiqueta);
+      this._tallaTocada.set(null);
+    }
   }
 
   empieza(ficha: FichaDeProducto | null): void {
     this._ficha.set(ficha);
     this._color.set(null);
+    this._idDelColor.set(null);
+    this._tallaTocada.set(null);
+    this._marcadas.set(NADA_MARCADO);
     this._unidadesPorTalla.set({});
     this._fotoDelColor.set(null);
     this._yaEnLaCesta.set(0);
-    // La cantidad inicial PROPONE el pedido mínimo (con «pedido mín. 5» se arranca en 5), pero se puede bajar
-    // hasta 1: el mínimo se completa con otras variantes. Quien abre la ficha fija luego lo que ya lleva.
+    // Con mínimo y variantes se empieza SIN nada marcado: mirar una ficha y salir es libre. Esta cantidad solo
+    // cuenta en lo demás, y ahí propone el mínimo.
     this._cantidad.set(Math.max(1, ficha?.moq ?? 1));
   }
 
   eligeColor(etiqueta: string): void {
     this._color.set(etiqueta);
+    this._idDelColor.set(
+      this.ejeDeColor()?.valores.find((valor) => this.etiquetaDe(valor) === etiqueta)?.id ?? null,
+    );
     this._unidadesPorTalla.update((unidades) =>
       reajustaAlCambiarDeColor(unidades, this.variantes(), etiqueta),
     );
@@ -279,13 +409,45 @@ export class SeleccionDeLaFicha {
   }
 
   fijaUnidadesDeTalla(talla: string, cantidad: number): void {
+    if (this.conMinimo()) {
+      this._tallaTocada.set(talla);
+      this.fijaVariante(varianteQueCasa(this.variantes(), this._color(), talla), cantidad);
+      return;
+    }
     const permitido = Math.max(0, Math.min(this.existenciasDeTalla(talla), cantidad));
     this._unidadesPorTalla.update((unidades) => ({ ...unidades, [talla]: permitido }));
   }
 
-  /** Nunca menos de 1: el pedido mínimo se puede completar con otras variantes y no bloquea la tanda. */
+  /** Con mínimo, las unidades de la variante que se mira (cero la quita). Sin él, nunca menos de 1. */
   fijaCantidad(cantidad: number): void {
+    if (this.conMinimo()) {
+      this.fijaVariante(this.varianteElegida(), cantidad);
+      return;
+    }
     this._cantidad.set(Math.max(1, cantidad));
+  }
+
+  /** Cambia las unidades de una variante ya marcada, sea o no del color que se está mirando. */
+  fijaVariante(variante: VarianteDeProducto | undefined, cantidad: number): void {
+    if (variante) {
+      this._marcadas.update((marcadas) => marca(marcadas, variante, cantidad));
+    }
+  }
+
+  completa(): void {
+    const variante = this.varianteParaCompletar();
+    if (variante) {
+      this._marcadas.update((marcadas) => completaCon(marcadas, variante, this.unidadesQueFaltan()));
+    }
+  }
+
+  deseleccionaTodo(): void {
+    this._marcadas.set(NADA_MARCADO);
+  }
+
+  /** Quita de lo marcado lo que la cesta ya ha aceptado; lo rechazado se queda a la vista. */
+  retira(variantes: readonly string[]): void {
+    this._marcadas.update((marcadas) => desmarca(marcadas, variantes));
   }
 
   fijaLoQueYaLleva(unidades: number): void {

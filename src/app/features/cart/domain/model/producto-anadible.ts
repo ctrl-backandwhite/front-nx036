@@ -50,7 +50,11 @@ export interface EleccionDeCompra {
  * Aquí solo se dice QUÉ ha pasado.
  */
 export interface ResultadoAlAnadir {
-  readonly estado: 'anadido' | 'sin-existencias';
+  /**
+   * `falta-elegir`: el producto tiene pedido mínimo mayor que 1 y nadie ha elegido variantes. No se mete
+   * nada: hay que llevar a quien compra a la ficha.
+   */
+  readonly estado: 'anadido' | 'sin-existencias' | 'falta-elegir';
   /**
    * Conviene recordar el ahorro por juntar unidades. Solo con pedido mínimo de una: con más, la segunda
    * unidad no es una decisión de quien compra.

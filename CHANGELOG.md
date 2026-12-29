@@ -4,6 +4,21 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.23] — 2026-12-29
+
+Solo cambia en productos con pedido mínimo mayor que 1:
+
+- **En la ficha se marcan las variantes, tallas y cantidades que hacen falta**, iguales o distintas. Cambiar de color conserva lo
+  marcado y cada color dice cuántas unidades lleva. El bloque «Tu selección» enseña cada línea, lo que falta, y permite cambiarla,
+  quitarla, completar con una variante o deseleccionar todo. Sustituye al diálogo «Pedido mínimo» que salía al abrir.
+- **No se añade nada hasta llegar al mínimo**, contando lo que ya haya en el carrito, y entonces entra todo junto. Cambia la regla del
+  19-dic, que dejaba añadir por debajo del mínimo.
+- **No se sale de la ficha con la selección a medias**: se sigue eligiendo o se deselecciona todo. Si está completa y sin añadir,
+  pregunta. Al cerrar la pestaña sale el aviso del navegador.
+- Desde una tarjeta, la vista rápida, el asistente o las sugerencias del carrito, esos productos abren la ficha.
+- Lo marcado se conserva al cambiar de idioma o de moneda.
+- Si una pantalla no deja salir, el botón «atrás» ya no estropea el historial.
+
 ## [0.1.0-alpha.22] — 2026-12-28
 
 - **El precio ya lleva el IVA del país dentro** donde lo pagamos nosotros (Unión Europea, Canadá, México, Emiratos y Arabia Saudí):

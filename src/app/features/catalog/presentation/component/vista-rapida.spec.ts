@@ -45,7 +45,7 @@ async function monta(
   opciones: {
     devuelve?: unknown;
     /** Lo que contesta la cesta del OTRO contexto, que es quien resuelve la variante. */
-    respuestaDeLaCesta?: 'anadido' | 'sin-existencias';
+    respuestaDeLaCesta?: 'anadido' | 'sin-existencias' | 'falta-elegir';
     slug?: string | null;
   } = {},
 ) {
@@ -61,7 +61,7 @@ async function monta(
     on: { cierra },
     providers: [
       ...APLICACION_DEL_CATALOGO,
-      provideRouter([]),
+      provideRouter([{ path: '**', children: [] }]),
       {
         provide: CATALOGO_PORT,
         useValue: { ficha: async () => opciones.devuelve ?? exito(ficha()) },
@@ -128,6 +128,15 @@ describe('VistaRapida', () => {
     await userEvent.click(vista.container.querySelector<HTMLElement>('button.btn-primary')!);
     await vista.fixture.whenStable();
     expect(vista.fixture.debugElement.injector.get(AvisosStore).avisos()[0].tipo).toBe('error');
+  });
+
+  it('un producto con pedido mínimo cierra la ventana y abre la ficha', async () => {
+    const { vista } = await monta({ respuestaDeLaCesta: 'falta-elegir' });
+    await userEvent.click(vista.container.querySelector<HTMLElement>('button.btn-primary')!);
+    await vista.fixture.whenStable();
+    const { Router } = await import('@angular/router');
+    expect(vista.fixture.debugElement.injector.get(Router).url).toContain('/catalog/');
+    expect(vista.fixture.debugElement.injector.get(AvisosStore).avisos()).toHaveLength(0);
   });
 
   it('si la ficha no carga lo dice', async () => {

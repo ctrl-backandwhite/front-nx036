@@ -22,6 +22,7 @@ import { ColorElegido, SelectorColor } from './selector-color';
 import { TramosDePrecio } from './tramos-de-precio';
 import { CambioDeTalla, TablaTallas } from './tabla-tallas';
 import { SelectorCantidad } from './selector-cantidad';
+import { SeleccionDelMinimo } from './seleccion-del-minimo';
 import { BloquePrecio } from './bloque-precio';
 import { BloqueEnvio } from './bloque-envio';
 import { DistintivoArancel } from './distintivo-arancel';
@@ -70,6 +71,7 @@ import { PaisesEditables } from './admin/paises-editables';
     TramosDePrecio,
     TablaTallas,
     SelectorCantidad,
+    SeleccionDelMinimo,
     BloquePrecio,
     BloqueEnvio,
     DistintivoArancel,
@@ -167,6 +169,7 @@ import { PaisesEditables } from './admin/paises-editables';
             [eje]="eje"
             [elegido]="seleccion.color()"
             [puedeEditar]="sesion.puedeRevisarFichas()"
+            [marcadas]="seleccion.unidadesPorColor()"
             (elige)="eligeColor.emit($event)"
             (borra)="borraVariante.emit($event)"
           />
@@ -247,7 +250,7 @@ import { PaisesEditables } from './admin/paises-editables';
           <nx-selector-cantidad
             [cantidad]="seleccion.cantidad()"
             (cantidadChange)="seleccion.fijaCantidad($event)"
-            [minimo]="1"
+            [minimo]="seleccion.conMinimo() ? 0 : seleccion.minimoDelSelector()"
             [existencias]="seleccion.varianteElegida()?.existencias"
           />
         }
@@ -268,6 +271,9 @@ import { PaisesEditables } from './admin/paises-editables';
             <fa-icon [icon]="iconos.informacion" />
             {{ t('product.out_of_stock') }}
           </p>
+        }
+        @if (seleccion.conMinimo() && hay()) {
+          <nx-seleccion-del-minimo [ficha]="ficha()" />
         }
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button
