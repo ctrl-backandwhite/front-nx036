@@ -45,6 +45,15 @@ export interface OpcionDeEnvio {
   readonly diasMaximos: number;
 }
 
+/** Una línea de la cesta con el precio de ESE destino. La cantidad dice para cuántas unidades vale. */
+export interface LineaCotizada {
+  readonly productId: string;
+  readonly variantId?: string;
+  readonly cantidad: number;
+  readonly unitarioFormateado?: string;
+  readonly totalDeLineaFormateado?: string;
+}
+
 export interface CotizacionDeEnvio {
   /** Falso cuando el transportista no cubre ese destino: entonces no hay pedido posible. */
   readonly cubierto: boolean;
@@ -56,6 +65,9 @@ export interface CotizacionDeEnvio {
   readonly recargoDeAduanaCentimos?: number;
   /** Lo que se paga de arancel con su subvención ya descontada. */
   readonly aranceLNetoFormateado?: string;
+  /** Los productos con el IVA del país de ENTREGA, que puede no ser el del catálogo. */
+  readonly subtotalFormateado?: string;
+  readonly lineas?: readonly LineaCotizada[];
   /** Dentro de los importes, o al recibir con su estimación, que NO está en `totalFormateado`. */
   readonly iva?: Iva;
   readonly totalFormateado?: string;

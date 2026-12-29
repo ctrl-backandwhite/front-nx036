@@ -8,6 +8,7 @@ import {
   resource,
   untracked,
 } from '@angular/core';
+import { PreferenciasService } from '@core/preferences/preferencias';
 import { CotizacionDeEnvio, OpcionDeEnvio } from '../../domain/model/cotizacion-de-envio';
 import { ItemDelPedido } from '../../domain/model/pedido';
 import { ENVIO_PORT } from '../../domain/port/envio.port';
@@ -31,6 +32,7 @@ export interface VistaDeEnvio {
 
 /** La firma de lo que se está cotizando: cambia solo cuando cambia algo que altera el precio. */
 function firma(
+  moneda: string,
   pais: string,
   region: string,
   cupon: string,
@@ -39,7 +41,7 @@ function firma(
   items: readonly ItemDelPedido[],
 ): string {
   const cesta = items.map((item) => `${item.productId}:${item.variantId ?? ''}:${item.cantidad}`).join(',');
-  return `${pais}|${region}|${cupon}|${opcion ?? ''}|${transportista ?? ''}|${cesta}`;
+  return `${moneda}|${pais}|${region}|${cupon}|${opcion ?? ''}|${transportista ?? ''}|${cesta}`;
 }
 
 /**
@@ -53,6 +55,7 @@ function firma(
 export class CotizaElEnvio {
   private readonly puerto = inject(ENVIO_PORT);
   private readonly estado = inject(CompraStore);
+  private readonly preferencias = inject(PreferenciasService);
   private readonly inyector = inject(Injector);
 
   /**
@@ -71,6 +74,8 @@ export class CotizaElEnvio {
         // Sin destino no hay tarifa que pedir, y sin líneas tampoco hay nada que llevar.
         return pais && lineas.length > 0
           ? firma(
+              // El servidor escribe los importes en la divisa activa: al cambiarla hay que volver a pedirlos.
+              this.preferencias.moneda(),
               pais,
               this.estado.regionDeEnvio(),
               this.estado.cupon(),

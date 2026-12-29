@@ -15,6 +15,7 @@ import { PreparaLaCompra } from '../../application/use-case/prepara-la-compra.us
 import { esLaElegida } from '../../domain/model/cotizacion-de-envio';
 import { CotizaElEnvio } from '../../application/use-case/cotiza-el-envio.use-case';
 import { ValoraLaCompra } from '../../application/use-case/valora-la-compra.use-case';
+import { conElPrecioDelDestino } from '../../application/use-case/precio-del-destino';
 import { RealizaElPedido } from '../../application/use-case/realiza-el-pedido.use-case';
 import { AplicaElReferido } from '../../application/use-case/aplica-el-referido.use-case';
 import { ConfirmaElDeposito } from '../../application/use-case/confirma-el-deposito.use-case';
@@ -152,7 +153,10 @@ export class PagoPage {
   );
 
   protected readonly envio = inject(CotizaElEnvio).para(this.items);
-  protected readonly valoracion = inject(ValoraLaCompra).para(this.items);
+  protected readonly valoracion = conElPrecioDelDestino(
+    inject(ValoraLaCompra).para(this.items),
+    this.envio,
+  );
   private readonly cobertura = inject(ConsultaLaCobertura).regiones(this.estado.paisDeEnvio);
   private readonly destinos = inject(ConsultaLaCobertura).paises();
 

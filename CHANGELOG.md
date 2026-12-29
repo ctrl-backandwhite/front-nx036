@@ -10,6 +10,7 @@ git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
   catálogo, ficha, cesta, pago y pedido. No hay línea de IVA: junto al total dice «IVA incluido».
 - **Donde se paga al recibir (hoy, Colombia)** la ficha lo avisa con su porcentaje, y el pago y el pedido enseñan una estimación
   debajo del total, sin sumarla.
+- En el pago, los productos se ven con el IVA del país de **entrega**, aunque el comprador sea de otro: las líneas suman el total.
 - Los pedidos anteriores se siguen viendo como se cobraron, con su línea de IVA.
 - La guía de bienvenida enseña solo lo que se paga de envío y arancel, sin las bolsas de subvención.
 - El administrador ve en el desglose de la ficha y del pedido cuánto es el IVA.

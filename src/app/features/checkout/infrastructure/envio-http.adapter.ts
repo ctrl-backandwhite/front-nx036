@@ -25,8 +25,18 @@ interface OpcionDto {
   etaMaxDays: number;
 }
 
+interface LineaCotizadaDto {
+  productId: string;
+  variantId?: string | null;
+  quantity: number;
+  unitFormatted?: string;
+  lineTotalFormatted?: string;
+}
+
 interface CotizacionDto {
   supported: boolean;
+  subtotalFormatted?: string;
+  items?: LineaCotizadaDto[];
   shippingFormatted?: string;
   shippingNetFormatted?: string;
   customsHandlingFormatted?: string;
@@ -108,6 +118,14 @@ export class EnvioHttpAdapter implements EnvioPort {
       recargoDeAduanaFormateado: dto.customsHandlingFormatted,
       recargoDeAduanaCentimos: dto.customsHandlingUsdCents,
       aranceLNetoFormateado: dto.customsNetFormatted,
+      subtotalFormateado: dto.subtotalFormatted || undefined,
+      lineas: (dto.items ?? []).map((linea) => ({
+        productId: linea.productId,
+        variantId: linea.variantId ?? undefined,
+        cantidad: linea.quantity,
+        unitarioFormateado: linea.unitFormatted,
+        totalDeLineaFormateado: linea.lineTotalFormatted,
+      })),
       iva: aIva(dto.saleTax),
       totalFormateado: dto.totalFormatted,
       totalCentimosUsd: dto.totalUsdCents,

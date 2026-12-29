@@ -63,6 +63,8 @@ describe('EnvioHttpAdapter', () => {
       taxFormatted: '',
       saleTax: { mode: 'INCLUDED', rateBps: 0 },
       totalFormatted: '129,72 €',
+      subtotalFormatted: '125,79 €',
+      items: [{ productId: 'p1', variantId: null, quantity: 2, unitFormatted: '62,90 €', lineTotalFormatted: '125,79 €' }],
       totalUsdCents: 14000,
       customsBlocked: false,
       selectedShippingOptionCode: 'FZZXR',
@@ -77,6 +79,10 @@ describe('EnvioHttpAdapter', () => {
       expect(resultado.valor.cubierto).toBe(true);
       expect(resultado.valor.envioNetoFormateado).toBe('0,93 €');
       expect(resultado.valor.totalCentimosUsd).toBe(14000);
+      expect(resultado.valor.subtotalFormateado).toBe('125,79 €');
+      expect(resultado.valor.lineas).toEqual([
+        { productId: 'p1', variantId: undefined, cantidad: 2, unitarioFormateado: '62,90 €', totalDeLineaFormateado: '125,79 €' },
+      ]);
       expect(resultado.valor.opciones?.[0]).toEqual({
         codigo: 'FZZXR',
         // Se COMPARA por la tarifa íntegra y se PINTA lo que se paga: el mismo importe que la línea de
