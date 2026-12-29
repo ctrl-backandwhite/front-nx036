@@ -34,7 +34,10 @@ import {
   ReabreCompra,
   ReexportaCompra,
 } from '../../../application/logistica/use-case/gestiona-compras.use-case';
+import { ConsultaEnviosConjuntos } from '../../../application/logistica/use-case/gestiona-envio-conjunto.use-case';
+import { SIN_ENVIOS_CONJUNTOS, enviosDe } from '../../../domain/logistica/model/envio-conjunto';
 import { BandejaDeAlmacen } from '../component/bandeja-de-almacen';
+import { EnvioConjunto } from '../component/envio-conjunto';
 import { TarjetaDeCompra } from '../component/tarjeta-de-compra';
 
 /** Filas por página. En servidor: el tablero no puede cargar la cola entera a volumen alto. */
@@ -56,7 +59,7 @@ const TAMANO_PAGINA = 25;
  */
 @Component({
   selector: 'nx-compras-page',
-  imports: [FaIconComponent, CampoBusqueda, TarjetaDeCompra, BandejaDeAlmacen],
+  imports: [FaIconComponent, CampoBusqueda, TarjetaDeCompra, BandejaDeAlmacen, EnvioConjunto],
   template: `
     <div class="space-y-6">
       <header class="flex flex-wrap items-center justify-between gap-3">
@@ -173,6 +176,7 @@ const TAMANO_PAGINA = 25;
                 }
               </p>
             </header>
+            <nx-envio-conjunto [envios]="grupo.envios" (cambia)="recarga()" />
             <div class="divide-y divide-ink-200">
               @for (pedido of grupo.pedidos; track pedido.pedido) {
                 <div>
@@ -257,6 +261,7 @@ export class ComprasPage {
   protected readonly estados = COLUMNAS_DE_COMPRA;
 
   private readonly consulta = inject(ConsultaCompras);
+  private readonly consultaEnvios = inject(ConsultaEnviosConjuntos);
   private readonly comprada = inject(MarcaCompraHecha);
   private readonly enviada = inject(MarcaEnvioDelProveedor);
   private readonly recibida = inject(MarcaRecepcionEnAlmacen);
@@ -273,6 +278,7 @@ export class ComprasPage {
   private turno = 0;
 
   protected readonly compras = signal<readonly CompraAProveedor[]>([]);
+  protected readonly envios = signal(SIN_ENVIOS_CONJUNTOS);
   protected readonly avance = signal<AvanceDeHoja | null>(null);
   protected readonly enPeligro = signal<readonly CompraAProveedor[]>([]);
   protected readonly ocupada = signal<string | null>(null);
@@ -283,7 +289,15 @@ export class ComprasPage {
   protected readonly total = signal(0);
   protected readonly totalPaginas = signal(0);
 
-  protected readonly grupos = computed(() => agrupaPorComprador(this.compras()));
+  protected readonly grupos = computed(() =>
+    agrupaPorComprador(this.compras()).map((grupo) => ({
+      ...grupo,
+      envios: enviosDe(
+        this.envios(),
+        grupo.pedidos.flatMap((p) => p.compras.map((c) => c.pedidoId)),
+      ),
+    })),
+  );
   protected readonly exportables = computed(() => this.avance()?.exportables ?? 0);
   /** Sin dato del preview se asume encendido: solo un false explícito apaga la bandeja. */
   protected readonly registroActivo = computed(() => this.avance()?.registroPorApiActivo ?? true);
@@ -342,6 +356,15 @@ export class ComprasPage {
     }
     if (riesgo.ok) {
       this.enPeligro.set(riesgo.valor);
+    }
+    await this.cargaEnvios(turno);
+  }
+
+  /** Aparte y después: es un añadido, y si falla la cola se sigue pudiendo trabajar. */
+  private async cargaEnvios(turno: number): Promise<void> {
+    const envios = await this.consultaEnvios.ejecuta(this.compras().map((c) => c.pedidoId));
+    if (turno === this.turno) {
+      this.envios.set(envios.ok ? envios.valor : SIN_ENVIOS_CONJUNTOS);
     }
   }
 

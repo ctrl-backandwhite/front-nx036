@@ -27,6 +27,12 @@ import {
   EnviaRegistroDeAlmacen,
   RedetectaRegistroDeAlmacen,
 } from '../../../application/logistica/use-case/gestiona-registro-almacen.use-case';
+import { EnviosConjuntos } from '../../../domain/logistica/model/envio-conjunto';
+import {
+  ConsultaEnviosConjuntos,
+  JuntaPedidos,
+  SeparaPedidos,
+} from '../../../application/logistica/use-case/gestiona-envio-conjunto.use-case';
 import { ComprasPage } from './compras.page';
 
 /**
@@ -61,6 +67,7 @@ interface Opciones {
   descargar?: 'falla';
   totalPaginas?: number;
   registroPorApiActivo?: boolean;
+  envios?: EnviosConjuntos;
 }
 
 async function monta(opciones: Opciones = {}) {
@@ -134,6 +141,11 @@ async function monta(opciones: Opciones = {}) {
     ),
   };
   const noHaceNada = { ejecuta: vi.fn() };
+  const envios = {
+    ejecuta: vi.fn(async (_pedidos: readonly string[]) =>
+      opciones.envios ? exito(opciones.envios) : fallo(creaError('error-del-servidor')),
+    ),
+  };
 
   const vista = await render(ComprasPage, {
     deferBlockBehavior: DeferBlockBehavior.Playthrough,
@@ -151,6 +163,9 @@ async function monta(opciones: Opciones = {}) {
       { provide: DescargaHojaDeEmpaquetado, useValue: hoja },
       { provide: CopiaDireccionDeAlmacen, useValue: portapapeles },
       { provide: ConsultaRegistrosDeAlmacen, useValue: bandeja },
+      { provide: ConsultaEnviosConjuntos, useValue: envios },
+      { provide: JuntaPedidos, useValue: noHaceNada },
+      { provide: SeparaPedidos, useValue: noHaceNada },
       { provide: EnviaRegistroDeAlmacen, useValue: noHaceNada },
       { provide: CancelaRegistroDeAlmacen, useValue: noHaceNada },
       { provide: RedetectaRegistroDeAlmacen, useValue: noHaceNada },
@@ -223,6 +238,41 @@ describe('ComprasPage', () => {
       expect(deAna).toHaveTextContent('2 más en otra página');
       expect(sinDueno).toHaveTextContent('Sin comprador asociado');
       expect(sinDueno).toHaveTextContent('NX-3');
+    });
+
+    it('cada propuesta de juntar sale solo en su comprador', async () => {
+      await monta({
+        compras: [
+          compra({ id: 'a', pedidoId: 'o1', numeroDePedido: 'NX-1', comprador: ana }),
+          compra({ id: 'b', pedidoId: 'o2', numeroDePedido: 'NX-2', comprador: ana }),
+          compra({ id: 'c', pedidoId: 'o3', numeroDePedido: 'NX-3' }),
+        ],
+        envios: {
+          activo: true,
+          grupos: [
+            {
+              pedidos: [
+                { pedidoId: 'o1', numero: 'NX-1' },
+                { pedidoId: 'o2', numero: 'NX-2' },
+              ],
+              estado: 'PROPOSED',
+              pesoEnGramos: 1630,
+            },
+          ],
+          partidos: [],
+        },
+      });
+
+      const [deAna, sinDueno] = screen.getAllByTestId('comprador');
+      expect(deAna).toHaveTextContent('Estos 2 pedidos caben en un paquete');
+      expect(sinDueno).not.toHaveTextContent('caben en un paquete');
+    });
+
+    it('si no se sabe qué se puede juntar, la cola se sigue viendo', async () => {
+      const { avisos } = await monta();
+      expect(screen.getAllByTestId('comprador')).toHaveLength(1);
+      expect(screen.queryByTestId('envio-conjunto')).not.toBeInTheDocument();
+      expect(avisos.avisos()).toHaveLength(0);
     });
 
     it('buscar lo pide al servidor desde la primera página', async () => {

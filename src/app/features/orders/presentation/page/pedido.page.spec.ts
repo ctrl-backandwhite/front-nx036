@@ -108,6 +108,23 @@ describe('PedidoPage', () => {
     expect(await screen.findByTestId('pedido-envio')).toHaveTextContent('2,00 €');
   });
 
+  it('dice con qué pedidos comparte el paquete', async () => {
+    consulta.ejecuta.mockResolvedValue(exito(pedido({ viajaCon: ['NX-0002', 'NX-0003'] })));
+
+    await monta();
+
+    expect(await screen.findByTestId('viaja-con')).toHaveTextContent('Viaja junto con: NX-0002, NX-0003');
+  });
+
+  it('un pedido que viaja solo no dice nada', async () => {
+    consulta.ejecuta.mockResolvedValue(exito(pedido({ viajaCon: [] })));
+
+    await monta();
+    await screen.findByText('NX-0001');
+
+    expect(screen.queryByTestId('viaja-con')).not.toBeInTheDocument();
+  });
+
   it('sin arancel no pinta su fila', async () => {
     consulta.ejecuta.mockResolvedValue(exito(pedido()));
 

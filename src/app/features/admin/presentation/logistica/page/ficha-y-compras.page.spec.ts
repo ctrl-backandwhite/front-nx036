@@ -59,6 +59,13 @@ import {
   EnviaRegistroDeAlmacen,
   RedetectaRegistroDeAlmacen,
 } from '../../../application/logistica/use-case/gestiona-registro-almacen.use-case';
+import {
+  ConsultaEnviosConjuntos,
+  JuntaPedidos,
+  SeparaPedidos,
+} from '../../../application/logistica/use-case/gestiona-envio-conjunto.use-case';
+import { ENVIO_CONJUNTO_PORT } from '../../../domain/logistica/port/envio-conjunto.port';
+import { SIN_ENVIOS_CONJUNTOS } from '../../../domain/logistica/model/envio-conjunto';
 import { ComprasPage } from './compras.page';
 
 /**
@@ -467,6 +474,13 @@ describe('ComprasPage', () => {
         EnviaRegistroDeAlmacen,
         CancelaRegistroDeAlmacen,
         RedetectaRegistroDeAlmacen,
+        ConsultaEnviosConjuntos,
+        JuntaPedidos,
+        SeparaPedidos,
+        {
+          provide: ENVIO_CONJUNTO_PORT,
+          useValue: { de: vi.fn().mockResolvedValue(exito(SIN_ENVIOS_CONJUNTOS)) },
+        },
         {
           provide: REGISTRO_ALMACEN_PORT,
           useValue: {
