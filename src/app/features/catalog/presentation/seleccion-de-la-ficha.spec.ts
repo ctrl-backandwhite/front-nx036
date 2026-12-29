@@ -161,8 +161,12 @@ describe('SeleccionDeLaFicha', () => {
     seleccion.empieza({ ...CON_TALLAS, moq: 1 });
     seleccion.eligeColor('Rojo');
     seleccion.fijaUnidadesDeTalla('S', 4);
-    seleccion.limpiaCantidades();
+    seleccion.fijaFotoDelColor('rojo.jpg');
+    seleccion.restablece();
     expect(seleccion.unidadesPorTalla()).toEqual({});
+    expect(seleccion.color()).toBeNull();
+    expect(seleccion.fotoDelColor()).toBeNull();
+    expect(seleccion.impedimento()).toBe('falta-elegir-variante');
     expect(seleccion.minimoDelSelector()).toBe(1);
   });
 
@@ -329,6 +333,21 @@ describe('SeleccionDeLaFicha', () => {
       expect(seleccion.estado()).toBe('completa');
     });
 
+    it('tras añadir se empieza sin nada elegido, y lo del carrito sigue contando', () => {
+      seleccion.empieza(CON_TALLAS);
+      seleccion.eligeColor('Rojo');
+      seleccion.fijaUnidadesDeTalla('S', 4);
+      seleccion.fijaLoQueYaLleva(6, { 'r-s': 4 });
+      seleccion.restablece();
+      expect(seleccion.color()).toBeNull();
+      expect(seleccion.estado()).toBe('vacia');
+      expect(seleccion.unidadesElegidas()).toBe(0);
+      expect(seleccion.impedimento()).toBe('falta-elegir-variante');
+      seleccion.eligeColor('Azul');
+      seleccion.fijaUnidadesDeTalla('S', 1);
+      expect(seleccion.estado()).toBe('completa');
+    });
+
     it('al cambiar de idioma conserva lo marcado y el color, con sus rótulos nuevos', () => {
       const enIngles: Record<string, string> = { Rojo: 'Red', Azul: 'Blue' };
       seleccion.empieza(CON_TALLAS);
@@ -362,6 +381,31 @@ describe('SeleccionDeLaFicha', () => {
     seleccion.empieza(CON_TALLAS);
     seleccion.fijaLoQueYaLleva(4);
     expect(seleccion.minimoDelSelector()).toBe(2);
+  });
+
+  /** Con 4 en el almacén y 3 en la cesta se podían marcar otras 4. */
+  it('las existencias descuentan lo que ya está en la cesta', () => {
+    seleccion.empieza(CON_TALLAS);
+    seleccion.fijaLoQueYaLleva(3, { 'r-s': 3 });
+    seleccion.eligeColor('Rojo');
+    expect(seleccion.existenciasDeTalla('S')).toBe(1);
+    seleccion.fijaUnidadesDeTalla('S', 4);
+    expect(seleccion.unidadesPorTalla()['S']).toBe(1);
+    seleccion.eligeColor('Azul');
+    expect(seleccion.existenciasDeTalla('S')).toBe(2);
+  });
+
+  it('lo que la cesta acepta se retira de las tallas y lo rechazado se queda', () => {
+    seleccion.empieza({
+      ...CON_TALLAS,
+      moq: 1,
+      variantes: CON_TALLAS.variantes.map((v) => ({ ...v, existencias: 9 })),
+    });
+    seleccion.eligeColor('Rojo');
+    seleccion.fijaUnidadesDeTalla('S', 1);
+    seleccion.fijaUnidadesDeTalla('M', 2);
+    seleccion.retira(['r-s']);
+    expect(seleccion.unidadesPorTalla()).toEqual({ M: 2 });
   });
 
   it('rotula un valor de eje en el idioma activo', () => {

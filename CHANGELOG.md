@@ -4,6 +4,16 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.26] — 2026-12-30
+
+- **Tras añadir al carrito, la ficha vuelve a empezar como al abrirla**, tenga o no pedido mínimo: sin tallas, sin unidades y con la
+  primera foto y el primer color. Si el carrito rechaza una línea, esa sigue marcada.
+- **«Tu selección» cuenta solo lo que se está marcando ahora.** Antes sumaba lo del carrito y decía «3 de 2». Lo que ya hay en el carrito
+  sigue valiendo para el mínimo y se dice aparte.
+- El tope de existencias descuenta lo que ya está en el carrito.
+- La ventana que pregunta al salir ordena sus botones en columna, de la acción principal a la menos usada, y deja el ámbar para cuando
+  de verdad falta algo.
+
 ## [0.1.0-alpha.24] — 2026-12-29
 
 - **Panel, cola de compras: juntar en un paquete los pedidos de un mismo comprador.** Cada propuesta enseña el peso, el valor declarado, lo que

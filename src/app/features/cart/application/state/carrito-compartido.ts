@@ -1,4 +1,4 @@
-import { unidadesDelProducto } from '../../domain/model/pedido-minimo';
+import { unidadesDelProducto, unidadesPorVariante } from '../../domain/model/pedido-minimo';
 import { Injectable, Signal, inject } from '@angular/core';
 import { LineaDeCarrito, ReferenciaDeLinea } from '../../domain/model/linea-de-carrito';
 import { ProductoAnadible, ResultadoAlAnadir } from '../../domain/model/producto-anadible';
@@ -37,6 +37,10 @@ export class CarritoCompartido implements CarritoCompartidoPort, AnadirAlCarrito
 
   unidadesDelProducto(productId: string): number {
     return unidadesDelProducto(this.estado.lineas(), productId);
+  }
+
+  unidadesPorVariante(productId: string): Readonly<Record<string, number>> {
+    return unidadesPorVariante(this.estado.lineas(), productId);
   }
 
   productosDeLaCuenta(): readonly string[] | null {

@@ -147,21 +147,34 @@ const BOTON: Record<VarianteDialogo, string> = {
               </div>
             </div>
 
-            <div class="card-actions justify-end gap-2 mt-3">
-              @if (dialogo.clase !== 'alert') {
-                <button type="button" (click)="cancela()" class="btn btn-ghost btn-sm">
-                  {{ dialogo.etiquetaCancelar || t('dialog.cancel') }}
+            @if (dialogo.etiquetaAlternativa; as etiqueta) {
+              <!-- Con una salida más, los botones van apilados y a todo el ancho, de la acción principal a la menos
+                   usada. En fila no cabían en ocho idiomas y el último saltaba solo a otra línea. -->
+              <div class="mt-5 flex flex-col gap-2" data-testid="dialogo-salidas">
+                <button type="button" (click)="confirma()" class="btn btn-primary min-h-11 w-full">
+                  {{ etiquetaConfirmar() }}
                 </button>
-              }
-              @if (dialogo.etiquetaAlternativa; as etiqueta) {
-                <button type="button" (click)="alternativa()" class="btn btn-outline btn-sm">
+                <button type="button" (click)="alternativa()" class="btn btn-outline min-h-11 w-full">
                   {{ etiqueta }}
                 </button>
-              }
-              <button type="button" (click)="confirma()" [class]="'btn btn-sm ' + botonVariante()">
-                {{ etiquetaConfirmar() }}
-              </button>
-            </div>
+                @if (dialogo.clase !== 'alert') {
+                  <button type="button" (click)="cancela()" class="btn btn-ghost min-h-11 w-full">
+                    {{ dialogo.etiquetaCancelar || t('dialog.cancel') }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="card-actions justify-end gap-2 mt-3">
+                @if (dialogo.clase !== 'alert') {
+                  <button type="button" (click)="cancela()" class="btn btn-ghost btn-sm">
+                    {{ dialogo.etiquetaCancelar || t('dialog.cancel') }}
+                  </button>
+                }
+                <button type="button" (click)="confirma()" [class]="'btn btn-sm ' + botonVariante()">
+                  {{ etiquetaConfirmar() }}
+                </button>
+              </div>
+            }
           </div>
         </div>
       </div>

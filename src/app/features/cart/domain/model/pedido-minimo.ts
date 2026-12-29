@@ -13,6 +13,20 @@ import { LineaDeCarrito, ReferenciaDeLinea, esLaMismaLinea } from './linea-de-ca
  */
 
 /** Unidades de ESE producto en la cesta, sumando todas sus variantes. */
+/** Las unidades de un producto repartidas por variante. Una línea sin variante no tiene a quién apuntarse. */
+export function unidadesPorVariante(
+  lista: readonly LineaDeCarrito[],
+  productId: string,
+): Readonly<Record<string, number>> {
+  const suma: Record<string, number> = {};
+  for (const { variantId, cantidad } of lista.filter((linea) => linea.productId === productId)) {
+    if (variantId) {
+      suma[variantId] = (suma[variantId] ?? 0) + cantidad;
+    }
+  }
+  return suma;
+}
+
 export function unidadesDelProducto(lista: readonly LineaDeCarrito[], productId: string): number {
   return lista
     .filter((linea) => linea.productId === productId)
