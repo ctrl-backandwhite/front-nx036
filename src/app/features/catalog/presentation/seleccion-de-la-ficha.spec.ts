@@ -76,11 +76,13 @@ describe('SeleccionDeLaFicha', () => {
 
   beforeEach(() => monta());
 
-  /** Con «pedido mín. 6» se arranca en 6, no en 1: descubrirlo al pagar obliga a rehacerlo todo. */
-  it('empieza respetando el pedido mínimo', () => {
+  /** Mirar una ficha y salir es libre: nada viene marcado, y lo que falta se dice entero. */
+  it('con pedido mínimo empieza sin nada marcado', () => {
     seleccion.empieza(CON_TALLAS);
-    expect(seleccion.cantidad()).toBe(6);
-    expect(seleccion.minimoDelSelector()).toBe(6);
+    expect(seleccion.conMinimo()).toBe(true);
+    expect(seleccion.cantidad()).toBe(0);
+    expect(seleccion.estado()).toBe('vacia');
+    expect(seleccion.unidadesQueFaltan()).toBe(6);
   });
 
   it('reconoce los dos ejes del producto', () => {
@@ -98,8 +100,8 @@ describe('SeleccionDeLaFicha', () => {
   });
 
   /** Sin el reajuste, «añadir» metía unidades de una talla marcada «sin stock». */
-  it('al cambiar de color recorta las unidades al stock nuevo', () => {
-    seleccion.empieza(CON_TALLAS);
+  it('sin pedido mínimo, al cambiar de color recorta las unidades al stock nuevo', () => {
+    seleccion.empieza({ ...CON_TALLAS, moq: 1 });
     seleccion.eligeColor('Rojo');
     seleccion.fijaUnidadesDeTalla('S', 4);
     seleccion.eligeColor('Azul');
@@ -118,13 +120,13 @@ describe('SeleccionDeLaFicha', () => {
     expect(seleccion.impedimento()).toBe('falta-elegir-variante');
     seleccion.eligeColor('Rojo');
     expect(seleccion.impedimento()).toBe('falta-elegir-talla');
-    seleccion.fijaUnidadesDeTalla('S', 2);
-    // Por debajo del pedido mínimo SÍ se puede añadir (19-dic-2026): se completa con otras variantes. Lo que
-    // falta se sigue diciendo con exactitud, para avisar.
-    expect(seleccion.impedimento()).toBeNull();
-    expect(seleccion.unidadesQueFaltan()).toBe(4);
     seleccion.fijaUnidadesDeTalla('S', 4);
+    expect(seleccion.impedimento()).toBe('falta-para-el-minimo');
     expect(seleccion.unidadesQueFaltan()).toBe(2);
+    seleccion.eligeColor('Azul');
+    seleccion.fijaUnidadesDeTalla('S', 2);
+    expect(seleccion.impedimento()).toBeNull();
+    expect(seleccion.estado()).toBe('completa');
   });
 
   it('sin pedido mínimo, elegir una talla basta para poder añadir', () => {
@@ -155,13 +157,13 @@ describe('SeleccionDeLaFicha', () => {
   });
 
   /** Pedir el mínimo otra vez multiplicaría el pedido de quien ya tenía unidades dentro. */
-  it('tras añadir, la siguiente tanda parte de lo que falta', () => {
-    seleccion.empieza(CON_TALLAS);
+  it('sin pedido mínimo, tras añadir la siguiente tanda parte de cero', () => {
+    seleccion.empieza({ ...CON_TALLAS, moq: 1 });
     seleccion.eligeColor('Rojo');
     seleccion.fijaUnidadesDeTalla('S', 4);
     seleccion.limpiaCantidades();
     expect(seleccion.unidadesPorTalla()).toEqual({});
-    expect(seleccion.minimoDelSelector()).toBe(2);
+    expect(seleccion.minimoDelSelector()).toBe(1);
   });
 
   it('la foto del color se recuerda y se olvida', () => {
@@ -240,13 +242,120 @@ describe('SeleccionDeLaFicha', () => {
     expect(seleccion.precioDestacado().importe).toBeNull();
   });
 
-  /** El mínimo se completa sumando variantes: una tanda de 1 vale, y nunca menos de 1. */
-  it('la cantidad puede bajar del mínimo, pero nunca de 1', () => {
-    seleccion.empieza(CON_TALLAS);
-    seleccion.fijaCantidad(1);
-    expect(seleccion.cantidad()).toBe(1);
+  it('sin pedido mínimo la cantidad nunca baja de 1', () => {
+    seleccion.empieza(ficha());
+    seleccion.fijaCantidad(3);
+    expect(seleccion.cantidad()).toBe(3);
     seleccion.fijaCantidad(0);
     expect(seleccion.cantidad()).toBe(1);
+  });
+
+  describe('con pedido mínimo se marcan variantes de cualquier color', () => {
+    it('cambiar de color conserva lo marcado y lo cuenta por color', () => {
+      seleccion.empieza(CON_TALLAS);
+      seleccion.eligeColor('Rojo');
+      seleccion.fijaUnidadesDeTalla('S', 3);
+      seleccion.eligeColor('Azul');
+      expect(seleccion.unidadesPorTalla()['S']).toBe(0);
+      seleccion.fijaUnidadesDeTalla('S', 1);
+      expect(seleccion.unidadesPorColor()).toEqual({ Rojo: 3, Azul: 1 });
+      expect(seleccion.lineasAAnadir().map((l) => [l.variante?.id, l.cantidad])).toEqual([
+        ['r-s', 3],
+        ['a-s', 1],
+      ]);
+      seleccion.eligeColor('Rojo');
+      expect(seleccion.unidadesPorTalla()['S']).toBe(3);
+    });
+
+    it('se quita una a una o todo de golpe', () => {
+      seleccion.empieza(CON_TALLAS);
+      seleccion.eligeColor('Rojo');
+      seleccion.fijaUnidadesDeTalla('S', 2);
+      seleccion.eligeColor('Azul');
+      seleccion.fijaUnidadesDeTalla('S', 2);
+      seleccion.fijaVariante(seleccion.lineasMarcadas()[0].variante, 0);
+      expect(seleccion.unidadesElegidas()).toBe(2);
+      seleccion.deseleccionaTodo();
+      expect(seleccion.estado()).toBe('vacia');
+    });
+
+    it('completa con la talla tocada, o con la única que hay', () => {
+      seleccion.empieza(CON_TALLAS);
+      // «Rojo» tiene la M agotada: solo queda la S.
+      seleccion.eligeColor('Rojo');
+      expect(seleccion.varianteParaCompletar()?.id).toBe('r-s');
+      const dosTallas = ficha({
+        ...CON_TALLAS,
+        moq: 100,
+        variantes: CON_TALLAS.variantes.map((v) => ({ ...v, existencias: 500 })),
+      });
+      seleccion.empieza(dosTallas);
+      seleccion.eligeColor('Rojo');
+      expect(seleccion.varianteParaCompletar()).toBeUndefined();
+      seleccion.fijaUnidadesDeTalla('M', 1);
+      seleccion.completa();
+      expect(seleccion.lineasMarcadas()).toEqual([
+        { variante: expect.objectContaining({ id: 'r-m' }), cantidad: 100 },
+      ]);
+      expect(seleccion.unidadesQueFaltan()).toBe(0);
+    });
+
+    it('sin tallas, la cantidad es la de la variante que se mira', () => {
+      seleccion.empieza(
+        ficha({
+          moq: 2,
+          ejesDeVariante: [eje('Color', ['Dorado', 'Negro'])],
+          variantes: [
+            { id: 'd', existencias: 9, opciones: { Color: 'Dorado' }, activa: true },
+            { id: 'n', existencias: 9, opciones: { Color: 'Negro' }, activa: true },
+          ],
+        }),
+      );
+      seleccion.eligeColor('Dorado');
+      expect(seleccion.impedimento()).toBe('falta-elegir-cantidad');
+      seleccion.fijaCantidad(1);
+      seleccion.eligeColor('Negro');
+      expect(seleccion.cantidad()).toBe(0);
+      seleccion.fijaCantidad(1);
+      expect(seleccion.estado()).toBe('completa');
+      expect(seleccion.lineasAAnadir()).toHaveLength(2);
+    });
+
+    it('lo que ya está en la cesta cuenta para el mínimo', () => {
+      seleccion.empieza(CON_TALLAS);
+      seleccion.fijaLoQueYaLleva(5);
+      seleccion.eligeColor('Rojo');
+      seleccion.fijaUnidadesDeTalla('S', 1);
+      expect(seleccion.estado()).toBe('completa');
+    });
+
+    it('al cambiar de idioma conserva lo marcado y el color, con sus rótulos nuevos', () => {
+      const enIngles: Record<string, string> = { Rojo: 'Red', Azul: 'Blue' };
+      seleccion.empieza(CON_TALLAS);
+      seleccion.eligeColor('Azul');
+      seleccion.fijaUnidadesDeTalla('S', 2);
+      seleccion.actualizaLaFicha({
+        ...CON_TALLAS,
+        ejesDeVariante: CON_TALLAS.ejesDeVariante.map((e) => ({
+          ...e,
+          valores: e.valores.map((v) => ({ ...v, valorLocalizado: enIngles[v.valor ?? ''] ?? v.valor })),
+        })),
+        variantes: CON_TALLAS.variantes.map((v) => ({
+          ...v,
+          opciones: { ...v.opciones, Color: enIngles[v.opciones['Color']] },
+        })),
+      });
+      expect(seleccion.color()).toBe('Blue');
+      expect(seleccion.unidadesPorTalla()['S']).toBe(2);
+    });
+
+    it('otro producto empieza de cero', () => {
+      seleccion.empieza(CON_TALLAS);
+      seleccion.eligeColor('Rojo');
+      seleccion.fijaUnidadesDeTalla('S', 2);
+      seleccion.empieza(ficha({ id: 'p2', moq: 2, variantes: CON_TALLAS.variantes }));
+      expect(seleccion.estado()).toBe('vacia');
+    });
   });
 
   it('conoce lo que ya lleva de este producto en la cesta', () => {

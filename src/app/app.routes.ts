@@ -5,6 +5,7 @@ import {
   proveeAcompanantesDelCatalogo,
   proveeCatalogo,
 } from '@features/catalog/catalog.providers';
+import { preguntaAntesDeSalir } from '@features/catalog/presentation/salida-con-seleccion.guard';
 import { proveeAfiliado } from '@features/affiliate/affiliate.providers';
 import { exigeRol, exigeSesion } from '@core/auth/sesion.guard';
 import { coincideSiEmpiezaPor } from '@core/navigation/seccion.guard';
@@ -118,6 +119,7 @@ export const routes: Routes = [
       },
       {
         path: 'browse/:slug',
+        canDeactivate: [preguntaAntesDeSalir],
         providers: [proveeCatalogo()],
         loadComponent: () =>
           import('@features/catalog/presentation/page/ficha.page').then((m) => m.FichaPage),

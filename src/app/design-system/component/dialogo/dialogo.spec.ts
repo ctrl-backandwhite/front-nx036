@@ -46,6 +46,40 @@ describe('Dialogo', () => {
     expect(await segunda).toBe(false);
   });
 
+  it('con salida alternativa dice cuál de las tres se ha pulsado', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    const { fixture } = await render(Dialogo);
+    const store = TestBed.inject(DialogoStore);
+    const peticion = {
+      etiquetaConfirmar: 'Añadir y salir',
+      etiquetaAlternativa: 'Vaciar y salir',
+      etiquetaCancelar: 'Seguir',
+    };
+    for (const [boton, esperado] of [
+      ['Añadir y salir', 'confirma'],
+      ['Vaciar y salir', 'alternativa'],
+      ['Seguir', 'cancela'],
+    ]) {
+      const respuesta = store.elige(peticion);
+      fixture.detectChanges();
+      await usuario.click(screen.getByRole('button', { name: boton }));
+      expect(await respuesta).toBe(esperado);
+    }
+  });
+
+  /** Lo que se confirma es quedarse: ni Escape ni el fondo pueden tirar la selección de nadie. */
+  it('con dos salidas, cerrar sin elegir vale como confirmar y nunca como la alternativa', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    const { fixture } = await render(Dialogo);
+    const respuesta = TestBed.inject(DialogoStore).elige({
+      etiquetaConfirmar: 'Seguir',
+      etiquetaAlternativa: 'Vaciar y salir',
+    });
+    fixture.detectChanges();
+    await usuario.keyboard('{Escape}');
+    expect(await respuesta).toBe('confirma');
+  });
+
   it('la pregunta devuelve lo tecleado', async () => {
     const usuario = userEvent.setup({ delay: null });
     const { fixture } = await render(Dialogo);

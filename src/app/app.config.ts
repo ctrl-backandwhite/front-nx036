@@ -5,6 +5,7 @@ import {
   withComponentInputBinding,
   withInMemoryScrolling,
   withPreloading,
+  withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
 import { routes } from './app.routes';
@@ -46,6 +47,10 @@ export const appConfig: ApplicationConfig = {
       // Adelanta de fondo el código de las secciones marcadas, pero solo cuando la primera pantalla ya
       // está servida: precargarlo todo desde el principio compite con lo que la persona está mirando.
       withPreloading(PrecargaSelectiva),
+      // La ficha puede negarse a salir con una selección a medias. Al pulsar «atrás» el navegador YA ha
+      // cambiado la dirección: con el valor de fábrica se reescribe esa entrada y se pierde el listado del
+      // historial; así se vuelve a la entrada de la ficha y el historial queda intacto.
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
 
     provideHttpClient(

@@ -23,6 +23,7 @@ import { EDICION_DE_FICHA_PORT } from '../../domain/port/edicion-de-ficha.port';
 import { FichaDeProducto } from '../../domain/model/producto';
 import { FichaPage } from './ficha.page';
 import { PaseDeGaleria } from '../pase-de-galeria';
+import { SeleccionDeLaFicha } from '../seleccion-de-la-ficha';
 import { APLICACION_DEL_CATALOGO } from '../../catalog.providers';
 import { PRECIO_POR_CANTIDAD_PORT } from '../../domain/port/precio-por-cantidad.port';
 
@@ -175,36 +176,189 @@ describe('FichaPage', () => {
     expect(vista.fixture.debugElement.injector.get(AvisosStore).avisos()[0].tipo).toBe('success');
   });
 
-  /**
-   * Pedido mínimo repartido entre variantes (19-dic-2026). Con 1 unidad de este producto ya en la cesta y un mínimo
-   * de 2, la ficha propone solo la que falta y se puede añadir: 1 reloj dorado + 1 negro cumplen el mínimo.
-   */
-  it('con parte del mínimo en la cesta propone solo lo que falta y deja añadirlo', async () => {
-    const { vista, anade } = await monta({ laFicha: ficha({ moq: 2 }), yaEnLaCesta: 1 });
-    const botones = [...vista.container.querySelectorAll<HTMLElement>('button')];
-    await userEvent.click(botones.find((b) => b.classList.contains('btn-outline'))!);
-    await vista.fixture.whenStable();
+  describe('pedido mínimo: se eligen las unidades en la ficha y no se sale a medias', () => {
+    const RELOJ = () =>
+      ficha({
+        moq: 2,
+        ejesDeVariante: [
+          {
+            id: 'e1',
+            nombreZh: '颜色',
+            nombre: 'Color',
+            posicion: 0,
+            valores: [
+              { id: 'c1', valorZh: 'Dorado', valor: 'Dorado', posicion: 0 },
+              { id: 'c2', valorZh: 'Negro', valor: 'Negro', posicion: 1 },
+            ],
+          },
+        ],
+        variantes: [
+          { id: 'd', existencias: 9, opciones: { Color: 'Dorado' }, activa: true },
+          { id: 'n', existencias: 9, opciones: { Color: 'Negro' }, activa: true },
+        ],
+      });
 
-    expect(anade).toHaveBeenCalledWith(
-      expect.objectContaining({ eleccion: expect.objectContaining({ cantidad: 1 }) }),
-    );
-    const avisos = vista.fixture.debugElement.injector.get(AvisosStore).avisos();
-    expect(avisos.some((a) => a.tipo === 'warning')).toBe(false);
-  });
+    async function conSesion(opciones: Parameters<typeof monta>[0] = {}) {
+      const montada = await monta({ laFicha: RELOJ(), ...opciones });
+      const inyector = montada.vista.fixture.debugElement.injector;
+      inyector.get(SesionActual).publica({ id: 'u1', rol: 'USER', nombreVisible: 'Ana', pais: 'ES' });
+      montada.vista.fixture.detectChanges();
+      const pantalla = montada.vista.fixture.componentInstance;
+      const seleccion = (pantalla as unknown as { seleccion: SeleccionDeLaFicha }).seleccion;
+      return { ...montada, pantalla, seleccion, dialogos: inyector.get(DialogoStore), avisos: inyector.get(AvisosStore) };
+    }
+    const anadir = (vista: { container: Element }) =>
+      userEvent.click(vista.container.querySelector<HTMLElement>('nx-panel-de-compra .grid > button.btn-outline')!);
+    const marca = (seleccion: SeleccionDeLaFicha, color: string, unidades: number) => {
+      seleccion.eligeColor(color);
+      seleccion.fijaCantidad(unidades);
+    };
 
-  /** Por debajo del mínimo se puede añadir, pero se avisa de cuánto falta (de cualquier variante). */
-  it('añadir por debajo del pedido mínimo se permite y avisa de lo que falta', async () => {
-    const { vista, anade } = await monta({ laFicha: ficha({ moq: 3 }), yaEnLaCesta: 1 });
-    const botones = [...vista.container.querySelectorAll<HTMLElement>('button')];
-    // Propone las 2 que faltan; se baja a 1.
-    // El primer botón del selector de cantidad es «−».
-    await userEvent.click(vista.container.querySelector<HTMLElement>('nx-selector-cantidad button')!);
-    await userEvent.click(botones.find((b) => b.classList.contains('btn-outline'))!);
-    await vista.fixture.whenStable();
+    it('al abrir no sale ningún diálogo y el bloque está a la vista', async () => {
+      const { vista, dialogos, pantalla } = await conSesion();
+      expect(dialogos.actual()).toBeNull();
+      expect(vista.container.querySelector('[data-testid="seleccion-minimo"]')).not.toBeNull();
+      expect(await pantalla.puedeSalir()).toBe(true);
+    });
 
-    expect(anade).toHaveBeenCalled();
-    const avisos = vista.fixture.debugElement.injector.get(AvisosStore).avisos();
-    expect(avisos.some((a) => a.tipo === 'warning' && /3/.test(a.mensaje))).toBe(true);
+    it('sin pedido mínimo no hay bloque ni preguntas', async () => {
+      const { vista, pantalla } = await conSesion({ laFicha: ficha() });
+      expect(vista.container.querySelector('[data-testid="seleccion-minimo"]')).toBeNull();
+      expect(await pantalla.puedeSalir()).toBe(true);
+    });
+
+    it('incompleta no entra en la cesta y dice cuánto falta', async () => {
+      const { vista, anade, seleccion, avisos } = await conSesion();
+      marca(seleccion, 'Dorado', 1);
+      await anadir(vista);
+      expect(anade).not.toHaveBeenCalled();
+      expect(avisos.avisos()[0].mensaje).toContain('2');
+      expect(seleccion.unidadesElegidas()).toBe(1);
+    });
+
+    it('1 dorado y 1 negro entran juntos y la ficha queda libre', async () => {
+      const { vista, anade, seleccion, pantalla } = await conSesion();
+      marca(seleccion, 'Dorado', 1);
+      marca(seleccion, 'Negro', 1);
+      await anadir(vista);
+      await waitFor(() => expect(anade).toHaveBeenCalledTimes(2));
+      expect(anade.mock.calls.map(([p]) => [p.eleccion.varianteId, p.eleccion.cantidad])).toEqual([
+        ['d', 1],
+        ['n', 1],
+      ]);
+      await waitFor(() => expect(seleccion.estado()).toBe('vacia'));
+      expect(await pantalla.puedeSalir()).toBe(true);
+    });
+
+    it('con parte del mínimo ya en la cesta basta con lo que falta', async () => {
+      const { vista, anade, seleccion } = await conSesion({ yaEnLaCesta: 1 });
+      marca(seleccion, 'Negro', 1);
+      await anadir(vista);
+      await waitFor(() => expect(anade).toHaveBeenCalledTimes(1));
+    });
+
+    it('si la cesta rechaza una línea, sigue marcada y no se da por hecho', async () => {
+      const { anade, seleccion, pantalla, dialogos } = await conSesion();
+      marca(seleccion, 'Dorado', 1);
+      marca(seleccion, 'Negro', 1);
+      anade
+        .mockResolvedValueOnce({ estado: 'anadido', sugiereAhorroDeEnvio: false })
+        .mockResolvedValueOnce({ estado: 'sin-existencias', sugiereAhorroDeEnvio: false });
+      const sale = pantalla.puedeSalir();
+      dialogos.cierra(true);
+      expect(await sale).toBe(false);
+      expect(seleccion.lineasMarcadas().map((l) => l.variante.id)).toEqual(['n']);
+    });
+
+    it('incompleta: seguir eligiendo se queda; deseleccionar todo sale', async () => {
+      const { seleccion, pantalla, dialogos } = await conSesion();
+      marca(seleccion, 'Dorado', 1);
+      const primera = pantalla.puedeSalir();
+      expect(dialogos.actual()?.etiquetaCancelar).toBeUndefined();
+      dialogos.cierra(true);
+      expect(await primera).toBe(false);
+      expect(seleccion.unidadesElegidas()).toBe(1);
+
+      const segunda = pantalla.puedeSalir();
+      dialogos.cierra('alternativa');
+      expect(await segunda).toBe(true);
+      expect(seleccion.estado()).toBe('vacia');
+    });
+
+    it('completa sin añadir: añadir y salir, o seguir eligiendo', async () => {
+      const { seleccion, pantalla, dialogos, anade } = await conSesion();
+      marca(seleccion, 'Dorado', 2);
+      const primera = pantalla.puedeSalir();
+      dialogos.cierra(false);
+      expect(await primera).toBe(false);
+      expect(anade).not.toHaveBeenCalled();
+
+      const segunda = pantalla.puedeSalir();
+      dialogos.cierra(true);
+      expect(await segunda).toBe(true);
+      expect(anade).toHaveBeenCalledTimes(1);
+    });
+
+    it('con la sesión caducada no se retiene a nadie', async () => {
+      const { seleccion, pantalla, vista } = await conSesion();
+      marca(seleccion, 'Dorado', 1);
+      vista.fixture.debugElement.injector.get(SesionActual).publica(null);
+      expect(await pantalla.puedeSalir()).toBe(true);
+    });
+
+    it('cerrar la pestaña avisa solo si hay algo marcado', async () => {
+      const { seleccion } = await conSesion();
+      const cierra = () => {
+        const evento = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(evento);
+        return evento.defaultPrevented;
+      };
+      expect(cierra()).toBe(false);
+      marca(seleccion, 'Dorado', 1);
+      expect(cierra()).toBe(true);
+    });
+
+    it('cambiar de moneda conserva lo marcado', async () => {
+      const { seleccion, vista, leeLaFicha } = await conSesion();
+      marca(seleccion, 'Dorado', 1);
+      const antes = leeLaFicha.mock.calls.length;
+      vista.fixture.debugElement.injector.get(PreferenciasService).cambiaMoneda('MXN');
+      await vi.waitFor(() => {
+        vista.fixture.detectChanges();
+        expect(leeLaFicha.mock.calls.length).toBeGreaterThan(antes);
+      });
+      await vista.fixture.whenStable();
+      vista.fixture.detectChanges();
+      expect(seleccion.unidadesElegidas()).toBe(1);
+      expect(seleccion.color()).toBe('Dorado');
+    });
+
+    it('el bloque cambia, completa y quita', async () => {
+      const { vista, seleccion } = await conSesion();
+      const pulsa = async (id: string) => {
+        await userEvent.click(vista.container.querySelector<HTMLElement>(`[data-testid="${id}"]`)!);
+        vista.fixture.detectChanges();
+      };
+      seleccion.eligeColor('Negro');
+      vista.fixture.detectChanges();
+      await pulsa('seleccion-completa');
+      expect(seleccion.unidadesElegidas()).toBe(2);
+      expect(vista.container.querySelector('[data-testid="color-marcado"]')?.textContent).toContain('2');
+
+      const casilla = vista.container.querySelector<HTMLInputElement>('[data-testid="seleccion-linea"] input')!;
+      casilla.value = '50';
+      casilla.dispatchEvent(new Event('change'));
+      vista.fixture.detectChanges();
+      expect(casilla.value).toBe('9');
+      expect(seleccion.unidadesElegidas()).toBe(9);
+
+      await pulsa('seleccion-quita');
+      expect(seleccion.estado()).toBe('vacia');
+      seleccion.fijaCantidad(1);
+      vista.fixture.detectChanges();
+      await pulsa('seleccion-vacia');
+      expect(seleccion.estado()).toBe('vacia');
+    });
   });
 
   /**
@@ -317,12 +471,6 @@ describe('FichaPage', () => {
     });
     const primario = vista.container.querySelector('button.btn-primary');
     expect(primario).toBeDisabled();
-  });
-
-  it('con pedido mínimo se avisa al abrir, no al intentar comprar', async () => {
-    const { vista } = await monta({ devuelve: exito(ficha({ moq: 6 })) });
-    const { DialogoStore } = await import('@ds/component/dialogo/dialogo.store');
-    expect(vista.fixture.debugElement.injector.get(DialogoStore).actual()).not.toBeNull();
   });
 
   it('el corazón aparece con sesión y marca el producto', async () => {
@@ -734,28 +882,18 @@ describe('FichaPage', () => {
       });
 
     /**
-     * El aviso de pedido mínimo salía EN CADA GESTO.
-     *
-     * <p>La ficha que se pinta es un `linkedSignal` que estos gestos reemplazan para repintar solo lo
-     * que cambió. Reemplazarla disparaba el mismo efecto que abrir el producto, y con él todo el
-     * estreno: otra vez el aviso, la galería a la primera foto, el pase de nuevo y la selección de
-     * quien compraba —color, tallas y cantidad— borrada. Lo contrario de lo que el refresco en
-     * silencio dice conseguir.
+     * Estos gestos REEMPLAZAN la ficha para repintar solo lo que cambió, y eso dispara el mismo efecto que
+     * abrir el producto: el estreno no puede repetirse, o se borra la selección de quien compra.
      */
-    it('el aviso de pedido mínimo sale UNA vez, aunque se borren fotos después', async () => {
+    it('borrar una foto no borra lo que hay marcado', async () => {
       const borraImagen = vi.fn().mockResolvedValue(exito(undefined));
       const { vista } = await monta({
         esAdministrador: true,
         laFicha: ficha({ moq: 6, imagenes: conVideo().imagenes }),
         edicion: { borraImagen },
       });
-      const { DialogoStore } = await import('@ds/component/dialogo/dialogo.store');
-      const dialogos = vista.fixture.debugElement.injector.get(DialogoStore);
-      expect(dialogos.actual()).not.toBeNull();
-
-      dialogos.cierra(true);
-      await vista.fixture.whenStable();
-      expect(dialogos.actual()).toBeNull();
+      const seleccion = (vista.fixture.componentInstance as unknown as { seleccion: SeleccionDeLaFicha }).seleccion;
+      seleccion.fijaCantidad(3);
 
       const galeria = vista.fixture.debugElement.query(By.directive(GaleriaFicha))
         .componentInstance as GaleriaFicha;
@@ -764,7 +902,7 @@ describe('FichaPage', () => {
       await waitFor(() => expect(borraImagen).toHaveBeenCalledWith('i2'));
       await waitFor(() => expect(galeria.fotos().length).toBe(2));
 
-      expect(dialogos.actual()).toBeNull();
+      expect(seleccion.unidadesElegidas()).toBe(3);
     });
 
     it('borrar el vídeo lo quita de la ficha sin volver a pedirla', async () => {

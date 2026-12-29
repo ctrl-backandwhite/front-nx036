@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircleCheck, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faCircleCheck, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { colorToCss } from '@shared/i18n/color-terms';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { claveDeEje } from '@shared/i18n/ejes-de-variante';
@@ -94,6 +94,14 @@ export interface ColorElegido {
                   </span>
                 }
               </button>
+              @if (marcadas()[etiqueta(valor)]; as unidades) {
+                <span
+                  data-testid="color-marcado"
+                  class="pointer-events-none absolute -top-1.5 -left-1.5 z-10 flex h-5 items-center gap-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-content shadow ring-2 ring-base-100"
+                >
+                  <fa-icon [icon]="iconos.marcado" class="text-[10px]" /> {{ unidades }}
+                </span>
+              }
               @if (elegido() === etiqueta(valor)) {
                 <span
                   class="pointer-events-none absolute -top-1.5 -right-1.5 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-neutral text-neutral-content shadow ring-2 ring-base-100"
@@ -138,13 +146,15 @@ export class SelectorColor {
   readonly eje = input.required<EjeDeVariante>();
   readonly elegido = input<string | null>(null);
   readonly puedeEditar = input(false);
+  /** Unidades ya marcadas de cada color, por su rótulo. Vacío cuando no hay pedido mínimo. */
+  readonly marcadas = input<Readonly<Record<string, number>>>({});
 
   readonly elige = output<ColorElegido>();
   readonly borra = output<string>();
 
   private readonly preferencias = inject(PreferenciasService);
   protected readonly t = inject(TraduccionService).t;
-  protected readonly iconos = { visto: faCircleCheck, papelera: faTrash };
+  protected readonly iconos = { visto: faCircleCheck, marcado: faCheck, papelera: faTrash };
 
   protected readonly valores = computed(() => this.eje().valores);
 

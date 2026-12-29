@@ -222,12 +222,16 @@ export class PaginaDeEscaparate {
     }
     this.anadiendo.set(sugerencia.slug);
     try {
-      await this.anadirALaCesta.anade({
+      const resultado = await this.anadirALaCesta.anade({
         id: sugerencia.id,
         slug: sugerencia.slug,
         titulo: sugerencia.titulo,
         imagen: sugerencia.imagen,
       });
+      // Con pedido mínimo hay que elegir variantes y cantidad, y eso solo se puede en la ficha.
+      if (resultado.estado === 'falta-elegir') {
+        void this.router.navigate(['/catalog', sugerencia.slug]);
+      }
     } finally {
       this.anadiendo.set(null);
     }

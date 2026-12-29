@@ -58,6 +58,11 @@ export class AnadeAlCarrito {
       return { estado: 'sin-existencias', sugiereAhorroDeEnvio: false };
     }
 
+    // Con pedido mínimo, meter una sola unidad deja una cesta que no se puede pagar: se elige en la ficha.
+    if (ficha && ficha.pedidoMinimo > 1) {
+      return { estado: 'falta-elegir', sugiereAhorroDeEnvio: false };
+    }
+
     this.mete(this.componeLinea(producto, ficha, variante));
     return { estado: 'anadido', sugiereAhorroDeEnvio: ficha?.pedidoMinimo === 1 };
   }

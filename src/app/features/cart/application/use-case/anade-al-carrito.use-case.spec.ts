@@ -90,7 +90,7 @@ describe('AnadeAlCarrito', () => {
   it('con variantes coge la primera ACTIVA y con existencias, y compone su etiqueta', async () => {
     const { ficha, caso, estado } = monta();
     ficha.respuesta = {
-      pedidoMinimo: 2,
+      pedidoMinimo: 1,
       precioMostrado: 10,
       divisaMostrada: 'EUR',
       variantes: [
@@ -107,7 +107,19 @@ describe('AnadeAlCarrito', () => {
     expect(linea.sku).toBe('SKU-2');
     expect(linea.etiquetaDeVariante).toBe('Negro / M');
     expect(linea.precioUnitarioOrigen).toBe(12);
-    expect(linea.pedidoMinimo).toBe(2);
+    expect(linea.pedidoMinimo).toBe(1);
+  });
+
+  /** Una sola unidad de un mínimo de 2 deja una cesta que no se puede pagar: se elige en la ficha. */
+  it('con pedido mínimo mayor que 1 y nada elegido, NO se añade y manda a elegir', async () => {
+    const { ficha, caso, estado } = monta();
+    ficha.respuesta = {
+      pedidoMinimo: 2,
+      variantes: [{ id: 'v1', existencias: 9, activa: true, opciones: {} }],
+    };
+
+    expect((await caso.ejecuta(producto)).estado).toBe('falta-elegir');
+    expect(estado.lineas()).toHaveLength(0);
   });
 
   /** Añadir a ciegas acaba en pedidos con la talla equivocada. */

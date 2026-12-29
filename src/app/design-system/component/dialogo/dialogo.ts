@@ -153,6 +153,11 @@ const BOTON: Record<VarianteDialogo, string> = {
                   {{ dialogo.etiquetaCancelar || t('dialog.cancel') }}
                 </button>
               }
+              @if (dialogo.etiquetaAlternativa; as etiqueta) {
+                <button type="button" (click)="alternativa()" class="btn btn-outline btn-sm">
+                  {{ etiqueta }}
+                </button>
+              }
               <button type="button" (click)="confirma()" [class]="'btn btn-sm ' + botonVariante()">
                 {{ etiquetaConfirmar() }}
               </button>
@@ -274,6 +279,10 @@ export class Dialogo {
         this.enviaFormulario();
         break;
     }
+  }
+
+  protected alternativa(): void {
+    this.store.cierra('alternativa');
   }
 
   protected cancela(): void {
