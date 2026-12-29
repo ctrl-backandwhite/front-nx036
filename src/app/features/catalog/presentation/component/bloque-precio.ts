@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
+import { Iva, tasaLegible } from '@shared/data/iva';
 import { PrecioParaMostrar } from '../../domain/model/producto';
 import { PrecioDestacado } from '../../domain/model/seleccion-de-variante';
 import { EtiquetaPrecio } from './etiqueta-precio';
@@ -31,6 +32,11 @@ import { EtiquetaPrecio } from './etiqueta-precio';
             </span>
           }
         </div>
+        @if (tasaAlRecibir(); as tasa) {
+          <p class="text-xs opacity-70" data-testid="ficha-iva-al-recibir">
+            {{ tCon('product.tax_on_delivery', { tasa }) }}
+          </p>
+        }
         <ng-content />
       </div>
     </div>
@@ -39,8 +45,15 @@ import { EtiquetaPrecio } from './etiqueta-precio';
 export class BloquePrecio {
   readonly destacado = input.required<PrecioDestacado>();
   readonly moq = input(1);
+  readonly iva = input<Iva | undefined>(undefined);
 
-  protected readonly t = inject(TraduccionService).t;
+  private readonly traduccion = inject(TraduccionService);
+  protected readonly t = this.traduccion.t;
+  protected readonly tCon = this.traduccion.tCon;
+
+  protected readonly tasaAlRecibir = computed(() =>
+    this.iva()?.modo === 'al-recibir' ? tasaLegible(this.iva(), this.traduccion.idioma()) : '',
+  );
 
   /**
    * Manda la CADENA del backend, que es quien pone precios. Sin ella se pinta un guión: componer el

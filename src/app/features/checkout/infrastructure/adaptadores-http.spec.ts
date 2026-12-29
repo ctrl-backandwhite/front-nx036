@@ -59,9 +59,12 @@ describe('EnvioHttpAdapter', () => {
       shippingNetFormatted: '0,93 €',
       customsHandlingUsdCents: 300,
       customsHandlingFormatted: '3,00 €',
-      taxRateBps: 2100,
-      taxFormatted: '2,95 €',
+      taxRateBps: 0,
+      taxFormatted: '',
+      saleTax: { mode: 'INCLUDED', rateBps: 0 },
       totalFormatted: '129,72 €',
+      subtotalFormatted: '125,79 €',
+      items: [{ productId: 'p1', variantId: null, quantity: 2, unitFormatted: '62,90 €', lineTotalFormatted: '125,79 €' }],
       totalUsdCents: 14000,
       customsBlocked: false,
       selectedShippingOptionCode: 'FZZXR',
@@ -76,6 +79,10 @@ describe('EnvioHttpAdapter', () => {
       expect(resultado.valor.cubierto).toBe(true);
       expect(resultado.valor.envioNetoFormateado).toBe('0,93 €');
       expect(resultado.valor.totalCentimosUsd).toBe(14000);
+      expect(resultado.valor.subtotalFormateado).toBe('125,79 €');
+      expect(resultado.valor.lineas).toEqual([
+        { productId: 'p1', variantId: undefined, cantidad: 2, unitarioFormateado: '62,90 €', totalDeLineaFormateado: '125,79 €' },
+      ]);
       expect(resultado.valor.opciones?.[0]).toEqual({
         codigo: 'FZZXR',
         // Se COMPARA por la tarifa íntegra y se PINTA lo que se paga: el mismo importe que la línea de
@@ -159,6 +166,22 @@ describe('EnvioHttpAdapter', () => {
     const resultado = await promesa;
 
     expect(resultado.ok && resultado.valor.cubierto).toBe(false);
+  });
+
+  it('el IVA que se paga al recibir llega con su estimación', async () => {
+    const http = monta();
+    const promesa = TestBed.inject(EnvioHttpAdapter).cotiza({ pais: 'CO', items: [] });
+    http.expectOne((r) => r.url.endsWith('/api/shipping/quote')).flush({
+      supported: true,
+      saleTax: { mode: 'ON_DELIVERY', rateBps: 1900, amountFormatted: '19.000 COP' },
+    });
+    const resultado = await promesa;
+
+    expect(resultado.ok && resultado.valor.iva).toEqual({
+      modo: 'al-recibir',
+      tasa: 19,
+      importeFormateado: '19.000 COP',
+    });
   });
 
   it('el régimen DDU llega como impuestos que se pagan al recibir', async () => {

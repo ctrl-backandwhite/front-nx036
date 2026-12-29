@@ -7,7 +7,7 @@ import {
 } from '../../domain/port/cotizacion-de-la-compra.port';
 
 /** Lo que se pinta mientras el importe viaja. Nunca un precio calculado en el navegador. */
-const MIENTRAS_LLEGA = '…';
+export const MIENTRAS_LLEGA = '…';
 
 export interface VistaDeValoracion {
   readonly subtotal: Signal<string>;

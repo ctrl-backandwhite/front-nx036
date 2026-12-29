@@ -242,7 +242,7 @@ describe('el resto de los adaptadores', () => {
       shippingNetFormatted: '3,00 €',
       customsSubsidyFormatted: '',
       customsNetFormatted: '3,00 €',
-      taxFormatted: '4,00 €',
+      saleTax: { mode: 'INCLUDED', rateBps: 0 },
       totalFormatted: '29,80 €',
       weightGrams: 400,
       overLimit: false,
@@ -250,6 +250,7 @@ describe('el resto de los adaptadores', () => {
     });
     const simulada = await simulacion;
     expect(simulada.ok && simulada.valor.partidas).toBe(1);
+    expect(simulada.ok && simulada.valor.iva.modo).toBe('incluido');
   });
 
   it('el histórico de precios pide los días que se le dicen', async () => {

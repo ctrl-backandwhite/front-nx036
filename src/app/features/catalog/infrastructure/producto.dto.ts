@@ -12,6 +12,7 @@ import {
   TramoDePrecio,
   VarianteDeProducto,
 } from '../domain/model/producto';
+import { IvaDto, aIva } from '@shared/data/iva';
 import { Categoria, Portada, Proveedor } from '../domain/model/catalogo-auxiliar';
 
 /**
@@ -79,6 +80,7 @@ interface DesgloseDeVarianteDto {
   precioBaseFormatted?: string | null;
   margenGananciaFormatted?: string | null;
   gananciaFormatted?: string | null;
+  saleTaxFormatted?: string | null;
 }
 
 export interface FichaDto extends ResumenDto {
@@ -91,6 +93,7 @@ export interface FichaDto extends ResumenDto {
   brand?: string;
   moq?: number;
   stockCountries?: string[] | null;
+  saleTax?: IvaDto | null;
   reviewCount?: number;
   baseFormatted?: string;
   margenInternoFormatted?: string;
@@ -303,6 +306,7 @@ function aDesgloseDeVariante(
     etiquetadoCny: dto.etiquetadoCny,
     reempaquetadoFormateado: desglose.reempaquetadoFormatted ?? dto.reempaquetadoFormatted ?? undefined,
     reempaquetadoCny: dto.reempaquetadoCny,
+    ivaFormateado: desglose.saleTaxFormatted ?? undefined,
   };
 }
 
@@ -404,6 +408,7 @@ function aDesglose(dto: FichaDto): DesgloseDePrecio | undefined {
     etiquetadoCny: dto.etiquetadoCny,
     reempaquetadoFormateado: dto.reempaquetadoFormatted ?? undefined,
     reempaquetadoCny: dto.reempaquetadoCny,
+    ivaFormateado: dto.saleTax?.amountFormatted ?? undefined,
   };
 }
 
@@ -435,6 +440,7 @@ export function aFicha(dto: FichaDto): FichaDeProducto {
     atributos: dto.attributes ?? {},
     cumplimiento: aCumplimiento(dto),
     desglose: aDesglose(dto),
+    iva: aIva(dto.saleTax),
   };
 }
 

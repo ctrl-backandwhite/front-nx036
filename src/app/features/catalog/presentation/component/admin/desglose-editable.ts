@@ -144,6 +144,13 @@ function filaDeServicio(
             }
           </div>
         }
+        @if (desglose().ivaFormateado; as iva) {
+          <div class="flex items-baseline" data-testid="desglose-admin-iva">
+            <span>{{ t('order.detail.tax') }}</span>
+            <nx-guia-puntos />
+            <span class="font-mono">{{ iva }}</span>
+          </div>
+        }
         <div class="flex items-baseline border-t border-base-300 mt-1 pt-1 font-medium">
           <span>{{ t('product.price.total') }}</span>
           <nx-guia-puntos />

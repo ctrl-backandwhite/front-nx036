@@ -36,16 +36,25 @@ import { FichaDePedido } from '../../../domain/logistica/model/pedido';
               {{ pedido().envioFormateado ?? t('admin.orders.detail.tbd') }}
             </dd>
           </div>
-          <div class="flex justify-between">
-            <dt class="text-ink-700">{{ t('admin.orders.detail.taxes') }}</dt>
-            <dd [class]="pedido().impuestosFormateado ? 'font-medium' : 'text-ink-400 italic'">
-              {{ pedido().impuestosFormateado ?? t('admin.orders.detail.tbd') }}
-            </dd>
-          </div>
+          @if (!pedido().ivaIncluido) {
+            <div class="flex justify-between" data-testid="admin-impuestos-aparte">
+              <dt class="text-ink-700">{{ t('admin.orders.detail.taxes') }}</dt>
+              <dd [class]="pedido().impuestosFormateado ? 'font-medium' : 'text-ink-400 italic'">
+                {{ pedido().impuestosFormateado ?? t('admin.orders.detail.tbd') }}
+              </dd>
+            </div>
+          }
           <div class="flex justify-between border-t border-ink-100 pt-1.5 mt-1.5">
             <dt class="font-medium">{{ t('admin.orders.detail.total') }}</dt>
             <dd class="text-xl font-semibold">{{ pedido().totalFormateado || '—' }}</dd>
           </div>
+          <!-- Debajo del total: ya está dentro, y encima se leería como sumado. -->
+          @if (pedido().ivaIncluido) {
+            <div class="flex justify-between text-ink-500" data-testid="admin-iva-incluido">
+              <dt>{{ t('order.detail.tax_included') }}</dt>
+              <dd>{{ pedido().impuestosFormateado ?? '—' }}</dd>
+            </div>
+          }
         </dl>
         <p class="text-[11px] text-ink-400 mt-2">{{ t('admin.orders.detail.tax_note') }}</p>
       </div>

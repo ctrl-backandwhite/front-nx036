@@ -174,7 +174,7 @@ import { PaisesEditables } from './admin/paises-editables';
       </div>
 
       <div class="order-2 lg:order-0" data-bloque="precio">
-        <nx-bloque-precio [destacado]="seleccion.precioDestacado()" [moq]="ficha().moq">
+        <nx-bloque-precio [destacado]="seleccion.precioDestacado()" [moq]="ficha().moq" [iva]="ficha().iva">
           <!-- Los precios por cantidad, SOLO para quien administra: se empieza vendiendo por unidad
                (decisión del titular, 11-dic-2026). Quien compra ve un precio y nada más. -->
           @if (sesion.esAdministrador()) {

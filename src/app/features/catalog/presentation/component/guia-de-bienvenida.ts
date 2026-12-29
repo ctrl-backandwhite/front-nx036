@@ -27,6 +27,8 @@ import {
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
+import { esImporteCero } from '@shared/data/importe-cero';
+import { IvaAlRecibir } from '@ds/component/iva-al-recibir/iva-al-recibir';
 import { ImagenSegura } from '@ds/component/marcador/imagen-segura';
 import { GUIA_DE_BIENVENIDA_PORT } from '../../domain/port/guia-de-bienvenida.port';
 
@@ -66,7 +68,7 @@ const ICONO: Record<Paso, IconDefinition> = {
  */
 @Component({
   selector: 'nx-guia-de-bienvenida',
-  imports: [FaIconComponent, ImagenSegura],
+  imports: [FaIconComponent, ImagenSegura, IvaAlRecibir],
   template: `
     @if (abierta()) {
       <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
@@ -156,32 +158,34 @@ const ICONO: Record<Paso, IconDefinition> = {
                 </div>
                 <!-- Sin derecho por artículo en el país que mira, esta línea NO existe: pintar «0,00 €»
                      de aduana haría pensar que hay un trámite donde no lo hay. -->
-                @if (hayArancel()) {
+                @if (hayArancel() && !esImporteCero(desglose.arancelNetoFormateado)) {
                   <div class="flex justify-between">
                     <span class="opacity-70">{{ t('welcome.sim.duty') }}</span>
-                    <span class="font-medium">{{ desglose.arancelFormateado }}</span>
+                    <span class="font-medium">{{ desglose.arancelNetoFormateado }}</span>
                   </div>
                 }
                 <div class="flex justify-between">
                   <span class="opacity-70">{{ t('welcome.sim.shipping') }}</span>
-                  <span>{{ desglose.envioFormateado }}</span>
-                </div>
-                <!-- Lo que ponemos nosotros del porte cuando se repiten unidades. Se enseña porque es la
-                     mitad de lo que hace inteligente una compra: la segunda unidad viaja casi gratis. -->
-                @if (desglose.subsidioDeEnvioFormateado) {
-                  <div class="flex justify-between text-emerald-600">
-                    <span class="pl-3">{{ t('welcome.sim.descuento_envio') }}</span>
-                    <span>−{{ desglose.subsidioDeEnvioFormateado }}</span>
-                  </div>
-                }
-                <div class="flex justify-between">
-                  <span class="opacity-70">{{ t('welcome.sim.tax') }}</span>
-                  <span>{{ desglose.impuestoFormateado }}</span>
+                  <span>{{
+                    esImporteCero(desglose.envioNetoFormateado)
+                      ? t('catalog.product.free_ship')
+                      : desglose.envioNetoFormateado
+                  }}</span>
                 </div>
                 <div class="flex justify-between border-t border-base-300 pt-1 mt-1 font-medium">
-                  <span>{{ t('welcome.sim.total') }}</span>
+                  <span>
+                    {{ t('welcome.sim.total') }}
+                    @if (desglose.iva.modo === 'incluido') {
+                      <span class="ml-1 text-xs font-normal opacity-70" data-testid="iva-incluido">{{
+                        t('order.detail.tax_included')
+                      }}</span>
+                    }
+                  </span>
                   <span>{{ desglose.totalFormateado }}</span>
                 </div>
+                @if (desglose.iva.modo === 'al-recibir' && desglose.iva.importeFormateado) {
+                  <nx-iva-al-recibir [iva]="desglose.iva" />
+                }
                 @if (desglose.superaElTope) {
                   <p
                     role="alert"
@@ -240,6 +244,7 @@ export class GuiaDeBienvenida {
 
   private readonly traduccion = inject(TraduccionService);
   protected readonly t = this.traduccion.t;
+  protected readonly esImporteCero = esImporteCero;
   protected readonly tCon = this.traduccion.tCon;
   protected readonly maximo = MAXIMO_UNIDADES;
   protected readonly iconos = {

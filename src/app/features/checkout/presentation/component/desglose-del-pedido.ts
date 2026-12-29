@@ -2,13 +2,15 @@ import { Component, inject, input } from '@angular/core';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { GuiaPuntos } from '@ds/component/guia-puntos/guia-puntos';
 import { DistintivoDeTransportista } from '@ds/component/transportista/distintivo-de-transportista';
+import { IvaAlRecibir } from '@ds/component/iva-al-recibir/iva-al-recibir';
 import { esImporteCero } from '@shared/data/importe-cero';
+import { Iva } from '@shared/data/iva';
 import { CotizacionDeEnvio, OpcionDeEnvio } from '../../domain/model/cotizacion-de-envio';
 import { InfoDeAranceles } from './info-de-aranceles';
 import { rotuloDelCanal } from './rotulo-del-canal';
 
 /**
- * El desglose del pedido: subtotal, envío, arancel, impuesto y total.
+ * El desglose del pedido: subtotal, envío, arancel y total, con el IVA ya dentro de cada uno.
  *
  * <p>TODOS los importes llegan escritos por el servidor. Aquí no hay una sola operación con dinero: ni
  * para el total, ni para restar la subvención, ni «para enseñar un aproximado».
@@ -25,10 +27,10 @@ import { rotuloDelCanal } from './rotulo-del-canal';
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-desglose-del-pedido',
-  imports: [GuiaPuntos, InfoDeAranceles, DistintivoDeTransportista],
+  imports: [GuiaPuntos, InfoDeAranceles, DistintivoDeTransportista, IvaAlRecibir],
   template: `
     <div class="text-sm space-y-1.5">
-      <div class="flex items-baseline">
+      <div class="flex items-baseline" data-testid="desglose-subtotal">
         <span class="text-ink-500">{{ t('cart.subtotal') }}</span>
         <nx-guia-puntos />
         <span>{{ subtotal() }}</span>
@@ -78,17 +80,6 @@ import { rotuloDelCanal } from './rotulo-del-canal';
         </div>
       }
 
-      @if (cubierto() && (cotizacion()?.impuestoPuntosBasicos ?? 0) > 0) {
-        <div class="flex items-baseline text-ink-500">
-          <!-- Sin el porcentaje: el tipo depende del país y lo decide el servidor, así que enseñarlo aquí
-               obligaría al front a hacer una cuenta con un dato fiscal que no es suyo. Lo que hace falta
-               saber es cuánto se paga de impuesto, no a qué tipo se ha calculado. -->
-          <span data-testid="desglose-iva-rotulo">{{ t('order.detail.tax') }}</span>
-          <nx-guia-puntos />
-          <span data-testid="desglose-iva">{{ cotizacion()?.impuestoFormateado }}</span>
-        </div>
-      }
-
       <!-- Cuando el impuesto no va en el total hay que DECIRLO: sin línea de impuesto, quien compra da
            por hecho que está incluido, y se entera de que no en la puerta de su casa. -->
       @if (cubierto() && cotizacion()?.impuestosAlRecibir) {
@@ -100,8 +91,8 @@ import { rotuloDelCanal } from './rotulo-del-canal';
         </p>
       }
 
-      <!-- Mientras llega la cotización se reservan las líneas que vendrán —arancel e impuesto— en vez
-           de dejar el resumen corto y que luego dé un salto. Son barras y no rótulos a propósito: hasta
+      <!-- Mientras llega la cotización se reserva la línea que puede venir —el arancel— en vez
+           de dejar el resumen corto y que luego dé un salto. Es una barra y no un rótulo a propósito: hasta
            que no responde el servidor no se sabe QUÉ conceptos tiene ese destino, y escribir «Aranceles»
            para después quitarlo sería prometer algo que quizá no aplique. -->
       @if (enEspera()) {
@@ -118,7 +109,14 @@ import { rotuloDelCanal } from './rotulo-del-canal';
 
       <div class="border-t border-ink-100 pt-2 mt-2 flex items-baseline font-medium text-base"
            data-testid="desglose-total">
-        <span>{{ t('checkout.total') }}</span>
+        <span>
+          {{ t('checkout.total') }}
+          @if (!enEspera() && iva()?.modo === 'incluido') {
+            <span class="ml-1 text-xs font-normal text-ink-500" data-testid="iva-incluido">{{
+              t('order.detail.tax_included')
+            }}</span>
+          }
+        </span>
         <nx-guia-puntos />
         @if (!hayPais()) {
           <span class="text-[12px] font-normal text-ink-500">{{
@@ -133,6 +131,13 @@ import { rotuloDelCanal } from './rotulo-del-canal';
           <span>{{ cubierto() ? cotizacion()?.totalFormateado : subtotal() }}</span>
         }
       </div>
+
+      <!-- Debajo del total y no encima: lo que está encima se lee como sumado. -->
+      @if (!enEspera() && iva(); as iva) {
+        @if (iva.modo === 'al-recibir' && iva.importeFormateado) {
+          <nx-iva-al-recibir [iva]="iva" />
+        }
+      }
     </div>
   `,
 })
@@ -145,11 +150,15 @@ export class DesgloseDelPedido {
   /** Si el servidor está cotizando ahora mismo. */
   readonly cargando = input(false);
 
-  /** Cuántas líneas se reservan mientras se cotiza: el arancel y el impuesto del destino. */
-  protected readonly filasEnEspera = [0, 1];
+  /** Cuántas líneas se reservan mientras se cotiza: el arancel del destino. */
+  protected readonly filasEnEspera = [0];
 
   private readonly traduccion = inject(TraduccionService);
   protected readonly t = this.traduccion.t;
+
+  protected iva(): Iva | undefined {
+    return this.cubierto() ? this.cotizacion()?.iva : undefined;
+  }
 
   protected cubierto(): boolean {
     return this.cotizacion()?.cubierto === true;

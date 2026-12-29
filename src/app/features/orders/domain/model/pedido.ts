@@ -1,3 +1,5 @@
+import { Iva } from '@shared/data/iva';
+
 /**
  * Un pedido, contado con el vocabulario del NEGOCIO.
  *
@@ -89,7 +91,9 @@ export interface Pedido {
    * aparte del envío y del IVA: sin esta línea el desglose del comprador no sumaba el total.
    */
   readonly arancelFormateado: string;
+  /** Impuesto sumado aparte: solo en pedidos anteriores al IVA incluido. Cadena vacía si no lo hay. */
   readonly impuestosFormateado: string;
+  readonly iva?: Iva;
   /** Descuento de referido del comprador. Cadena vacía cuando no hay ninguno que enseñar. */
   readonly descuentoFormateado: string;
   /** «Descuento por tu compra» (lo que sobró de la subvención del arancel). Cadena vacía si no lo hubo. */

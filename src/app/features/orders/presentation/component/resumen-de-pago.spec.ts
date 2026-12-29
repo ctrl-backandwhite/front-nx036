@@ -42,4 +42,34 @@ describe('ResumenDePago', () => {
 
     expect(screen.queryByTestId('pedido-descuento-compra')).toBeNull();
   });
+
+  it('un pedido anterior conserva su línea de IVA y no dice que vaya incluido', async () => {
+    await render(ResumenDePago, { inputs: { pedido: pedido() } });
+
+    expect(screen.getByTestId('pedido-iva')).toHaveTextContent('8,19 €');
+    expect(screen.queryByTestId('iva-incluido')).toBeNull();
+  });
+
+  it('con el IVA dentro no hay línea: se dice junto al total', async () => {
+    await render(ResumenDePago, {
+      inputs: { pedido: pedido({ impuestosFormateado: '', iva: { modo: 'incluido' } }) },
+    });
+
+    expect(screen.queryByTestId('pedido-iva')).toBeNull();
+    expect(screen.getByTestId('iva-incluido')).toHaveTextContent('IVA incluido');
+  });
+
+  it('si se paga al recibir, enseña la estimación', async () => {
+    await render(ResumenDePago, {
+      inputs: {
+        pedido: pedido({
+          impuestosFormateado: '',
+          iva: { modo: 'al-recibir', tasa: 19, importeFormateado: '19.000 COP' },
+        }),
+      },
+    });
+
+    expect(screen.getByTestId('iva-al-recibir')).toHaveTextContent('19.000 COP');
+    expect(screen.queryByTestId('iva-incluido')).toBeNull();
+  });
 });

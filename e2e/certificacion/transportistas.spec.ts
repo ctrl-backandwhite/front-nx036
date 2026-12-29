@@ -63,6 +63,7 @@ interface Cotizacion {
   supported: boolean
   taxMode: string
   taxRateBps: number
+  saleTax: { mode: string }
   customsBlocked: boolean
   customsLimit: string
   options: Opcion[]
@@ -178,7 +179,7 @@ test.describe('Cada transportista cumple lo contratado en cada línea', () => {
     expect(codigos(c), 'la línea de ropa es la que le toca a una camiseta').toContain('FZZXR')
     expect([...new Set(c.options.map((o) => o.carrierName))], '4PX no tiene cobertura en la UE').toEqual(['YunExpress'])
     expect(c.taxMode).toBe('DDP')
-    expect(c.taxRateBps, 'IVA de España').toBe(2100)
+    expect(c.saleTax.mode, 'el IVA de España va dentro del precio').toBe('INCLUDED')
     expect(c.customsBlocked).toBe(false)
   })
 
@@ -236,7 +237,7 @@ test.describe('Cada transportista cumple lo contratado en cada línea', () => {
     expect(c.customsBlocked).toBe(false)
     await expect(page.getByText('4PX').first(), 'el comprador ve quién lleva su paquete').toBeVisible({ timeout: 30_000 })
     await expect(page.getByTestId('desglose-impuestos-al-recibir')).toBeVisible()
-    expect(await page.getByTestId('desglose-iva').count()).toBe(0)
+    expect(await page.getByTestId('iva-incluido').count()).toBe(0)
   })
 
   test('4PX · Serbia · por encima de 50 EUR: su contrato no lo acepta, y se dice con SU límite', async () => {
@@ -298,7 +299,7 @@ test.describe('Cada transportista cumple lo contratado en cada línea', () => {
     const con4px = await cotiza('GB', [['bolso', 1]], de4px.code)
 
     expect(conYun.taxMode, 'YunExpress lleva este destino con el impuesto incluido').toBe('DDP')
-    expect(conYun.taxRateBps).toBe(2000)
+    expect(conYun.saleTax.mode).toBe('INCLUDED')
     expect(con4px.taxMode, 'el mismo pedido, por 4PX, va con el impuesto a cargo del destinatario').toBe('DDU')
     expect(con4px.taxRateBps).toBe(0)
   })

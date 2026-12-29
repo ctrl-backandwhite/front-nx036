@@ -4,6 +4,18 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.22] — 2026-12-28
+
+- **El precio ya lleva el IVA del país dentro** donde lo pagamos nosotros (Unión Europea, Canadá, México, Emiratos y Arabia Saudí):
+  catálogo, ficha, cesta, pago y pedido. No hay línea de IVA: junto al total dice «IVA incluido».
+- **Donde se paga al recibir (hoy, Colombia)** la ficha lo avisa con su porcentaje, y el pago y el pedido enseñan una estimación
+  debajo del total, sin sumarla.
+- En el pago, los productos se ven con el IVA del país de **entrega**, aunque el comprador sea de otro: las líneas suman el total.
+- Los pedidos anteriores se siguen viendo como se cobraron, con su línea de IVA.
+- La guía de bienvenida enseña solo lo que se paga de envío y arancel, sin las bolsas de subvención.
+- El administrador ve en el desglose de la ficha y del pedido cuánto es el IVA.
+- Condiciones de uso actualizadas (precios e impuestos), en los ocho idiomas. Necesita el backend alpha.31.
+
 ## [0.1.0-alpha.21] — 2026-12-24
 
 - **Seguridad: la contraseña ya no puede acabar en la dirección.** Al pulsar «Entrar» antes de que la página terminara de cargar, el
