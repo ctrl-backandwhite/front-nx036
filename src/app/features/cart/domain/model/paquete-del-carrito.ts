@@ -1,9 +1,8 @@
 /** El paquete de la cesta tal y como va, según el servidor. */
 export interface Paquete {
-  /** Lo que factura el transportista por todos los paquetes: el peso real o el volumétrico. */
+  /** Lo que factura el transportista por el pedido entero: el peso real o el volumétrico. */
   readonly pesoGramos: number;
-  readonly paquetes: number;
-  /** Lo que cabe en el que tiene más sitio. */
+  /** Lo que aún cabe. Si por dentro sale en varias cajas, en la que tiene más sitio; al comprador no se le dice. */
   readonly gramosLibres: number;
   readonly capacidadGramos: number;
   readonly envioGratis: boolean;

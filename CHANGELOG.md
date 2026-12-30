@@ -4,6 +4,15 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.28] — 2026-12-30
+
+- **El comprador ve una sola compra, aunque el pedido salga en varios envíos.** El carrito y el pago ya no dicen en cuántos paquetes viaja,
+  y «Mis pedidos» enseña un único seguimiento. Si llega una parte, dice «Ya ha llegado parte de tu pedido; el resto está en camino».
+- La ayuda del arancel dice que en pedidos de más de 150 € puede cobrarse más de una vez. Los importes no cambian.
+- **Panel, pedidos: una fila por envío** (`NX-…-1`, `NX-…-2`) con su contenido, peso, línea, guía y estado, desde que se paga. El total, la
+  casilla y las acciones van solo en la primera y valen para la compra entera; las demás dicen «misma compra».
+- La ficha del pedido enseña los envíos previstos, qué lleva cada uno y por qué son varios. Necesita el servidor 0.1.0-alpha.37.
+
 ## [0.1.0-alpha.27] — 2026-12-30
 
 - **Los pedidos de más de 150 € a la UE se pueden pagar:** el resumen dice en cuántos paquetes viajan. Si un artículo él solo no cabe en

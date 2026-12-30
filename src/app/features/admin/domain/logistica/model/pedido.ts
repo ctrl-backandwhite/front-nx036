@@ -116,6 +116,8 @@ export interface Pedido {
    */
   readonly canalAdmisible?: boolean;
   readonly motivoDelCanal?: MotivoDelCanal;
+  /** Sus envíos, emitidos o previstos. En el listado solo llegan si son varios. */
+  readonly bultos?: readonly BultoDePedido[];
 }
 
 /** Una línea de la ficha. `origenUrl` es la ficha del proveedor, que el operador abre al comprar. */
@@ -150,7 +152,14 @@ export type MotivoDelCanal =
   | 'valor-fuera-del-tope'
   | 'desconocido';
 
-/** Un bulto del pedido, con el canal por el que REALMENTE se emitió su guía. */
+/** Lo que va dentro de un envío. */
+export interface ContenidoDeEnvio {
+  readonly titulo: string;
+  readonly variante?: string;
+  readonly cantidad: number;
+}
+
+/** Un envío del pedido: emitido, con el canal por el que REALMENTE salió su guía, o previsto si aún no la tiene. */
 export interface BultoDePedido {
   readonly numero: number;
   readonly transportista?: string;
@@ -162,7 +171,13 @@ export interface BultoDePedido {
   readonly pesoEnGramos?: number;
   /** Falso: el bulto salió por un canal distinto del cobrado. Ausente: no se sabe. */
   readonly coincideConElCanal?: boolean;
+  /** Aún no tiene guía: es como saldrá, calculado con el mismo reparto con el que se emite. */
+  readonly previsto?: boolean;
+  readonly contenido?: readonly ContenidoDeEnvio[];
 }
+
+/** Por qué un pedido sale en más de un envío. */
+export type MotivoDeParticion = 'BATTERY' | 'WEIGHT' | 'VALUE' | 'UNITS';
 
 export interface FichaDePedido extends Pedido {
   /** Lo que dice el servidor sobre la factura; ausente en un backend antiguo (entonces, {@link tieneFactura}). */
@@ -190,6 +205,7 @@ export interface FichaDePedido extends Pedido {
   /** El detalle que escribe el servidor cuando el canal no es admisible. */
   readonly detalleDelCanal?: string;
   readonly bultos: readonly BultoDePedido[];
+  readonly motivoDeParticion?: MotivoDeParticion;
   readonly lineas: readonly LineaDePedido[];
 }
 
@@ -208,6 +224,29 @@ export function problemaDeCanal(pedido: Pedido): MotivoDelCanal | undefined {
     return pedido.motivoDelCanal ?? (pedido.transportista ? 'sin-canal' : 'sin-transportista');
   }
   return undefined;
+}
+
+/** Una fila del listado: el pedido entero o, si sale en varios envíos, cada uno de ellos. */
+export interface FilaDePedido {
+  readonly pedido: Pedido;
+  /** «NX-…» o, en un pedido de varios envíos, «NX-…-2». */
+  readonly numero: string;
+  readonly envio?: BultoDePedido;
+  /** El cobro es uno: el total, la casilla y las acciones van solo en la primera fila. */
+  readonly llevaElCobro: boolean;
+}
+
+export function filasDelPedido(pedido: Pedido): readonly FilaDePedido[] {
+  const envios = pedido.bultos ?? [];
+  if (envios.length < 2) {
+    return [{ pedido, numero: pedido.numero, llevaElCobro: true }];
+  }
+  return envios.map((envio, i) => ({
+    pedido,
+    numero: `${pedido.numero}-${envio.numero}`,
+    envio,
+    llevaElCobro: i === 0,
+  }));
 }
 
 /** ¿Algún bulto salió por un canal distinto del cobrado? */

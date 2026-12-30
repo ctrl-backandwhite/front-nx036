@@ -5,7 +5,6 @@ import { LineaDeTiempoDeSeguimiento } from './linea-de-tiempo-de-seguimiento';
 
 const seguimiento = (parcial: Partial<Seguimiento> = {}): Seguimiento => ({
   hitos: [],
-  bultos: [],
   ...parcial,
 });
 
@@ -67,33 +66,27 @@ describe('LineaDeTiempoDeSeguimiento', () => {
     expect(screen.getByText(/España/)).toBeInTheDocument();
   });
 
-  /**
-   * Con varios paquetes cada uno va por separado con su guía: mezclarlos haría imposible saber qué le
-   * pasa a cada bulto.
-   */
-  it('con varios bultos enseña cada uno con su numeración y su contenido', async () => {
-    await render(LineaDeTiempoDeSeguimiento, {
+  /** El pedido puede salir en varias cajas, pero para quien compra es uno: un viaje, una guía, sin contar paquetes. */
+  it('cuenta la llegada parcial como un paso más, sin hablar de paquetes', async () => {
+    const { container } = await render(LineaDeTiempoDeSeguimiento, {
       inputs: {
         seguimiento: seguimiento({
-          bultos: [
+          numeroDeSeguimiento: 'LP2',
+          fase: 'EN_TRANSITO',
+          hitos: [
+            { estado: 'SHIPPED', fase: 'EN_TRANSITO', descripcion: 'En camino' },
             {
-              secuencia: 1,
-              pesoGramos: 1500,
-              numeroDeSeguimiento: 'LP1',
-              hitos: [{ estado: 'SHIPPED', descripcion: 'Salida del almacén' }],
-              contenido: [{ titulo: 'Gorro', cantidad: 2 }],
+              estado: 'SHIPPED',
+              descripcion: 'Ya ha llegado parte de tu pedido; el resto está en camino',
             },
-            { secuencia: 2, pesoGramos: 0, hitos: [], contenido: [] },
           ],
         }),
       },
     });
 
-    expect(screen.getByText(/Paquete 1\/2/)).toBeInTheDocument();
-    expect(screen.getByText(/1\.50 kg/)).toBeInTheDocument();
-    expect(screen.getByText('Gorro')).toBeInTheDocument();
-    expect(screen.getByText('Salida del almacén')).toBeInTheDocument();
-    expect(screen.getByText('Aún no hay eventos de seguimiento.')).toBeInTheDocument();
+    expect(screen.getByText(/Ya ha llegado parte de tu pedido/)).toBeInTheDocument();
+    expect(screen.getByText(/LP2/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/paquete \d/i);
   });
 
   describe('fase, transportista y enlace', () => {
@@ -201,48 +194,5 @@ describe('LineaDeTiempoDeSeguimiento', () => {
       expect(screen.queryByText(/orders\.status/)).toBeNull();
     });
 
-    it('con varios bultos distingue al transportista con un icono y enseña el enlace de cada uno, y la prueba de entrega', async () => {
-      await render(LineaDeTiempoDeSeguimiento, {
-        inputs: {
-          seguimiento: seguimiento({
-            idDeTransportista: 'FOURPX',
-            bultos: [
-              {
-                secuencia: 1,
-                idDeTransportista: 'FOURPX',
-                numeroDeSeguimiento: 'LP1',
-                pesoGramos: 500,
-                fase: 'ENTREGADO',
-                urlDeSeguimiento: 'https://track.example/LP1',
-                pruebaDeEntregaUrl: 'https://epod.example/LP1',
-                hitos: [],
-                contenido: [],
-              },
-              {
-                secuencia: 2,
-                pesoGramos: 500,
-                fase: 'INCIDENCIA',
-                hitos: [],
-                contenido: [],
-              },
-            ],
-          }),
-        },
-      });
-
-      expect(screen.getByRole('link', { name: 'Ver la prueba de entrega' })).toHaveAttribute(
-        'href',
-        'https://epod.example/LP1',
-      );
-      expect(screen.getByRole('link', { name: 'Ver la prueba de entrega' })).toHaveAttribute(
-        'rel',
-        'noopener',
-      );
-      expect(screen.getAllByRole('link', { name: 'Seguir en la web del transportista' })).toHaveLength(1);
-      expect(screen.getByText('Entregado')).toBeInTheDocument();
-      expect(screen.getByText('Incidencia en el envío')).toBeInTheDocument();
-      expect(screen.getAllByRole('img', { name: 'Transportista B' })).toHaveLength(2);
-      expect(document.body.innerHTML).not.toMatch(/4px|fourpx/i);
-    });
   });
 });

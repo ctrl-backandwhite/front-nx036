@@ -134,6 +134,29 @@ describe('CanalDelPedido', () => {
     expect(within(tabla).getByText('YunExpress')).toBeInTheDocument();
   });
 
+  it('antes de emitir enseña los envíos previstos, qué lleva cada uno y por qué son varios', async () => {
+    await render(CanalDelPedido, {
+      inputs: {
+        pedido: ficha({
+          ...EN_REGLA,
+          motivoDeParticion: 'BATTERY',
+          bultos: [
+            { numero: 1, previsto: true, contenido: [{ titulo: 'Bolso', variante: 'Rojo', cantidad: 2 }] },
+            { numero: 2, previsto: true, contenido: [{ titulo: 'Reloj', cantidad: 5 }] },
+          ],
+        }),
+      },
+    });
+
+    const filas = within(screen.getByTestId('canal-bultos')).getAllByRole('row');
+    expect(filas[1]).toHaveTextContent('Bolso · Rojo ×2');
+    expect(filas[1]).toHaveTextContent('Previsto');
+    expect(filas[2]).toHaveTextContent('Reloj ×5');
+    expect(screen.getByTestId('canal-motivo-de-division')).toHaveTextContent(
+      'lleva batería y mercancía que no pueden viajar juntas',
+    );
+  });
+
   it('sin bultos no hay tabla, y con todos coincidentes no hay aviso de bulto distinto', async () => {
     await render(CanalDelPedido, { inputs: { pedido: ficha(EN_REGLA) } });
     expect(screen.queryByTestId('canal-bultos')).toBeNull();

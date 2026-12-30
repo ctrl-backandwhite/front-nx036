@@ -167,6 +167,8 @@ describe('traducción del pedido', () => {
         estado: 'SHIPPED',
         pesoEnGramos: 450,
         coincideConElCanal: false,
+        previsto: false,
+        contenido: [],
       });
       expect(ficha.bultos[1].numero).toBe(0);
       expect(aFicha(BASE).bultos).toEqual([]);
@@ -251,6 +253,31 @@ describe('traducción del pedido', () => {
         cantidad: 2,
         precioUnitarioFormateado: '6.90 EUR',
         totalLineaFormateado: '13.80 EUR',
+      });
+    });
+
+    it('traduce los envíos previstos, su contenido y el motivo de la división', () => {
+      const ficha = aFicha({
+        ...BASE,
+        splitReason: 'VALUE',
+        shipments: [
+          {
+            sequenceNo: 2,
+            productCode: 'THPHR',
+            weightGrams: 300,
+            planned: true,
+            coincideConElCanal: true,
+            items: [{ title: 'Reloj', variantName: null, quantity: 1 }],
+          },
+        ],
+      });
+
+      expect(ficha.motivoDeParticion).toBe('VALUE');
+      expect(ficha.bultos[0]).toMatchObject({
+        numero: 2,
+        previsto: true,
+        coincideConElCanal: undefined,
+        contenido: [{ titulo: 'Reloj', variante: undefined, cantidad: 1 }],
       });
     });
 

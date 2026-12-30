@@ -22,7 +22,7 @@ import { Iva } from '@shared/data/iva';
  * Qué clase de mercancía lleva el canal. `desconocida` no debería llegar a pantalla: significa que el
  * servidor no pudo clasificar la regla del canal, y entonces no se nombra.
  */
-export type TipoDeLinea = 'ropa' | 'general' | 'con-bateria' | 'mixta' | 'desconocida';
+export type TipoDeLinea = 'ropa' | 'general' | 'con-bateria' | 'desconocida';
 
 export interface OpcionDeEnvio {
   readonly codigo: string;
@@ -96,8 +96,6 @@ export interface CotizacionDeEnvio {
   readonly limiteDeAduana?: string;
   /** Se bloquea por UN artículo que él solo llega al límite de un paquete: reducir el resto no lo arregla. */
   readonly bloqueadoPorUnArticulo?: boolean;
-  /** En cuántos paquetes viaja. Con más de uno se dice: cada uno lleva su envío y su arancel. */
-  readonly paquetes?: number;
   /**
    * Los impuestos del destino NO van en este total: los paga quien recibe, si su aduana se los reclama.
    *

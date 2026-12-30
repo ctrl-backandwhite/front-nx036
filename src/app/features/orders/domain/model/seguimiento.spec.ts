@@ -99,28 +99,19 @@ describe('seguimiento del envío', () => {
   });
 
   describe('tieneAlgoQueContar', () => {
-    it('sin guía, sin pasos y sin bultos no hay sección que pintar', () => {
-      expect(tieneAlgoQueContar({ hitos: [], bultos: [] })).toBe(false);
+    it('sin guía y sin pasos no hay sección que pintar', () => {
+      expect(tieneAlgoQueContar({ hitos: [] })).toBe(false);
     });
 
     it('basta con la guía', () => {
-      expect(tieneAlgoQueContar({ numeroDeSeguimiento: 'LP1', hitos: [], bultos: [] })).toBe(true);
+      expect(tieneAlgoQueContar({ numeroDeSeguimiento: 'LP1', hitos: [] })).toBe(true);
     });
 
-    it('o con un bulto', () => {
-      expect(
-        tieneAlgoQueContar({
-          hitos: [],
-          bultos: [{ secuencia: 1, pesoGramos: 0, hitos: [], contenido: [] }],
-        }),
-      ).toBe(true);
-    });
   });
 
   describe('fases del envío', () => {
     const envio = (parcial: Partial<Seguimiento>): Seguimiento => ({
       hitos: [],
-      bultos: [],
       ...parcial,
     });
 
@@ -156,21 +147,7 @@ describe('seguimiento del envío', () => {
       expect(estaEntregado(envio({ fase: 'ENTREGADO' }))).toBe(true);
     });
 
-    it('está entregado cuando TODOS los bultos lo están, y no si falta uno', () => {
-      const bulto = (fase: 'ENTREGADO' | 'EN_TRANSITO') => ({
-        secuencia: 1,
-        pesoGramos: 0,
-        fase,
-        hitos: [],
-        contenido: [],
-      });
-      expect(estaEntregado(envio({ bultos: [bulto('ENTREGADO'), bulto('ENTREGADO')] }))).toBe(true);
-      expect(estaEntregado(envio({ bultos: [bulto('ENTREGADO'), bulto('EN_TRANSITO')] }))).toBe(
-        false,
-      );
-    });
-
-    it('sin seguimiento, sin fase o sin bultos no está entregado', () => {
+    it('sin seguimiento o sin fase no está entregado', () => {
       expect(estaEntregado(null)).toBe(false);
       expect(estaEntregado(envio({}))).toBe(false);
       expect(estaEntregado(envio({ fase: 'EN_TRANSITO' }))).toBe(false);

@@ -186,7 +186,7 @@ export class PedidoPage {
     this.destruccion.onDestroy(() => clearInterval(this.temporizador));
   }
 
-  /** El pedido consta entregado, o todos sus bultos lo están. */
+  /** El pedido consta entregado. */
   private yaEntregado(): boolean {
     const datos = this.pedido();
     if (datos && (datos.estado === 'DELIVERED' || !!datos.entregadoEl)) {

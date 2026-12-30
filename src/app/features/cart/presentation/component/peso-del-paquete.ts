@@ -23,7 +23,9 @@ const TEXTO_DEL_EFECTO: Readonly<Record<EfectoEnElEnvio, string>> = {
 };
 
 /**
- * Cuánto pesa el paquete, cuánto cabe todavía y qué se puede añadir.
+ * Cuánto pesa el pedido, cuánto cabe todavía y qué se puede añadir.
+ *
+ * <p>Nunca dice en cuántas cajas sale: para quien compra es una sola compra (decisión del titular, 30-dic-2026).
  *
  * <p>Cada producto dice lo que pasaría DE VERDAD con el envío: el servidor lo ha comprobado con el mismo cálculo del
  * pago. Aquí no se suma ni se convierte nada.
@@ -166,10 +168,8 @@ export class PesoDelPaquete {
     if (!paquete) {
       return '';
     }
-    const texto = this.cuentaPorMas() ? 'cart.parcel.counts' : 'cart.parcel.weight';
-    return this.tCon(paquete.paquetes > 1 ? `${texto}_many` : texto, {
+    return this.tCon(this.cuentaPorMas() ? 'cart.parcel.counts' : 'cart.parcel.weight', {
       w: this.enGramos(paquete.pesoGramos),
-      n: paquete.paquetes,
     });
   });
 
@@ -178,9 +178,7 @@ export class PesoDelPaquete {
     if (!paquete) {
       return '';
     }
-    return this.tCon(paquete.paquetes > 1 ? 'cart.parcel.room_many' : 'cart.parcel.room', {
-      w: this.enGramos(paquete.gramosLibres),
-    });
+    return this.tCon('cart.parcel.room', { w: this.enGramos(paquete.gramosLibres) });
   });
 
   protected enGramos(gramos: number): string {

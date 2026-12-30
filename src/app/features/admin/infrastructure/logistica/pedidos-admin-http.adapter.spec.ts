@@ -57,6 +57,7 @@ describe('PedidosAdminHttpAdapter', () => {
       totalCentimos: undefined,
       moneda: undefined,
       realizadoEl: undefined,
+      bultos: [],
     });
   });
 

@@ -5,15 +5,14 @@ import { faTruckFast } from '@fortawesome/free-solid-svg-icons';
 import { TraduccionService } from '@core/i18n/traduccion.service';
 import { DistintivoDeTransportista } from '@ds/component/transportista/distintivo-de-transportista';
 import { Seguimiento, enlaceSeguro, tieneAlgoQueContar } from '../../domain/model/seguimiento';
-import { BultoDeEnvio } from './bulto-de-envio';
 import { FaseDelEnvio } from './fase-del-envio';
 import { PasosDeSeguimiento } from './pasos-de-seguimiento';
 
 /**
  * Seguimiento del envío: guía, entrega estimada y los pasos en orden cronológico inverso.
  *
- * <p>Cuando el pedido viaja en VARIOS paquetes —porque no cabe en uno solo dados los límites del
- * transportista— cada uno se enseña por separado con su propia guía y sus propios pasos.
+ * <p>Es UNO aunque el pedido salga en varias cajas: para quien compra es una sola compra (decisión del titular,
+ * 30-dic-2026). El servidor manda ya los pasos comunes, con la guía de la caja que va más retrasada.
  *
  * <p>Si no hay nada que contar no se pinta la sección: una tarjeta con el título y el vacío debajo
  * parece un fallo de carga.
@@ -23,7 +22,7 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
   // los márgenes verticales, así que bajo un contenedor con `space-y` se pega al de al lado.
   host: { class: 'block' },
   selector: 'nx-linea-de-tiempo-de-seguimiento',
-  imports: [FaIconComponent, DistintivoDeTransportista, BultoDeEnvio, FaseDelEnvio, PasosDeSeguimiento],
+  imports: [FaIconComponent, DistintivoDeTransportista, FaseDelEnvio, PasosDeSeguimiento],
   template: `
     @if (seguimiento(); as datos) {
       @if (hayQueContar()) {
@@ -35,7 +34,7 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
             <nx-fase-del-envio [fase]="datos.fase" />
           </div>
 
-          @if (datos.bultos.length === 0 && datos.numeroDeSeguimiento) {
+          @if (datos.numeroDeSeguimiento) {
             <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
               @if (datos.idDeTransportista) {
                 <nx-distintivo-de-transportista [idDeTransportista]="datos.idDeTransportista" />
@@ -61,47 +60,19 @@ import { PasosDeSeguimiento } from './pasos-de-seguimiento';
             </div>
           }
 
-          @if (datos.bultos.length > 0 && (datos.idDeTransportista || enlace())) {
-            <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              @if (datos.idDeTransportista) {
-                <span class="text-ink-500">
-                  {{ t('tracking.carrier') }}:
-                  <nx-distintivo-de-transportista [idDeTransportista]="datos.idDeTransportista" />
-                </span>
-              }
-              @if (enlace(); as url) {
-                <a
-                  [href]="url"
-                  target="_blank"
-                  rel="noopener"
-                  class="link link-primary inline-flex min-h-11 items-center"
-                  data-enlace-de-seguimiento
-                >
-                  {{ t('tracking.follow') }}
-                </a>
-              }
-            </div>
-          }
-
           @if (datos.impuestosAlRecibir) {
             <div class="alert alert-warning mb-3 text-sm" role="note" data-impuestos-al-recibir>
               {{ t('tracking.taxes_on_delivery') }}
             </div>
           }
 
-          @if (datos.bultos.length === 0 && datos.entregaEstimadaEl) {
+          @if (datos.entregaEstimadaEl) {
             <div class="text-xs text-ink-500 mb-3">
               {{ t('tracking.eta') }}: <strong>{{ soloFecha(datos.entregaEstimadaEl) }}</strong>
             </div>
           }
 
-          @if (datos.bultos.length > 0) {
-            <div class="space-y-5">
-              @for (bulto of datos.bultos; track bulto.secuencia) {
-                <nx-bulto-de-envio [bulto]="bulto" [total]="datos.bultos.length" />
-              }
-            </div>
-          } @else if (datos.hitos.length === 0) {
+          @if (datos.hitos.length === 0) {
             <p class="text-sm text-ink-500">{{ t('tracking.empty') }}</p>
           } @else {
             <nx-pasos-de-seguimiento [hitos]="datos.hitos" />

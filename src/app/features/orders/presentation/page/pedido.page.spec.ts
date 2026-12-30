@@ -68,7 +68,7 @@ describe('PedidoPage', () => {
     enEspanol();
     vi.resetAllMocks();
     dialogo.alerta.mockResolvedValue(true);
-    sigue.ejecuta.mockResolvedValue(exito({ hitos: [], bultos: [] }));
+    sigue.ejecuta.mockResolvedValue(exito({ hitos: [] }));
   });
 
   afterEach(() => vi.useRealTimers());
@@ -223,7 +223,7 @@ describe('PedidoPage', () => {
   it('un fallo del seguimiento no borra lo ya cargado', async () => {
     consulta.ejecuta.mockResolvedValue(exito(pedido()));
     sigue.ejecuta.mockResolvedValueOnce(
-      exito({ numeroDeSeguimiento: 'LP1', hitos: [], bultos: [] }),
+      exito({ numeroDeSeguimiento: 'LP1', hitos: [] }),
     );
 
     const vista = await monta();
@@ -261,28 +261,10 @@ describe('PedidoPage', () => {
       expect(sigue.ejecuta.mock.calls.length).toBe(antes);
     });
 
-    it('deja de preguntar cuando todos los bultos están entregados', async () => {
-      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-      consulta.ejecuta.mockResolvedValue(exito(pedido()));
-      sigue.ejecuta.mockResolvedValue(
-        exito({
-          hitos: [],
-          bultos: [{ secuencia: 1, pesoGramos: 1, fase: 'ENTREGADO', hitos: [], contenido: [] }],
-        }),
-      );
-      await monta();
-      await screen.findByText('NX-0001');
-      const antes = sigue.ejecuta.mock.calls.length;
-
-      await vi.advanceTimersByTimeAsync(MEDIO_MINUTO * 3);
-
-      expect(sigue.ejecuta.mock.calls.length).toBe(antes);
-    });
-
     it('deja de preguntar cuando la fase del pedido es ENTREGADO aunque el estado no se haya movido', async () => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
       consulta.ejecuta.mockResolvedValue(exito(pedido()));
-      sigue.ejecuta.mockResolvedValue(exito({ hitos: [], bultos: [], fase: 'ENTREGADO' }));
+      sigue.ejecuta.mockResolvedValue(exito({ hitos: [], fase: 'ENTREGADO' }));
       await monta();
       await screen.findByText('NX-0001');
       const antes = sigue.ejecuta.mock.calls.length;

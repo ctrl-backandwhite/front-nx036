@@ -66,7 +66,7 @@ test('la página del carrito dice peso, sitio y envío, y una sugerencia con tal
   await ponElIdioma(page, 'es')
   await page.goto(`${BASE}/cart`)
   await expect(bloque(page)).toBeVisible({ timeout: 60_000 })
-  await expect(bloque(page).getByRole('status')).toContainText(/Tu paquete (pesa|cuenta como) [\d.]+ g/)
+  await expect(bloque(page).getByRole('status')).toContainText(/Tu pedido (pesa|cuenta como) [\d.]+ g/)
   await expect(bloque(page)).toContainText(/(Envío gratis\.|envío [\d,.]+)/)
   await expect(bloque(page)).toContainText(/Aún caben [\d.]+ g/)
   await bloque(page).scrollIntoViewIfNeeded()

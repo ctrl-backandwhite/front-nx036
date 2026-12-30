@@ -20,7 +20,6 @@ export class SiguePedido {
     return mapea(resultado, (s) => ({
       ...s,
       hitos: pasosDelEnvio(s.hitos),
-      bultos: s.bultos.map((b) => ({ ...b, hitos: pasosDelEnvio(b.hitos) })),
     }));
   }
 }
