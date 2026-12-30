@@ -436,13 +436,14 @@ export class FichaPage implements PantallaConSalida {
       untracked(() => this.estrena(ficha));
     });
 
-    // Lo que ya hay de este producto en la cesta cuenta para el mínimo, y la cesta cambia sin salir de la
+    // Lo que ya hay de este producto en la cesta cuenta para el mínimo y para el tope de existencias, y la cesta cambia sin salir de la
     // ficha: se quita una línea en el cajón, o llega la de la cuenta un instante después.
     effect(() => {
       const ficha = this.ficha();
-      if (ficha && ficha.moq > 1) {
+      if (ficha) {
         const lleva = this.cesta.unidadesDelProducto(ficha.id);
-        untracked(() => this.seleccion.fijaLoQueYaLleva(lleva));
+        const porVariante = this.cesta.unidadesPorVariante(ficha.id);
+        untracked(() => this.seleccion.fijaLoQueYaLleva(lleva, porVariante));
       }
     });
   }
@@ -532,16 +533,15 @@ export class FichaPage implements PantallaConSalida {
       this.avisos.exito(
         this.traduccion.tCon('cart.added', { qty: String(unidades), title: titulo }),
       );
-      if (this.seleccion.conMinimo()) {
-        // Lo aceptado ya se retiró línea a línea. Si la cesta ha rechazado alguna, sigue marcada y a la vista, y
-        // NO se da por hecho: quien iba a salir o a pagar se queda para arreglarlo.
-        this.seleccion.fijaLoQueYaLleva(this.cesta.unidadesDelProducto(ficha.id));
-        if (unidades < pedidas) {
-          return false;
-        }
-      } else {
-        this.seleccion.limpiaCantidades();
+      this.apuntaLoDeLaCesta(ficha.id);
+      // Lo aceptado ya se retiró línea a línea. Si la cesta ha rechazado alguna, sigue marcada y a la vista, y
+      // NO se da por hecho: quien iba a salir o a pagar se queda para arreglarlo.
+      if (unidades < pedidas) {
+        return false;
       }
+      // La siguiente elección empieza como al abrir la ficha, también en la galería.
+      this.seleccion.restablece();
+      this.fotoActiva.set(0);
       this.anadido.set(true);
       setTimeout(() => this.anadido.set(false), CONFIRMACION_MS);
       return true;
@@ -581,7 +581,8 @@ export class FichaPage implements PantallaConSalida {
         moq: String(ficha.moq),
         n: String(this.seleccion.unidadesQueFaltan()),
       }),
-      variante: 'warning',
+      // Completa no es un problema, es una pregunta: el ámbar se queda para cuando falta algo.
+      variante: completa ? 'info' : 'warning',
       etiquetaAlternativa: this.t('product.selection.clear_leave'),
       etiquetaConfirmar: this.t(completa ? 'product.selection.add_leave' : 'product.selection.stay'),
       ...(completa ? { etiquetaCancelar: this.t('product.selection.stay') } : {}),
@@ -705,7 +706,7 @@ export class FichaPage implements PantallaConSalida {
     }
     this.abierto = ficha.id;
     this.seleccion.empieza(ficha);
-    this.seleccion.fijaLoQueYaLleva(this.cesta.unidadesDelProducto(ficha.id));
+    this.apuntaLoDeLaCesta(ficha.id);
     // Marcando variantes se empieza sin nada: proponer una cantidad elegiría por quien mira y no le dejaría salir.
     if (!this.seleccion.conMinimo()) {
       this.seleccion.fijaCantidad(this.seleccion.minimoDelSelector());
@@ -714,6 +715,13 @@ export class FichaPage implements PantallaConSalida {
     this.escribeLasEtiquetas(ficha);
     // Cada ficha estrena su pase: enseña las primeras fotos sin que nadie tenga que pulsar nada.
     this.pase.arranca(this.galeria().length, (indice) => this.fotoActiva.set(indice));
+  }
+
+  private apuntaLoDeLaCesta(idDelProducto: string): void {
+    this.seleccion.fijaLoQueYaLleva(
+      this.cesta.unidadesDelProducto(idDelProducto),
+      this.cesta.unidadesPorVariante(idDelProducto),
+    );
   }
 
   private mensajeDe(impedimento: string | null): string {
