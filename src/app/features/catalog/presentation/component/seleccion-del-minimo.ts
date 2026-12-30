@@ -21,26 +21,33 @@ import { SeleccionDeLaFicha } from '../seleccion-de-la-ficha';
   template: `
     <section
       class="rounded-lg border p-3"
-      [class]="completo() ? 'border-success' : 'border-base-300'"
+      [class]="completo() && marcadas() > 0 ? 'border-success' : 'border-base-300'"
       data-testid="seleccion-minimo"
       aria-labelledby="nx-seleccion-titulo"
     >
       <div class="flex items-baseline justify-between gap-2">
         <h3 id="nx-seleccion-titulo" class="text-[13px] font-medium">{{ t('product.selection.title') }}</h3>
         <span class="text-[13px] font-semibold" role="status" data-testid="seleccion-cuenta">
-          @if (completo()) {
+          @if (completo() && marcadas() > 0) {
             <fa-icon [icon]="iconos.hecho" class="text-success" />
           }
-          {{ tCon('product.selection.count', { n: llevadas(), moq: ficha().moq }) }}
+          @if (objetivo() > 0) {
+            {{ tCon('product.selection.count', { n: marcadas(), moq: objetivo() }) }}
+          } @else {
+            {{ t('product.qty') }} {{ marcadas() }}
+          }
         </span>
       </div>
-      <progress
-        class="progress mt-2 w-full"
-        [class]="completo() ? 'progress-success' : 'progress-primary'"
-        [value]="llevadas()"
-        [max]="ficha().moq"
-        [attr.aria-label]="t('product.selection.title')"
-      ></progress>
+      <!-- Con el mínimo ya cubierto por el carrito no hay nada que llenar: una barra a tope parecería lo marcado ahora. -->
+      @if (objetivo() > 0) {
+        <progress
+          class="progress mt-2 w-full"
+          [class]="completo() ? 'progress-success' : 'progress-primary'"
+          [value]="marcadas()"
+          [max]="objetivo()"
+          [attr.aria-label]="t('product.selection.title')"
+        ></progress>
+      }
       <p class="mt-1 text-xs opacity-70">
         @if (completo()) {
           {{ t('product.selection.done') }}
@@ -144,9 +151,11 @@ export class SeleccionDelMinimo {
   protected readonly tCon = this.traduccion.tCon;
   protected readonly iconos = { hecho: faCircleCheck, menos: faMinus, mas: faPlus, quita: faXmark };
 
-  /** Lo marcado más lo que ya está en la cesta: el mínimo se cumple sumando. */
-  protected readonly llevadas = computed(
-    () => this.seleccion.unidadesElegidas() + this.seleccion.yaEnLaCesta(),
+  /** Solo lo marcado ahora. Lo del carrito se dice aparte: sumado aquí parecía que seguía elegido. */
+  protected readonly marcadas = this.seleccion.unidadesElegidas;
+  /** Lo que hay que marcar para llegar al mínimo, descontado lo que ya está en el carrito. */
+  protected readonly objetivo = computed(() =>
+    Math.max(0, this.ficha().moq - this.seleccion.yaEnLaCesta()),
   );
   protected readonly completo = computed(() => this.seleccion.unidadesQueFaltan() === 0);
 

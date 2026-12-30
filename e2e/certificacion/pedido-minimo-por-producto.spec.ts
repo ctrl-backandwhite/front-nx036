@@ -142,6 +142,7 @@ test('incompleta no deja salir; quitándola, sí', async ({ page }) => {
   const sigueAqui = async (gesto: string, haz: () => Promise<unknown>) => {
     await haz()
     await expect(dialogo(page), gesto).toContainText('Selección sin terminar', { timeout: 15_000 })
+    await expect(dialogo(page).getByRole('button', { name: 'Añadir al carrito y salir' })).toHaveCount(0)
     if (gesto === 'volver') await captura(page, 'no-deja-salir')
     await dialogo(page).getByRole('button', { name: 'Seguir eligiendo' }).click()
     await expect(dialogo(page)).toHaveCount(0)
@@ -186,17 +187,51 @@ test('deseleccionar todo y salir, y añadir y salir', async ({ page }) => {
   await expect.poll(() => unidadesEnLaCesta(page)).toEqual([minimo])
 })
 
-test('con parte ya en el carrito solo se pide lo que falta, y deseleccionar todo vacía', async ({ page }) => {
+test('con el mínimo ya en el carrito se empieza de cero: ni suma lo de antes ni deja nada marcado', async ({ page }) => {
   await abre(page, COLORES)
   const minimo = await minimoDe(page)
+  await muestras(page).nth(1).click()
   await page.getByTestId('seleccion-completa').click()
   await anadir(page).click()
   await expect(bloque(page)).toContainText(`Ya tienes en el carrito: ${minimo}`, { timeout: 20_000 })
-  await expect(cuenta(page)).toContainText(`${minimo} de ${minimo}`)
+  // Como al abrir: ni unidades, ni el color elegido, ni barra que parezca de lo marcado ahora.
+  await expect(lineas(page)).toHaveCount(0)
+  await expect(muestras(page).nth(1)).toHaveAttribute('aria-pressed', 'false')
+  await expect(cuenta(page)).toHaveText(/^\s*Cant\.\s+0\s*$/)
+  await expect(bloque(page).locator('progress')).toHaveCount(0)
+  await bloque(page).scrollIntoViewIfNeeded()
+  await captura(page, 'tras-anadir')
+  await page.getByRole('button', { name: 'Atrás', exact: true }).first().click()
+  await expect(page).toHaveURL(/\/catalog(\?.*)?$/, { timeout: 15_000 })
+
+  // Una suelta de otra variante: línea nueva. Otra igual: se suma a la suya.
+  await abre(page, COLORES)
+  await muestras(page).nth(0).click()
+  await masCantidad(page).click()
+  await expect(cuenta(page)).toHaveText(/^\s*Cant\.\s+1\s*$/)
+  await anadir(page).click()
+  await expect.poll(async () => (await unidadesEnLaCesta(page)).sort()).toEqual([1, minimo].sort())
+  await expect(lineas(page)).toHaveCount(0)
+  await muestras(page).nth(0).click()
+  await masCantidad(page).click()
+  await anadir(page).click()
+  await expect.poll(async () => (await unidadesEnLaCesta(page)).sort()).toEqual([2, minimo].sort())
+
   await masCantidad(page).click()
   await expect(lineas(page)).toHaveCount(1)
   await page.getByTestId('seleccion-vacia').click()
   await expect(lineas(page)).toHaveCount(0)
+})
+
+test('sin pedido mínimo, tras añadir tampoco queda nada elegido', async ({ page }) => {
+  await abre(page, UNO)
+  await masTalla(page).first().click()
+  await anadir(page).click()
+  await expect.poll(() => unidadesEnLaCesta(page), { timeout: 20_000 }).toEqual([1])
+  await expect(page.locator('nx-tabla-tallas input').first()).toHaveValue('0')
+  await anadir(page).click()
+  await expect(page.getByText('Selecciona al menos una talla').first()).toBeVisible()
+  expect(await unidadesEnLaCesta(page)).toEqual([1])
 })
 
 test('la tarjeta del catálogo abre la ficha en vez de añadir', async ({ page }) => {

@@ -63,6 +63,7 @@ async function monta(
     edicion?: Record<string, unknown>;
     /** Unidades de este producto que ya hay en la cesta (sumando variantes). */
     yaEnLaCesta?: number;
+    enLaCestaPorVariante?: Record<string, number>;
   } = {},
 ) {
   // Espía la LECTURA de la ficha: es lo que permite afirmar que un gesto no ha recargado la página.
@@ -100,6 +101,7 @@ async function monta(
         useValue: {
           unidades: () => 0,
           unidadesDelProducto: () => opciones.yaEnLaCesta ?? 0,
+          unidadesPorVariante: () => opciones.enLaCestaPorVariante ?? {},
           anade,
           abreElCajon: vi.fn(),
         },
@@ -247,6 +249,7 @@ describe('FichaPage', () => {
         ['n', 1],
       ]);
       await waitFor(() => expect(seleccion.estado()).toBe('vacia'));
+      expect(seleccion.color()).toBe('Dorado');
       expect(await pantalla.puedeSalir()).toBe(true);
     });
 
@@ -255,6 +258,46 @@ describe('FichaPage', () => {
       marca(seleccion, 'Negro', 1);
       await anadir(vista);
       await waitFor(() => expect(anade).toHaveBeenCalledTimes(1));
+    });
+
+    const textoDelBloque = (vista: { container: Element }) =>
+      vista.container.querySelector('[data-testid="seleccion-minimo"]')!.textContent!.replace(/\s+/g, ' ');
+
+    it('el contador dice solo lo marcado, sobre lo que falta', async () => {
+      const { vista, seleccion } = await conSesion({ yaEnLaCesta: 1 });
+      expect(textoDelBloque(vista)).toContain('0 of 1 units');
+      marca(seleccion, 'Negro', 1);
+      vista.fixture.detectChanges();
+      expect(textoDelBloque(vista)).toContain('1 of 1 units');
+      expect(vista.container.querySelector('nx-seleccion-del-minimo progress')).not.toBeNull();
+    });
+
+    it('con el mínimo ya en la cesta no suma lo de la cesta y deja añadir una suelta', async () => {
+      const { vista, seleccion, anade } = await conSesion({ yaEnLaCesta: 2 });
+      expect(textoDelBloque(vista)).toContain('Already in your cart: 2');
+      expect(vista.container.querySelector('nx-seleccion-del-minimo progress')).toBeNull();
+      marca(seleccion, 'Negro', 1);
+      vista.fixture.detectChanges();
+      expect(textoDelBloque(vista)).not.toContain('3 of 2');
+      expect(vista.container.querySelector('[data-testid="seleccion-cuenta"]')!.textContent).toMatch(/Qty\s+1/);
+      await anadir(vista);
+      await waitFor(() => expect(anade).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(seleccion.color()).toBe('Dorado'));
+    });
+
+    it('sin pedido mínimo, tras añadir tampoco queda nada elegido', async () => {
+      const { vista, seleccion, anade } = await conSesion({ laFicha: { ...RELOJ(), moq: 1 } });
+      marca(seleccion, 'Negro', 3);
+      await anadir(vista);
+      await waitFor(() => expect(anade).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(seleccion.color()).toBe('Dorado'));
+      expect(seleccion.cantidad()).toBe(1);
+    });
+
+    it('no deja marcar más de lo que queda contando la cesta', async () => {
+      const { seleccion } = await conSesion({ yaEnLaCesta: 8, enLaCestaPorVariante: { d: 8 } });
+      marca(seleccion, 'Dorado', 5);
+      expect(seleccion.unidadesElegidas()).toBe(1);
     });
 
     it('si la cesta rechaza una línea, sigue marcada y no se da por hecho', async () => {
@@ -405,7 +448,7 @@ describe('FichaPage', () => {
         { provide: CESTA_PORT, useValue: { productosQueLleva: async () => exito([]) } },
         {
           provide: ANADIR_AL_CARRITO_PORT,
-          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
+          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, unidadesPorVariante: () => ({}), anade: vi.fn(), abreElCajon: vi.fn() },
         },
         { provide: FAVORITOS_PORT, useValue: { identificadores: async () => exito([]) } },
         { provide: MODERACION_DE_RESENAS_PORT, useValue: {} },
@@ -500,7 +543,7 @@ describe('FichaPage', () => {
         },
         {
           provide: ANADIR_AL_CARRITO_PORT,
-          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
+          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, unidadesPorVariante: () => ({}), anade: vi.fn(), abreElCajon: vi.fn() },
         },
         {
           provide: FAVORITOS_PORT,
@@ -779,7 +822,7 @@ describe('FichaPage', () => {
         },
         {
           provide: ANADIR_AL_CARRITO_PORT,
-          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, anade: vi.fn(), abreElCajon: vi.fn() },
+          useValue: { unidades: () => 0, unidadesDelProducto: () => 0, unidadesPorVariante: () => ({}), anade: vi.fn(), abreElCajon: vi.fn() },
         },
         { provide: FAVORITOS_PORT, useValue: { identificadores: async () => exito([]) } },
         { provide: MODERACION_DE_RESENAS_PORT, useValue: {} },

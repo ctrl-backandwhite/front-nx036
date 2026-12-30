@@ -54,6 +54,9 @@ export interface AnadirAlCarritoPort {
    */
   unidadesDelProducto(productId: string): number;
 
+  /** Las mismas unidades, variante a variante: la ficha no deja pedir más de lo que queda contando la cesta. */
+  unidadesPorVariante(productId: string): Readonly<Record<string, number>>;
+
   anade(producto: ProductoAnadible): Promise<ResultadoAlAnadir>;
 
   /** Abre el cajón lateral. Se usa tras añadir, para confirmar lo que acaba de pasar. */

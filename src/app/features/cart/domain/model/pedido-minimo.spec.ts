@@ -6,6 +6,7 @@ import {
   puedeBajarUnaUnidad,
   puedeSacarLaLinea,
   unidadesDelProducto,
+  unidadesPorVariante,
 } from './pedido-minimo';
 
 function linea(parcial: Partial<LineaDeCarrito> = {}): LineaDeCarrito {
@@ -33,6 +34,7 @@ describe('pedido mínimo', () => {
     ];
 
     expect(unidadesDelProducto(cesta, 'p1')).toBe(5);
+    expect(Object.values(unidadesPorVariante(cesta, 'p1')).reduce((a, b) => a + b, 0)).toBe(5);
   });
 
   it('un mínimo ausente o a cero vale uno', () => {

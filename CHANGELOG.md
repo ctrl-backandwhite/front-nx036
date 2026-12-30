@@ -4,12 +4,22 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
-## [0.1.0-alpha.25] — 2026-12-29
+## [0.1.0-alpha.27] — 2026-12-30
 
 - **Los pedidos de más de 150 € a la UE se pueden pagar:** el resumen dice en cuántos paquetes viajan. Si un artículo él solo no cabe en
   ningún paquete, se dice que hay que quitarlo, en vez de pedir que se reduzca el pedido.
 - La explicación del arancel cuenta que cada paquete paga el suyo.
 - El arancel cubierto por el «descuento por tu compra» se ve a 0,00 €. Necesita el servidor 0.1.0-alpha.35.
+
+## [0.1.0-alpha.26] — 2026-12-30
+
+- **Tras añadir al carrito, la ficha vuelve a empezar como al abrirla**, tenga o no pedido mínimo: sin tallas, sin unidades y con la
+  primera foto y el primer color. Si el carrito rechaza una línea, esa sigue marcada.
+- **«Tu selección» cuenta solo lo que se está marcando ahora.** Antes sumaba lo del carrito y decía «3 de 2». Lo que ya hay en el carrito
+  sigue valiendo para el mínimo y se dice aparte.
+- El tope de existencias descuenta lo que ya está en el carrito.
+- La ventana que pregunta al salir ordena sus botones en columna, de la acción principal a la menos usada, y deja el ámbar para cuando
+  de verdad falta algo.
 
 ## [0.1.0-alpha.24] — 2026-12-29
 
