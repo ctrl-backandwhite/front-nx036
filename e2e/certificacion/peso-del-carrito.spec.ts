@@ -121,8 +121,8 @@ test('el carrito lateral lo enseña también', async ({ page }) => {
 })
 
 for (const [idioma, pais, texto] of [
-  ['de', 'DE', /Dein Paket (wiegt|zählt beim Versand als) [\d.]+ g/],
-  ['zh', 'CN', /您的包裹(重|按) [\d,]+ g/],
+  ['de', 'DE', /Deine Bestellung (wiegt|zählt beim Versand als) [\d.]+ g/],
+  ['zh', 'CN', /您的订单(重|按) [\d,]+ g/],
 ] as const) {
   test(`en ${idioma} sale en su idioma y en tema oscuro se lee`, async ({ page }) => {
     await ponElIdioma(page, idioma)

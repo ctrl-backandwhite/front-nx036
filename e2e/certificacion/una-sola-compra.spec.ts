@@ -54,7 +54,7 @@ test.describe('una sola compra', () => {
                 {
                   status: 'SHIPPED',
                   phase: 'EN_TRANSITO',
-                  description: 'En camino',
+                  description: 'En tránsito',
                   occurredAt: '2026-12-20T08:00:00Z',
                 },
                 {
@@ -133,6 +133,11 @@ test.describe('una sola compra', () => {
     const envios = elegido!.shipments!;
     await page.goto(`${BASE}/admin/orders`, { waitUntil: 'load' });
     if (real) {
+      // En el móvil los filtros arrancan plegados.
+      const buscador = page.getByPlaceholder(/número de orden/i);
+      const filtros = page.getByRole('button', { name: /^filtros/i });
+      await expect(filtros).toBeVisible({ timeout: 60_000 });
+      if (!(await buscador.isVisible())) await filtros.click();
       await page.getByPlaceholder(/número de orden/i).fill(`${real.orderNumber}-2`);
     }
     const filas = page.getByTestId('fila-de-pedido').filter({ hasText: elegido!.orderNumber });
