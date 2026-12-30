@@ -52,6 +52,8 @@ interface CotizacionDto {
   customsThresholdExceeded?: boolean;
   customsBlocked?: boolean;
   customsLimit?: string;
+  customsBlockedByItem?: boolean;
+  parcelCount?: number;
   taxMode?: string;
   etaMinDays?: number;
   etaMaxDays?: number;
@@ -136,6 +138,8 @@ export class EnvioHttpAdapter implements EnvioPort {
       umbralDeAduanaSuperado: dto.customsThresholdExceeded,
       aduanaBloqueada: dto.customsBlocked,
       limiteDeAduana: dto.customsLimit,
+      bloqueadoPorUnArticulo: dto.customsBlockedByItem,
+      paquetes: dto.parcelCount,
       impuestosAlRecibir: dto.taxMode === 'DDU',
       diasMinimos: dto.etaMinDays,
       diasMaximos: dto.etaMaxDays,

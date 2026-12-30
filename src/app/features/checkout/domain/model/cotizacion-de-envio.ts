@@ -90,10 +90,14 @@ export interface CotizacionDeEnvio {
   readonly descuentoPorLaCompraFormateado?: string;
   /** El valor de los bienes supera el umbral de importación: el envío pasa por despacho formal. */
   readonly umbralDeAduanaSuperado?: boolean;
-  /** Ese destino no admite pedidos por encima de su umbral: hay que dividir la cesta. */
+  /** Ese destino no admite pedidos por encima de su umbral: no se puede pagar. */
   readonly aduanaBloqueada?: boolean;
   /** El umbral en la divisa legal del país («150 EUR»); vacío si no aplica. */
   readonly limiteDeAduana?: string;
+  /** Se bloquea por UN artículo que él solo llega al límite de un paquete: reducir el resto no lo arregla. */
+  readonly bloqueadoPorUnArticulo?: boolean;
+  /** En cuántos paquetes viaja. Con más de uno se dice: cada uno lleva su envío y su arancel. */
+  readonly paquetes?: number;
   /**
    * Los impuestos del destino NO van en este total: los paga quien recibe, si su aduana se los reclama.
    *

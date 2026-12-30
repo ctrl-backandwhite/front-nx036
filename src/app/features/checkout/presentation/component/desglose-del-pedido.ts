@@ -66,6 +66,11 @@ import { rotuloDelCanal } from './rotulo-del-canal';
               />
               {{ rotuloDelEnvio() }} · {{ plazo() }} {{ t('checkout.ship_days') }}
             </span>
+            @if (paquetes() > 1) {
+              <span class="block text-xs opacity-70" data-testid="desglose-paquetes">{{
+                tCon('checkout.ships_in_parcels', { n: paquetes() })
+              }}</span>
+            }
           }
         </span>
         <nx-guia-puntos />
@@ -155,6 +160,7 @@ export class DesgloseDelPedido {
 
   private readonly traduccion = inject(TraduccionService);
   protected readonly t = this.traduccion.t;
+  protected readonly tCon = this.traduccion.tCon;
 
   protected iva(): Iva | undefined {
     return this.cubierto() ? this.cotizacion()?.iva : undefined;
@@ -177,6 +183,10 @@ export class DesgloseDelPedido {
 
   protected hayArancel(): boolean {
     return this.cubierto() && (this.cotizacion()?.recargoDeAduanaCentimos ?? 0) > 0;
+  }
+
+  protected paquetes(): number {
+    return this.cotizacion()?.paquetes ?? 0;
   }
 
   /** La línea de la opción cotizada; «Envío estándar» si el servidor no la dijo. */
