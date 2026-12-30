@@ -100,6 +100,11 @@ function claveDeMotivo(motivo: MotivoDelCanal): string {
           <div class="text-[11px] uppercase tracking-wider text-ink-600">
             {{ t('admin.orders.channel.parcels') }}
           </div>
+          @if (pedido().motivoDeParticion; as motivo) {
+            <p class="text-[12px] text-ink-600" data-testid="canal-motivo-de-division">
+              {{ t('admin.joint.split') }} {{ t('admin.joint.split_' + motivo.toLowerCase()) }}
+            </p>
+          }
           @if (otroCanal()) {
             <div role="alert" class="text-[12px] text-error" data-testid="canal-bulto-distinto">
               {{ t('admin.orders.channel.mismatch') }}
@@ -110,6 +115,7 @@ function claveDeMotivo(motivo: MotivoDelCanal): string {
               <thead class="bg-ink-50 text-ink-500 text-left text-[12px]">
                 <tr>
                   <th class="px-3 py-2 font-medium">{{ t('admin.orders.channel.col.number') }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t('admin.orders.channel.col.content') }}</th>
                   <th class="px-3 py-2 font-medium">{{ t('admin.orders.detail.carrier') }}</th>
                   <th class="px-3 py-2 font-medium">{{ t('admin.orders.channel.col.issued') }}</th>
                   <th class="px-3 py-2 font-medium">{{ t('admin.orders.detail.tracking') }}</th>
@@ -122,12 +128,25 @@ function claveDeMotivo(motivo: MotivoDelCanal): string {
                 @for (bulto of pedido().bultos; track bulto.numero) {
                   <tr class="border-t border-ink-100">
                     <td class="px-3 py-2">{{ bulto.numero }}</td>
+                    <td class="px-3 py-2 min-w-48 text-[12px]" data-testid="canal-contenido">
+                      @for (articulo of bulto.contenido; track $index) {
+                        <div>
+                          {{ articulo.titulo }}{{ articulo.variante ? ' · ' + articulo.variante : '' }} ×{{
+                            articulo.cantidad
+                          }}
+                        </div>
+                      } @empty {
+                        —
+                      }
+                    </td>
                     <td class="px-3 py-2">{{ transportista(bulto.transportista) || '—' }}</td>
                     <td class="px-3 py-2 font-mono">{{ bulto.canalEmitido || '—' }}</td>
                     <td class="px-3 py-2 font-mono text-[11px]">
                       {{ bulto.numeroDeSeguimiento || bulto.numeroDeGuia || '—' }}
                     </td>
-                    <td class="px-3 py-2">{{ bulto.estado || '—' }}</td>
+                    <td class="px-3 py-2">
+                      {{ bulto.previsto ? t('admin.orders.shipment.planned') : bulto.estado || '—' }}
+                    </td>
                     <td class="px-3 py-2 text-right">
                       {{ bulto.pesoEnGramos ? bulto.pesoEnGramos + ' g' : '—' }}
                     </td>

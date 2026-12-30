@@ -29,7 +29,6 @@ function datos(paquete: Partial<Paquete> = {}, ...caben: Partial<ProductoQueCabe
   return exito({
     paquete: {
       pesoGramos: 70,
-      paquetes: 1,
       gramosLibres: 1930,
       capacidadGramos: 2000,
       envioGratis: false,
@@ -100,7 +99,7 @@ describe('PesoDelPaquete', () => {
   it('con el envío cubierto lo dice, con el peso y el sitio que queda', async () => {
     await monta(async () => datos({ envioGratis: true, envio: '0,00 €' }));
 
-    expect(screen.getByRole('status').textContent).toMatch(/Envío gratis\.\s*Tu paquete pesa 70 g/);
+    expect(screen.getByRole('status').textContent).toMatch(/Envío gratis\.\s*Tu pedido pesa 70 g/);
     expect(screen.getByText('Aún caben 1.930 g')).toBeTruthy();
     expect(screen.queryByText(/sin pagar más envío/)).toBeNull();
   });
@@ -108,7 +107,7 @@ describe('PesoDelPaquete', () => {
   it('si paga el envío, dice cuánto', async () => {
     await monta(async () => datos());
 
-    expect(screen.getByRole('status').textContent).toMatch(/Tu paquete pesa 70 g\s*·\s*envío 3,31 €/);
+    expect(screen.getByRole('status').textContent).toMatch(/Tu pedido pesa 70 g\s*·\s*envío 3,31 €/);
     expect(screen.queryByText('Envío gratis.')).toBeNull();
   });
 
@@ -118,24 +117,24 @@ describe('PesoDelPaquete', () => {
     expect(screen.getByText('Añade hasta 30 g sin pagar más envío')).toBeTruthy();
   });
 
-  it('con varios paquetes dice cuántos y que el sitio está en uno', async () => {
-    await monta(async () => datos({ pesoGramos: 3000, paquetes: 2, gramosLibres: 1000 }));
+  it('un pedido que sale en varias cajas se cuenta como uno: su peso y lo que cabe, sin decir cuántas', async () => {
+    await monta(async () => datos({ pesoGramos: 3000, gramosLibres: 1000 }));
 
-    expect(screen.getByRole('status').textContent).toContain('Tu pedido pesa 3.000 g y sale en 2 paquetes');
-    expect(screen.getByText('En uno de ellos aún caben 1.000 g')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Tu pedido pesa 3.000 g');
+    expect(screen.getByTestId('peso-del-paquete').textContent).not.toMatch(/paquetes|en uno de ellos/i);
   });
 
   it('si el transporte cuenta más de lo que pesan los productos, lo dice y explica por qué', async () => {
     await monta(async () => datos({ pesoGramos: 800, gramosLibres: 800 }), { gramosDeLosProductos: 310 });
 
-    expect(screen.getByRole('status').textContent).toContain('Tu paquete cuenta como 800 g para el envío');
+    expect(screen.getByRole('status').textContent).toContain('Tu pedido cuenta como 800 g para el envío');
     expect(screen.getByText(/por el peso o por el volumen/)).toBeTruthy();
   });
 
   it('si cuenta lo que pesan los productos, no hay nada que explicar', async () => {
     await monta(async () => datos(), { gramosDeLosProductos: 70 });
 
-    expect(screen.getByRole('status').textContent).toContain('Tu paquete pesa 70 g');
+    expect(screen.getByRole('status').textContent).toContain('Tu pedido pesa 70 g');
     expect(screen.queryByText(/por el volumen/)).toBeNull();
   });
 
@@ -172,7 +171,7 @@ describe('PesoDelPaquete', () => {
     await monta(async () => datos());
 
     expect(screen.getByTestId('peso-del-paquete')).toBeTruthy();
-    expect(screen.queryByText('Cabe en tu paquete')).toBeNull();
+    expect(screen.queryByText('Cabe en tu pedido')).toBeNull();
   });
 
   it.each([

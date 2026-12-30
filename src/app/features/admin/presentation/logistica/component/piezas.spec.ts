@@ -1,5 +1,5 @@
 import { provideRouter } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Seleccion } from '../../../application/logistica/state/seleccion';
 import { COOKIE_IDIOMA } from '@core/preferences/preferencias';
@@ -149,6 +149,66 @@ describe('TablaDePedidos', () => {
     ]);
 
     expect(screen.queryByTestId('insignia-canal')).toBeNull();
+  });
+
+  describe('un pedido que sale en varios envíos', () => {
+    const DIVIDIDO = pedido({
+      numero: 'NX-9',
+      emailCliente: 'a@b.c',
+      totalFormateado: '61,20 €',
+      bultos: [
+        {
+          numero: 1,
+          previsto: true,
+          canalEmitido: 'THPHR',
+          pesoEnGramos: 700,
+          contenido: [{ titulo: 'Bolso', variante: 'Rojo', cantidad: 2 }],
+        },
+        {
+          numero: 2,
+          estado: 'FORWARDED',
+          canalEmitido: 'THZXR',
+          numeroDeSeguimiento: 'YT2',
+          pesoEnGramos: 300,
+          contenido: [{ titulo: 'Reloj', cantidad: 5 }],
+        },
+      ],
+    });
+
+    it('ocupa una fila por envío, con su número, contenido, peso, línea, guía y estado', async () => {
+      await monta([DIVIDIDO]);
+
+      const filas = screen.getAllByTestId('fila-de-pedido');
+      expect(filas).toHaveLength(2);
+      expect(filas[0]).toHaveTextContent('NX-9-1');
+      expect(filas[0]).toHaveTextContent('×2 Bolso · Rojo');
+      expect(filas[0]).toHaveTextContent('700 g · THPHR');
+      expect(filas[0]).toHaveTextContent('Previsto');
+      expect(filas[1]).toHaveTextContent('NX-9-2');
+      expect(filas[1]).toHaveTextContent('×5 Reloj');
+      expect(filas[1]).toHaveTextContent('300 g · THZXR · YT2');
+    });
+
+    it('el total, la casilla y las acciones van una sola vez y valen para la compra entera', async () => {
+      const { pide } = await monta([DIVIDIDO]);
+      const [primera, segunda] = screen.getAllByTestId('fila-de-pedido');
+
+      expect(primera).toHaveTextContent('61,20 €');
+      expect(segunda).not.toHaveTextContent('61,20 €');
+      expect(segunda).toHaveTextContent('misma compra');
+      expect(within(segunda).queryByRole('checkbox')).toBeNull();
+      expect(within(segunda).queryByRole('button')).toBeNull();
+
+      within(primera).getAllByRole('button')[0].click();
+      expect(pide).toHaveBeenCalledWith({ pedido: DIVIDIDO, accion: 'forward' });
+    });
+
+    it('con un solo envío sigue en una fila con su número de siempre', async () => {
+      await monta([pedido({ numero: 'NX-9', bultos: [DIVIDIDO.bultos![0]] })]);
+
+      expect(screen.getAllByTestId('fila-de-pedido')).toHaveLength(1);
+      expect(screen.getByText('NX-9')).toBeInTheDocument();
+    });
   });
 
   it('el número enlaza a la ficha del pedido', async () => {

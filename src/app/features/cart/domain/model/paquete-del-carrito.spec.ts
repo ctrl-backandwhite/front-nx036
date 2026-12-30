@@ -3,7 +3,6 @@ import { Paquete, escribeGramos, porcentajeOcupado } from './paquete-del-carrito
 function paquete(parcial: Partial<Paquete>): Paquete {
   return {
     pesoGramos: 70,
-    paquetes: 1,
     gramosLibres: 1930,
     capacidadGramos: 2000,
     envioGratis: true,

@@ -6,8 +6,8 @@ import {
   EnviosConjuntos,
   EstadoDeConjunto,
   GrupoDeEnvio,
-  MotivoDeParticion,
 } from '../../domain/logistica/model/envio-conjunto';
+import { MotivoDeParticion } from '../../domain/logistica/model/pedido';
 import { EnvioConjuntoPort } from '../../domain/logistica/port/envio-conjunto.port';
 
 const RUTA = '/admin/purchases/joint-shipments';

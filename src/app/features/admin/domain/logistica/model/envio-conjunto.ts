@@ -1,3 +1,5 @@
+import type { MotivoDeParticion } from './pedido';
+
 /**
  * Los paquetes compartidos: pedidos del mismo comprador y dirección que caben en una sola guía.
  *
@@ -6,9 +8,6 @@
 
 /** Propuesto, juntado y esperando la guía, o con la guía común ya emitida. */
 export type EstadoDeConjunto = 'PROPOSED' | 'JOINED' | 'ISSUED';
-
-/** Por qué un pedido saldrá en más de un paquete. */
-export type MotivoDeParticion = 'BUYER_CHOICE' | 'WEIGHT' | 'VALUE' | 'UNITS';
 
 export interface PedidoDelConjunto {
   readonly pedidoId: string;

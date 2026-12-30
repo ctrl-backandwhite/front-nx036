@@ -5,7 +5,6 @@ import { PaqueteDelCarritoHttpAdapter } from './paquete-del-carrito-http.adapter
 
 const PAQUETE = {
   weightGrams: 70,
-  parcels: 1,
   freeGrams: 1930,
   capacityGrams: 2000,
   freeShipping: false,
@@ -45,7 +44,7 @@ describe('PaqueteDelCarritoHttpAdapter', () => {
 
     const resultado = await respuesta;
     expect(resultado.ok && resultado.valor?.paquete).toEqual({
-      pesoGramos: 70, paquetes: 1, gramosLibres: 1930, capacidadGramos: 2000, envioGratis: false,
+      pesoGramos: 70, gramosLibres: 1930, capacidadGramos: 2000, envioGratis: false,
       envio: '3,31 €', gramosSinPagarMas: null,
     });
     expect(resultado.ok && resultado.valor?.caben, 'sin efecto comprobado no se promete nada').toEqual([

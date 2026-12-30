@@ -280,13 +280,8 @@ describe('DesgloseDelPedido', () => {
     expect(screen.getByTestId('desglose-total')).toHaveTextContent('140,00 €');
   });
 
-  it('dice en cuántos paquetes viaja solo si son varios', async () => {
-    const { rerender } = await monta({ cotizacion: cotizacion({ paquetes: 3 }) });
-    expect(screen.getByTestId('desglose-paquetes')).toHaveTextContent('3 paquetes');
-
-    await rerender({
-      inputs: { cotizacion: cotizacion({ paquetes: 1 }), subtotal: '100,00 €', hayPais: true },
-    });
-    expect(screen.queryByTestId('desglose-paquetes')).toBeNull();
+  it('nunca dice en cuántos paquetes viaja, aunque un servidor antiguo lo mande', async () => {
+    await monta({ cotizacion: { ...cotizacion(), paquetes: 3 } as never });
+    expect(document.body.textContent).not.toMatch(/paquetes/i);
   });
 });

@@ -69,23 +69,12 @@ describe('casos de uso de pedidos', () => {
     expect(pedidos.consulta).toHaveBeenCalledWith('o1', 'pt');
   });
 
-  it('SiguePedido limpia los avisos repetidos del pedido y de cada bulto', async () => {
+  it('SiguePedido limpia los avisos repetidos del pedido', async () => {
     seguimiento.consulta.mockResolvedValue(
       exito({
         hitos: [
           { estado: 'SHIPPED', descripcion: 'Recogido' },
           { estado: 'SHIPPED', descripcion: 'Paquete recogido' },
-        ],
-        bultos: [
-          {
-            secuencia: 1,
-            pesoGramos: 100,
-            contenido: [],
-            hitos: [
-              { estado: 'SHIPPED', descripcion: 'En tránsito' },
-              { estado: 'SHIPPED', descripcion: 'En tránsito' },
-            ],
-          },
         ],
       }),
     );
@@ -94,7 +83,6 @@ describe('casos de uso de pedidos', () => {
     expect(resultado.ok).toBe(true);
     if (resultado.ok) {
       expect(resultado.valor.hitos).toHaveLength(1);
-      expect(resultado.valor.bultos[0].hitos).toHaveLength(1);
     }
   });
 

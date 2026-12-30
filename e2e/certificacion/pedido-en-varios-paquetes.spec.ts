@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { BASE, aceptaCookies, consienteCookies, entra, ponElIdioma } from './sesion-certificada'
 
 /**
- * Certificación: un pedido de más de 150 € a la UE se paga dividido en paquetes (servidor 0.1.0-alpha.35, web
- * 0.1.0-alpha.27) y el «Descuento por tu compra» paga primero el arancel.
+ * Certificación: un pedido de más de 150 € a la UE se paga dividido en paquetes (servidor 0.1.0-alpha.35), sin que el
+ * comprador vea la división (web 0.1.0-alpha.28), y el «Descuento por tu compra» paga primero el arancel.
  *
  * <p><b>No escribe en la cesta ni crea pedidos</b>: la lectura de `/me/cart` se contesta con la línea de la prueba y sus
  * escrituras se rechazan. La cotización sí es la de verdad.
@@ -83,17 +83,16 @@ test.describe('pedido en varios paquetes', () => {
           expect(subtotal - descuento + envio + arancel).toBe(total)
           expect(descuento > 0 && arancel > 0, 'descuento y arancel no se cobran a la vez').toBe(false)
 
-          const paquetes = page.getByTestId('desglose-paquetes')
-          if (subtotal > 40_000) {
-            await expect(paquetes).toContainText(/Viaja en \d+ paquetes/)
+          // Aunque salga en varios envíos, para quien compra es una sola compra (30-dic-2026).
+          expect(await page.locator('nx-desglose-del-pedido').first().innerText()).not.toMatch(/paquetes|\d+ envíos/i)
+          if (cantidad === 30) {
             await expect(page.getByTestId('confirmar-y-pagar').first()).toBeVisible()
-          } else {
-            await expect(paquetes).toHaveCount(0)
           }
         })
       }
 
       test('un artículo que no cabe en ningún paquete se explica y no se deja pagar', async ({ page }) => {
+        test.skip(!CARO, 'este catálogo no tiene ningún artículo que pase del límite')
         await pagoCon(page, CARO, CARO_VARIANTE, 1)
         await expect(page.getByText('Uno de tus artículos, él solo, llega al límite').first()).toBeVisible({
           timeout: 60_000,

@@ -3,6 +3,7 @@ import {
   DireccionDeEnvio,
   FichaDePedido,
   LineaDePedido,
+  MotivoDeParticion,
   MotivoDelCanal,
   OrigenDePedido,
   TipoDeLineaDeCanal,
@@ -33,6 +34,7 @@ export interface PedidoDto {
   shippingChannelCode?: string;
   canalAdmisible?: boolean;
   canalMotivo?: string;
+  shipments?: BultoDto[] | null;
 }
 
 interface BultoDto {
@@ -45,6 +47,8 @@ interface BultoDto {
   weightGrams?: number;
   declaredValueCents?: number;
   coincideConElCanal?: boolean;
+  planned?: boolean;
+  items?: { title?: string; variantName?: string | null; quantity?: number }[] | null;
 }
 
 interface DireccionDto {
@@ -84,7 +88,7 @@ export interface FichaDePedidoDto extends PedidoDto {
   shippingChannelName?: string;
   shippingLineType?: string;
   canalDetalle?: string;
-  shipments?: BultoDto[];
+  splitReason?: MotivoDeParticion | null;
   shippingAddress?: DireccionDto;
   subtotalCents?: number;
   subtotalFormatted?: string;
@@ -114,6 +118,7 @@ export function aPedido(dto: PedidoDto): Pedido {
     canalDeEnvio: dto.shippingChannelCode,
     canalAdmisible: dto.canalAdmisible,
     motivoDelCanal: aMotivo(dto.canalMotivo),
+    bultos: (dto.shipments ?? []).map(aBulto),
   };
 }
 
@@ -147,7 +152,14 @@ function aBulto(dto: BultoDto): BultoDePedido {
     numeroDeGuia: dto.waybillNumber,
     estado: dto.status,
     pesoEnGramos: dto.weightGrams,
-    coincideConElCanal: dto.coincideConElCanal,
+    // De un envío previsto no hay canal emitido con el que comparar.
+    coincideConElCanal: dto.planned ? undefined : dto.coincideConElCanal,
+    previsto: dto.planned === true,
+    contenido: (dto.items ?? []).map((i) => ({
+      titulo: i.title ?? '',
+      variante: i.variantName ?? undefined,
+      cantidad: i.quantity ?? 0,
+    })),
   };
 }
 
@@ -204,6 +216,7 @@ export function aFicha(dto: FichaDePedidoDto): FichaDePedido {
       : undefined,
     detalleDelCanal: dto.canalDetalle,
     bultos: (dto.shipments ?? []).map(aBulto),
+    motivoDeParticion: dto.splitReason ?? undefined,
     direccionDeEnvio: dto.shippingAddress ? aDireccion(dto.shippingAddress) : undefined,
     subtotalFormateado: importeLegible(dto.subtotalFormatted, dto.subtotalCents, moneda),
     // Envío e impuestos quedan SIN VALOR mientras no se hayan cotizado: un «0,00 €» de envío se lee

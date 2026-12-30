@@ -8,7 +8,6 @@ import { PaqueteDelCarritoPort } from '../domain/port/paquete-del-carrito.port';
 
 interface PaqueteDto {
   weightGrams: number;
-  parcels: number;
   freeGrams: number;
   capacityGrams: number;
   freeShipping: boolean;
@@ -59,7 +58,6 @@ export class PaqueteDelCarritoHttpAdapter implements PaqueteDelCarritoPort {
       return {
         paquete: {
           pesoGramos: p.weightGrams,
-          paquetes: p.parcels,
           gramosLibres: p.freeGrams,
           capacidadGramos: p.capacityGrams,
           envioGratis: p.freeShipping,

@@ -65,47 +65,17 @@ export interface HitoDeSeguimiento {
   readonly ocurridoEl?: string;
 }
 
-/** Qué va dentro de un bulto. Vacío en envíos anteriores a que se guardara el reparto. */
-export interface ContenidoDeBulto {
-  readonly titulo?: string;
-  readonly imagenUrl?: string;
-  readonly variante?: string;
-  readonly cantidad: number;
-}
-
-/**
- * Un bulto del pedido con su propia trazabilidad. Un pedido grande no cabe en un solo paquete: se
- * reparte según los límites del transportista y cada guía avanza a su ritmo.
- */
-export interface Bulto {
-  readonly secuencia: number;
-  /** El identificador del transportista; en pantalla es un icono, nunca su nombre. */
-  readonly idDeTransportista?: string;
-  readonly numeroDeSeguimiento?: string;
-  readonly pesoGramos: number;
-  readonly entregaEstimadaEl?: string;
-  readonly fase?: FaseDeEnvio;
-  /** Enlace público de seguimiento del transportista. */
-  readonly urlDeSeguimiento?: string;
-  /** Prueba de entrega (foto o firma), solo cuando el transportista la facilita. */
-  readonly pruebaDeEntregaUrl?: string;
-  readonly hitos: readonly HitoDeSeguimiento[];
-  readonly contenido: readonly ContenidoDeBulto[];
-}
-
 export interface Seguimiento {
   /** El identificador del transportista; en pantalla es un icono, nunca su nombre. */
   readonly idDeTransportista?: string;
   readonly numeroDeSeguimiento?: string;
   readonly entregaEstimadaEl?: string;
-  /** La del bulto menos avanzado. */
+  /** Si el pedido va en varias cajas, la de la menos avanzada: es una sola compra y no se dan por separado. */
   readonly fase?: FaseDeEnvio;
   readonly urlDeSeguimiento?: string;
   /** El envío va sin impuestos pagados: se abonan al recibir el paquete. */
   readonly impuestosAlRecibir?: boolean;
   readonly hitos: readonly HitoDeSeguimiento[];
-  /** Vacío cuando el pedido viaja en un solo paquete: entonces basta con `hitos`. */
-  readonly bultos: readonly Bulto[];
 }
 
 /**
@@ -183,29 +153,16 @@ export function pasosDelEnvio(
   return unicos.reverse();
 }
 
-/** ¿Hay algo que enseñar? Sin guía, sin pasos y sin bultos, la sección sobra. */
+/** ¿Hay algo que enseñar? Sin guía y sin pasos, la sección sobra. */
 export function tieneAlgoQueContar(seguimiento: Seguimiento): boolean {
-  return (
-    !!seguimiento.numeroDeSeguimiento ||
-    seguimiento.hitos.length > 0 ||
-    seguimiento.bultos.length > 0
-  );
+  return !!seguimiento.numeroDeSeguimiento || seguimiento.hitos.length > 0;
 }
 
 /**
- * ¿Ya no hay nada que esperar? Cierto cuando el envío entero consta como entregado, o cuando TODOS los
- * bultos lo están. Sirve para dejar de preguntar cada medio minuto por algo que ya no va a cambiar.
+ * ¿Ya no hay nada que esperar? Cierto cuando el envío entero consta como entregado. Sirve para dejar de preguntar cada medio minuto por algo que ya no va a cambiar.
  */
 export function estaEntregado(seguimiento: Seguimiento | null): boolean {
-  if (!seguimiento) {
-    return false;
-  }
-  if (seguimiento.fase === 'ENTREGADO') {
-    return true;
-  }
-  return (
-    seguimiento.bultos.length > 0 && seguimiento.bultos.every((bulto) => bulto.fase === 'ENTREGADO')
-  );
+  return seguimiento?.fase === 'ENTREGADO';
 }
 
 /**
