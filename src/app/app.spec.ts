@@ -9,6 +9,7 @@ import { proveeAtribucionDeReferido } from '@features/affiliate/affiliate.provid
 import { proveeAuth } from '@features/auth/auth.providers';
 import { CARRITO_GUARDADO_PORT, CARRITO_REMOTO_PORT } from '@features/cart/domain/port/carrito.port';
 import { COTIZACION_DE_CARRITO_PORT } from '@features/cart/domain/port/cotizacion-de-carrito.port';
+import { PAQUETE_DEL_CARRITO_PORT } from '@features/cart/domain/port/paquete-del-carrito.port';
 import { CarritoStore } from '@features/cart/application/state/carrito.store';
 import { SincronizadorDelCarrito } from '@features/cart/application/state/sincronizador-del-carrito';
 import { ApartaParaMasTarde } from '@features/cart/application/use-case/aparta-para-mas-tarde.use-case';
@@ -16,6 +17,7 @@ import { CambiaLaCantidad } from '@features/cart/application/use-case/cambia-la-
 import { CotizaElCarrito } from '@features/cart/application/use-case/cotiza-el-carrito.use-case';
 import { DevuelveAlCarrito } from '@features/cart/application/use-case/devuelve-al-carrito.use-case';
 import { EliminaLoGuardado } from '@features/cart/application/use-case/elimina-lo-guardado.use-case';
+import { PesaElPaquete } from '@features/cart/application/use-case/pesa-el-paquete.use-case';
 import { QuitaDelCarrito } from '@features/cart/application/use-case/quita-del-carrito.use-case';
 import { VaciaElCarrito } from '@features/cart/application/use-case/vacia-el-carrito.use-case';
 import { LineaDeCarrito } from '@features/cart/domain/model/linea-de-carrito';
@@ -60,6 +62,8 @@ describe('App', () => {
         DevuelveAlCarrito,
         EliminaLoGuardado,
         CotizaElCarrito,
+        { provide: PAQUETE_DEL_CARRITO_PORT, useValue: { consulta: async () => exito(null) } },
+        PesaElPaquete,
       ],
     }).compileComponents();
   });

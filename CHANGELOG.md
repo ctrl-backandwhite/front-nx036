@@ -4,6 +4,14 @@ Todas las versiones siguen [SemVer](https://semver.org/lang/es/). Hasta que el t
 versiones **alfa** (`0.1.0-alpha.N`): cada repositorio sube su `N` solo cuando cambia, se apunta aquí y se etiqueta en
 git (`v0.1.0-alpha.N`). La versión oficial será la `1.0.0`.
 
+## [0.1.0-alpha.29] — 2026-12-30
+
+- **El peso del pedido va encima de los productos**, en el carrito lateral y en la página del carrito. Mientras se calcula guarda su sitio,
+  para que la lista no se mueva.
+- Ya no se dice «Aún caben…» ni «Añade hasta… sin pagar más envío»: la división en paquetes es asunto nuestro.
+- La barra se llena de 0 a 2 kg de peso y desde ahí se queda llena. Antes medía el paquete con más sitio y con 2,1 kg iba a menos de la mitad.
+- «Cabe en tu pedido» sigue debajo de los productos.
+
 ## [0.1.0-alpha.28] — 2026-12-30
 
 - **El comprador ve una sola compra, aunque el pedido salga en varios envíos.** El carrito y el pago ya no dicen en cuántos paquetes viaja,

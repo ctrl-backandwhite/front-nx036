@@ -522,8 +522,6 @@ const diccionario: Record<string, string> = {
   'cart.parcel.paid': 'livraison {x}',
   'cart.parcel.counts': 'Votre commande compte pour {w} pour la livraison',
   'cart.parcel.counts_why': 'Le transporteur facture le poids ou le volume : le plus élevé des deux.',
-  'cart.parcel.room': 'Il reste {w}',
-  'cart.parcel.same_cost': 'Ajoutez jusqu’à {w} sans frais de livraison en plus',
   'cart.parcel.fits': 'Tient dans votre commande',
   'cart.parcel.still_free': 'la livraison reste gratuite',
   'cart.parcel.becomes_free': 'votre livraison devient gratuite',

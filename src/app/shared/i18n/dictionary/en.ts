@@ -114,8 +114,6 @@ const diccionario: Record<string, string> = {
   'cart.parcel.paid': 'shipping {x}',
   'cart.parcel.counts': 'Your order counts as {w} for shipping',
   'cart.parcel.counts_why': 'The carrier charges by weight or by volume, whichever is greater.',
-  'cart.parcel.room': '{w} still free',
-  'cart.parcel.same_cost': 'Add up to {w} at no extra shipping cost',
   'cart.parcel.fits': 'Fits in your order',
   'cart.parcel.still_free': 'shipping stays free',
   'cart.parcel.becomes_free': 'your shipping becomes free',

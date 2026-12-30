@@ -1,4 +1,4 @@
-import { Injectable, Injector, Signal, inject, linkedSignal, resource, untracked } from '@angular/core';
+import { Injectable, Injector, Signal, computed, inject, linkedSignal, resource, untracked } from '@angular/core';
 import { SesionActual } from '@core/auth/sesion-actual';
 import { PreferenciasService } from '@core/preferences/preferencias';
 import { LineaDeCarrito } from '../../domain/model/linea-de-carrito';
@@ -8,6 +8,12 @@ import { PAQUETE_DEL_CARRITO_PORT } from '../../domain/port/paquete-del-carrito.
 
 /** Pulsar «+» cinco veces seguidas es una consulta, no cinco: el servidor admite veinte por minuto. */
 const ESPERA_MS = 400;
+
+export interface Pesada {
+  readonly datos: Signal<PaqueteDelCarrito | null>;
+  /** Se está pidiendo y aún no hay nada que enseñar: quien pinta reserva el sitio. */
+  readonly pesando: Signal<boolean>;
+}
 
 interface Lectura {
   readonly pedida: boolean;
@@ -31,15 +37,18 @@ export class PesaElPaquete {
   private readonly sesion = inject(SesionActual);
 
   /** `inyector` es el de quien pinta: el recurso muere con su pantalla. */
-  para(lineas: Signal<readonly LineaDeCarrito[]>, inyector: Injector): Signal<PaqueteDelCarrito | null> {
+  para(lineas: Signal<readonly LineaDeCarrito[]>, inyector: Injector): Pesada {
     let yaSePidio = false;
     const fuente = resource<PaqueteDelCarrito | null, string | undefined>({
       injector: inyector,
       params: () => {
         const actuales = lineas();
-        return !this.sesion.haySesion() || actuales.length === 0
-          ? undefined
-          : [this.preferencias.moneda(), this.preferencias.idioma(), firmaDeLaCesta(actuales)].join('|');
+        if (!this.sesion.haySesion() || actuales.length === 0) {
+          // Lo próximo que se pida es otra primera vez —el cajón que se vuelve a abrir— y no espera.
+          yaSePidio = false;
+          return undefined;
+        }
+        return [this.preferencias.moneda(), this.preferencias.idioma(), firmaDeLaCesta(actuales)].join('|');
       },
       loader: async ({ abortSignal }) => {
         if (yaSePidio) {
@@ -57,7 +66,7 @@ export class PesaElPaquete {
       },
     });
 
-    return linkedSignal<Lectura, PaqueteDelCarrito | null>({
+    const datos = linkedSignal<Lectura, PaqueteDelCarrito | null>({
       source: () => ({
         pedida: fuente.status() !== 'idle',
         cargando: fuente.isLoading(),
@@ -70,5 +79,6 @@ export class PesaElPaquete {
         return lectura.cargando ? (antes?.value ?? null) : lectura.valor;
       },
     }).asReadonly();
+    return { datos, pesando: computed(() => fuente.isLoading() && datos() === null) };
   }
 }

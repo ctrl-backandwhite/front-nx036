@@ -1,3 +1,4 @@
+import { Component, Injector, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -13,6 +14,26 @@ import { CarritoStore } from '../../application/state/carrito.store';
 import { AnadeAlCarrito } from '../../application/use-case/anade-al-carrito.use-case';
 import { PesaElPaquete } from '../../application/use-case/pesa-el-paquete.use-case';
 import { PesoDelPaquete } from './peso-del-paquete';
+import { SugerenciasDelCarrito } from './sugerencias-del-carrito';
+
+/** Los dos bloques como los monta la cesta: una sola consulta, el peso arriba y las sugerencias debajo. */
+@Component({
+  selector: 'nx-cesta-de-prueba',
+  imports: [PesoDelPaquete, SugerenciasDelCarrito],
+  template: `
+    <nx-peso-del-paquete
+      [paquete]="pesada.datos()?.paquete ?? null"
+      [pesando]="pesada.pesando()"
+      [gramosDeLosProductos]="gramos"
+    />
+    <nx-sugerencias-del-carrito [productos]="pesada.datos()?.caben ?? []" />
+  `,
+})
+class CestaDePrueba {
+  static gramos: number | null = null;
+  readonly gramos = CestaDePrueba.gramos;
+  readonly pesada = inject(PesaElPaquete).para(inject(CarritoStore).lineas, inject(Injector));
+}
 
 type Respuesta = Result<PaqueteDelCarrito | null, AppError>;
 
@@ -29,11 +50,9 @@ function datos(paquete: Partial<Paquete> = {}, ...caben: Partial<ProductoQueCabe
   return exito({
     paquete: {
       pesoGramos: 70,
-      gramosLibres: 1930,
       capacidadGramos: 2000,
       envioGratis: false,
       envio: '3,31 €',
-      gramosSinPagarMas: null,
       ...paquete,
     },
     caben: caben.map((c, i) => ({
@@ -51,12 +70,12 @@ function datos(paquete: Partial<Paquete> = {}, ...caben: Partial<ProductoQueCabe
 
 async function monta(
   consulta: () => Promise<Respuesta>,
-  { conSesion = true, estadoAlAnadir = 'anadido', gramosDeLosProductos = null as number | null } = {},
+  { conSesion = true, estadoAlAnadir = 'anadido', gramosDeLosProductos = null as number | null, espera = true } = {},
 ) {
   const anadidos: string[] = [];
   const peticiones = { n: 0 };
-  const vista = await render(PesoDelPaquete, {
-    inputs: { gramosDeLosProductos },
+  CestaDePrueba.gramos = gramosDeLosProductos;
+  const vista = await render(CestaDePrueba, {
     configureTestBed: (banco) => {
       banco.inject(CarritoStore).anade(LINEA);
       if (conSesion) {
@@ -86,7 +105,9 @@ async function monta(
       PesaElPaquete,
     ],
   });
-  await vista.fixture.whenStable();
+  if (espera) {
+    await vista.fixture.whenStable();
+  }
   vista.fixture.detectChanges();
   return { vista, anadidos, peticiones, estado: TestBed.inject(CarritoStore) };
 }
@@ -96,12 +117,11 @@ describe('PesoDelPaquete', () => {
     document.cookie = 'nx036-locale=es';
   });
 
-  it('con el envío cubierto lo dice, con el peso y el sitio que queda', async () => {
+  it('con el envío cubierto lo dice, con el peso y sin cuentas de cuánto falta', async () => {
     await monta(async () => datos({ envioGratis: true, envio: '0,00 €' }));
 
     expect(screen.getByRole('status').textContent).toMatch(/Envío gratis\.\s*Tu pedido pesa 70 g/);
-    expect(screen.getByText('Aún caben 1.930 g')).toBeTruthy();
-    expect(screen.queryByText(/sin pagar más envío/)).toBeNull();
+    expect(screen.getByTestId('peso-del-paquete').textContent).not.toMatch(/caben|añade hasta/i);
   });
 
   it('si paga el envío, dice cuánto', async () => {
@@ -111,21 +131,16 @@ describe('PesoDelPaquete', () => {
     expect(screen.queryByText('Envío gratis.')).toBeNull();
   });
 
-  it('donde se cobra a escalones, dice lo que cabe por el mismo precio', async () => {
-    await monta(async () => datos({ gramosSinPagarMas: 30 }));
-
-    expect(screen.getByText('Añade hasta 30 g sin pagar más envío')).toBeTruthy();
-  });
-
-  it('un pedido que sale en varias cajas se cuenta como uno: su peso y lo que cabe, sin decir cuántas', async () => {
-    await monta(async () => datos({ pesoGramos: 3000, gramosLibres: 1000 }));
+  it('un pedido que sale en varias cajas se cuenta como uno: su peso y la barra llena, sin decir cuántas', async () => {
+    await monta(async () => datos({ pesoGramos: 3000 }));
 
     expect(screen.getByRole('status').textContent).toContain('Tu pedido pesa 3.000 g');
     expect(screen.getByTestId('peso-del-paquete').textContent).not.toMatch(/paquetes|en uno de ellos/i);
+    expect(screen.getByRole('progressbar').getAttribute('value')).toBe('100');
   });
 
   it('si el transporte cuenta más de lo que pesan los productos, lo dice y explica por qué', async () => {
-    await monta(async () => datos({ pesoGramos: 800, gramosLibres: 800 }), { gramosDeLosProductos: 310 });
+    await monta(async () => datos({ pesoGramos: 800 }), { gramosDeLosProductos: 310 });
 
     expect(screen.getByRole('status').textContent).toContain('Tu pedido cuenta como 800 g para el envío');
     expect(screen.getByText(/por el peso o por el volumen/)).toBeTruthy();
@@ -181,6 +196,7 @@ describe('PesoDelPaquete', () => {
     await monta(consulta as () => Promise<Respuesta>);
 
     expect(screen.queryByTestId('peso-del-paquete')).toBeNull();
+    expect(screen.queryByTestId('sugerencias-del-carrito')).toBeNull();
   });
 
   it('sin sesión ni pregunta: el servidor respondería 401', async () => {
@@ -214,6 +230,20 @@ describe('PesoDelPaquete', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Añadir al carrito: Gorro 0' }));
 
     expect(estado.fichaPedida()).toBe('gorro-0');
+  });
+
+  it('mientras se pesa por primera vez guarda el sitio, y si al final falla lo suelta', async () => {
+    let contesta: (r: Respuesta) => void = () => undefined;
+    const { vista } = await monta(() => new Promise<Respuesta>((r) => (contesta = r)), { espera: false });
+
+    expect(screen.getByTestId('peso-en-espera').getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByRole('status')).toBeNull();
+
+    contesta(fallo({ tipo: 'red' } as unknown as AppError));
+    await vista.fixture.whenStable();
+    vista.fixture.detectChanges();
+    expect(screen.queryByTestId('peso-en-espera')).toBeNull();
+    expect(screen.queryByTestId('peso-del-paquete')).toBeNull();
   });
 
   it('una respuesta atrasada no pisa a la nueva, y mientras tanto se conserva la anterior', async () => {

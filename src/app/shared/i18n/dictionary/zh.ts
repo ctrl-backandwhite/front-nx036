@@ -456,8 +456,6 @@ const diccionario: Record<string, string> = {
   'cart.parcel.paid': '运费 {x}',
   'cart.parcel.counts': '您的订单按 {w} 计算运费',
   'cart.parcel.counts_why': '运费按重量或体积计算，取较大者。',
-  'cart.parcel.room': '还可装 {w}',
-  'cart.parcel.same_cost': '再加 {w} 以内，运费不变',
   'cart.parcel.fits': '可加入您的订单',
   'cart.parcel.still_free': '仍免运费',
   'cart.parcel.becomes_free': '您的运费将变为免费',

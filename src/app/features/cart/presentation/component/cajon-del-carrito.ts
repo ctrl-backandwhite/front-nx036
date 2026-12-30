@@ -16,9 +16,11 @@ import { claveDeLinea } from '../../domain/model/linea-de-carrito';
 import { CarritoStore } from '../../application/state/carrito.store';
 import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { CotizaElCarrito } from '../../application/use-case/cotiza-el-carrito.use-case';
+import { PesaElPaquete } from '../../application/use-case/pesa-el-paquete.use-case';
 import { AccionesDeLinea } from '../acciones-de-linea';
 import { AvisoDeMinimoComponent } from './aviso-de-minimo';
 import { PesoDelPaquete } from './peso-del-paquete';
+import { SugerenciasDelCarrito } from './sugerencias-del-carrito';
 
 /** Lo que dura la animación de cierre. Tiene que coincidir con la del CSS o el panel desaparece de golpe. */
 const CIERRE_MS = 500;
@@ -37,7 +39,7 @@ const CIERRE_MS = 500;
  */
 @Component({
   selector: 'nx-cajon-del-carrito',
-  imports: [RouterLink, FaIconComponent, ImagenSegura, AvisoDeMinimoComponent, PesoDelPaquete],
+  imports: [RouterLink, FaIconComponent, ImagenSegura, AvisoDeMinimoComponent, PesoDelPaquete, SugerenciasDelCarrito],
   providers: [AccionesDeLinea],
   host: { '(document:keydown.escape)': 'cierra()' },
   template: `
@@ -107,6 +109,14 @@ const CIERRE_MS = 500;
                   />
                 </div>
               }
+              <!-- Dentro de lo que se desplaza y no en la cabecera: en un móvil bajo le quitaría sitio a la lista. -->
+              <nx-peso-del-paquete
+                class="mb-3"
+                [compacto]="true"
+                [paquete]="pesada.datos()?.paquete ?? null"
+                [pesando]="pesada.pesando()"
+                [gramosDeLosProductos]="cotizacion.gramosTotales()"
+              />
               <ul class="space-y-3">
                 @for (linea of estado.lineas(); track clave(linea)) {
                   <li class="flex gap-3 border-b border-base-200 pb-3 last:border-b-0">
@@ -186,9 +196,8 @@ const CIERRE_MS = 500;
                   </li>
                 }
               </ul>
-              <!-- Dentro de lo que se desplaza y no en el pie: en un móvil bajo, el pie se comería la lista. -->
               @defer (on idle) {
-                <nx-peso-del-paquete class="mt-3" [compacto]="true" [gramosDeLosProductos]="cotizacion.gramosTotales()" />
+                <nx-sugerencias-del-carrito class="mt-3" [compacto]="true" [productos]="pesada.datos()?.caben ?? []" />
               }
             }
 
@@ -275,6 +284,12 @@ export class CajonDelCarrito {
   protected readonly cerrando = this._cerrando.asReadonly();
   /** Existe mientras esté abierto, y un poco más: lo que dura la animación de salida. */
   protected readonly montado = computed(() => this.estado.cajonAbierto() || this._cerrando());
+
+  /** Solo con el cajón a la vista: este componente vive toda la sesión y pesar cuesta un cálculo entero del pago. */
+  protected readonly pesada = inject(PesaElPaquete).para(
+    computed(() => (this.montado() ? this.estado.lineas() : [])),
+    this.inyector,
+  );
 
   private temporizador: ReturnType<typeof setTimeout> | undefined;
 
