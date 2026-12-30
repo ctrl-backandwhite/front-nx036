@@ -114,7 +114,8 @@ test.describe('Ningún pedido sale por un canal que no admite su mercancía', ()
     const cuerpo = await r.text()
     console.log(`pedido con batería a Serbia: HTTP ${r.status()} ${cuerpo.slice(0, 160)}`)
     expect(r.status(), `el servidor respondió ${r.status()}: ${cuerpo.slice(0, 200)}`).toBe(422)
-    expect(cuerpo).toContain('SHIPPING_NOT_AVAILABLE')
+    // Serbia dejó de ser destino el 8-dic-2026: se rechaza por país (BR001) antes de mirar los canales.
+    expect(cuerpo).toMatch(/SHIPPING_NOT_AVAILABLE|"BR001"/)
   })
 
   test('un producto sin partida arancelaria no cotiza, y el servidor NO crea el pedido', async () => {

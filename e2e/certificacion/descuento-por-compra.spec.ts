@@ -7,7 +7,8 @@ import { BASE, aceptaCookies, consienteCookies, entra, ponElIdioma } from './ses
  * (backend 0.1.0-alpha.6, web 0.1.0-alpha.5, 19-dic-2026).
  *
  * <p>El subsidio de arancel va dentro del precio de CADA unidad y la aduana cobra 5 € por partida y bulto: con 3
- * unidades iguales sobran dos tercios, que se restan antes del IVA. El servidor lo calcula; la web lo pinta en su
+ * unidades iguales sobran dos tercios, que se restan antes del IVA. Desde el servidor 0.1.0-alpha.35 paga antes el
+ * arancel y aquí solo sale lo que sobre: por eso la prueba lleva 8 unidades. El servidor lo calcula; la web lo pinta en su
  * propia línea, en el resumen del checkout y en la ficha del pedido.
  *
  * <pre>
@@ -20,8 +21,8 @@ import { BASE, aceptaCookies, consienteCookies, entra, ponElIdioma } from './ses
  * se rechazan. El pedido de `CERT_DC_PEDIDO` es uno pendiente de la cuenta de certificación.
  */
 
-const PRODUCTO = process.env['CERT_DC_PRODUCTO'] ?? '41671be4-95f1-4458-ada1-d8650a69eb16'
-const VARIANTE = process.env['CERT_DC_VARIANTE'] ?? 'db9f0038-2a07-4f35-818a-80091ea40bdd'
+const PRODUCTO = process.env['CERT_DC_PRODUCTO'] ?? 'a2dadbcd-46ee-4cc6-ad08-80db8727aad6'
+const VARIANTE = process.env['CERT_DC_VARIANTE'] ?? 'adb1d7b9-5d95-4681-bd1c-732d9bcbf4e6'
 const PEDIDO = process.env['CERT_DC_PEDIDO'] ?? ''
 const CAPTURAS = 'e2e/resultados/descuento-por-compra'
 
@@ -29,7 +30,7 @@ test.describe('descuento por tu compra', () => {
   test.describe.configure({ timeout: 240_000 })
   test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('el resumen del checkout lo enseña en su línea con 3 unidades', async ({ page }) => {
+  test('el resumen del checkout lo enseña en su línea cuando ya ha pagado el arancel', async ({ page }) => {
     await consienteCookies(page)
     await entra(page)
     await ponElIdioma(page, 'es')
@@ -44,7 +45,7 @@ test.describe('descuento por tu compra', () => {
           {
             productId: PRODUCTO,
             variantId: VARIANTE,
-            quantity: 3,
+            quantity: 8,
             title: 'Producto de certificación',
             slug: 'certificacion',
             moq: 1,
@@ -56,11 +57,12 @@ test.describe('descuento por tu compra', () => {
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined)
     await aceptaCookies(page)
 
+    await page.getByRole('radio', { name: /28001 · ES/ }).first().check({ timeout: 60_000 })
     const linea = page.getByTestId('desglose-descuento-compra')
     await expect(linea).toBeVisible({ timeout: 60_000 })
     await expect(linea).toContainText('Descuento por tu compra')
     await expect(linea).toContainText('−')
-    await page.screenshot({ path: `${CAPTURAS}/checkout-3-unidades.png`, fullPage: true })
+    await page.screenshot({ path: `${CAPTURAS}/checkout-8-unidades.png`, fullPage: true })
   })
 
   // Solo en español: con sesión iniciada manda el idioma de la CUENTA, no la cookie. Los 8 textos los fijan las
