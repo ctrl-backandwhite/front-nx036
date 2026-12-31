@@ -132,6 +132,10 @@ for (const [idioma, pais, texto] of [
       const cuerpo = await respuesta.json().catch(() => null)
       await ruta.fulfill({ response: respuesta, json: cuerpo?.country ? { ...cuerpo, country: pais } : cuerpo })
     })
+    // Pero se envía a España: China no es destino, y sin cotización el bloque no se pinta (es lo previsto).
+    await page.route('**/api/catalog/cart-suggestions', (ruta) =>
+      ruta.continue({ headers: { ...ruta.request().headers(), 'x-country': 'ES' } }),
+    )
     await page.goto(`${BASE}/cart`)
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'nx036-pastel-dark'))
     await expect(bloque(page).getByRole('status')).toContainText(texto, { timeout: 60_000 })
