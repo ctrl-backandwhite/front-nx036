@@ -1,26 +1,33 @@
-import { Paquete, escribeGramos, porcentajeOcupado } from './paquete-del-carrito';
+import { Paquete, escribeGramos, porcentajeLleno } from './paquete-del-carrito';
 
 function paquete(parcial: Partial<Paquete>): Paquete {
   return {
     pesoGramos: 70,
-    gramosLibres: 1930,
     capacidadGramos: 2000,
     envioGratis: true,
     envio: '0,00 €',
-    gramosSinPagarMas: null,
     ...parcial,
   };
 }
 
 describe('el paquete de la cesta', () => {
-  it('la barra mide el sitio ocupado, que puede ser volumen y no peso', () => {
-    expect(porcentajeOcupado(paquete({}))).toBe(4);
-    expect(porcentajeOcupado(paquete({ pesoGramos: 500, gramosLibres: 600 }))).toBe(70);
-    expect(porcentajeOcupado(paquete({ gramosLibres: 0 }))).toBe(100);
-    expect(porcentajeOcupado(paquete({ capacidadGramos: 0 }))).toBe(100);
+  it.each([
+    [0, 0],
+    [500, 25],
+    [1000, 50],
+    [1999, 100],
+    [2000, 100],
+    [2117, 100],
+    [6000, 100],
+  ])('con %i g la barra va al %i %%: a partir de 2 kg se queda llena', (pesoGramos, lleno) => {
+    expect(porcentajeLleno(paquete({ pesoGramos }))).toBe(lleno);
   });
 
-  it('el hueco se escribe en gramos exactos: «2 kg» libres con 1.960 abriría otro paquete', () => {
+  it('sin capacidad conocida la barra va llena, y no divide entre cero', () => {
+    expect(porcentajeLleno(paquete({ capacidadGramos: 0 }))).toBe(100);
+  });
+
+  it('el peso se escribe en gramos exactos, con el separador de cada idioma', () => {
     expect(escribeGramos(1960, 'es')).toBe('1.960 g');
     expect(escribeGramos(1960, 'en')).toBe('1,960 g');
     expect(escribeGramos(70, 'es')).toBe('70 g');

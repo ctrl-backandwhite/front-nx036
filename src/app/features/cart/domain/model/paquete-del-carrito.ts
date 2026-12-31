@@ -2,14 +2,11 @@
 export interface Paquete {
   /** Lo que factura el transportista por el pedido entero: el peso real o el volumétrico. */
   readonly pesoGramos: number;
-  /** Lo que aún cabe. Si por dentro sale en varias cajas, en la que tiene más sitio; al comprador no se le dice. */
-  readonly gramosLibres: number;
+  /** Lo que admite un paquete: donde la barra se llena. */
   readonly capacidadGramos: number;
   readonly envioGratis: boolean;
   /** Lo que se paga de envío, ya escrito por el backend. */
   readonly envio: string;
-  /** Lo que se puede añadir por el MISMO precio. Nulo donde cada gramo cuenta. */
-  readonly gramosSinPagarMas: number | null;
 }
 
 /** Qué pasa con lo que se paga de envío al añadir el producto. */
@@ -38,20 +35,16 @@ export interface PaqueteDelCarrito {
   readonly caben: readonly ProductoQueCabe[];
 }
 
-/** Cuánto va ocupado, de 0 a 100, el paquete con más sitio: es donde entraría lo que se añada. */
-export function porcentajeOcupado(paquete: Paquete): number {
+/** La barra, de 0 a 100: se llena con el peso de un paquete y de ahí en adelante se queda llena. */
+export function porcentajeLleno(paquete: Paquete): number {
   if (paquete.capacidadGramos <= 0) {
     return 100;
   }
-  const ocupado = paquete.capacidadGramos - paquete.gramosLibres;
-  return Math.min(100, Math.max(0, Math.round((ocupado / paquete.capacidadGramos) * 100)));
+  return Math.min(100, Math.max(0, Math.round((paquete.pesoGramos / paquete.capacidadGramos) * 100)));
 }
 
 /**
- * «1.930 g», siempre en gramos.
- *
- * <p>Aquí no vale el redondeo a kilos de `formateaPeso`: 1.960 g libres se leerían «2 kg», y quien añada algo de
- * dos kilos abriría otro paquete.
+ * «2.117 g», siempre en gramos: el redondeo a kilos de `formateaPeso` diría «2 kg» tanto de 1.960 como de 2.040.
  */
 export function escribeGramos(gramos: number, idioma: string): string {
   return `${gramos.toLocaleString(idioma, { useGrouping: true })} g`;

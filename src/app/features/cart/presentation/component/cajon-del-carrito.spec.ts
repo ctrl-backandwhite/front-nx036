@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
 import { exito } from '@shared/result/result';
+import { SesionActual } from '@core/auth/sesion-actual';
 import { LineaDeCarrito } from '../../domain/model/linea-de-carrito';
+import { PaqueteDelCarrito } from '../../domain/model/paquete-del-carrito';
 import { CARRITO_GUARDADO_PORT, CARRITO_REMOTO_PORT } from '../../domain/port/carrito.port';
 import { COTIZACION_DE_CARRITO_PORT } from '../../domain/port/cotizacion-de-carrito.port';
 import { PAQUETE_DEL_CARRITO_PORT } from '../../domain/port/paquete-del-carrito.port';
@@ -47,6 +49,27 @@ const PUERTO_QUE_CALLA = {
   vacia: async () => exito<readonly LineaDeCarrito[]>([]),
 };
 
+/** Lo que contesta el servidor con sesión: el peso va encima de la lista y las sugerencias debajo. */
+const PESADA: PaqueteDelCarrito = {
+  paquete: { pesoGramos: 2117, capacidadGramos: 2000, envioGratis: true, envio: '0,00 €' },
+  caben: [
+    {
+      id: 's1',
+      slug: 'bufanda',
+      titulo: 'Bufanda sugerida',
+      pesoGramos: 90,
+      conVariantes: false,
+      efecto: 'SIGUE_GRATIS',
+      sinArancelExtra: false,
+    },
+  ],
+};
+
+/** `antes` aparece antes que `despues` en el documento. */
+function vaAntes(antes: Element, despues: Element): boolean {
+  return (antes.compareDocumentPosition(despues) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
 async function monta(
   lineas: LineaDeCarrito[] = [],
   cotiza: () => Promise<unknown> = async () =>
@@ -54,6 +77,7 @@ async function monta(
       lineas: [{ productId: 'p1', totalDeLineaFormateado: '29,80 €' }],
       subtotalFormateado: '29,80 €',
     }),
+  pesa?: () => Promise<unknown>,
 ) {
   const vista = await render(CajonDelCarrito, {
     providers: [
@@ -74,12 +98,15 @@ async function monta(
       EliminaLoGuardado,
       CotizaElCarrito,
       // Sin sesión el bloque del paquete no pregunta nada: tiene su propia prueba en peso-del-paquete.spec.
-      { provide: PAQUETE_DEL_CARRITO_PORT, useValue: { consulta: async () => exito(null) } },
+      { provide: PAQUETE_DEL_CARRITO_PORT, useValue: { consulta: pesa ?? (async () => exito(null)) } },
       { provide: FICHA_PARA_ANADIR_PORT, useValue: { consulta: async () => exito(null) } },
       AnadeAlCarrito,
       PesaElPaquete,
     ],
   });
+  if (pesa) {
+    TestBed.inject(SesionActual).publica({ id: 'u1', nombreVisible: 'Ana', rol: 'USER', pais: 'ES' });
+  }
   const estado = TestBed.inject(CarritoStore);
   for (const l of lineas) {
     estado.anade(l);
@@ -222,5 +249,26 @@ describe('CajonDelCarrito', () => {
 
     expect(estado.cuantasGuardadas()).toBe(1);
     expect(estado.lineas()).toHaveLength(0);
+  });
+
+  it('el peso va encima de los productos y las sugerencias debajo, con una sola consulta y solo abierto', async () => {
+    let consultas = 0;
+    const { estado, vista } = await monta([linea()], undefined, async () => {
+      consultas++;
+      return exito(PESADA);
+    });
+    expect(consultas, 'cerrado no se pesa nada').toBe(0);
+
+    await abre(vista, estado);
+    const [diferido] = await vista.fixture.getDeferBlocks();
+    await diferido.render(DeferBlockState.Complete);
+    const sugerencias = screen.getByTestId('sugerencias-del-carrito');
+
+    const producto = screen.getByText('Gorro de lana');
+    expect(screen.getByRole('status').textContent).toMatch(/Envío gratis\.\s*Tu pedido pesa 2\.117 g/);
+    expect(vaAntes(screen.getByTestId('peso-del-paquete'), producto)).toBe(true);
+    expect(vaAntes(producto, sugerencias)).toBe(true);
+    expect(screen.getByRole('dialog').textContent).not.toMatch(/caben|paquetes/i);
+    expect(consultas).toBe(1);
   });
 });

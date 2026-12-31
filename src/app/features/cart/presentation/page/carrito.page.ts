@@ -7,10 +7,12 @@ import { CarritoStore } from '../../application/state/carrito.store';
 import { productosPorDebajoDelMinimo } from '../../domain/model/pedido-minimo';
 import { alVolverVisible } from '@core/platform/al-volver-visible';
 import { CotizaElCarrito } from '../../application/use-case/cotiza-el-carrito.use-case';
+import { PesaElPaquete } from '../../application/use-case/pesa-el-paquete.use-case';
 import { AccionesDeLinea } from '../acciones-de-linea';
 import { AvisoDeMinimoComponent } from '../component/aviso-de-minimo';
 import { TablaDelCarrito } from '../component/tabla-del-carrito';
 import { PesoDelPaquete } from '../component/peso-del-paquete';
+import { SugerenciasDelCarrito } from '../component/sugerencias-del-carrito';
 import { ResumenDelCarrito } from '../component/resumen-del-carrito';
 import { ListaGuardada } from '../component/lista-guardada';
 
@@ -33,6 +35,7 @@ import { ListaGuardada } from '../component/lista-guardada';
     AvisoDeMinimoComponent,
     TablaDelCarrito,
     PesoDelPaquete,
+    SugerenciasDelCarrito,
     ResumenDelCarrito,
     ListaGuardada,
   ],
@@ -84,9 +87,14 @@ import { ListaGuardada } from '../component/lista-guardada';
             </p>
           }
 
+          <nx-peso-del-paquete
+            [paquete]="pesada.datos()?.paquete ?? null"
+            [pesando]="pesada.pesando()"
+            [gramosDeLosProductos]="cotizacion.gramosTotales()"
+          />
           <nx-tabla-del-carrito [lineas]="estado.lineas()" [cotizacion]="cotizacion" />
           @defer (on idle) {
-            <nx-peso-del-paquete [gramosDeLosProductos]="cotizacion.gramosTotales()" />
+            <nx-sugerencias-del-carrito [productos]="pesada.datos()?.caben ?? []" />
           }
           <nx-resumen-del-carrito [subtotal]="cotizacion.subtotal()" />
         }
@@ -125,6 +133,8 @@ export class CarritoPage {
   private readonly inyector = inject(Injector);
   protected readonly cotizacion = this.cotizador.para(this.estado.lineas, this.inyector);
   protected readonly cotizacionGuardadas = this.cotizador.para(this.estado.guardadas, this.inyector);
+  /** Una sola consulta para lo de arriba (el peso) y lo de abajo (las sugerencias). */
+  protected readonly pesada = inject(PesaElPaquete).para(this.estado.lineas, this.inyector);
 
   constructor() {
     // Con la pestaña abandonada un rato, el precio del catálogo pudo cambiar: al volver se pide de nuevo.

@@ -47,14 +47,15 @@ test.describe('pedido en un paquete', () => {
   test.describe.configure({ timeout: 240_000 });
   test.skip(LINEAS.length === 0, 'hace falta CERT_UP_LINEAS');
 
-  test('el carrito dice el peso real y lo que cabe hasta 2 kg', async ({ page }) => {
+  test('el carrito dice el peso real, sin cuentas de cuánto falta', async ({ page }) => {
     await conLaCesta(page);
     await page.goto(`${BASE}/cart`);
     const bloque = page.getByTestId('peso-del-paquete');
     await expect(bloque.getByRole('status')).toContainText(/Tu pedido pesa 932 g/, {
       timeout: 60_000,
     });
-    await expect(bloque).toContainText(/Aún caben 1\.068 g/);
+    await expect(bloque.getByRole('progressbar')).toHaveJSProperty('value', 47);
+    await expect(page.locator('body')).not.toContainText(/aún caben/i);
     await expect(page.locator('body')).not.toContainText(/(sale|salen|saldrá) en \d+ paquetes/i);
     await bloque.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${CAPTURAS}/carrito-${page.viewportSize()?.width}.png` });

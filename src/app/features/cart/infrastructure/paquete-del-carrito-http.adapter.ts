@@ -8,11 +8,9 @@ import { PaqueteDelCarritoPort } from '../domain/port/paquete-del-carrito.port';
 
 interface PaqueteDto {
   weightGrams: number;
-  freeGrams: number;
   capacityGrams: number;
   freeShipping: boolean;
   shippingFormatted: string;
-  sameCostGrams?: number | null;
 }
 
 interface SugerenciaDto {
@@ -58,11 +56,9 @@ export class PaqueteDelCarritoHttpAdapter implements PaqueteDelCarritoPort {
       return {
         paquete: {
           pesoGramos: p.weightGrams,
-          gramosLibres: p.freeGrams,
           capacidadGramos: p.capacityGrams,
           envioGratis: p.freeShipping,
           envio: p.shippingFormatted,
-          gramosSinPagarMas: p.sameCostGrams ?? null,
         },
         caben: (dto.items ?? []).flatMap((s) =>
           // Sin efecto no hay nada comprobado que prometer.

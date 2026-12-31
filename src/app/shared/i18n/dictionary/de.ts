@@ -528,8 +528,6 @@ const diccionario: Record<string, string> = {
   'cart.parcel.paid': 'Versand {x}',
   'cart.parcel.counts': 'Deine Bestellung zählt beim Versand als {w}',
   'cart.parcel.counts_why': 'Der Versand wird nach Gewicht oder Volumen berechnet, je nachdem, was höher ist.',
-  'cart.parcel.room': 'Noch {w} frei',
-  'cart.parcel.same_cost': 'Füge bis zu {w} ohne höhere Versandkosten hinzu',
   'cart.parcel.fits': 'Passt in deine Bestellung',
   'cart.parcel.still_free': 'Versand bleibt kostenlos',
   'cart.parcel.becomes_free': 'dein Versand wird kostenlos',

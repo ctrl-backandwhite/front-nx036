@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import { within } from '@testing-library/dom';
@@ -7,7 +7,9 @@ import userEvent from '@testing-library/user-event';
 import { ALMACEN_LOCAL } from '@core/storage/almacen.port';
 import { AlmacenMemoriaAdapter } from '@core/storage/almacen-memoria.adapter';
 import { exito } from '@shared/result/result';
+import { SesionActual } from '@core/auth/sesion-actual';
 import { LineaDeCarrito } from '../../domain/model/linea-de-carrito';
+import { PaqueteDelCarrito } from '../../domain/model/paquete-del-carrito';
 import { CotizacionDeCarrito } from '../../domain/model/cotizacion-de-carrito';
 import { CARRITO_GUARDADO_PORT, CARRITO_REMOTO_PORT } from '../../domain/port/carrito.port';
 import { COTIZACION_DE_CARRITO_PORT } from '../../domain/port/cotizacion-de-carrito.port';
@@ -63,10 +65,32 @@ const COTIZACION: CotizacionDeCarrito = {
   pesoIncompleto: false,
 };
 
+/** Lo que contesta el servidor con sesión: el peso va encima de la lista y las sugerencias debajo. */
+const PESADA: PaqueteDelCarrito = {
+  paquete: { pesoGramos: 2117, capacidadGramos: 2000, envioGratis: true, envio: '0,00 €' },
+  caben: [
+    {
+      id: 's1',
+      slug: 'bufanda',
+      titulo: 'Bufanda sugerida',
+      pesoGramos: 90,
+      conVariantes: false,
+      efecto: 'SIGUE_GRATIS',
+      sinArancelExtra: false,
+    },
+  ],
+};
+
+/** `antes` aparece antes que `despues` en el documento. */
+function vaAntes(antes: Element, despues: Element): boolean {
+  return (antes.compareDocumentPosition(despues) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
 async function monta(
   lineas: LineaDeCarrito[],
   guardadas: LineaDeCarrito[] = [],
   cotiza: () => Promise<unknown> = async () => exito(COTIZACION),
+  pesa?: () => Promise<unknown>,
 ) {
   const vista = await render(CarritoPage, {
     providers: [
@@ -84,12 +108,15 @@ async function monta(
       EliminaLoGuardado,
       CotizaElCarrito,
       // Sin sesión el bloque del paquete no pregunta nada: tiene su propia prueba en peso-del-paquete.spec.
-      { provide: PAQUETE_DEL_CARRITO_PORT, useValue: { consulta: async () => exito(null) } },
+      { provide: PAQUETE_DEL_CARRITO_PORT, useValue: { consulta: pesa ?? (async () => exito(null)) } },
       { provide: FICHA_PARA_ANADIR_PORT, useValue: { consulta: async () => exito(null) } },
       AnadeAlCarrito,
       PesaElPaquete,
     ],
   });
+  if (pesa) {
+    TestBed.inject(SesionActual).publica({ id: 'u1', nombreVisible: 'Ana', rol: 'USER', pais: 'ES' });
+  }
   const estado = TestBed.inject(CarritoStore);
   for (const l of lineas) {
     estado.anade(l);
@@ -218,5 +245,21 @@ describe('CarritoPage', () => {
     await monta([linea()]);
 
     expect(screen.getByText(/640 g/)).toBeInTheDocument();
+  });
+
+  it('el peso va encima de los productos y las sugerencias debajo, con una sola consulta', async () => {
+    let consultas = 0;
+    const { vista } = await monta([linea()], [], undefined, async () => {
+      consultas++;
+      return exito(PESADA);
+    });
+    const [diferido] = await vista.fixture.getDeferBlocks();
+    await diferido.render(DeferBlockState.Complete);
+    const sugerencias = screen.getByTestId('sugerencias-del-carrito');
+
+    const producto = screen.getByRole('link', { name: 'Gorro de lana' });
+    expect(vaAntes(screen.getByTestId('peso-del-paquete'), producto)).toBe(true);
+    expect(vaAntes(producto, sugerencias)).toBe(true);
+    expect(consultas).toBe(1);
   });
 });

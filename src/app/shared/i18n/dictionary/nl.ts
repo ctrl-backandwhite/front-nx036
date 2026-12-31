@@ -528,8 +528,6 @@ const diccionario: Record<string, string> = {
   'cart.parcel.paid': 'verzending {x}',
   'cart.parcel.counts': 'Je bestelling telt als {w} voor de verzending',
   'cart.parcel.counts_why': 'De vervoerder rekent op gewicht of volume: wat het hoogst is.',
-  'cart.parcel.room': 'Nog {w} vrij',
-  'cart.parcel.same_cost': 'Voeg tot {w} toe zonder extra verzendkosten',
   'cart.parcel.fits': 'Past in je bestelling',
   'cart.parcel.still_free': 'verzending blijft gratis',
   'cart.parcel.becomes_free': 'je verzending wordt gratis',

@@ -456,8 +456,6 @@ const diccionario: Record<string, string> = {
   'cart.parcel.paid': 'envio {x}',
   'cart.parcel.counts': 'A sua encomenda conta como {w} para o envio',
   'cart.parcel.counts_why': 'O transporte é cobrado pelo peso ou pelo volume: o que for maior.',
-  'cart.parcel.room': 'Ainda cabem {w}',
-  'cart.parcel.same_cost': 'Adicione até {w} sem pagar mais envio',
   'cart.parcel.fits': 'Cabe na sua encomenda',
   'cart.parcel.still_free': 'o envio continua grátis',
   'cart.parcel.becomes_free': 'o seu envio passa a ser grátis',

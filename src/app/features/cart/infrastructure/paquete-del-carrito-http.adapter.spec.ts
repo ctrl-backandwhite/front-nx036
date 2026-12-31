@@ -44,8 +44,7 @@ describe('PaqueteDelCarritoHttpAdapter', () => {
 
     const resultado = await respuesta;
     expect(resultado.ok && resultado.valor?.paquete).toEqual({
-      pesoGramos: 70, gramosLibres: 1930, capacidadGramos: 2000, envioGratis: false,
-      envio: '3,31 €', gramosSinPagarMas: null,
+      pesoGramos: 70, capacidadGramos: 2000, envioGratis: false, envio: '3,31 €',
     });
     expect(resultado.ok && resultado.valor?.caben, 'sin efecto comprobado no se promete nada').toEqual([
       {
